@@ -1,6 +1,28 @@
 {
+  // 이름 없는 Survival RPG — Realtime Database 규칙
+  // 게임 데이터는 Render Go 서버만 관리자 키(서비스 계정)로 읽고 써요. 관리자 키는 이 규칙을 거치지 않아요.
+  // 브라우저(로그인한 사람 포함)는 어떤 경로도 직접 읽거나 쓸 수 없어요 → 인벤토리·금화·건물 조작 불가.
   "rules": {
     ".read": false,
-    ".write": false
+    ".write": false,
+
+    // 계정: 가방·저장 데이터·건물·광물 장부 (서버만)
+    "users": {
+      "$uid": { ".read": false, ".write": false }
+    },
+    // 맵 청크(64×64칸): 건물·바닥 아이템 (근처에 사람이 올 때만 서버가 읽음)
+    "chunks": {
+      "$chunk": { ".read": false, ".write": false }
+    },
+    // 플레이어 부족 정보
+    "tribes": {
+      "$tribe": { ".read": false, ".write": false }
+    },
+    // 부족 창고
+    "stores": {
+      "$tribe": { ".read": false, ".write": false }
+    },
+    // 시장: 상인 시세·사람 장터·밀린 판매 대금
+    "market": { ".read": false, ".write": false }
   }
 }
