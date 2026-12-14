@@ -115,6 +115,38 @@ func (f *FBStore) Verify(token string) (string, error) {
 	return t.UID, nil
 }
 
+// ───── 서비스 계정 키를 아직 안 넣었을 때: 로그인 확인은 진짜 Firebase 로, 저장은 메모리에 (서버 재시작하면 사라짐) ─────
+type AuthOnlyStore struct {
+	*MemStore
+	auth *auth.Client
+}
+
+func NewAuthOnlyStore() (*AuthOnlyStore, error) {
+	pid := os.Getenv("FIREBASE_PROJECT_ID")
+	if pid == "" {
+		pid = "gugu-gta"
+	}
+	app, err := firebase.NewApp(context.Background(), &firebase.Config{ProjectID: pid}, option.WithoutAuthentication())
+	if err != nil {
+		return nil, err
+	}
+	a, err := app.Auth(context.Background())
+	if err != nil {
+		return nil, err
+	}
+	return &AuthOnlyStore{MemStore: NewMemStore(), auth: a}, nil
+}
+
+func (s *AuthOnlyStore) Verify(token string) (string, error) {
+	ctx, c := cctx()
+	defer c()
+	t, err := s.auth.VerifyIDToken(ctx, token)
+	if err != nil {
+		return "", err
+	}
+	return t.UID, nil
+}
+
 // ───── 개발용 (DEV=1): 메모리에만 저장, 토큰 "dev:아이디" 허용 ─────
 type MemStore struct {
 	mu sync.Mutex

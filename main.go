@@ -173,11 +173,20 @@ func main() {
 		log.Println("DEV 모드: Firebase 대신 메모리 저장소 (토큰 dev:아이디)")
 		st = NewMemStore()
 	} else {
-		fb, err := NewFBStore()
-		if err != nil {
-			log.Fatalf("Firebase 연결 실패: %v", err)
+		if os.Getenv("FIREBASE_SERVICE_ACCOUNT") == "" {
+			log.Println("⚠ FIREBASE_SERVICE_ACCOUNT 가 없어요: 로그인은 되지만 저장은 메모리에만 (서버가 재시작하면 사라져요)")
+			ao, err := NewAuthOnlyStore()
+			if err != nil {
+				log.Fatalf("Firebase 로그인 확인 준비 실패: %v", err)
+			}
+			st = ao
+		} else {
+			fb, err := NewFBStore()
+			if err != nil {
+				log.Fatalf("Firebase 연결 실패: %v", err)
+			}
+			st = fb
 		}
-		st = fb
 	}
 	h := NewHub(st, obsz)
 	go h.Run()
