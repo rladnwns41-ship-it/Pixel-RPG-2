@@ -467,7 +467,7 @@ function proj(c, name, speed, mult, o = {}) { const [dx, dy] = DV[c.e.dir]; cons
 function updProj(dt) { for (let i = projs.length - 1; i >= 0; i--) { const p = projs[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; let end = p.t > p.life || blocked(p.x, p.y + 6);
   if (!end && p.enemy) { if (!P.dead && Math.hypot(P.x - p.x, P.y - 7 - p.y) < 8) { hurtPlayer(p.dmg); end = true; } }
   else if (!end) { for (const m of mobs) { if (m.dead || p.hit.has(m) || (p.o.safe && !hostile(m))) continue; if (Math.hypot(m.x - p.x, m.y - m.h / 2 - p.y) < m.r + 5) { p.hit.add(m); if (!p.remote && !p.o.aoe) hitMob(m, p.mult, 1, p.x - p.vx, p.y - p.vy); if (!p.o.pierce) { end = true; break; } } }
-    if (!end && !p.remote && !p.o.safe && P.duel) { const o = otherById(P.duel.id); if (o && !p.hit.has(o) && Math.hypot(o.x - p.x, o.y - 7 - p.y) < 9) { p.hit.add(o); if (!p.o.aoe) pvpHit(o.x, o.y, 4, p.mult); if (!p.o.pierce) end = true; } } }
+    if (!end && !p.remote && !p.o.safe) for (const [, o] of others) { if (o.dead || p.hit.has(o) || pvpWhy(o) || Math.min(Math.hypot(o.x - p.x, o.y - 7 - p.y), Math.hypot(o.tx - p.x, o.ty - 7 - p.y)) > 10) continue; p.hit.add(o); if (!p.o.aoe) pvpHit(o.x, o.y, 4, p.mult); if (!p.o.pierce) { end = true; break; } } }
   if (end) { if (!p.remote && !p.enemy && !p.o.safe) chop(p.x, p.y + 6, 12); if (p.o.aoe) aoe(p.c, p.x, p.y + 6, p.o.aoe, p.mult, 12); if (p.o.end) fx(p.o.end, p.x, p.y, { scale: p.o.boom ? 1.3 : 1 }); if (p.o.boom) { shake(2); sfx('boom', .4); } projs.splice(i, 1); } } }
 function drawProj() { for (const p of projs) { const d = FXD[p.name], im = IMG['fx_' + p.name]; if (!im) continue; const fr = Math.floor(p.t * 14) % d[2]; ctx.save(); ctx.translate(Math.round(p.x - cam.x), Math.round(p.y - cam.y)); ctx.rotate(p.o.spin ? p.t * p.o.spin : (p.name === 'rock' ? 0 : p.rot)); ctx.drawImage(im, fr * d[0], 0, d[0], d[1], -d[0] / 2, -d[1] / 2, d[0], d[1]); ctx.restore(); } }
 function dash(c, dist, dur, mult, fxn) { if (c.remote) { for (let k = 0; k < 5; k++) later(k * dur / 5, () => fx(fxn, c.e.x, c.e.y - 7, { fps: 20 })); return; }
@@ -532,8 +532,9 @@ function setJob(job, show = true) { P.job = job; recalc(); buildBar(); drawFace(
 function gainExp(v) { if (P.lv >= 200) return; P.exp += v; let up = false; while (P.exp >= need(P.lv) && P.lv < 200) { P.exp -= need(P.lv); P.lv++; up = true; }
   if (up) { recalc(); P.hp = P.mhp; P.mp = P.mmp; banner('LEVEL UP!', `Lv.${P.lv} ${P.lv >= 200 ? '만렙… 환장하겠네' : '체력·마력 완전 회복'}`); sfx('levelup', .55); log(`레벨 업! Lv.${P.lv}`, 'sys'); fx('pillar', P.x, P.y - 18, { add: false }); fx('circle', P.x, P.y - 6, { scale: 2 }); save(); } }
 const spawnPoint = () => P.home ? [P.home.x, P.home.y] : [VX * TS + 8, (48 + OY) * TS];
-function hurtPlayer(d, pvp = false) { if (P.dead) return; if (NOW < P.ifr) { num(P.x, P.y - 22, '회피', '#aef'); return; }
-  d = Math.round(d * (1 - (JOBS[P.job].def || 0)) * (P.buff.bread > NOW ? .85 : 1) * (pvp ? 1 : rnd(.9, 1.1))); P.hp -= d; P.combat = NOW; P.flash = NOW + .15; num(P.x, P.y - 22, '-' + d, '#ff6060'); if (!pvp && d > P.mhp * .08 && Math.random() < .25 && !P.duel) startBleed(); shake(1.5); sfx('hit2', .4, .8);
+let lastHurt = 0; function hurtPlayer(d, pvp = false) { lastHurt = 0; hurtPlayer0(d, pvp); return lastHurt; }
+function hurtPlayer0(d, pvp = false) { if (P.dead) return; if (NOW < P.ifr) { num(P.x, P.y - 22, '회피', '#aef'); return; }
+  d = Math.round(d * (1 - (JOBS[P.job].def || 0)) * (P.buff.bread > NOW ? .85 : 1) * (pvp ? 1 : rnd(.9, 1.1))); P.hp -= d; lastHurt = d; P.combat = NOW; P.flash = NOW + .15; num(P.x, P.y - 22, '-' + d, '#ff6060'); if (!pvp && d > P.mhp * .08 && Math.random() < .25 && !P.duel) startBleed(); shake(1.5); sfx('hit2', .4, .8);
   if (P.hp <= 0 && P.duel) { const o = otherById(P.duel.id); P.lost = P.duel.key; P.lostT = NOW; P.duel = null; P.hp = Math.round(P.mhp * .3); P.ifr = NOW + 2; banner('맞짱 패배…', `${o ? o.tb : '상대 부족'}에게 졌습니다. 다음엔 이긴다!`); sfx('cancel', .5); log('맞짱에서 졌습니다', 'k'); return; }
   if (P.hp <= 0) { if (P.ride) toggleRide(); P.hp = 0; P.dead = true; P.st.die++; $('dead').classList.remove('hidden'); sfx('cancel', .5);
     setTimeout(() => { P.dead = false; P.hp = P.mhp; P.mp = P.mmp; const lost = Math.floor(P.gold * .1); P.gold -= lost; [P.x, P.y] = spawnPoint(); $('dead').classList.add('hidden'); log(`${P.home ? '기지에서' : '마을에서'} 부활! 치료비 ${lost}G를 뜯겼습니다.`, 'sys'); }, 3000); } }
@@ -1886,7 +1887,7 @@ let bannerT = 0; function banner(a, b = '') { lastBan = -1e9; log(`★ ${a}${b ?
 function banner0(a, b = '') { const el = $('banner'); el.textContent = a; if (b) { const s = document.createElement('small'); s.textContent = b; el.appendChild(s); } el.classList.add('on'); bannerT = NOW + 2.4; }
 
 // ───── 실시간 멀티 (claude room presence) ─────
-let room = null; const others = new Map(); let fxSeq = 0, lastFx = null, chatMsg = '', chatAt = 0, lastPres = 0, rqSeq = 0, hSeq = 0;
+let room = null; const others = new Map(); let fxSeq = 0, lastFx = null, chatMsg = '', chatAt = 0, lastPres = 0, rqSeq = 0, hSeq = Math.floor(Date.now() / 100) % 1e9;
 let MYID = ''; try { MYID = localStorage.getItem('hwanjang2d_id') || ''; if (!MYID) { MYID = Math.random().toString(36).slice(2, 10); localStorage.setItem('hwanjang2d_id', MYID); } } catch (e) { MYID = Math.random().toString(36).slice(2, 10); }
 const PAL = new Set(); // 협약 맺은 플레이어 부족
 const otherById = id => { for (const [, o] of others) if (o.id === id) return o; return null; };
@@ -1896,9 +1897,17 @@ function sendChat(t) { t = (t || '').trim().slice(0, 80); if (!t) return; t = ch
 function sendReq(o, k) { if (!room) { toast('실시간 연결이 없습니다'); return; } if (k === 'duel' && P.duel) { toast('이미 맞짱 중입니다'); return; } if (k === 'duel' && Math.abs(o.lv - P.lv) >= 10) { toast('레벨 차이가 10 이상이면 맞짱을 걸 수 없어요 (양학 금지)'); sfx('cancel', .3); return; }
   rqSeq++; P.rq = { to: o.id, k, s: rqSeq * 1000 + Math.floor(Math.random() * 999), exp: NOW + 20 }; toast(`${o.tb}에게 ${k === 'ally' ? '협약' : '맞짱'}을 신청했습니다`); sfx('accept', .3); $('tribew').classList.add('hidden'); }
 function startDuel(o, key) { P.duel = { id: o.id, key, until: NOW + 120 }; P.hs = []; o.hsSeen = o.lastHs || 0; P.hp = P.mhp; banner('맞짱 시작!', `${o.tb} 모험가와 1:1! 체력이 바닥나면 패배`); sfx('alert', .6); shake(3); log('맞짱 시작 (2분)', 'k'); }
-function pvpHit(x, y, r, mult) { if (!P.duel) return; const o = otherById(P.duel.id); if (!o || o.dead || Math.hypot(o.x - x, o.y - y) > r + 7) return;
-  const [d, crit] = playerDmg(mult), dd = Math.max(1, Math.round(d * .35)); hSeq++; P.hs.push([hSeq, dd]); if (P.hs.length > 8) P.hs.shift(); num(o.x, o.y - 22, dd, crit ? '#ffd66b' : '#ffb0a0', crit); o.flash = NOW + .12; sfx('hit', .3); }
+const inSafe = (x, y) => Math.hypot(x / TS - VX, y / TS - VY) < 32 || (INTR && !INTR.cave);
+// 이 상대를 때릴 수 있나? 이유 문자열(못 때림) 또는 '' (때릴 수 있음)
+function pvpWhy(o) { if (!o || o.dead) return 'x'; if (P.duel && P.duel.id === o.id) return ''; if (PAL.has(o.id)) return '동맹은 공격할 수 없어요'; if (inSafe(P.x, P.y) || inSafe(o.x, o.y)) return '환장리 광장·건물 안은 안전 지대예요';
+  if (Math.abs((o.lv | 0) - P.lv) >= 10) return '레벨 차이가 10 이상이면 공격할 수 없어요 (양학 금지)'; if (P.lv < 5 || (o.lv | 0) < 5) return 'Lv.5 미만 초보는 보호받아요'; return ''; }
+let pvpWarnT = 0;
+function pvpHit(x, y, r, mult) { if (!P.hs) P.hs = []; for (const [, o] of others) { const d0 = Math.min(Math.hypot(o.x - x, o.y - y), Math.hypot(o.tx - x, o.ty - y)); if (o.dead || d0 > r + 10) continue; const why = pvpWhy(o);
+    if (why) { if (why !== 'x' && NOW > pvpWarnT) { pvpWarnT = NOW + 3; toast(why); } continue; }
+    const [d, crit] = playerDmg(mult), dd = Math.max(1, Math.round(d * .35)); hSeq++; P.hs.push([hSeq, dd, o.id, crit ? 1 : 0]); if (P.hs.length > 12) P.hs.shift(); P.combat = NOW;
+    o.pend = o.pend || {}; o.pend[hSeq] = NOW; burst('spark', o.x, o.y - 8, 2); } }
 function handleReq(o, s) {
+  if (!P.ha) P.ha = []; if (!P.hs) P.hs = [];
   if (s.rq && s.rq.to === MYID && s.rq.s !== o.rqSeen && s.rq.k === 'duel' && Math.abs(o.lv - P.lv) >= 10) { o.rqSeen = s.rq.s; P.ak = { to: o.id, k: 'no', s: s.rq.s, exp: NOW + 15 }; log('레벨 차이가 커서 맞짱 신청을 자동으로 거절했어요 (양학 금지)', 'sys'); }
   if (s.rq && s.rq.to === MYID && s.rq.s !== o.rqSeen) { o.rqSeen = s.rq.s; const k = s.rq.k === 'duel' ? 'duel' : 'ally', key = o.id + ':' + s.rq.s; sfx('alert', .4);
     showDlg({ x: P.x, y: P.y, free: true }, o.tb, IMG['f_' + (JOBS[o.job] || JOBS.none).ch], `어느 모험가(Lv.${o.lv})가 ${k === 'ally' ? '협약을 제안했습니다! 동맹끼리 붙어 다니면 공격력 +10%' : '맞짱을 신청했습니다! 2분 동안 1:1 대결 (지면 체력 30%로 끝)'}`, [
@@ -1906,9 +1915,14 @@ function handleReq(o, s) {
       ['거절', () => { P.ak = { to: o.id, k: 'no', s: s.rq.s, exp: NOW + 15 }; closeDlg(); }]]); }
   if (s.ak && s.ak.to === MYID && P.rq && s.ak.s === P.rq.s && P.rq.to === o.id) { const k = P.rq.k, key = MYID + ':' + P.rq.s; P.rq = null;
     if (s.ak.k === 'no') { toast(`${o.tb}이(가) 거절했습니다`); sfx('cancel', .4); } else if (k === 'ally') { PAL.add(o.id); banner('협약 체결!', `${o.tb}과(와) 동맹`); sfx('bonus', .5); save(); } else startDuel(o, key); }
-  if (Array.isArray(s.hs) && s.ht === MYID) { const mx = s.hs.reduce((a, h) => Math.max(a, +h[0] || 0), 0);
-    if (P.duel && P.duel.id === o.id) for (const h of s.hs) { const q = +h[0] || 0; if (q > (o.hsSeen || 0)) { o.hsSeen = q; hurtPlayer(clamp(+h[1] || 0, 0, 99999), true); } }
-    o.lastHs = mx; }
+  if (Array.isArray(s.hs)) { let mx = o.hsSeen || 0;
+    for (const h of s.hs) { if (!Array.isArray(h)) continue; const q = +h[0] || 0, to = h[2] === undefined ? s.ht : h[2]; if (to !== MYID || q <= (o.hsSeen || 0)) continue; mx = Math.max(mx, q);
+      if (pvpWhy(o)) { P.ha.push([o.id, q, -2]); continue; } // 안전 지대 등: 무효
+      const got = hurtPlayer(clamp(+h[1] || 0, 0, P.mhp * .4), true); P.ha.push([o.id, q, got, h[3] ? 1 : 0]); if (got > 0 && !P.duel) { P.pvpT = NOW; if (NOW > (o.warnT || 0)) { o.warnT = NOW + 10; log(`${o.tb} 모험가가 공격하고 있어요!`, 'k'); } } }
+    if (P.ha.length > 16) P.ha.splice(0, P.ha.length - 16); if (mx > (o.hsSeen || 0)) P.haT = NOW; o.hsSeen = mx; o.lastHs = mx; }
+  // 때린 쪽: 상대가 「맞았다」고 확인해준 것만 숫자로 보여줘요
+  if (Array.isArray(s.ha)) for (const a of s.ha) { if (!Array.isArray(a) || a[0] !== MYID) continue; const q = +a[1] || 0; if (q <= (o.haSeen || 0)) continue; o.haSeen = q; if (o.pend) delete o.pend[q];
+    const g = +a[2]; if (g > 0) { num(o.x, o.y - 22, '-' + g, a[3] ? '#ffd66b' : '#ff7a6a', !!a[3]); o.flash = NOW + .15; sfx(a[3] ? 'hit2' : 'hit', .35); if (!P.pvpHint) { P.pvpHint = 1; hint('pvp'); } } else if (g === 0) num(o.x, o.y - 22, '회피', '#aef'); else if (g === -2) num(o.x, o.y - 22, '무효', '#ccc'); }
   if (P.duel && P.duel.id === o.id && s.ls === P.duel.key) { P.duel = null; P.wins++; const g = 100 + o.lv * 10; P.gold += g; gainExp(Math.round(need(P.lv) * .08)); banner('맞짱 승리!', `${o.tb}을(를) 눌렀습니다 · +${g}G`); sfx('bonus', .6); P.cheer = NOW + 1.5; save(); } }
 async function initRoom() { for (let i = 0; i < 40 && !(window.claude && typeof window.claude.use === 'function'); i++) await new Promise(r => setTimeout(r, 250));
   if (!(window.claude && typeof window.claude.use === 'function')) return; try { room = await window.claude.use('room'); } catch (e) { room = null; } if (!room) return;
@@ -1924,15 +1938,15 @@ function syncOther(p) { const s = p.presence || {}; if (typeof s.x !== 'number' 
   if (Array.isArray(s.em) && s.em[0] !== o.emS) { o.emS = s.em[0]; const i = s.em[1] | 0; if (i >= 0 && i < EMO.length) o.emo = { i, t: NOW + 2.6 }; }
   if (!DB && Array.isArray(s.b)) { const sig = JSON.stringify(s.b).length + ':' + (s.tbid || ''); if (sig !== o.blSig) { o.blSig = sig; WB.set(o.id, parsePB({ n: o.name, tb: s.tbid, l: s.b })); rebuildSets(); } }
   if (!DB && s.tr && typeof s.tbid === 'string' && s.tbid) TRB.set(s.tbid.slice(0, 24), parseTribe(s.tbid.slice(0, 24), { name: s.tr.n, col: s.tr.c, lname: s.tr.l, cx: s.tr.x, cy: s.tr.y, leader: o.id }));
-  if (Array.isArray(s.fx) && s.fx[0] !== o.fxSeq) { o.fxSeq = s.fx[0]; const [, k, x, y, d] = s.fx; if (typeof x === 'number') { o.x = x; o.y = y; o.dir = d | 0; } if (k === 'gun') { const d = Object.values(IT).find(x => x.gun && x.wp === o.wn); if (d) { o.gunKick = NOW + .1; gunShot(o.c, d, 1); } } else if (SK[o.job] && SK[o.job][k]) { try { SK[o.job][k].run(o.c); } catch (e) {} } }
+  if (Array.isArray(s.fx) && s.fx[0] !== o.fxSeq) { o.fxSeq = s.fx[0]; const [, k, x, y, d] = s.fx; if (typeof x === 'number') { if (Math.hypot(o.x - x, o.y - y) > 64) { o.x = x; o.y = y; } o.tx = x; o.ty = y; o.dir = d | 0; } if (k === 'gun') { const d = Object.values(IT).find(x => x.gun && x.wp === o.wn); if (d) { o.gunKick = NOW + .1; gunShot(o.c, d, 1); } } else if (SK[o.job] && SK[o.job][k]) { try { SK[o.job][k].run(o.c); } catch (e) {} } }
   handleReq(o, s); }
 function dropOther(id) { const o = others.get(id); if (!o) return; others.delete(id); if (!DB && WB.delete(o.id)) rebuildSets(); if (P.duel && P.duel.id === o.id) { P.duel = null; toast('상대가 도망갔습니다. 맞짱 무효!'); } log('모험가 한 명이 떠났습니다', 'sys'); }
-function updOthers(dt) { for (const [, o] of others) { o.x = lerp(o.x, o.tx, Math.min(1, dt * 10)); o.y = lerp(o.y, o.ty, Math.min(1, dt * 10)); if (o.mv) o.walk += dt; if (o.pc) for (const q of o.pc) { q.x = lerp(q.x, q.tx, Math.min(1, dt * 8)); q.y = lerp(q.y, q.ty, Math.min(1, dt * 8)); if (q.mv) q.walk += dt; } } }
-function pushPresence(moving) { if (!room || NOW - lastPres < .1) return; lastPres = NOW;
+function updOthers(dt) { for (const [, o] of others) { { const dx = o.tx - o.x, dy = o.ty - o.y, dd = Math.hypot(dx, dy); if (dd > 64 || o.snap) { o.x = o.tx; o.y = o.ty; o.snap = 0; o.stuck = 0; } else if (dd > .4) { const st = Math.min(dd, Math.max(80, dd * 10) * dt), x0 = o.x, y0 = o.y; moveEnt(o, dx / dd * st, dy / dd * st); if (Math.hypot(o.x - x0, o.y - y0) < st * .2) { o.stuck = (o.stuck || 0) + dt; if (o.stuck > .35) { o.x = o.tx; o.y = o.ty; o.stuck = 0; } } else o.stuck = 0; } } if (o.mv) o.walk += dt; if (o.pc) for (const q of o.pc) { q.x = lerp(q.x, q.tx, Math.min(1, dt * 8)); q.y = lerp(q.y, q.ty, Math.min(1, dt * 8)); if (q.mv) q.walk += dt; } } }
+function pushPresence(moving) { if (!room || NOW - lastPres < .1) return; lastPres = NOW; if (!P.hs) P.hs = []; if (!P.ha) P.ha = []; if (P.hs.length && NOW - P.combat > 3) P.hs.length = 0; if (P.ha.length && NOW - (P.haT || 0) > 3) P.ha.length = 0;
   if (P.rq && NOW > P.rq.exp) { P.rq = null; toast('신청이 만료되었습니다'); } if (P.ak && NOW > P.ak.exp) P.ak = null; if (P.lost && NOW - P.lostT > 10) P.lost = null;
   room.presence({ v: 4, pl: INTR ? (INTR.cave ? 'c:' + INTR.skey : 'b:' + INTR.b.tx + ',' + INTR.b.ty) : '', wn: eqSprite() || wpnOf(P.job, P.wt[P.job] || 0), rd: P.ride ? P.ride.sp : null, pt: INTR ? null : P.pets.filter(p => p !== P.ride).slice(0, 3).map(p => [p.sp, Math.round(p.x), Math.round(p.y), p.dir, p.moving ? 1 : 0]), id: MYID, n: '', tb: tribeName(), j: P.job, x: Math.round(P.x), y: Math.round(P.y), d: P.dir, m: moving ? 1 : 0, l: P.lv, h: +(P.hp / P.mhp).toFixed(2), dd: P.dead ? 1 : 0, c: chatMsg || null, ct: chatAt || null, fx: lastFx,
     em: P.emo ? [P.emo.s, P.emo.i] : null, b: DB ? null : P.builds.map(b => [b.k, b.tx, b.ty]), tbid: P.tribe || '', tr: !DB && myT() ? { n: myT().name, c: myT().col, l: '', x: myT().cx, y: myT().cy } : null, rq: P.rq ? { to: P.rq.to, k: P.rq.k, s: P.rq.s } : null, ak: P.ak ? { to: P.ak.to, k: P.ak.k, s: P.ak.s } : null,
-    hs: P.duel ? P.hs : null, ht: P.duel ? P.duel.id : null, ls: P.lost }).catch(() => {}); }
+    hs: P.hs.length ? P.hs : null, ht: P.duel ? P.duel.id : null, ha: P.ha.length ? P.ha : null, ls: P.lost }).catch(() => {}); }
 
 // ───── 저장 ─────
 const SAVE = 'hwanjang2d_v2';
@@ -2206,6 +2220,7 @@ const NOTES = [
     ['bagfull', '가방 칸', '가방은 40칸 (재료는 칸을 안 차지해요). 꽉 차면 주운 물건이 바닥에 떨어져요.'],
     ['drop', '버린 물건', '바닥에 버린 물건은 누구나 주울 수 있고 40분 뒤 사라져요. 친구에게 줄 땐 옆에서 버려요.'],
     ['pet', '동물도 먹고 마셔요', '길들인 동물도 배고프고 목말라요. 배고픈 동물은 느려져요. 꼴(풀)·곡식·날고기를 챙겨요.'],
+    ['pvp', '플레이어끼리 싸우기', '야생에서는 다른 플레이어를 때릴 수 있어요. 환장리 광장·건물 안은 안전 지대, 동맹·레벨 10 이상 차이·Lv.5 미만 초보는 공격이 안 돼요. 상대가 맞았다고 확인해 주면 빨간 숫자(치명타는 노란 숫자), 피하면 「회피」가 떠요.'],
     ['tribe', '부족', '부족 창고에 모아둔 자원은 침략당하면 털릴 수 있어요. 털린 뒤엔 30분 보호막이 생겨요.']]],
 ];
 const NOTEMAP = {}; for (const [, l] of NOTES) for (const [id, t, d] of l) NOTEMAP[id] = [t, d];
