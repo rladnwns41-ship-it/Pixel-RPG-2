@@ -443,7 +443,7 @@ const SK = {
   },
   rogue: {
     atk: { n: '난도질', ic: 'Cut', cd: .35, mp: 0, run: c => { swing(c, .2); melee(c, 13, .8, 'cut', 'slash'); } },
-    q: { n: '연막 점멸', ic: 'Mist', cd: 6, mp: 10, run: c => { fx('smoke', c.e.x, c.e.y - 6, { scale: 1.5 }); blink(c, 70); if (!c.remote) P.inv = NOW + .9; later(.02, () => fx('smoke', c.e.x, c.e.y - 6, { scale: 1.2 })); sfx('whoosh', .45); } },
+    q: { n: '연막 점멸', ic: 'Mist', cd: 6, mp: 10, run: c => { fx('smoke', c.e.x, c.e.y - 6, { scale: 1.5 }); blink(c, 70); if (!c.remote) P.ifr = NOW + .9; later(.02, () => fx('smoke', c.e.x, c.e.y - 6, { scale: 1.2 })); sfx('whoosh', .45); } },
     e: { n: '수리검 난사', ic: 'Shuriken', cd: 5, mp: 14, run: c => { swing(c, .3); for (let k = -1; k <= 1; k++) proj(c, 'shuriken', 230, 1.6, { pierce: true, spread: k * .22, spin: 18 }); sfx('launch', .45); } },
     r: { n: '그림자 난무', ic: 'Camouflage', cd: 24, mp: 35, run: c => shadowDance(c) },
   },
@@ -471,14 +471,14 @@ function updProj(dt) { for (let i = projs.length - 1; i >= 0; i--) { const p = p
   if (end) { if (!p.remote && !p.enemy && !p.o.safe) chop(p.x, p.y + 6, 12); if (p.o.aoe) aoe(p.c, p.x, p.y + 6, p.o.aoe, p.mult, 12); if (p.o.end) fx(p.o.end, p.x, p.y, { scale: p.o.boom ? 1.3 : 1 }); if (p.o.boom) { shake(2); sfx('boom', .4); } projs.splice(i, 1); } } }
 function drawProj() { for (const p of projs) { const d = FXD[p.name], im = IMG['fx_' + p.name]; if (!im) continue; const fr = Math.floor(p.t * 14) % d[2]; ctx.save(); ctx.translate(Math.round(p.x - cam.x), Math.round(p.y - cam.y)); ctx.rotate(p.o.spin ? p.t * p.o.spin : (p.name === 'rock' ? 0 : p.rot)); ctx.drawImage(im, fr * d[0], 0, d[0], d[1], -d[0] / 2, -d[1] / 2, d[0], d[1]); ctx.restore(); } }
 function dash(c, dist, dur, mult, fxn) { if (c.remote) { for (let k = 0; k < 5; k++) later(k * dur / 5, () => fx(fxn, c.e.x, c.e.y - 7, { fps: 20 })); return; }
-  P.moveLock = NOW + dur; P.inv = NOW + dur; const hits = new Set(); const [dx, dy] = DV[c.e.dir];
+  P.moveLock = NOW + dur; P.ifr = NOW + dur; const hits = new Set(); const [dx, dy] = DV[c.e.dir];
   for (let k = 1; k <= 8; k++) later(k * dur / 8, () => { moveEnt(P, dx * dist / 8, dy * dist / 8); if (k % 2) fx(fxn, P.x, P.y - 7, { fps: 22, rot: [Math.PI / 2, -Math.PI / 2, Math.PI, 0][c.e.dir] });
     for (const m of mobs) if (!m.dead && !hits.has(m) && Math.hypot(m.x - P.x, m.y - P.y) < 14 + m.r) { hits.add(m); hitMob(m, mult, 3, P.x, P.y); } if (k === 4) pvpHit(P.x, P.y, 14, mult); }); }
 function leap(c, dist, dur, land) { c.e.jump = NOW + dur; c.e.jumpLen = dur; if (c.remote) { later(dur, land); return; } P.moveLock = NOW + dur; const [dx, dy] = DV[c.e.dir];
   for (let k = 1; k <= 10; k++) later(k * dur / 10, () => moveEnt(P, dx * dist / 10, dy * dist / 10)); later(dur + .01, land); }
 function blink(c, dist) { if (c.remote) return; const [dx, dy] = DV[c.e.dir]; for (let k = 10; k > 0; k--) { const nx = P.x + dx * dist * k / 10, ny = P.y + dy * dist * k / 10; if (!blocked(nx, ny)) { P.x = nx; P.y = ny; return; } } }
 function targets(c, r, n) { if (c.remote) return []; return mobs.filter(m => hostile(m) && Math.hypot(m.x - c.e.x, m.y - c.e.y) < r).sort((a, b) => Math.hypot(a.x - c.e.x, a.y - c.e.y) - Math.hypot(b.x - c.e.x, b.y - c.e.y)).slice(0, n); }
-function shadowDance(c) { fx('smoke', c.e.x, c.e.y - 6, { scale: 1.6 }); sfx('spirit', .45); if (c.remote) return; const ts = targets(c, 110, 7); P.inv = NOW + ts.length * .2 + .4; P.moveLock = P.inv;
+function shadowDance(c) { fx('smoke', c.e.x, c.e.y - 6, { scale: 1.6 }); sfx('spirit', .45); if (c.remote) return; const ts = targets(c, 110, 7); P.ifr = NOW + ts.length * .2 + .4; P.moveLock = P.ifr;
   ts.forEach((m, i) => later(.1 + i * .2, () => { if (m.dead) return; fx('smoke', P.x, P.y - 6, { scale: .8, alpha: .8 }); const a = Math.random() * 6.28; const nx = m.x + Math.cos(a) * 14, ny = m.y + Math.sin(a) * 10; if (!blocked(nx, ny)) { P.x = nx; P.y = ny; } P.dir = dirOf(m.x - P.x, m.y - P.y); swing(c, .18); fx('cutx', m.x, m.y - 8, { fps: 24 }); hitMob(m, 2.3, 0); sfx('slash', .35); })); }
 function heal(f) { const v = Math.round(P.mhp * f); P.hp = Math.min(P.mhp, P.hp + v); num(P.x, P.y - 22, '+' + v, '#7dff8a'); }
 
@@ -532,9 +532,9 @@ function setJob(job, show = true) { P.job = job; recalc(); buildBar(); drawFace(
 function gainExp(v) { if (P.lv >= 200) return; P.exp += v; let up = false; while (P.exp >= need(P.lv) && P.lv < 200) { P.exp -= need(P.lv); P.lv++; up = true; }
   if (up) { recalc(); P.hp = P.mhp; P.mp = P.mmp; banner('LEVEL UP!', `Lv.${P.lv} ${P.lv >= 200 ? '만렙… 환장하겠네' : '체력·마력 완전 회복'}`); sfx('levelup', .55); log(`레벨 업! Lv.${P.lv}`, 'sys'); fx('pillar', P.x, P.y - 18, { add: false }); fx('circle', P.x, P.y - 6, { scale: 2 }); save(); } }
 const spawnPoint = () => P.home ? [P.home.x, P.home.y] : [VX * TS + 8, (48 + OY) * TS];
-function hurtPlayer(d, pvp = false) { if (P.dead) return; if (NOW < P.inv) { num(P.x, P.y - 22, '회피', '#aef'); return; }
+function hurtPlayer(d, pvp = false) { if (P.dead) return; if (NOW < P.ifr) { num(P.x, P.y - 22, '회피', '#aef'); return; }
   d = Math.round(d * (1 - (JOBS[P.job].def || 0)) * (P.buff.bread > NOW ? .85 : 1) * (pvp ? 1 : rnd(.9, 1.1))); P.hp -= d; P.combat = NOW; P.flash = NOW + .15; num(P.x, P.y - 22, '-' + d, '#ff6060'); if (!pvp && d > P.mhp * .08 && Math.random() < .25 && !P.duel) startBleed(); shake(1.5); sfx('hit2', .4, .8);
-  if (P.hp <= 0 && P.duel) { const o = otherById(P.duel.id); P.lost = P.duel.key; P.lostT = NOW; P.duel = null; P.hp = Math.round(P.mhp * .3); P.inv = NOW + 2; banner('맞짱 패배…', `${o ? o.tb : '상대 부족'}에게 졌습니다. 다음엔 이긴다!`); sfx('cancel', .5); log('맞짱에서 졌습니다', 'k'); return; }
+  if (P.hp <= 0 && P.duel) { const o = otherById(P.duel.id); P.lost = P.duel.key; P.lostT = NOW; P.duel = null; P.hp = Math.round(P.mhp * .3); P.ifr = NOW + 2; banner('맞짱 패배…', `${o ? o.tb : '상대 부족'}에게 졌습니다. 다음엔 이긴다!`); sfx('cancel', .5); log('맞짱에서 졌습니다', 'k'); return; }
   if (P.hp <= 0) { if (P.ride) toggleRide(); P.hp = 0; P.dead = true; P.st.die++; $('dead').classList.remove('hidden'); sfx('cancel', .5);
     setTimeout(() => { P.dead = false; P.hp = P.mhp; P.mp = P.mmp; const lost = Math.floor(P.gold * .1); P.gold -= lost; [P.x, P.y] = spawnPoint(); $('dead').classList.add('hidden'); log(`${P.home ? '기지에서' : '마을에서'} 부활! 치료비 ${lost}G를 뜯겼습니다.`, 'sys'); }, 3000); } }
 function moveEnt(e, dx, dy) { const r = 4; const ok = (x, y) => !blocked(x - r, y) && !blocked(x + r, y) && !blocked(x - r, y - 4) && !blocked(x + r, y - 4);
@@ -550,7 +550,7 @@ function useSkill(k) { if (k === 'atk' && eqD() && eqD().gun) { if (started && !
 let skT = 0;
 function potion(t) { if (P.dead || !started) return; if (P.pots[t] <= 0) { toast(t === 'hp' ? '체력 물약이 없습니다' : '마나 물약이 없습니다'); return; } if (NOW < (P.cds['p' + t] || 0)) return;
   P.pots[t]--; P.cds['p' + t] = NOW + 1; if (t === 'hp') heal(.35); else { const v = Math.round(P.mmp * .45); P.mp = Math.min(P.mmp, P.mp + v); num(P.x, P.y - 22, '+' + v, '#7ac8ff'); } fx('aura', P.x, P.y - 8, { follow: P, loop: .6 }); sfx('heal', .4); }
-function dodge() { if (P.ride) return; if (P.dead || !started || NOW < (P.cds.dodge || 0) || NOW < P.moveLock) return; P.cds.dodge = NOW + 1; P.inv = NOW + .4; P.roll = NOW + .3; const v = moveVec(); if (v) P.dir = dirOf(v[0], v[1]); const [dx, dy] = v || DV[P.dir];
+function dodge() { if (P.ride) return; if (P.dead || !started || NOW < (P.cds.dodge || 0) || NOW < P.moveLock) return; P.cds.dodge = NOW + 1; P.ifr = NOW + .4; P.roll = NOW + .3; const v = moveVec(); if (v) P.dir = dirOf(v[0], v[1]); const [dx, dy] = v || DV[P.dir];
   const l = Math.hypot(dx, dy) || 1; for (let k = 1; k <= 8; k++) later(k * .035, () => moveEnt(P, dx / l * 5, dy / l * 5)); fx('smoke', P.x, P.y - 3, { scale: .6, add: false, alpha: .7 }); sfx('jump', .3); }
 function emote(i) { if (!started || P.dead) return; P.st.emo++; P.emo = { i, t: NOW + 2.6, s: (P.emo ? P.emo.s : 0) + 1 }; sfx('voice2', .3); }
 
@@ -1378,7 +1378,7 @@ function bagTake(k, n) { if (isRes(k)) { const v = Math.min(n, P.res[k] || 0); P
   for (const e of list) { if (got >= n) break; const v = Math.min(n - got, e.n); e.n -= v; got += v; qs += itQ(e) * v; t = Math.min(t, e.t); }
   P.inv = P.inv.filter(e => e.n > 0); if (P.eq && !P.inv.some(e => e.u === P.eq)) P.eq = 0; return { n: got, q: got ? qs / got : 0, t }; }
 let spoilT = 0;
-function invClean() { if (NOW < spoilT) return; spoilT = NOW + 1; const gone = {}; P.inv = P.inv.filter(e => { if (itQ(e) > 0) return true; gone[e.k] = (gone[e.k] || 0) + e.n; return false; }); if (gone.ice) { const n = gone.ice; delete gone.ice; bagAdd('water', n, Date.now(), true); toast(`얼음 ${n}개가 녹아 물이 됐어요 · 얼음은 집 저장고에 넣어야 오래가요`); hint('ice'); }
+function invClean() { if (!Array.isArray(P.inv)) P.inv = []; if (NOW < spoilT) return; spoilT = NOW + 1; const gone = {}; P.inv = P.inv.filter(e => { if (itQ(e) > 0) return true; gone[e.k] = (gone[e.k] || 0) + e.n; return false; }); if (gone.ice) { const n = gone.ice; delete gone.ice; bagAdd('water', n, Date.now(), true); toast(`얼음 ${n}개가 녹아 물이 됐어요 · 얼음은 집 저장고에 넣어야 오래가요`); hint('ice'); }
   const g = Object.entries(gone); if (g.length) { hint('spoiled'); for (const [k, n] of g) { const d = IT[k]; toast(d.deg ? `${d.n}이(가) 녹슬어 부서졌어요` : `${d.n} ${n}개가 ${d.ammo ? '못 쓰게 돼서' : '상해서'} 버렸어요`); } if (P.eq && !P.inv.some(e => e.u === P.eq)) { P.eq = 0; buildBar(); } sfx('cancel', .25); save(); if (!$('invw').classList.contains('hidden')) openInv(true); } }
 const fmtMin = ms => ms >= 60 * MIN ? `${Math.floor(ms / 60 / MIN)}시간 ${Math.round(ms / MIN % 60)}분` : ms >= MIN ? `${Math.ceil(ms / MIN)}분` : `${Math.ceil(ms / 1000)}초`;
 function freshTxt(e) { const d = IT[e.k]; if (!d.life) return d.res ? '썩지 않아요' : ''; const age = Date.now() - e.t, q = itQ(e);
@@ -1979,7 +1979,7 @@ function render() {
     else if (k === 4) drawPlayerLike(e, JOBS[e.job], e.mv, e.dead ? .5 : 1);
     else if (k === 7) drawChar(e.ch, e.x, e.y, e.dir, e.moving ? Math.floor(e.walk * 7) % 4 : 0);
     else if (k === 6) drawChar(e.ch, e.x, e.y, e.dir, NOW < e.atk ? 4 : e.moving ? Math.floor(e.walk * 8) % 4 : 0, false, NOW > e.until - 3 && Math.floor(NOW * 8) % 2 ? .5 : 1);
-    else drawPlayerLike(P, JOBS[P.job], P.moving, P.dead ? .4 : (NOW < P.inv && Math.floor(NOW * 20) % 2 ? .5 : 1));
+    else drawPlayerLike(P, JOBS[P.job], P.moving, P.dead ? .4 : (NOW < P.ifr && Math.floor(NOW * 20) % 2 ? .5 : 1));
   }
   if (placing) { const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); drawObj(mkBuild(placing.k, tx, ty), why ? (Math.floor(NOW * 6) % 2 ? .2 : .4) : .75); }
   drawGI(); drawProj(); drawParts();
