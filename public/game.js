@@ -1789,9 +1789,10 @@ function questTick() { const q = questDef(); if (P.qs === 1 && q.goal.k === 'st'
 // ───── 입력 ─────
 const keys = new Set(); const joy = { on: false, x: 0, y: 0 }; let started = false, chatting = false;
 const WINS = ['jobw', 'shopw', 'buildw', 'tribew', 'achw', 'forgew', 'storew', 'invw', 'craftw', 'stashw', 'notew', 'mktw'], anyWin = () => WINS.some(id => !$(id).classList.contains('hidden'));
+const keyOf = e => { const c = e.code || ''; if (c.startsWith('Key')) return c.slice(3).toLowerCase(); if (c.startsWith('Digit')) return c.slice(5); if (c === 'Space') return ' '; if (c.startsWith('Arrow')) return c.toLowerCase(); if (c === 'Enter' || c === 'NumpadEnter') return 'enter'; if (c === 'Escape') return 'escape'; if (c === 'Tab') return 'tab'; return (e.key || '').toLowerCase(); };
 addEventListener('keydown', e => { if (!started) return;
-  if (chatting) { if (e.key === 'Enter') { sendChat($('cin').value); $('cin').value = ''; endChat(); e.preventDefault(); } else if (e.key === 'Escape') endChat(); return; }
-  const k = e.key.toLowerCase();
+  if (chatting) { if (e.key === 'Enter' && !e.isComposing) { sendChat($('cin').value); $('cin').value = ''; endChat(); e.preventDefault(); } else if (e.key === 'Escape') endChat(); return; }
+  const k = keyOf(e); if (e.target && e.target.tagName === 'INPUT' && e.target.id !== 'cin') return;
   if (k === 'enter') { chatting = true; $('cin').classList.remove('hidden'); $('cin').focus(); keys.clear(); e.preventDefault(); return; }
   if (k === 'escape') { if (placing) { placing = null; toast('건설 취소'); return; } closeDlg(); WINS.forEach(id => $(id).classList.add('hidden')); return; }
   if (k === 'b') { if (placing) { placing = null; return; } toggleWin('buildw', openBuild); return; }
@@ -1804,7 +1805,7 @@ addEventListener('keydown', e => { if (!started) return;
     if (k === 'j' || k === 'z') useSkill('atk'); else if (k === 'q' || k === 'e' || k === 'r') useSkill(k); else if (k === ' ') { dodge(); e.preventDefault(); } else if (k === 'f') interact(); else if (k === 'h') eat(); else if (k === 'g') drink(); else if (k === 'v') toggleRide(); else if (k === '1') potion('hp'); else if (k === '2') potion('mp');
     else { const ei = '34567890'.indexOf(k); if (ei >= 0 && k.length === 1) emote(ei); } }
   if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); });
-addEventListener('keyup', e => keys.delete(e.key.toLowerCase())); addEventListener('blur', () => keys.clear());
+addEventListener('keyup', e => { keys.delete(keyOf(e)); keys.delete((e.key || '').toLowerCase()); }); addEventListener('blur', () => keys.clear());
 function toggleWin(id, fn) { closeDlg(); if ($(id).classList.contains('hidden')) { WINS.forEach(w => $(w).classList.add('hidden')); fn(); } else $(id).classList.add('hidden'); }
 document.querySelectorAll('#hbtn [data-o]').forEach(b => b.addEventListener('click', () => { if (!started) return; const o = b.dataset.o; if (o === 'b') { placing = null; toggleWin('buildw', openBuild); } else if (o === 't') toggleWin('tribew', openTribes); else if (o === 'i') toggleWin('invw', openInv); else toggleWin('achw', openAch); }));
 function endChat() { chatting = false; $('cin').classList.add('hidden'); $('cin').blur(); }
@@ -1839,6 +1840,7 @@ function interact() { if (placing) { confirmPlace(); return; } const n = nearest
   if (n.npc) { n.npc.dir = dirOf(P.x - n.npc.x, P.y - n.npc.y); openDlg(n.npc); } else if (n.chest) openChest(n.chest);
   else if (n.chief) { n.chief.dir = dirOf(P.x - n.chief.x, P.y - n.chief.y); openTribeDlg(n.chief.tribe, n.chief); } else if (n.build) useBuild(n.build); else if (n.player) openPlayerDlg(n.player); else if (n.herb) pickHerb(n.herb); else if (n.water) fetchWater('물가'); else if (n.cookf) cook('모닥불'); else if (n.door) enterBuilding(n.door); else if (n.ibed) sleepBed(true); else if (n.iobj) lootObj(n.iobj); else if (n.exit) { if (INTR.cave && INTR.dp > 1) caveUp(); else exitBuilding(); } else if (n.hole) caveDown(); else if (n.gd) pickShared(n.gd); else if (n.pet) openPetDlg(n.pet); else if (n.tame) tameMob(n.tame); else if (n.cart) collectProd(INTR.b); else if (n.vill) { const v = n.vill; v.dir = dirOf(P.x - v.x, P.y - v.y); v.wait = NOW + 4; sfx('voice', .35); showDlg(v, v.name, IMG['f_' + v.ch], pick(VLINES), [['그렇구나', closeDlg]]); } }
 
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b) setTimeout(() => b.blur(), 0); }, true);
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).classList.add('hidden'); sfx('cancel', .3); }));
 $('demoBtn').addEventListener('click', () => decoMode() ? removeFurn() : demolish()); $('wallBtn').addEventListener('click', () => { $('buildw').classList.add('hidden'); autoWall(); });
 $('colBtn').addEventListener('click', () => { const mt = myT(); if (mt && mt.leader !== MYID) { toast('깃발 색은 족장만 바꿀 수 있어요'); return; } P.col = ((mt ? mt.col : P.col) + 1) % NBAN; if (mt) { mt.col = P.col; P.tribeInfo = mt; saveTribeDoc(mt); } for (const b of P.builds) if (/^(tb|fl)\d$/.test(b.k)) { b.k = b.key = b.k.slice(0, 2) + P.col; b.d = OB[b.k]; } rebuildSets(); savePB(); save(); openBuild(); sfx('move', .3); });
