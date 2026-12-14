@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: no-name-survival-rpg
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: FIREBASE_DB_URL
+        value: https://gugu-gta-default-rtdb.firebaseio.com

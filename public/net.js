@@ -1,0 +1,162 @@
+// 이름 없는 Survival RPG — 로그인 + 실시간 서버 연결
+// Firebase = 로그인(Auth)만. 게임 데이터 읽기/쓰기는 전부 Go 서버가 하고, 서버가 Firebase 에 모아서 저장해요.
+(() => {
+'use strict';
+const FIREBASE = {
+  apiKey: 'AIzaSyCQlqSws7DABt3N82SceCDdba8dKu9Oepo',
+  authDomain: 'gugu-gta.firebaseapp.com',
+  projectId: 'gugu-gta',
+  appId: '1:628881382992:web:da94a418b6d9ac3eb37b55',
+};
+const FB_VER = '10.12.2';
+const ID_DOMAIN = '@no-name-survival.player'; // 아이디 → Firebase 로그인용 가짜 이메일
+// 게임 파일을 Go 서버가 같이 주면 비워두세요. 다른 곳(GitHub Pages 등)에 올리면 'wss://내서버.onrender.com/ws'
+const SERVER = window.NSRPG_SERVER || ((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+const SAVE = 'hwanjang2d_v2', OWNER = 'nsrpg_owner';
+
+const $ = id => document.getElementById(id);
+const rawSet = Storage.prototype.setItem;
+let auth = null, fbAuth = null, ws = null, pid = '', uid = '', gameLoaded = false, kicked = false, retry = 0, everHello = false;
+let rid = 0; const waits = new Map(), pendPaid = [];
+
+// ───── 화면 ─────
+const css = document.createElement('style');
+css.textContent = `#login{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#1d1a2a}
+#login .box{width:min(420px,92vw);padding:8px 14px 14px;text-align:center}
+#login h1{font:clamp(26px,6vw,40px)/1.1 Galmuri11,sans-serif;color:#ffd66b;margin:6px 0 10px;text-shadow:3px 3px 0 #7a3510}
+#login .tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}#login .tabs .btn{min-width:120px}#login .tabs .on{filter:brightness(1.25);outline:3px solid #ffd66b}
+#login label{display:block;text-align:left;font-size:13px;color:#3a2412;margin:6px 0 2px}#login .inp{width:100%;min-height:44px}
+#login .go{display:block;width:100%;margin-top:12px;font-size:17px}#login .msg{min-height:20px;margin-top:8px;font-size:13px;color:#b01a10;white-space:pre-line}
+#login .note{font-size:11px;color:#5a3a20;margin-top:8px;line-height:1.6}
+#netst{position:fixed;right:8px;bottom:8px;z-index:69;font:11px Galmuri11,sans-serif;color:#fff4dc;background:#000a;padding:2px 8px;border-radius:4px}
+#logoutBtn{margin-top:6px;min-height:32px;font-size:12px}`;
+document.head.appendChild(css);
+const box = document.createElement('div'); box.id = 'login';
+box.innerHTML = `<div class="box pn"><h1>이름 없는<br>Survival RPG</h1>
+<div class="tabs"><button class="btn on" type="button" id="tabIn">로그인</button><button class="btn" type="button" id="tabUp">회원가입</button></div>
+<form id="lform" autocomplete="on"><label for="lid">아이디 (영어 소문자·숫자 4~16자)</label><input id="lid" class="inp" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false">
+<label for="lpw">비밀번호 (6자 이상)</label><input id="lpw" class="inp" type="password" maxlength="64" autocomplete="current-password">
+<div id="pw2w" class="hidden"><label for="lpw2">비밀번호 한 번 더</label><input id="lpw2" class="inp" type="password" maxlength="64" autocomplete="new-password"></div>
+<button class="btn go" type="submit" id="lgo">로그인</button></form><div class="msg" id="lmsg"></div>
+<div class="note">실명·전화번호·학교 이름은 아이디로 쓰지 마세요.<br>비밀번호를 잊으면 찾을 수 없으니 꼭 기억해 두세요.</div></div>`;
+document.body.appendChild(box);
+const st = document.createElement('div'); st.id = 'netst'; st.className = 'hidden'; document.body.appendChild(st);
+const setSt = t => { st.textContent = t; st.classList.toggle('hidden', !t); };
+let mode = 'in';
+const setMode = m => { mode = m; $('tabIn').classList.toggle('on', m === 'in'); $('tabUp').classList.toggle('on', m === 'up'); $('pw2w').classList.toggle('hidden', m === 'in'); $('lgo').textContent = m === 'in' ? '로그인' : '가입하고 시작'; $('lpw').autocomplete = m === 'in' ? 'current-password' : 'new-password'; $('lmsg').textContent = ''; };
+$('tabIn').addEventListener('click', () => setMode('in')); $('tabUp').addEventListener('click', () => setMode('up'));
+const say = t => { $('lmsg').textContent = t; };
+const busy = b => { $('lgo').disabled = b; $('lgo').classList.toggle('off', b); };
+
+const ERR = { 'auth/invalid-credential': '아이디나 비밀번호가 틀렸어요', 'auth/wrong-password': '아이디나 비밀번호가 틀렸어요', 'auth/user-not-found': '없는 아이디예요. 회원가입을 해 주세요', 'auth/invalid-login-credentials': '아이디나 비밀번호가 틀렸어요',
+  'auth/email-already-in-use': '이미 있는 아이디예요', 'auth/weak-password': '비밀번호가 너무 쉬워요 (6자 이상)', 'auth/too-many-requests': '너무 많이 시도했어요. 잠시 뒤에 다시 해 주세요', 'auth/network-request-failed': '인터넷 연결을 확인해 주세요',
+  'auth/operation-not-allowed': '서버 설정이 아직 안 됐어요 (Firebase 이메일 로그인 켜기 필요)', 'auth/configuration-not-found': '서버 설정이 아직 안 됐어요 (Firebase Authentication 시작 필요)' };
+
+$('lform').addEventListener('submit', async e => { e.preventDefault(); const id = $('lid').value.trim().toLowerCase(), pw = $('lpw').value;
+  if (!/^[a-z0-9_]{4,16}$/.test(id)) { say('아이디는 영어 소문자·숫자·_ 4~16자로 해 주세요'); return; }
+  if (pw.length < 6) { say('비밀번호는 6자 이상이에요'); return; }
+  if (mode === 'up' && pw !== $('lpw2').value) { say('비밀번호 두 개가 달라요'); return; }
+  busy(true); say(mode === 'in' ? '로그인 중…' : '가입 중…');
+  try { await initFB(); if (mode === 'in') await fbAuth.signInWithEmailAndPassword(auth, id + ID_DOMAIN, pw); else await fbAuth.createUserWithEmailAndPassword(auth, id + ID_DOMAIN, pw); }
+  catch (err) { say(ERR[err && err.code] || ('로그인하지 못했어요 (' + ((err && err.code) || err) + ')')); busy(false); } });
+
+async function initFB() { if (auth) return; const app = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`); fbAuth = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth.js`);
+  auth = fbAuth.getAuth(app.initializeApp(FIREBASE));
+  fbAuth.onAuthStateChanged(auth, u => { if (u && !uid) { uid = u.uid; say('서버에 접속 중…'); connect(); } }); }
+// 개발용: 서버를 DEV=1 로 켰을 때만 ?dev=이름 으로 Firebase 없이 접속 (실서버는 이 토큰을 거부해요)
+const DEVID = new URLSearchParams(location.search).get('dev');
+if (DEVID) { uid = 'dev:' + DEVID; say('서버에 접속 중… (개발 모드)'); connect(); } else initFB().catch(() => say('로그인 모듈을 불러오지 못했어요. 새로고침 해 주세요'));
+
+// ───── 서버 연결 ─────
+function send(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } return false; }
+function req(o) { return new Promise(res => { const r = ++rid; o.rid = r; waits.set(r, res); if (!send(o)) { waits.delete(r); res({ ok: false, m: '서버와 연결이 끊겼어요' }); return; } setTimeout(() => { if (waits.has(r)) { waits.delete(r); res({ ok: false, m: '서버 응답이 늦어요' }); } }, 8000); }); }
+
+async function connect() { if (kicked) return; let tok; try { tok = DEVID ? 'dev:' + DEVID : await auth.currentUser.getIdToken(); } catch (e) { setSt('로그인 확인 실패 · 다시 시도 중'); setTimeout(connect, 3000); return; }
+  const w = new WebSocket(SERVER); ws = w;
+  w.onopen = () => { retry = 0; w.send(JSON.stringify({ t: 'auth', tok })); };
+  w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
+  w.onclose = () => { if (ws !== w) return; ws = null; for (const [r, f] of waits) f({ ok: false, m: '서버와 연결이 끊겼어요' }); waits.clear(); ROOM.dropAll(); DBS.resetDocs(); okCave = null;
+    if (kicked) return; if (!gameLoaded) { say('서버에 연결하지 못했어요. 다시 시도 중… (무료 서버는 깨어나는 데 30초쯤 걸려요)'); }
+    setSt('서버 재연결 중…'); setTimeout(connect, Math.min(8000, 500 * 2 ** retry++)); }; }
+
+function onMsg(m) {
+  switch (m.t) {
+    case 'hello': pid = m.pid; setSt(''); if (!everHello) { everHello = true; boot(m.save || ''); } else resub(); break;
+    case 'err': say(m.m); setSt(m.m); break;
+    case 'kick': kicked = true; setSt(''); try { const H = window.__H; if (H) H.banner('접속 종료', m.m); } catch (e) {} alert(m.m); break;
+    case 're': { const f = waits.get(m.rid); if (f) { waits.delete(m.rid); f(m); } break; }
+    case 'peers': ROOM.recv(m); break;
+    case 'docs': DBS.recv(m.c, m.ch || []); break;
+    case 'st': DBS.store(m.id, m.d); break;
+    case 'caveSt': okCave = m.k; if (window.__G) window.__G.caveState(m.k, m.b || []); break;
+    case 'caveNo': okCave = null; break;
+    case 'oreB': if (window.__G) window.__G.oreBroken(m.k, m.i, m.loot, m.mine); break;
+    case 'fixres': { const H = window.__H; if (!H) break; for (const k in m.res) H.P.res[k] = Math.floor(m.res[k]); if (typeof m.gold === 'number') H.P.gold = Math.floor(m.gold); H.toast(typeof m.gold === 'number' && !Object.keys(m.res).length ? '서버 확인: 출처를 알 수 없는 금화가 정리됐어요' : '서버 확인: 출처를 알 수 없는 광물이 정리됐어요'); H.save(); break; }
+    case 'mk_paid': pendPaid.push(m); window.__NET.flushPaid(); break;
+    case 'pbfix': { const H = window.__H; if (!H) break; const pb = H.parsePB(m.d); H.P.builds = pb.list.map(b => { b.mine = true; return b; }); H.rebuildSets(); H.setHome(); H.toast(m.m || '건물을 지을 수 없어요'); H.save(); break; }
+  } }
+
+// ───── 저장 동기화 (localStorage 저장을 가로채서 서버로) ─────
+let pendSave = null, saveT = 0;
+Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && k === SAVE && gameLoaded) { pendSave = v; if (!saveT) saveT = setTimeout(flushSave, 4000); } };
+function flushSave() { clearTimeout(saveT); saveT = 0; if (pendSave && send({ t: 'save', s: pendSave })) pendSave = null; }
+function saveNow() { try { window.__H.save(); } catch (e) {} flushSave(); }
+addEventListener('pagehide', flushSave); addEventListener('beforeunload', flushSave);
+
+function boot(save) {
+  // 계정마다 따로: 서버 기록이 있으면 그걸로, 없으면 이 컴퓨터의 예전 기록을 (처음 한 번만) 가져와요
+  if (save) { rawSet.call(localStorage, SAVE, save); localStorage.removeItem('hwanjang2d_v1'); }
+  else { const own = localStorage.getItem(OWNER); if (own && own !== uid) { localStorage.removeItem(SAVE); localStorage.removeItem('hwanjang2d_v1'); } }
+  rawSet.call(localStorage, OWNER, uid); rawSet.call(localStorage, 'hwanjang2d_id', pid);
+  box.remove(); gameLoaded = true;
+  const s = document.createElement('script'); s.src = 'game.js?v=' + Date.now().toString(36).slice(0, 5); document.body.appendChild(s);
+  const iv = setInterval(() => { if (!window.__ready) return; clearInterval(iv); const nk = $('nick'), has = !!localStorage.getItem(SAVE);
+    if (has && nk.value) { nk.readOnly = true; nk.title = '닉네임은 계정에 묶여 있어요'; }
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'logoutBtn'; b.className = 'btn'; b.textContent = '로그아웃';
+    b.addEventListener('click', async () => { flushSave(); try { await fbAuth.signOut(auth); } catch (e) {} kicked = true; if (ws) ws.close(); location.reload(); });
+    $('rulesBtn').after(b); }, 200); }
+
+function resub() { ROOM.resub(); DBS.resub(); if (curCave) send({ t: 'cave', k: curCave, pub: curPub }); if (pendSave) flushSave(); }
+
+// ───── 실시간 방 (game.js 의 room) ─────
+const ROOM = { cb: null, known: new Set(),
+  onPeers(cb, err) { this.cb = cb; send({ t: 'sub', c: 'room' }); return () => { this.cb = null; }; },
+  presence(p) { send({ t: 'pres', p }); return Promise.resolve(); },
+  recv(m) { if (!this.cb) return; const peers = (m.add || []).filter(a => a && a.presence).map(a => { this.known.add(a.peer); return { peer: a.peer, presence: a.presence, sameTab: false }; });
+    const left = (m.left || []).map(p => { this.known.delete(p); return { peer: p }; }); this.cb({ peers, left }); },
+  dropAll() { if (this.cb && this.known.size) this.cb({ peers: [], left: [...this.known].map(p => ({ peer: p })) }); this.known.clear(); },
+  resub() { if (this.cb) send({ t: 'sub', c: 'room' }); } };
+
+// ───── DB (game.js 의 DB.collection / DB.doc) ─────
+const snap = (ch) => ({ metadata: { fromCache: false }, docChanges: () => ch.map(c => ({ type: c.type, doc: { id: c.id, exists: c.type !== 'removed', data: () => c.d || {} } })) });
+const DBS = { cols: {}, ids: {}, stores: {},
+  recv(c, ch) { const ids = this.ids[c] || (this.ids[c] = new Set()); for (const x of ch) { if (x.type === 'removed') ids.delete(x.id); else ids.add(x.id); } const L = this.cols[c]; if (L) L(snap(ch)); },
+  store(id, d) { const L = this.stores[id]; if (L) L({ exists: true, data: () => d || {} }); },
+  resetDocs() { for (const c in this.ids) { const ids = [...this.ids[c]]; this.ids[c].clear(); if (ids.length && this.cols[c]) this.cols[c](snap(ids.map(id => ({ id, type: 'removed' })))); } },
+  resub() { for (const c in this.cols) send({ t: 'sub', c }); for (const id in this.stores) send({ t: 'st_sub', id }); } };
+const DB = {
+  collection(c) { return { onSnapshot(cb) { DBS.cols[c] = cb; send({ t: 'sub', c }); return () => { delete DBS.cols[c]; }; } }; },
+  doc(path) { const [c, id] = path.split('/'); return {
+    async set(d) {
+      if (c === 'ptribes') { send({ t: 'tribe', id, d }); return; }
+      if (c === 'pb') { send({ t: 'pb', d }); return; }
+      if (c === 'pstore') { saveNow(); const r = await req({ t: 'st_set', id, d }); if (!r.ok) { if (r.m && window.__H) window.__H.toast(r.m); if (r.d) DBS.store(id, r.d); throw new Error(r.m || 'rejected'); } return; }
+      if (c === 'drops') { saveNow(); const r = await req({ t: 'drop', id, d }); if (!r.ok) { const H = window.__H; if (H) { H.GD.delete(id); H.bagAdd(d.k, d.n, d.t); H.toast(r.m || '버리지 못했어요'); H.save(); } throw new Error('rejected'); } return; } },
+    async get() {
+      if (c === 'pstore') { const r = await req({ t: 'st_get', id }); if (!r.ok) throw new Error(r.m || 'fail'); return { exists: true, data: () => r.d || {} }; }
+      if (c === 'drops') { const r = await req({ t: 'pick', id }); if (r.ok) setTimeout(flushSave, 300); return { exists: !!r.ok, data: () => ({}) }; }
+      return { exists: false, data: () => ({}) }; },
+    async delete() {},
+    onSnapshot(cb) { if (c !== 'pstore') return () => {}; DBS.stores[id] = cb; send({ t: 'st_sub', id }); return () => { if (DBS.stores[id] === cb) { delete DBS.stores[id]; send({ t: 'st_sub', id: '' }); } }; } }; } };
+
+window.claude = { use: async k => k === 'db' ? DB : k === 'room' ? ROOM : null };
+
+// ───── 무한 갱도 (서버가 광맥을 관리) ─────
+let okCave = null, curCave = '', curPub = 0;
+window.__NET = {
+  on: () => !!(ws && ws.readyState === 1 && okCave && window.__H && (window.__H.getINTR() || {}).skey === okCave),
+  cave(k, pub) { okCave = null; curCave = k; curPub = pub; send({ t: 'cave', k, pub }); },
+  ore(k, i, pw) { send({ t: 'ore', k, i, pw }); },
+  req(o) { if (o.t === 'mk_sell' || o.t === 'mk_list' || o.t === 'mk_buy') saveNow(); return req(o); },
+  flushPaid() { const H = window.__H; if (!H || !H.isStarted()) { if (pendPaid.length) setTimeout(() => window.__NET.flushPaid(), 2000); return; } while (pendPaid.length) H.mkPaid(pendPaid.shift()); } };
+})();

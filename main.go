@@ -1,0 +1,230 @@
+package main
+
+// 이름 없는 Survival RPG — 실시간 서버 (Render)
+//   /      게임 파일 (public 폴더)
+//   /ws    실시간 접속 (WebSocket)
+//   /healthz  Render 헬스 체크
+
+import (
+	_ "embed"
+	"encoding/json"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/gorilla/websocket"
+)
+
+//go:embed obsizes.json
+var obsizesJSON []byte
+
+type Client struct {
+	h       *Hub
+	conn    *websocket.Conn
+	send    chan []byte
+	closed  bool
+	authed  bool
+	authing bool
+
+	uid, pid string
+	user     *User
+
+	pres           json.RawMessage
+	x, y, sx, sy   float64
+	hasPos         bool
+	pl             string
+	subPeers       bool
+	subs           map[string]bool
+	seen           map[string]bool
+	sentPB         map[string]string
+	sentDrops      map[string]bool
+	pbVer, dropVer int
+	lastCK, lastPl string
+	cave           string
+	lastOre        time.Time
+	storeSub       string
+	lastPres       time.Time
+	jumpAt         time.Time
+	lastChat       string
+	chatAt         time.Time
+	cleanC         any
+}
+
+func (c *Client) kill() {
+	if !c.closed {
+		c.closed = true
+		close(c.send)
+	}
+}
+
+var upgrader = websocket.Upgrader{
+	ReadBufferSize: 4096, WriteBufferSize: 8192,
+	EnableCompression: true,
+	CheckOrigin: func(r *http.Request) bool {
+		allow := os.Getenv("ALLOWED_ORIGINS") // 비우면 모두 허용 (같은 주소에서 게임을 주니까 보통 비워둬도 돼요)
+		if allow == "" {
+			return true
+		}
+		o := r.Header.Get("Origin")
+		for _, a := range strings.Split(allow, ",") {
+			if strings.TrimSpace(a) == o {
+				return true
+			}
+		}
+		return false
+	},
+}
+
+func serveWS(h *Hub, w http.ResponseWriter, r *http.Request) {
+	ip := clientIP(r)
+	if !ipLim.acquire(ip) {
+		http.Error(w, "too many connections", http.StatusTooManyRequests)
+		return
+	}
+	conn, err := upgrader.Upgrade(w, r, nil)
+	if err != nil {
+		ipLim.release(ip)
+		return
+	}
+	conn.SetReadLimit(1 << 20)
+	c := &Client{h: h, conn: conn, send: make(chan []byte, 512), subs: map[string]bool{}, seen: map[string]bool{}, sentPB: map[string]string{}, sentDrops: map[string]bool{}, pbVer: -1, dropVer: -1}
+	go writer(c)
+	go func() {
+		defer func() {
+			h.post(func() { h.leave(c); c.kill() })
+			conn.Close()
+			ipLim.release(ip)
+		}()
+		// 10초 안에 로그인 못 하면 끊어요
+		time.AfterFunc(10*time.Second, func() {
+			h.post(func() {
+				if !c.authed {
+					c.kill()
+				}
+			})
+		})
+		var bk bucket
+		conn.SetReadDeadline(time.Now().Add(60 * time.Second))
+		conn.SetPongHandler(func(string) error { conn.SetReadDeadline(time.Now().Add(60 * time.Second)); return nil })
+		for {
+			_, data, err := conn.ReadMessage()
+			if err != nil {
+				return
+			}
+			now := time.Now()
+			conn.SetReadDeadline(now.Add(60 * time.Second))
+			if ok, kick := bk.take(now); !ok {
+				if kick {
+					return
+				}
+				continue
+			}
+			m := &In{}
+			if json.Unmarshal(data, m) != nil {
+				continue
+			}
+			h.post(func() { h.handle(c, m) })
+		}
+	}()
+}
+
+func writer(c *Client) {
+	ping := time.NewTicker(25 * time.Second)
+	defer func() { ping.Stop(); c.conn.Close() }()
+	for {
+		select {
+		case b, ok := <-c.send:
+			if !ok {
+				c.conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(1000, ""), time.Now().Add(time.Second))
+				return
+			}
+			c.conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
+			if err := c.conn.WriteMessage(websocket.TextMessage, b); err != nil {
+				return
+			}
+		case <-ping.C:
+			c.conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
+			if err := c.conn.WriteMessage(websocket.PingMessage, nil); err != nil {
+				return
+			}
+		}
+	}
+}
+
+func main() {
+	var raw map[string][]int
+	_ = json.Unmarshal(obsizesJSON, &raw)
+	obsz := map[string][3]int{}
+	for k, v := range raw {
+		if len(v) >= 2 {
+			obsz[k] = [3]int{v[0], v[1], 0}
+		}
+	}
+
+	var st Store
+	if os.Getenv("DEV") == "1" && os.Getenv("RENDER") != "" {
+		log.Fatal("Render 에서는 DEV=1 을 쓸 수 없어요 (아무나 로그인할 수 있게 돼요)")
+	}
+	if os.Getenv("DEV") == "1" {
+		log.Println("DEV 모드: Firebase 대신 메모리 저장소 (토큰 dev:아이디)")
+		st = NewMemStore()
+	} else {
+		fb, err := NewFBStore()
+		if err != nil {
+			log.Fatalf("Firebase 연결 실패: %v", err)
+		}
+		st = fb
+	}
+	h := NewHub(st, obsz)
+	go h.Run()
+
+	pub := os.Getenv("PUBLIC_DIR")
+	if pub == "" {
+		pub = "./public"
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) { serveWS(h, w, r) })
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
+	if ms, ok := st.(*MemStore); ok {
+		mux.HandleFunc("/devstats", func(w http.ResponseWriter, r *http.Request) {
+			ms.mu.Lock()
+			defer ms.mu.Unlock()
+			json.NewEncoder(w).Encode(map[string]int{"reads": ms.Reads, "writes": ms.Writes, "keys": len(ms.m)})
+		})
+	}
+	files := http.FileServer(http.Dir(pub))
+	mux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		secHeaders(w)
+		if strings.HasPrefix(r.URL.Path, "/assets/") {
+			w.Header().Set("Cache-Control", "public, max-age=604800")
+		} else {
+			w.Header().Set("Cache-Control", "no-cache")
+		}
+		files.ServeHTTP(w, r)
+	}))
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	srv := &http.Server{Addr: ":" + port, Handler: mux}
+	go func() {
+		sig := make(chan os.Signal, 1)
+		signal.Notify(sig, syscall.SIGTERM, os.Interrupt)
+		<-sig
+		log.Println("종료 중… 남은 데이터를 Firebase 에 저장해요")
+		done := make(chan struct{})
+		h.FlushAll(done)
+		select {
+		case <-done:
+		case <-time.After(20 * time.Second):
+		}
+		os.Exit(0)
+	}()
+	log.Printf("서버 시작 :%s", port)
+	log.Fatal(srv.ListenAndServe())
+}

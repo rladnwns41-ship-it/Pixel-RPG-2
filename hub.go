@@ -1,0 +1,1492 @@
+package main
+
+// 게임 허브: 고루틴 하나가 모든 상태를 처리 → 락 없음, 빠름.
+// 네트워크/Firebase 는 다른 고루틴에서 하고 결과만 h.ev 로 넘겨요.
+
+import (
+	"encoding/json"
+	"fmt"
+	"math"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+)
+
+type Build struct {
+	K    string
+	X, Y int
+	Raw  json.RawMessage
+}
+
+type PB struct {
+	Tb string            `json:"tb"`
+	C  int               `json:"c"`
+	L  []json.RawMessage `json:"l"`
+}
+
+type Drop struct {
+	K  string  `json:"k"`
+	N  int     `json:"n"`
+	T  float64 `json:"t"`
+	X  float64 `json:"x"`
+	Y  float64 `json:"y"`
+	By string  `json:"by"`
+	At float64 `json:"at"`
+	pl string  // "" = 땅 위 (청크에 저장), 그 외 = 건물/갱도 안 (메모리만)
+}
+
+type Chunk struct {
+	key       string
+	B         map[string]*PB // 주인 pid → 이 청크 안의 건물들
+	D         map[string]*Drop
+	loaded    bool
+	loading   bool
+	waiters   []func()
+	dirty     bool
+	lastNeed  time.Time
+	lastFlush time.Time
+}
+
+type User struct {
+	uid, pid  string
+	save      map[string]any
+	saveRaw   string
+	hasSave   bool
+	pb        PB
+	builds    []Build
+	counts    map[string]float64
+	allow     map[string]float64 // 가방에서 빠져나간 것 → 바닥에 버리기/창고 넣기 허용
+	allowT    time.Time
+	gain      map[string]float64 // 서버가 확인하고 준 것 (갱도 광석·주운 물건·창고에서 꺼낸 것)
+	budRaw    float64
+	budGem    float64
+	budBar    float64
+	budGold   float64
+	budT      time.Time
+	dirty     bool
+	client    *Client
+	lastFlush time.Time
+}
+
+type Floor struct {
+	key        string
+	tx, ty, dp int
+	pub        bool
+	tier       int
+	seed       int32
+	hp         map[int]int
+	broken     map[int]time.Time
+	verified   bool
+	lastUse    time.Time
+}
+
+type TStore struct {
+	id      string
+	d       map[string]any
+	loaded  bool
+	loading bool
+	waiters []func()
+	dirty   bool
+	lastUse time.Time
+}
+
+type Hub struct {
+	st       Store
+	ev       chan func()
+	clients  map[*Client]bool
+	users    map[string]*User
+	chunks   map[string]*Chunk
+	placeD   map[string]map[string]*Drop
+	tribes   map[string]json.RawMessage
+	tribeDty map[string]bool
+	stores   map[string]*TStore
+	floors   map[string]*Floor
+	obsz     map[string][3]int
+	mk       *Market
+	pbVer    int
+	dropVer  int
+}
+
+func NewHub(st Store, obsz map[string][3]int) *Hub {
+	h := &Hub{st: st, ev: make(chan func(), 4096), clients: map[*Client]bool{}, users: map[string]*User{}, chunks: map[string]*Chunk{}, placeD: map[string]map[string]*Drop{},
+		tribes: map[string]json.RawMessage{}, tribeDty: map[string]bool{}, stores: map[string]*TStore{}, floors: map[string]*Floor{}, obsz: obsz}
+	if all, err := st.GetAll("tribes"); err == nil {
+		for k, v := range all {
+			if json.Valid([]byte(v)) {
+				h.tribes[k] = json.RawMessage(v)
+			}
+		}
+		logf("부족 %d개 불러옴", len(h.tribes))
+	} else {
+		logf("부족 불러오기 실패: %v", err)
+	}
+	h.loadMarket()
+	return h
+}
+
+func (h *Hub) Run() {
+	fast := time.NewTicker(250 * time.Millisecond)
+	slow := time.NewTicker(5 * time.Second)
+	for {
+		select {
+		case f := <-h.ev:
+			f()
+		case <-fast.C:
+			h.tickVis()
+		case <-slow.C:
+			h.tickSlow()
+		}
+	}
+}
+
+func (h *Hub) post(f func()) { h.ev <- f }
+
+// ───────── 보내기 도우미 ─────────
+func mj(v any) []byte { b, _ := json.Marshal(v); return b }
+
+func (c *Client) out(b []byte) {
+	if c.closed {
+		return
+	}
+	select {
+	case c.send <- b:
+	default: // 너무 밀리면 끊어요 (렉 방지)
+		c.closed = true
+		close(c.send)
+	}
+}
+func (c *Client) msg(v any) { c.out(mj(v)) }
+func (c *Client) reply(rid any, ok bool, extra map[string]any) {
+	m := map[string]any{"t": "re", "rid": rid, "ok": ok}
+	for k, v := range extra {
+		m[k] = v
+	}
+	c.msg(m)
+}
+
+// ───────── 로그인 ─────────
+func (h *Hub) auth(c *Client, token string) {
+	go func() {
+		uid, err := h.st.Verify(token)
+		if err != nil {
+			h.post(func() {
+				c.msg(map[string]any{"t": "err", "m": "로그인 정보가 만료됐어요. 다시 로그인해 주세요"})
+				c.kill()
+			})
+			return
+		}
+		h.post(func() { h.loadUser(c, uid) })
+	}()
+}
+
+func pidOf(uid string) string {
+	p := strings.Map(func(r rune) rune {
+		if (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') {
+			return r
+		}
+		return -1
+	}, uid)
+	if len(p) > 16 {
+		p = p[:16]
+	}
+	return p
+}
+
+func (h *Hub) loadUser(c *Client, uid string) {
+	if c.closed {
+		return
+	}
+	if u := h.users[uid]; u != nil {
+		h.attach(c, u)
+		return
+	}
+	go func() {
+		raw, ok, err := h.st.Get("users/" + uid)
+		h.post(func() {
+			if err != nil {
+				c.msg(map[string]any{"t": "err", "m": "저장소에 연결하지 못했어요. 잠시 후 다시 시도해 주세요"})
+				c.kill()
+				return
+			}
+			if u := h.users[uid]; u != nil { // 그 사이 다른 탭이 먼저 불러왔으면
+				h.attach(c, u)
+				return
+			}
+			u := &User{uid: uid, pid: pidOf(uid), counts: map[string]float64{}, allow: map[string]float64{}, gain: map[string]float64{}, budT: time.Now(), budRaw: 60, budGem: 3, budBar: 10, budGold: 3000}
+			if ok {
+				var rec struct {
+					Save string             `json:"save"`
+					PB   string             `json:"pb"`
+					Gain map[string]float64 `json:"gain"`
+				}
+				if json.Unmarshal([]byte(raw), &rec) == nil {
+					if rec.Save != "" {
+						var m map[string]any
+						if json.Unmarshal([]byte(rec.Save), &m) == nil {
+							u.save, u.saveRaw, u.hasSave = m, rec.Save, true
+							u.counts = countsOf(m)
+						}
+					}
+					if rec.PB != "" {
+						var pb PB
+						if json.Unmarshal([]byte(rec.PB), &pb) == nil {
+							u.pb = pb
+							u.builds = parseBuilds(pb.L)
+						}
+					}
+					for k, v := range rec.Gain {
+						u.gain[k] = v
+					}
+				}
+			}
+			h.users[uid] = u
+			h.attach(c, u)
+		})
+	}()
+}
+
+func (h *Hub) attach(c *Client, u *User) {
+	if old := u.client; old != nil && old != c {
+		old.msg(map[string]any{"t": "kick", "m": "다른 곳에서 같은 계정으로 접속했어요"})
+		old.kill()
+		delete(h.clients, old)
+	}
+	u.client = c
+	c.user, c.uid, c.pid = u, u.uid, u.pid
+	c.authed = true
+	h.clients[c] = true
+	save := ""
+	if u.hasSave {
+		save = u.saveRaw
+	}
+	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save})
+	h.mkOnLogin(c)
+}
+
+func (h *Hub) leave(c *Client) {
+	if !h.clients[c] {
+		return
+	}
+	delete(h.clients, c)
+	for o := range h.clients {
+		if o.seen[c.pid] {
+			delete(o.seen, c.pid)
+			o.msg(map[string]any{"t": "peers", "left": []string{c.pid}})
+		}
+	}
+	if u := c.user; u != nil && u.client == c {
+		u.client = nil
+		h.flushUser(u, true)
+	}
+}
+
+// ───────── 메시지 처리 ─────────
+type In struct {
+	T   string          `json:"t"`
+	Tok string          `json:"tok"`
+	P   json.RawMessage `json:"p"`
+	C   string          `json:"c"`
+	D   json.RawMessage `json:"d"`
+	S   string          `json:"s"`
+	ID  string          `json:"id"`
+	K   string          `json:"k"`
+	I   int             `json:"i"`
+	Pw  int             `json:"pw"`
+	Pub int             `json:"pub"`
+	Rid any             `json:"rid"`
+	N   int             `json:"n"`
+	Pr  int             `json:"pr"`
+	Tt  float64         `json:"tt"`
+}
+
+func (h *Hub) handle(c *Client, m *In) {
+	if c.closed {
+		return
+	}
+	if m.T == "auth" {
+		if !c.authed && !c.authing {
+			c.authing = true
+			h.auth(c, m.Tok)
+		}
+		return
+	}
+	if !c.authed {
+		return
+	}
+	switch m.T {
+	case "pres":
+		h.onPres(c, m.P)
+	case "sub":
+		h.onSub(c, m.C)
+	case "save":
+		h.onSave(c, m.S)
+	case "pb":
+		h.onPB(c, m.D)
+	case "tribe":
+		h.onTribe(c, m.ID, m.D)
+	case "st_sub":
+		h.onStoreSub(c, m.ID)
+	case "st_get":
+		h.withStore(m.ID, func(s *TStore) { c.reply(m.Rid, true, map[string]any{"d": s.d}) })
+	case "st_set":
+		h.onStoreSet(c, m.ID, m.D, m.Rid)
+	case "drop":
+		h.onDrop(c, m.ID, m.D, m.Rid)
+	case "pick":
+		h.onPick(c, m.ID, m.Rid)
+	case "cave":
+		h.onCave(c, m.K, m.Pub == 1)
+	case "ore":
+		h.onOre(c, m.K, m.I, m.Pw)
+	case "mk_open", "mk_sell", "mk_list", "mk_buy", "mk_cancel":
+		h.onMarket(c, m)
+	case "ping":
+		c.msg(map[string]any{"t": "pong", "rid": m.Rid})
+	}
+}
+
+// ───────── 위치 공유 (같은 장소 + 가까운 사람에게만) ─────────
+type presHead struct {
+	ID string   `json:"id"`
+	X  *float64 `json:"x"`
+	Y  *float64 `json:"y"`
+	Pl string   `json:"pl"`
+}
+
+func (h *Hub) onPres(c *Client, raw json.RawMessage) {
+	if len(raw) > 6000 {
+		return
+	}
+	var p presHead
+	if json.Unmarshal(raw, &p) != nil || p.X == nil || p.Y == nil || p.ID != c.pid {
+		return
+	}
+	if math.IsNaN(*p.X) || math.IsNaN(*p.Y) || math.Abs(*p.X) > 2e7 || math.Abs(*p.Y) > 2e7 || len(p.Pl) > 40 {
+		return
+	}
+	var full map[string]any
+	if json.Unmarshal(raw, &full) != nil {
+		return
+	}
+	now := time.Now()
+	// 순간이동 감지: 같은 장소에서 말이 안 되게 멀리 움직이면 2초 동안 줍기·버리기·짓기 금지
+	if c.pres != nil && c.pl == p.Pl {
+		dt := now.Sub(c.lastPres).Seconds()
+		if math.Hypot(*p.X-c.x, *p.Y-c.y) > 700*dt+96 {
+			c.jumpAt = now
+		}
+	}
+	c.lastPres = now
+	// 채팅·부족 이름은 서버에서 한 번 더 걸러요 (새 말은 1.5초에 하나)
+	if cs, ok := full["c"].(string); ok && cs != "" {
+		if cs != c.lastChat {
+			c.lastChat = cs
+			if now.Sub(c.chatAt) < 1500*time.Millisecond {
+				c.cleanC = nil
+			} else {
+				c.chatAt = now
+				c.cleanC = cleanChat(cs)
+			}
+		}
+		full["c"] = c.cleanC
+	}
+	if tb, ok := full["tb"].(string); ok {
+		full["tb"] = cleanName(tb, 16, "이름없는 부족")
+	}
+	full["n"] = ""
+	raw = json.RawMessage(mj(full))
+	c.x, c.y, c.pl, c.pres = *p.X, *p.Y, p.Pl, raw
+	if c.pl == "" {
+		c.sx, c.sy, c.hasPos = c.x, c.y, true
+	}
+	b := mj(map[string]any{"t": "peers", "add": []map[string]any{{"peer": c.pid, "presence": raw}}})
+	for o := range h.clients {
+		if o != c && o.seen[c.pid] {
+			o.out(b)
+		}
+	}
+}
+
+func near(a, b *Client) bool {
+	return a.pres != nil && b.pres != nil && a.pl == b.pl && math.Abs(a.x-b.x) < 1400 && math.Abs(a.y-b.y) < 1000
+}
+
+func (h *Hub) tickVis() {
+	now := time.Now()
+	for c := range h.clients {
+		if c.closed || !c.hasPos {
+			continue
+		}
+		// 1) 보이는 사람
+		if c.subPeers {
+			var add []map[string]any
+			var left []string
+			for o := range h.clients {
+				if o == c || o.closed {
+					continue
+				}
+				v := near(c, o)
+				if v && !c.seen[o.pid] {
+					c.seen[o.pid] = true
+					add = append(add, map[string]any{"peer": o.pid, "presence": o.pres})
+				} else if !v && c.seen[o.pid] {
+					delete(c.seen, o.pid)
+					left = append(left, o.pid)
+				}
+			}
+			if add != nil || left != nil {
+				c.msg(map[string]any{"t": "peers", "add": add, "left": left})
+			}
+		}
+		// 2) 주변 청크 (3x3, 한 변 64칸) — 사람이 있을 때만 Firebase 에서 꺼내와요
+		cx, cy := chunkOf(int(math.Floor(c.sx/TS)), int(math.Floor(c.sy/TS)))
+		ck := fmt.Sprintf("%d_%d", cx, cy)
+		for dy := -1; dy <= 1; dy++ {
+			for dx := -1; dx <= 1; dx++ {
+				ch := h.chunk(cx+dx, cy+dy)
+				ch.lastNeed = now
+				h.ensureChunk(ch, nil)
+			}
+		}
+		if c.subs["pb"] && (c.pbVer != h.pbVer || c.lastCK != ck) {
+			c.pbVer = h.pbVer
+			h.sendPB(c, cx, cy)
+		}
+		if c.subs["drops"] && (c.dropVer != h.dropVer || c.lastCK != ck || c.lastPl != c.pl) {
+			c.dropVer = h.dropVer
+			h.sendDrops(c, cx, cy)
+		}
+		c.lastCK, c.lastPl = ck, c.pl
+	}
+}
+
+// ───────── 구독 (game.js 의 DB.collection().onSnapshot) ─────────
+func (h *Hub) onSub(c *Client, col string) {
+	switch col {
+	case "room":
+		c.subPeers = true
+	case "ptribes":
+		c.subs[col] = true
+		var ch []map[string]any
+		for id, d := range h.tribes {
+			ch = append(ch, map[string]any{"id": id, "type": "added", "d": d})
+		}
+		c.msg(map[string]any{"t": "docs", "c": "ptribes", "ch": ch})
+	case "pb", "drops":
+		c.subs[col] = true
+		c.pbVer, c.dropVer = -1, -1
+	}
+}
+
+// ───────── 건물 (pb) ─────────
+func parseBuilds(l []json.RawMessage) []Build {
+	out := make([]Build, 0, len(l))
+	for _, r := range l {
+		var a []json.RawMessage
+		if json.Unmarshal(r, &a) != nil || len(a) < 3 {
+			continue
+		}
+		var b Build
+		if json.Unmarshal(a[0], &b.K) != nil || json.Unmarshal(a[1], &b.X) != nil || json.Unmarshal(a[2], &b.Y) != nil {
+			continue
+		}
+		b.Raw = r
+		out = append(out, b)
+	}
+	return out
+}
+
+func (h *Hub) size(k string) (int, int) {
+	if s, ok := h.obsz[k]; ok {
+		return s[0], s[1]
+	}
+	if strings.HasPrefix(k, "tb") {
+		return 1, 2
+	}
+	return 1, 1
+}
+
+func (h *Hub) chunk(cx, cy int) *Chunk {
+	k := fmt.Sprintf("%d_%d", cx, cy)
+	ch := h.chunks[k]
+	if ch == nil {
+		ch = &Chunk{key: k, B: map[string]*PB{}, D: map[string]*Drop{}, lastNeed: time.Now()}
+		h.chunks[k] = ch
+	}
+	return ch
+}
+
+func (h *Hub) ensureChunk(ch *Chunk, then func()) {
+	if ch.loaded {
+		if then != nil {
+			then()
+		}
+		return
+	}
+	if then != nil {
+		ch.waiters = append(ch.waiters, then)
+	}
+	if ch.loading {
+		return
+	}
+	ch.loading = true
+	go func() {
+		raw, ok, err := h.st.Get("chunks/" + ch.key)
+		h.post(func() {
+			ch.loading = false
+			if err != nil {
+				logf("청크 %s 읽기 실패: %v", ch.key, err)
+				ch.waiters = nil
+				return
+			}
+			if ok {
+				var rec struct {
+					B map[string]*PB   `json:"b"`
+					D map[string]*Drop `json:"d"`
+				}
+				if json.Unmarshal([]byte(raw), &rec) == nil {
+					for k, v := range rec.B {
+						if _, own := ch.B[k]; !own && v != nil {
+							ch.B[k] = v
+						}
+					}
+					for k, v := range rec.D {
+						if v != nil {
+							ch.D[k] = v
+						}
+					}
+				}
+			}
+			// 접속 중인 주인의 최신 건물이 우선
+			for _, u := range h.users {
+				h.syncOwnerChunk(u, ch)
+			}
+			ch.loaded = true
+			h.pbVer++
+			h.dropVer++
+			w := ch.waiters
+			ch.waiters = nil
+			for _, f := range w {
+				f()
+			}
+		})
+	}()
+}
+
+func (h *Hub) syncOwnerChunk(u *User, ch *Chunk) {
+	var l []json.RawMessage
+	for _, b := range u.builds {
+		cx, cy := chunkOf(b.X, b.Y)
+		if fmt.Sprintf("%d_%d", cx, cy) == ch.key {
+			l = append(l, b.Raw)
+		}
+	}
+	old := ch.B[u.pid]
+	if len(l) == 0 {
+		if old != nil {
+			delete(ch.B, u.pid)
+			ch.dirty = true
+		}
+		return
+	}
+	nb := &PB{Tb: u.pb.Tb, C: u.pb.C, L: l}
+	if old == nil || string(mj(old)) != string(mj(nb)) {
+		ch.B[u.pid] = nb
+		ch.dirty = true
+	}
+}
+
+func (h *Hub) sendPB(c *Client, cx, cy int) {
+	docs := map[string]*PB{}
+	for dy := -1; dy <= 1; dy++ {
+		for dx := -1; dx <= 1; dx++ {
+			ch := h.chunks[fmt.Sprintf("%d_%d", cx+dx, cy+dy)]
+			if ch == nil || !ch.loaded {
+				continue
+			}
+			for pid, pb := range ch.B {
+				if pid == c.pid {
+					continue
+				}
+				d := docs[pid]
+				if d == nil {
+					d = &PB{Tb: pb.Tb, C: pb.C}
+					docs[pid] = d
+				}
+				d.L = append(d.L, pb.L...)
+			}
+		}
+	}
+	u := c.user
+	own := u.pb
+	if own.L == nil {
+		own.L = []json.RawMessage{}
+	}
+	if u.hasSave || len(own.L) > 0 {
+		docs[c.pid] = &own
+	}
+	var ch []map[string]any
+	for pid, d := range docs {
+		if d.L == nil {
+			d.L = []json.RawMessage{}
+		}
+		sig := string(mj(d))
+		if c.sentPB[pid] != sig {
+			typ := "modified"
+			if c.sentPB[pid] == "" {
+				typ = "added"
+			}
+			c.sentPB[pid] = sig
+			ch = append(ch, map[string]any{"id": pid, "type": typ, "d": d})
+		}
+	}
+	for pid := range c.sentPB {
+		if docs[pid] == nil {
+			delete(c.sentPB, pid)
+			ch = append(ch, map[string]any{"id": pid, "type": "removed"})
+		}
+	}
+	if ch != nil {
+		c.msg(map[string]any{"t": "docs", "c": "pb", "ch": ch})
+	}
+}
+
+// 건물 저장: 「집 유무」·겹침·개수·거리 검사
+func (h *Hub) onPB(c *Client, raw json.RawMessage) {
+	u := c.user
+	if len(raw) > 400000 {
+		return
+	}
+	var pb PB
+	if json.Unmarshal(raw, &pb) != nil {
+		return
+	}
+	if len(pb.Tb) > 24 {
+		pb.Tb = pb.Tb[:24]
+	}
+	if pb.C < 0 || pb.C > 1000000 {
+		pb.C = 0
+	}
+	nb := parseBuilds(pb.L)
+	reject := func(why string) {
+		cur := u.pb
+		if cur.L == nil {
+			cur.L = []json.RawMessage{}
+		}
+		c.msg(map[string]any{"t": "pbfix", "d": cur, "m": why})
+	}
+	if len(nb) > MaxB {
+		reject("건물 수 한도를 넘었어요")
+		return
+	}
+	old := map[string]bool{}
+	for _, b := range u.builds {
+		old[fmt.Sprintf("%s@%d,%d", b.K, b.X, b.Y)] = true
+	}
+	var added []Build
+	for _, b := range nb {
+		if b.X < -30000 || b.X > 30000 || b.Y < -30000 || b.Y > 30000 || len(b.K) > 24 || b.K == "" {
+			reject("이상한 건물 위치예요")
+			return
+		}
+		if !old[fmt.Sprintf("%s@%d,%d", b.K, b.X, b.Y)] {
+			added = append(added, b)
+		}
+	}
+	// 새로 지은 건물은 내가 땅 위에서 가까이 있어야 해요
+	for _, b := range added {
+		if c.pl != "" && !strings.HasPrefix(b.K, "i_") {
+			// 집 안 가구 꾸미기는 dec 로 들어오고 건물 자체는 그대로라 여기 안 걸려요
+			reject("건물 안에서는 밖에 지을 수 없어요")
+			return
+		}
+		if math.Hypot(float64(b.X*TS)-c.sx, float64(b.Y*TS)-c.sy) > 90*TS || time.Since(c.jumpAt) < 2*time.Second {
+			reject("너무 먼 곳에는 지을 수 없어요")
+			return
+		}
+	}
+	// 필요한 청크를 다 불러온 뒤 겹침 검사
+	need := map[*Chunk]bool{}
+	for _, b := range append(append([]Build{}, nb...), u.builds...) {
+		cx, cy := chunkOf(b.X, b.Y)
+		need[h.chunk(cx, cy)] = true
+	}
+	for _, b := range added {
+		w, hh := h.size(b.K)
+		for _, p := range [][2]int{{b.X - 8, b.Y - 8}, {b.X + w, b.Y - 8}, {b.X - 8, b.Y + hh}, {b.X + w, b.Y + hh}} {
+			cx, cy := chunkOf(p[0], p[1])
+			need[h.chunk(cx, cy)] = true
+		}
+	}
+	left := len(need)
+	apply := func() {
+		left--
+		if left > 0 {
+			return
+		}
+		for _, b := range added {
+			if o := h.overlap(u.pid, b); o != "" {
+				reject("다른 사람 건물과 겹쳐요")
+				return
+			}
+		}
+		u.pb = PB{Tb: pb.Tb, C: pb.C, L: make([]json.RawMessage, 0, len(nb))}
+		for _, b := range nb {
+			u.pb.L = append(u.pb.L, b.Raw)
+		}
+		u.builds = nb
+		u.dirty = true
+		for ch := range need {
+			h.syncOwnerChunk(u, ch)
+		}
+		// 부족 이름/색이 바뀌었으면 내 건물이 있는 모든 청크에 반영 (위에서 이미 처리)
+		h.pbVer++
+	}
+	for ch := range need {
+		ch.lastNeed = time.Now()
+		h.ensureChunk(ch, apply)
+	}
+}
+
+func (h *Hub) overlap(pid string, b Build) string {
+	w, hh := h.size(b.K)
+	cx0, cy0 := chunkOf(b.X-8, b.Y-8)
+	cx1, cy1 := chunkOf(b.X+w, b.Y+hh)
+	for cy := cy0; cy <= cy1; cy++ {
+		for cx := cx0; cx <= cx1; cx++ {
+			ch := h.chunks[fmt.Sprintf("%d_%d", cx, cy)]
+			if ch == nil {
+				continue
+			}
+			for owner, pb := range ch.B {
+				if owner == pid {
+					continue
+				}
+				for _, o := range parseBuilds(pb.L) {
+					ow, oh := h.size(o.K)
+					if b.X < o.X+ow && o.X < b.X+w && b.Y < o.Y+oh && o.Y < b.Y+hh {
+						return owner
+					}
+				}
+			}
+		}
+	}
+	return ""
+}
+
+// 광산이 진짜 있는지 (환장 폐광 또는 누군가 지은 광산 건물)
+func (h *Hub) mineExists(tx, ty int, done func(bool)) {
+	if tx*100000+ty == PubMine {
+		done(true)
+		return
+	}
+	cx, cy := chunkOf(tx, ty)
+	ch := h.chunk(cx, cy)
+	ch.lastNeed = time.Now()
+	h.ensureChunk(ch, func() {
+		for _, pb := range ch.B {
+			for _, b := range parseBuilds(pb.L) {
+				if b.K == "mine" && b.X == tx && b.Y == ty {
+					done(true)
+					return
+				}
+			}
+		}
+		done(false)
+	})
+}
+
+// ───────── 부족 ─────────
+func (h *Hub) onTribe(c *Client, id string, d json.RawMessage) {
+	if id != "t"+c.pid || len(d) > 2000 || !json.Valid(d) {
+		return
+	}
+	var t map[string]any
+	if json.Unmarshal(d, &t) != nil {
+		return
+	}
+	t["leader"] = c.pid
+	if n, ok := t["name"].(string); ok {
+		t["name"] = cleanName(n, 16, "이름없는 부족")
+	}
+	nd := json.RawMessage(mj(t))
+	typ := "modified"
+	if h.tribes[id] == nil {
+		typ = "added"
+	}
+	h.tribes[id] = nd
+	h.tribeDty[id] = true
+	b := mj(map[string]any{"t": "docs", "c": "ptribes", "ch": []map[string]any{{"id": id, "type": typ, "d": nd}}})
+	for o := range h.clients {
+		if o.subs["ptribes"] {
+			o.out(b)
+		}
+	}
+}
+
+// ───────── 부족 창고 ─────────
+var storeKeys = []string{"g", "w", "s", "cu", "fe", "ag", "au", "mi", "gem", "o_cu", "o_fe", "o_ag", "o_au", "o_mi"}
+
+func num(v any) float64 {
+	switch x := v.(type) {
+	case float64:
+		return x
+	case json.Number:
+		f, _ := x.Float64()
+		return f
+	}
+	return 0
+}
+
+func (h *Hub) withStore(id string, f func(*TStore)) {
+	if id == "" || len(id) > 24 {
+		return
+	}
+	s := h.stores[id]
+	if s == nil {
+		s = &TStore{id: id, d: map[string]any{}}
+		h.stores[id] = s
+	}
+	s.lastUse = time.Now()
+	if s.loaded {
+		f(s)
+		return
+	}
+	s.waiters = append(s.waiters, func() { f(s) })
+	if s.loading {
+		return
+	}
+	s.loading = true
+	go func() {
+		raw, ok, err := h.st.Get("stores/" + id)
+		h.post(func() {
+			s.loading = false
+			if err != nil {
+				s.waiters = nil
+				return
+			}
+			if ok {
+				_ = json.Unmarshal([]byte(raw), &s.d)
+			}
+			if s.d == nil {
+				s.d = map[string]any{}
+			}
+			s.loaded = true
+			w := s.waiters
+			s.waiters = nil
+			for _, f := range w {
+				f()
+			}
+		})
+	}()
+}
+
+func (h *Hub) onStoreSub(c *Client, id string) {
+	c.storeSub = id
+	if id == "" {
+		return
+	}
+	h.withStore(id, func(s *TStore) {
+		if c.storeSub == id {
+			c.msg(map[string]any{"t": "st", "id": id, "d": s.d})
+		}
+	})
+}
+
+func (h *Hub) onStoreSet(c *Client, id string, raw json.RawMessage, rid any) {
+	var nd map[string]any
+	if json.Unmarshal(raw, &nd) != nil || len(raw) > 20000 {
+		c.reply(rid, false, nil)
+		return
+	}
+	u := c.user
+	h.withStore(id, func(s *TStore) {
+		mine := u.pb.Tb == id
+		now := float64(time.Now().UnixMilli())
+		gains := map[string]float64{}
+		for _, k := range storeKeys {
+			d := math.Floor(num(nd[k])) - math.Floor(num(s.d[k]))
+			if d > 0 {
+				if !mine {
+					c.reply(rid, false, map[string]any{"d": s.d, "m": "다른 부족 창고에는 넣을 수 없어요"})
+					return
+				}
+				if u.allow[k] < d {
+					c.reply(rid, false, map[string]any{"d": s.d, "m": "가방에 없는 걸 넣을 수는 없어요"})
+					return
+				}
+			} else if d < 0 {
+				gains[k] = -d
+			}
+		}
+		if !mine {
+			if num(s.d["shield"]) > now {
+				c.reply(rid, false, map[string]any{"d": s.d, "m": "약탈 보호막 중이에요"})
+				return
+			}
+			nd["shield"] = now + 30*60000
+		} else {
+			nd["shield"] = math.Max(num(s.d["shield"]), 0) // 부족원은 보호막을 늘릴 수 없어요
+		}
+		for _, k := range storeKeys {
+			v := math.Floor(num(nd[k]))
+			if v < 0 {
+				v = 0
+			}
+			d := v - math.Floor(num(s.d[k]))
+			if d > 0 {
+				u.allow[k] -= d
+			}
+			s.d[k] = v
+		}
+		s.d["shield"] = nd["shield"]
+		if lg, ok := nd["log"].([]any); ok {
+			if len(lg) > 12 {
+				lg = lg[len(lg)-12:]
+			}
+			s.d["log"] = lg
+		}
+		for k, v := range gains {
+			u.gain[k] += v
+		}
+		s.dirty = true
+		c.reply(rid, true, nil)
+		b := mj(map[string]any{"t": "st", "id": id, "d": s.d})
+		for o := range h.clients {
+			if o.storeSub == id {
+				o.out(b)
+			}
+		}
+	})
+}
+
+// ───────── 바닥 아이템 ─────────
+func (h *Hub) dropFind(id string) (*Drop, map[string]*Drop) {
+	for _, pd := range h.placeD {
+		if d := pd[id]; d != nil {
+			return d, pd
+		}
+	}
+	for _, ch := range h.chunks {
+		if d := ch.D[id]; d != nil {
+			ch.dirty = true
+			return d, ch.D
+		}
+	}
+	return nil, nil
+}
+
+func (h *Hub) onDrop(c *Client, id string, raw json.RawMessage, rid any) {
+	u := c.user
+	var d Drop
+	if json.Unmarshal(raw, &d) != nil || !strings.HasPrefix(id, c.pid+"_") || len(id) > 48 || d.K == "" || len(d.K) > 24 || d.N < 1 || d.N > 99999 {
+		c.reply(rid, false, nil)
+		return
+	}
+	if time.Since(c.jumpAt) < 2*time.Second {
+		c.reply(rid, false, map[string]any{"m": "잠시 뒤에 다시 해 주세요"})
+		return
+	}
+	if u.allow[d.K] < float64(d.N) {
+		c.reply(rid, false, map[string]any{"m": "가방에 없는 물건이에요"})
+		return
+	}
+	if math.Hypot(d.X-c.x, d.Y-c.y) > 80 {
+		d.X, d.Y = c.x, c.y+4
+	}
+	u.allow[d.K] -= float64(d.N)
+	d.By, d.At, d.pl = c.pid, float64(time.Now().UnixMilli()), c.pl
+	if c.pl != "" {
+		if h.placeD[c.pl] == nil {
+			h.placeD[c.pl] = map[string]*Drop{}
+		}
+		h.placeD[c.pl][id] = &d
+	} else {
+		cx, cy := chunkOf(int(math.Floor(d.X/TS)), int(math.Floor(d.Y/TS)))
+		ch := h.chunk(cx, cy)
+		ch.D[id] = &d
+		ch.dirty = true
+	}
+	h.dropVer++
+	c.reply(rid, true, nil)
+}
+
+func (h *Hub) onPick(c *Client, id string, rid any) {
+	d, m := h.dropFind(id)
+	if d == nil || !c.sentDrops[id] {
+		c.reply(rid, false, map[string]any{"m": "누가 먼저 주워갔어요!"})
+		return
+	}
+	if d.pl != c.pl || math.Hypot(d.X-c.x, d.Y-c.y) > 70 || time.Since(c.jumpAt) < 2*time.Second {
+		c.reply(rid, false, map[string]any{"m": "너무 멀어요"})
+		return
+	}
+	delete(m, id)
+	c.user.gain[d.K] += float64(d.N)
+	h.dropVer++
+	c.reply(rid, true, nil)
+}
+
+func (h *Hub) sendDrops(c *Client, cx, cy int) {
+	vis := map[string]*Drop{}
+	if c.pl != "" {
+		for id, d := range h.placeD[c.pl] {
+			vis[id] = d
+		}
+	} else {
+		for dy := -1; dy <= 1; dy++ {
+			for dx := -1; dx <= 1; dx++ {
+				if ch := h.chunks[fmt.Sprintf("%d_%d", cx+dx, cy+dy)]; ch != nil && ch.loaded {
+					for id, d := range ch.D {
+						vis[id] = d
+					}
+				}
+			}
+		}
+	}
+	var ch []map[string]any
+	for id, d := range vis {
+		if !c.sentDrops[id] {
+			c.sentDrops[id] = true
+			ch = append(ch, map[string]any{"id": id, "type": "added", "d": d})
+		}
+	}
+	for id := range c.sentDrops {
+		if vis[id] == nil {
+			delete(c.sentDrops, id)
+			ch = append(ch, map[string]any{"id": id, "type": "removed"})
+		}
+	}
+	if ch != nil {
+		c.msg(map[string]any{"t": "docs", "c": "drops", "ch": ch})
+	}
+}
+
+// ───────── 무한 갱도 ─────────
+func parseCaveKey(k string) (int, int, int, bool) {
+	p := strings.Split(k, ",")
+	if len(p) != 3 {
+		return 0, 0, 0, false
+	}
+	a, e1 := strconv.Atoi(p[0])
+	b, e2 := strconv.Atoi(p[1])
+	d, e3 := strconv.Atoi(p[2])
+	if e1 != nil || e2 != nil || e3 != nil || d < 1 || d > 100000 {
+		return 0, 0, 0, false
+	}
+	return a, b, d, true
+}
+
+func (h *Hub) onCave(c *Client, key string, pub bool) {
+	c.cave = ""
+	if key == "" {
+		return
+	}
+	tx, ty, dp, ok := parseCaveKey(key)
+	if !ok {
+		return
+	}
+	f := h.floors[key]
+	if f == nil {
+		f = &Floor{key: key, tx: tx, ty: ty, dp: dp, pub: pub && tx*100000+ty == PubMine, seed: caveSeed(int32(tx), int32(ty), int32(dp)), hp: map[int]int{}, broken: map[int]time.Time{}}
+		f.tier = caveTier(tx, ty, dp, f.pub)
+		h.floors[key] = f
+	}
+	f.lastUse = time.Now()
+	send := func() {
+		if !f.verified {
+			c.msg(map[string]any{"t": "caveNo", "k": key})
+			return
+		}
+		c.cave = key
+		var b []int
+		now := time.Now()
+		for i, t := range f.broken {
+			if now.Before(t) {
+				b = append(b, i)
+			}
+		}
+		sort.Ints(b)
+		c.msg(map[string]any{"t": "caveSt", "k": key, "b": b})
+	}
+	if f.verified {
+		send()
+		return
+	}
+	h.mineExists(tx, ty, func(ok bool) { f.verified = ok; send() })
+}
+
+func (h *Hub) onOre(c *Client, key string, i, pw int) {
+	f := h.floors[key]
+	if f == nil || c.cave != key {
+		return
+	}
+	now := time.Now()
+	if now.Sub(c.lastOre) < 150*time.Millisecond { // 연타 매크로 방지
+		return
+	}
+	c.lastOre = now
+	f.lastUse = now
+	if i < 0 || i >= caveNodes(f.dp) {
+		return
+	}
+	if t, ok := f.broken[i]; ok && now.Before(t) {
+		c.msg(map[string]any{"t": "oreB", "k": key, "i": i, "mine": 0})
+		return
+	}
+	kd := oreKind(f.seed, i, f.tier, f.dp)
+	hp, ok := f.hp[i]
+	if !ok {
+		hp = kd.HP
+	}
+	if pw < 1 {
+		pw = 1
+	}
+	if pw > 3 { // 칼·도끼 2 + 강철 곡괭이 1
+		pw = 3
+	}
+	hp -= pw
+	if hp > 0 {
+		f.hp[i] = hp
+		return
+	}
+	delete(f.hp, i)
+	f.broken[i] = now.Add(10 * time.Minute)
+	loot := oreLoot(kd, f.dp)
+	u := c.user
+	for _, l := range loot {
+		u.gain[l[0].(string)] += float64(l[1].(int))
+	}
+	c.msg(map[string]any{"t": "oreB", "k": key, "i": i, "mine": 1, "loot": loot})
+	b := mj(map[string]any{"t": "oreB", "k": key, "i": i, "mine": 0})
+	for o := range h.clients {
+		if o != c && o.cave == key {
+			o.out(b)
+		}
+	}
+}
+
+// ───────── 가방·계정 저장 (광물 검증) ─────────
+func countsOf(m map[string]any) map[string]float64 {
+	out := map[string]float64{}
+	if r, ok := m["res"].(map[string]any); ok {
+		for k, v := range r {
+			out[k] += num(v)
+		}
+	}
+	if inv, ok := m["inv"].([]any); ok {
+		for _, e := range inv {
+			if a, ok := e.([]any); ok && len(a) >= 2 {
+				if k, ok := a[0].(string); ok {
+					out[k] += num(a[1])
+				}
+			}
+		}
+	}
+	// 집 저장고 속 물건도 「가진 것」으로 셈 → 가방↔저장고 옮기기로 버리기 허용량이 생기지 않게
+	if stash, ok := m["stash"].(map[string]any); ok {
+		for _, sv := range stash {
+			if s, ok := sv.(map[string]any); ok {
+				if it, ok := s["it"].([]any); ok {
+					for _, e := range it {
+						if a, ok := e.([]any); ok && len(a) >= 2 {
+							if k, ok := a[0].(string); ok {
+								out[k] += num(a[1])
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	out["g"] = num(m["gold"])
+	return out
+}
+
+func (h *Hub) onSave(c *Client, s string) {
+	u := c.user
+	if len(s) > 600000 {
+		return
+	}
+	var m map[string]any
+	if json.Unmarshal([]byte(s), &m) != nil {
+		return
+	}
+	now := time.Now()
+	nc := countsOf(m)
+	fix := map[string]float64{}
+	fixG := false
+	res, _ := m["res"].(map[string]any)
+	if res == nil {
+		res = map[string]any{}
+		m["res"] = res
+	}
+	clampTo := func(k string, v float64) {
+		res[k] = v
+		nc[k] = v
+		fix[k] = v
+	}
+	if !u.hasSave {
+		// 첫 저장 (예전 로컬 기록 가져오기): 광물은 적당한 선까지만
+		for k := range rawKeys {
+			if nc[k] > 400 {
+				clampTo(k, 400)
+			}
+		}
+		if nc["gem"] > 40 {
+			clampTo("gem", 40)
+		}
+		if nc["g"] > 50000 {
+			m["gold"] = 50000.0
+			nc["g"] = 50000
+			fixG = true
+		}
+		for k := range barKeys {
+			if nc[k] > 200 {
+				clampTo(k, 200)
+			}
+		}
+	} else {
+		mins := now.Sub(u.budT).Minutes()
+		u.budT = now
+		u.budRaw = math.Min(rawCap, u.budRaw+mins*rawPerMin)
+		u.budGem = math.Min(gemCap, u.budGem+mins*gemPerMin)
+		u.budBar = math.Min(barCap, u.budBar+mins*barPerMin)
+		u.budGold = math.Min(goldCap, u.budGold+mins*goldPerMin)
+		if now.Sub(u.allowT) > 2*time.Minute {
+			u.allow = map[string]float64{}
+		}
+		u.allowT = now
+		rawDown := 0.0
+		for k, pv := range u.counts {
+			if d := pv - nc[k]; d > 0 {
+				u.allow[k] += d
+				if rawKeys[k] {
+					rawDown += d
+				}
+			}
+		}
+		conv := math.Floor(rawDown / 2) // 원석 2개 → 주괴 1개
+		keys := make([]string, 0, len(nc))
+		for k := range nc {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			inc := nc[k] - u.counts[k]
+			if inc <= 0 || !(rawKeys[k] || barKeys[k] || k == "gem") {
+				continue
+			}
+			take := math.Min(inc, u.gain[k])
+			u.gain[k] -= take
+			inc -= take
+			if inc <= 0 {
+				continue
+			}
+			var bud *float64
+			switch {
+			case rawKeys[k]:
+				bud = &u.budRaw
+			case k == "gem":
+				bud = &u.budGem
+			default:
+				t := math.Min(inc, conv)
+				conv -= t
+				inc -= t
+				bud = &u.budBar
+			}
+			t := math.Floor(math.Min(inc, *bud))
+			*bud -= t
+			inc -= t
+			if inc > 0 {
+				clampTo(k, nc[k]-inc)
+			}
+		}
+		// 금화: 서버가 아는 수입(시장 판매·창고에서 꺼냄) + 사냥·퀘스트·도전 과제용 허용량까지만
+		if inc := nc["g"] - u.counts["g"]; inc > 0 {
+			take := math.Min(inc, u.gain["g"])
+			u.gain["g"] -= take
+			inc -= take
+			t := math.Floor(math.Min(inc, u.budGold))
+			u.budGold -= t
+			inc -= t
+			if inc > 0 {
+				nc["g"] -= inc
+				m["gold"] = nc["g"]
+				fixG = true
+			}
+		}
+		for k, v := range u.gain { // 오래된 장부 정리
+			if v <= 0 {
+				delete(u.gain, k)
+			}
+		}
+	}
+	raw := s
+	if len(fix) > 0 || fixG {
+		raw = string(mj(m))
+		out := map[string]any{"t": "fixres", "res": fix}
+		if fixG {
+			out["gold"] = nc["g"]
+		}
+		c.msg(out)
+	}
+	u.save, u.saveRaw, u.hasSave, u.counts, u.dirty = m, raw, true, nc, true
+}
+
+// ───────── 느린 틱: Firebase 쓰기 묶음 · 메모리 비우기 ─────────
+func (h *Hub) flushUser(u *User, drop bool) {
+	if u.dirty {
+		u.dirty = false
+		pb := u.pb
+		if pb.L == nil {
+			pb.L = []json.RawMessage{}
+		}
+		rec := string(mj(map[string]any{"save": u.saveRaw, "pb": string(mj(pb)), "gain": u.gain, "at": time.Now().UnixMilli()}))
+		uid := u.uid
+		go func() {
+			if err := h.st.Set("users/"+uid, rec); err != nil {
+				logf("유저 저장 실패 %s: %v", uid, err)
+				h.post(func() { u.dirty = true })
+			}
+		}()
+	}
+	if drop && u.client == nil {
+		delete(h.users, u.uid)
+	}
+}
+
+func (h *Hub) tickSlow() {
+	now := time.Now()
+	nowMs := float64(now.UnixMilli())
+	for _, u := range h.users {
+		if u.dirty && (u.client == nil || now.Sub(u.lastFlush) > 2*time.Minute) {
+			u.lastFlush = now
+			h.flushUser(u, u.client == nil)
+		} else if u.client == nil && !u.dirty {
+			delete(h.users, u.uid)
+		}
+	}
+	for k, ch := range h.chunks {
+		if !ch.loaded {
+			if !ch.loading && now.Sub(ch.lastNeed) > time.Minute {
+				delete(h.chunks, k)
+			}
+			continue
+		}
+		for id, d := range ch.D { // 40분 지난 바닥 아이템은 사라져요
+			if nowMs-d.At > 40*60000 {
+				delete(ch.D, id)
+				ch.dirty = true
+				h.dropVer++
+			}
+		}
+		idle := now.Sub(ch.lastNeed) > 60*time.Second
+		if ch.dirty && (idle || now.Sub(ch.lastFlush) > 20*time.Second) {
+			ch.dirty = false
+			ch.lastFlush = now
+			h.saveChunk(ch)
+		}
+		if idle && !ch.dirty {
+			delete(h.chunks, k) // 아무도 없으면 메모리에서 내려요
+		}
+	}
+	for pl, m := range h.placeD {
+		for id, d := range m {
+			if nowMs-d.At > 40*60000 {
+				delete(m, id)
+				h.dropVer++
+			}
+		}
+		if len(m) == 0 {
+			delete(h.placeD, pl)
+		}
+	}
+	for id := range h.tribeDty {
+		delete(h.tribeDty, id)
+		v := string(h.tribes[id])
+		go func(id string) { _ = h.st.Set("tribes/"+id, v) }(id)
+	}
+	for id, s := range h.stores {
+		if s.dirty {
+			s.dirty = false
+			v := string(mj(s.d))
+			go func(id string) { _ = h.st.Set("stores/"+id, v) }(id)
+		} else if s.loaded && now.Sub(s.lastUse) > 5*time.Minute {
+			used := false
+			for c := range h.clients {
+				if c.storeSub == id {
+					used = true
+				}
+			}
+			if !used {
+				delete(h.stores, id)
+			} else {
+				s.lastUse = now
+			}
+		}
+	}
+	h.mkTick(now)
+	for k, f := range h.floors {
+		used := false
+		for c := range h.clients {
+			if c.cave == k {
+				used = true
+				break
+			}
+		}
+		if used {
+			f.lastUse = now
+		} else if now.Sub(f.lastUse) > 10*time.Minute {
+			delete(h.floors, k) // 갱도 광맥은 Firebase 에 안 남겨요 (다시 오면 새로 자라 있음)
+		}
+	}
+}
+
+func (h *Hub) saveChunk(ch *Chunk) {
+	key := "chunks/" + ch.key
+	if len(ch.B) == 0 && len(ch.D) == 0 {
+		go func() { _ = h.st.Del(key) }()
+		return
+	}
+	v := string(mj(map[string]any{"b": ch.B, "d": ch.D}))
+	go func() {
+		if err := h.st.Set(key, v); err != nil {
+			logf("청크 저장 실패 %s: %v", key, err)
+			h.post(func() { ch.dirty = true })
+		}
+	}()
+}
+
+// 서버 종료 직전: 남은 것 전부 저장
+func (h *Hub) FlushAll(done chan struct{}) {
+	h.post(func() {
+		for _, u := range h.users {
+			if u.dirty {
+				pb := u.pb
+				if pb.L == nil {
+					pb.L = []json.RawMessage{}
+				}
+				_ = h.st.Set("users/"+u.uid, string(mj(map[string]any{"save": u.saveRaw, "pb": string(mj(pb)), "gain": u.gain, "at": time.Now().UnixMilli()})))
+			}
+		}
+		for _, ch := range h.chunks {
+			if ch.loaded && ch.dirty {
+				_ = h.st.Set("chunks/"+ch.key, string(mj(map[string]any{"b": ch.B, "d": ch.D})))
+			}
+		}
+		for id := range h.tribeDty {
+			_ = h.st.Set("tribes/"+id, string(h.tribes[id]))
+		}
+		for id, s := range h.stores {
+			if s.dirty {
+				_ = h.st.Set("stores/"+id, string(mj(s.d)))
+			}
+		}
+		if h.mk.dirty {
+			_ = h.st.Set("market", string(mj(h.mk)))
+		}
+		close(done)
+	})
+}
