@@ -143,6 +143,7 @@ func (h *Hub) Run() {
 			h.tickVis()
 		case <-slow.C:
 			h.tickSlow()
+			h.bcast(map[string]any{"t": "cnt", "n": len(h.clients)}) // 홈 화면 접속 인원
 		}
 	}
 }
@@ -268,7 +269,7 @@ func (h *Hub) attach(c *Client, u *User) {
 		save = u.saveRaw
 	}
 	c.msg(h.lockMsg(c))
-	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save})
+	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save, "on": len(h.clients)})
 	h.sendRuins(c)
 	if h.wb.On {
 		c.msg(h.wbMsg())
@@ -1932,5 +1933,13 @@ func (h *Hub) onWBHit(c *Client, d int) {
 		if o.authed {
 			o.out(b)
 		}
+	}
+}
+
+// 모두에게 보내기 (한 번만 직렬화)
+func (h *Hub) bcast(m map[string]any) {
+	b := mj(m)
+	for c := range h.clients {
+		c.out(b)
 	}
 }

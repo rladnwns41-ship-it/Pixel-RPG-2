@@ -62,6 +62,7 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 <div id="title" class="hidden"><div class="tdim"></div><div class="box">
   <h1>이름 없는<br>Survival RPG</h1>
   <div class="sub">맥주잔 든 백수에서 시작하는 환장 모험</div>
+  <div id="tonline">서버 확인 중…</div>
   <div class="tcard pn">
     <div class="tl">닉네임</div>
     <input id="nick" class="inp" maxlength="10" placeholder="저장용 · 남에게 안 보여요" autocomplete="off">
@@ -69,7 +70,7 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
     <div id="gatemsg" class="hidden"></div>
     <div id="mobmsg" class="hidden">PC 전용 게임이에요.<br>컴퓨터 브라우저로 접속해 주세요!</div>
   </div>
-  <div class="trow"><button id="rulesBtn" class="btn" type="button">게임 규칙</button><button id="keysBtn" class="btn" type="button">조작법</button></div>
+  <div class="trow"><button id="rulesBtn" class="btn" type="button">게임 규칙</button><button id="keysBtn" class="btn" type="button">조작법</button><button id="setBtn" class="btn" type="button">설정</button></div>
   <div id="keysTxt" class="keys pn hidden">WASD·방향키 이동 · J/클릭 공격 · Q E R 스킬 · Space 구르기<br>F 대화·사용·줍기·길들이기 · 1/2 물약 · I 가방 · V 타기 · B 건설 · T 부족 · Y 도전 과제 · N 생존 수첩 · M 무역소·시장 · Enter 채팅<br>나무·바위를 때리면 재료가 나오고, 빈 땅에 지으면 내 부족 터가 잡혀요</div>
 </div><div class="cred out">그래픽·사운드·음악: Ninja Adventure (Pixel-boy & AAA, CC0) · 총: Kenney 1-Bit Pack (CC0) · 안내 화살표: Kenney Cursor Pixel Pack (CC0) · 폰트: 갈무리</div></div>
 
@@ -90,6 +91,17 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 #title .trow .btn{flex:0 0 auto;min-width:110px;height:38px;min-height:38px;margin:0;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
 #title .keys{margin-top:8px;font-size:12px;line-height:1.8;text-align:center}
 @media (max-height:720px){#title h1{font-size:34px}#title .sub{margin-bottom:6px}#title .cred{display:none}}
+#tonline{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:bold;color:#fff4dc;text-shadow:1px 1px 0 #3a1a08;background:#2a1a10cc;border-radius:12px;padding:3px 12px;margin:-4px 0 10px}
+#tonline::before{content:'';width:8px;height:8px;border-radius:50%;background:#7bd94a;box-shadow:0 0 6px #7bd94a}
+#tonline.off::before{background:#c44;box-shadow:none}
+#setw{z-index:45;width:min(460px,94vw)}
+#setl .srow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:2px dashed #b8743a55}
+#setl .srow>span{flex:1;font-size:14px;font-weight:bold}
+#setl .srow small{display:block;font-weight:normal;font-size:11px;opacity:.75}
+#setl input[type=range]{width:150px;accent-color:#e8642c}
+#setl .seg{display:flex;gap:4px}
+#setl .seg .btn{flex:0 0 auto;min-width:54px;min-height:32px;font-size:12px}
+#setl .seg .btn.on{filter:brightness(1.25);outline:2px solid #ffd66b}
 #title .cred{position:fixed;left:0;right:0;bottom:8px;font-size:11px;color:#fff4dc;text-align:center;pointer-events:none}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
 #lcol{position:absolute;left:8px;top:8px;width:250px;display:flex;flex-direction:column;gap:2px}
@@ -143,7 +155,7 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
     <div class="gb" id="hpb"><i></i><em></em></div><div class="gb" id="mpb"><i></i><em></em></div><div class="sv"><div class="gb" id="hgb"><i></i><em></em></div><div class="gb" id="thb"><i></i><em></em></div></div><div class="sv"><div class="gb" id="tpb"><i></i><em></em></div><div class="gb" id="slb"><i></i><em></em></div></div><div id="sts"></div><div class="gb" id="xpb"><i></i><em></em></div>
     <div id="gold"><img src="assets/i/GoldCoin.png" alt=""><span id="pgold">0</span></div><div id="bagt"></div></div></div>
   <div id="quest" class="pn"><b id="qt">-</b><span id="qd">-</span></div><div id="petp" class="pn hidden"></div></div>
-  <div id="mapw" class="pn"><div id="zone">환장리</div><div id="resrow"></div><div id="comp"></div><div id="online">솔로 플레이</div><div id="hbtn"><button class="btn" type="button" data-o="i"><b>I</b>가방</button><button class="btn" type="button" data-o="b"><b>B</b>건설</button><button class="btn" type="button" data-o="t"><b>T</b>부족</button><button class="btn" type="button" data-o="y"><b>Y</b>도전</button></div></div>
+  <div id="mapw" class="pn"><div id="zone">환장리</div><div id="resrow"></div><div id="comp"></div><div id="online">솔로 플레이</div><div id="hbtn"><button class="btn" type="button" data-o="i"><b>I</b>가방</button><button class="btn" type="button" data-o="b"><b>B</b>건설</button><button class="btn" type="button" data-o="t"><b>T</b>부족</button><button class="btn" type="button" data-o="y"><b>Y</b>도전</button><button class="btn" type="button" data-o="o"><b>O</b>설정</button></div></div>
   <div id="chat"><div id="log" class="out"></div><input id="cin" class="hidden inp" maxlength="80" placeholder="메시지 입력 후 Enter"></div>
   <div id="skname" class="out"></div>
   <div id="bar"></div>
@@ -210,6 +222,7 @@ b.sub{display:block;margin:10px 0 4px;color:#7a2a10;font-size:14px}
 <div id="storew" class="win pn hidden"><button class="x" data-close="storew" type="button" aria-label="닫기">✕</button><h2><img src="assets/ach/Money.png" alt="">부족 창고</h2><div id="storeg" class="head"></div><div id="storel"></div></div>
 <div id="achw" class="win pn hidden"><button class="x" data-close="achw" type="button" aria-label="닫기">✕</button><h2><img src="assets/icon/GoldCup.png" alt="">도전 과제</h2><div id="achg" class="head"></div><div id="achl"></div></div>
 <div id="stashw" class="win pn hidden"><button class="x" data-close="stashw" type="button" aria-label="닫기">✕</button><h2><img src="assets/it/CrateEmpty.png" alt="">집 저장고</h2><div id="stg" class="head"></div><div id="std"></div><div id="stl" class="igrid"></div><h3 class="sth">가방 (눌러서 넣기)</h3><div id="stb" class="igrid"></div></div>
+<div id="setw" class="win pn hidden"><button class="x" data-close="setw" type="button" aria-label="닫기">✕</button><h2><img src="assets/icon/ToolHammer.png" alt="">설정</h2><div id="setl" class="list"></div></div>
 <div id="mktw" class="win pn hidden"><button class="x" data-close="mktw" type="button" aria-label="닫기">✕</button><h2><img src="assets/icon/MoneyBag.png" alt="">시장 · 공방</h2><div id="mktg" class="head"></div><div id="mktl" class="list"></div></div>
 <div id="notew" class="win pn hidden"><button class="x" data-close="notew" type="button" aria-label="닫기">✕</button><h2><img src="assets/ach/Scroll.png" alt="">생존 수첩</h2><div id="noteg" class="head"></div><div id="notel"></div></div>
 <div id="tipw" class="pn hidden" role="status"><b id="tipt"></b><div id="tipd"></div><small>눌러서 닫기 · N 생존 수첩</small></div>
