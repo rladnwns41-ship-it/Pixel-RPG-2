@@ -58,29 +58,39 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 <div id="load"><div><h1 class="out" style="font-size:40px">이름 없는 Survival RPG</h1><div class="bar"><i id="lbar"></i></div><div id="ltxt">불러오는 중…</div></div></div>
 
 <style>
-#title{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none}
-#title .box{pointer-events:auto;text-align:center;width:min(480px,92vw);padding:6px 8px}
-#title h1{font:clamp(40px,10vw,72px)/1 Galmuri11,sans-serif;margin:4px 0 6px;color:var(--gold);text-shadow:3px 3px 0 #7a3510,-1px -1px 0 #3a1a08,1px -1px 0 #3a1a08,-1px 1px 0 #3a1a08}
-#title .sub{font-size:14px;margin-bottom:14px}
-#title input{width:min(260px,80vw);text-align:center;min-height:46px}
-#title .go{display:block;margin:12px auto 0;font-size:18px;min-width:200px}
-#vtpick{margin:10px auto 0;width:min(440px,88vw)}#vtpick .vth{font-size:13px;font-weight:bold;margin-bottom:6px}#vtl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#vtl .vt{display:flex;align-items:center;gap:6px;min-height:38px;font-size:13px;padding:4px 8px}#vtl .vt.on{outline:3px solid #ffd66b;background:#ffe9a8}#vtl .vt.off{opacity:.45}#vtl .vt .rico{width:22px;height:22px}#vtd{font-size:12px;margin-top:6px;min-height:30px}
-#title .keys{margin-top:12px;font-size:12px;line-height:1.8}
-#title .cred{position:fixed;left:0;right:0;bottom:8px;font-size:11px;color:#fff4dc;text-align:center}
 </style>
-<div id="title" class="hidden"><div class="box pn">
-  <h1 style="font-size:clamp(30px,7vw,50px)">이름 없는<br>Survival RPG</h1>
+<div id="title" class="hidden"><div class="tdim"></div><div class="box">
+  <h1>이름 없는<br>Survival RPG</h1>
   <div class="sub">맥주잔 든 백수에서 시작하는 환장 모험</div>
-  <input id="nick" class="inp" maxlength="10" placeholder="닉네임 (저장용 · 남에게 안 보여요)" autocomplete="off">
-  <div id="vtpick"><div class="vth">우리 마을은 무엇을 잘하나요? (하나만 고르기)</div><div id="vtl"></div><div id="vtd"></div></div>
-  <button id="startBtn" class="btn go" type="button">모험 시작</button>
-  <div id="gatemsg" class="hidden" style="white-space:pre-line;color:#b01a10;font-weight:bold;margin-top:8px;font-size:13px"></div>
-  <button id="rulesBtn" class="btn" type="button" style="margin-top:8px;min-height:34px;font-size:12px">게임 규칙 다시 보기</button>
-  <div id="mobmsg" class="hidden" style="font-size:15px;margin:10px 0">PC 전용 게임이에요.<br>컴퓨터 브라우저로 접속해 주세요!</div>
-  <div class="keys">WASD·방향키 이동 · J/클릭 공격 · Q E R 스킬 · Space 구르기<br>F 대화·사용·줍기·길들이기 · 1/2 물약 · I 가방 · V 타기 · B 건설 · T 부족 · Y 도전 과제 · N 생존 수첩 · M 무역소·시장 · Enter 채팅<br>나무·바위를 때리면 재료가 나오고, 빈 땅에 지으면 내 부족 터가 잡혀요</div>
+  <div class="tcard pn">
+    <div class="tl">닉네임</div>
+    <input id="nick" class="inp" maxlength="10" placeholder="저장용 · 남에게 안 보여요" autocomplete="off">
+    <button id="startBtn" class="btn go" type="button">모험 시작</button>
+    <div id="gatemsg" class="hidden"></div>
+    <div id="mobmsg" class="hidden">PC 전용 게임이에요.<br>컴퓨터 브라우저로 접속해 주세요!</div>
+  </div>
+  <div class="trow"><button id="rulesBtn" class="btn" type="button">게임 규칙</button><button id="keysBtn" class="btn" type="button">조작법</button></div>
+  <div id="keysTxt" class="keys pn hidden">WASD·방향키 이동 · J/클릭 공격 · Q E R 스킬 · Space 구르기<br>F 대화·사용·줍기·길들이기 · 1/2 물약 · I 가방 · V 타기 · B 건설 · T 부족 · Y 도전 과제 · N 생존 수첩 · M 무역소·시장 · Enter 채팅<br>나무·바위를 때리면 재료가 나오고, 빈 땅에 지으면 내 부족 터가 잡혀요</div>
 </div><div class="cred out">그래픽·사운드·음악: Ninja Adventure (Pixel-boy & AAA, CC0) · 총: Kenney 1-Bit Pack (CC0) · 안내 화살표: Kenney Cursor Pixel Pack (CC0) · 폰트: 갈무리</div></div>
 
 <style>
+#title{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;overflow:auto;padding:12px 0 34px}
+#title .tdim{position:fixed;inset:0;background:radial-gradient(ellipse at center,rgba(20,12,6,.5),rgba(20,12,6,.85));pointer-events:none}
+#title .box{position:relative;pointer-events:auto;text-align:center;width:min(560px,94vw)}
+#title h1{font:clamp(36px,7vw,60px)/1 Galmuri11,sans-serif;margin:0 0 6px;color:var(--gold);text-shadow:4px 4px 0 #7a3510,-2px -2px 0 #3a1a08,2px -2px 0 #3a1a08,-2px 2px 0 #3a1a08,2px 2px 0 #3a1a08}
+#title .sub{font-size:14px;color:#fff4dc;text-shadow:1px 1px 0 #3a1a08;margin-bottom:12px}
+#title .tcard{text-align:left;padding:8px 10px}
+#title .tl{font-size:13px;font-weight:bold;margin:2px 0 6px}
+#title .tl small{font-weight:normal;opacity:.75;margin-left:6px;font-size:11px}
+#title input{display:block;width:100%;box-sizing:border-box;text-align:center;min-height:44px;font-size:16px;margin-bottom:10px}
+#title .go{display:flex;align-items:center;justify-content:center;width:100%;margin:8px 0 2px;font-size:20px;min-height:54px;letter-spacing:2px}
+#gatemsg{white-space:pre-line;color:#b01a10;font-weight:bold;margin-top:6px;font-size:13px;text-align:center}
+#mobmsg{font-size:15px;margin:10px 0;text-align:center}
+#title .trow{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:8px}
+#title .trow .btn{flex:0 0 auto;min-width:110px;height:38px;min-height:38px;margin:0;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+#title .keys{margin-top:8px;font-size:12px;line-height:1.8;text-align:center}
+@media (max-height:720px){#title h1{font-size:34px}#title .sub{margin-bottom:6px}#title .cred{display:none}}
+#title .cred{position:fixed;left:0;right:0;bottom:8px;font-size:11px;color:#fff4dc;text-align:center;pointer-events:none}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
 #lcol{position:absolute;left:8px;top:8px;width:250px;display:flex;flex-direction:column;gap:2px}
 #stat{width:100%;padding:0 4px;display:flex;gap:8px;align-items:center}
