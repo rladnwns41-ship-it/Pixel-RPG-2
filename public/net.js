@@ -177,6 +177,6 @@ window.__NET = {
   takeWB() { const m = pendWB; pendWB = null; return m; },
   wardie(killer) { send({ t: 'wardie', id: killer }); },
   takeRuins() { const l = pendRuin; pendRuin = null; return l; },
-  req(o) { if (o.t === 'mk_sell' || o.t === 'mk_list' || o.t === 'mk_buy') saveNow(); return req(o); },
+  req(o) { if (o.t === 'mk_sell' || o.t === 'mk_list' || o.t === 'mk_buy' || o.t === 'mk_tsell' || o.t === 'mk_tbuy') saveNow(); return req(o); },
   flushPaid() { const H = window.__H; if (!H || !H.isStarted()) { if (pendPaid.length) setTimeout(() => window.__NET.flushPaid(), 2000); return; } while (pendPaid.length) H.mkPaid(pendPaid.shift()); } };
 })();

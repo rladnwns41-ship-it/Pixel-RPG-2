@@ -509,7 +509,7 @@ function shadowDance(c) { fx('smoke', c.e.x, c.e.y - 6, { scale: 1.6 }); sfx('sp
 function heal(f) { const v = Math.round(P.mhp * f); P.hp = Math.min(P.mhp, P.hp + v); num(P.x, P.y - 22, '+' + v, '#7dff8a'); }
 
 // ───── 벌목 / 채석 / 광석 ─────
-function oreDrop(x, y, n, gemCh = 0, sx, sy) { const top = oreTop(x / TS, y / TS);
+function oreDrop(x, y, n, gemCh = 0, sx, sy) { if (myVT() === 'mine') n *= 2; const top = oreTop(x / TS, y / TS);
   const got = {}; for (let k = 0; k < n; k++) { const i = Math.random() < .55 ? top : Math.floor(Math.random() * (top + 1)), id = 'o_' + ORES[i][0]; P.res[id] = (P.res[id] || 0) + 1; got[id] = (got[id] || 0) + 1; }
   if (Math.random() < gemCh + (oreTop(x / TS, y / TS) >= 3 ? .04 : 0)) { P.res.gem++; got.gem = (got.gem || 0) + 1; }
   const t = Object.entries(got).map(([k, v]) => `${IT[k].n} ${v}`); if (t.length) { num(sx ?? x, (sy ?? y) - 34, '+' + t.join(' '), '#ffe08a'); P.st.ore += Object.values(got).reduce((a, b) => a + b, 0); } return t; }
@@ -532,15 +532,15 @@ function chop(x, y, r) { if (INTR) { chopCave(x, y, r); return; } const ax = Mat
     if (dd < 0 || HERBD.has(dd) || DECOR[dd][0] !== 'N' || Math.hypot((tx + .5) * TS - x, (ty + .5) * TS - y) > r + 6) continue;
     c.dec[i] = -1; c.cv = null; CUT.add('d' + tx + ',' + ty); burst('grass', (tx + .5) * TS, (ty + .7) * TS, 4, { up0: 30, up1: 80 }); if (Math.random() < .55) dropLocal('grass', 1, (tx + .5) * TS, (ty + .7) * TS); } }
 function hitObj(c, o, ox, oy) { if (NOW < (o.hcd || 0)) return; o.hcd = NOW + .25; const [res, hp] = CHOP[o.key], d = eqD(); o.hp = (o.hp ?? hp) - (res === 'w' && d && d.chop ? 2 : 1); o.shake = NOW + .2;
-  P.res[res] += 1; sfx('impact', .22, res === 'w' ? 1.3 : .8); const lk = leafOf(o.key), top = oy - o.h * TS * .65;
+  const vb = (res === 'w' && myVT() === 'wood') || (res === 's' && myVT() === 'mine'); P.res[res] += vb ? 1 + (Math.random() < .5 ? 1 : 0) : Math.random() < .5 ? 1 : 0; sfx('impact', .22, res === 'w' ? 1.3 : .8); const lk = leafOf(o.key), top = oy - o.h * TS * .65;
   if (res === 'w') { burst(/bamboo/.test(o.key) ? 'bamboo' : 'wood', ox + rnd(-3, 3), oy - 4, 2, { up0: 40, up1: 90 }); if (lk && o.h >= 2) burst(lk, ox, top, 2, { z0: 0, up0: 0, up1: 20, rx: o.w * 5, ry: 4 }); }
   else { burst(rockOf(o.key), ox, oy - 4, 2, { up0: 40, up1: 90 }); if (Math.random() < .12) oreDrop(ox, oy - 8, 1); }
   if (o.hp > 0) return;
   CUT.add(o.tx + ',' + o.ty); if (CUT.size > 6000) CUT.delete(CUT.values().next().value); const i = c.objs.indexOf(o); if (i >= 0) c.objs.splice(i, 1); markNat(c, o, 0);
   if (res === 's') { P.st.rock++; burst(rockOf(o.key), ox, oy - o.h * 4, 6 + o.w * 3, { sp1: 80, up1: 150, rx: o.w * 5 }); fx('smoke', ox, oy - o.h * 5, { scale: .6 + o.w * .25, add: false }); shake(1.5); sfx('impact', .45, .6);
-    for (let k = 0; k < 2 + o.w; k++) dropLocal('s', 1, ox + rnd(-o.w * 4, o.w * 4), oy); oreDrop(ox, oy - 14, Math.random() < .4 ? 2 : 1, .03); return; }
+    for (let k = 0; k < 2 + o.w; k++) dropLocal('s', vb ? 2 : 1, ox + rnd(-o.w * 4, o.w * 4), oy); oreDrop(ox, oy - 14, Math.random() < .4 ? 2 : 1, .03); return; }
   P.st.tree++; const big = o.w >= 2 && !/^(stump|bamboo)/.test(o.key), dir = P.x < ox ? 1 : -1, logs = o.w >= 3 ? 4 : big ? 3 : 1;
-  const split = (fx0, n) => { for (let k = 0; k < n; k++) { const lx = fx0(k); burst('wood', lx, oy - 4, 1, { up0: 40, up1: 90 }); if (!k) fx('smoke', lx, oy - 6, { scale: .55, add: false, alpha: .8 }); dropLocal('w', 1, lx, oy); } if (lk) burst(lk, fx0(n - 1), oy - 6, 3, { z0: 4, up0: 10, up1: 60, rx: 8 }); sfx('impact', .4, 1.5); };
+  const split = (fx0, n) => { for (let k = 0; k < n; k++) { const lx = fx0(k); burst('wood', lx, oy - 4, 1, { up0: 40, up1: 90 }); if (!k) fx('smoke', lx, oy - 6, { scale: .55, add: false, alpha: .8 }); dropLocal('w', vb ? 2 : 1, lx, oy); } if (lk) burst(lk, fx0(n - 1), oy - 6, 3, { z0: 4, up0: 10, up1: 60, rx: 8 }); sfx('impact', .4, 1.5); };
   if (!big) { split(() => ox, logs); return; }
   DYING.push({ o, t: NOW, res, dir, y: o.y }); sfx('impact', .3, .7);
   later(.42, () => { shake(2.2); sfx('boom', .32, 1.5); const L = o.h * TS * .9; for (let k = 1; k <= 2; k++) fx('smoke', ox + dir * k * L / 3, oy - 2, { scale: .65, add: false, alpha: .8 });
@@ -788,6 +788,22 @@ const BUILD = [
   { k: 'house_orange2', o: { ag: 4, au: 2 }, n: '대저택', w: 100, s: 50, g: 1200, f: 'home', lv: 5, d: '부족 귀족이 사는 집' },
 ];
 const MAXB = 1500;
+/* 마을 종류: 시작할 때 하나 고름. 전용 건물은 그 마을만 지을 수 있고, 나머지는 무역소·장터에서 사 와야 함 */
+const VT = {
+  mine: { n: '광산 마을', ic: 'it/Pickaxe', d: '돌·원석이 2배로 나와요 · 광산·채석장은 광산 마을만 지어요', sp: 'jewel', sell: '돌·원석·보석' },
+  wood: { n: '벌목 마을', ic: 'icon/ToolAxe', d: '나무가 2배로 나와요 · 벌목장은 벌목 마을만 지어요', sp: 'wood', sell: '나무' },
+  smith: { n: '대장간 마을', ic: 'icon/Anvil', d: '주괴를 2배로 구워요 · 대장간·야외 화로는 대장간 마을만 지어요', sp: 'smith', sell: '주괴' },
+  brew: { n: '양조 마을', ic: 'icon/GoldCup', d: '음료를 2배로 빚어요 · 양조간은 양조 마을만 지어요', sp: '', sell: '보리차·약초차·식혜' },
+  cook: { n: '요리 마을', ic: 'ach/Cook', d: '전투식량을 2배로 만들어요 · 부엌·빵집 화덕은 요리 마을만 지어요', sp: 'cook', sell: '밥·구운 고기·전투식량' },
+  farm: { n: '농사 마을', ic: 'it/Hoe', d: '밭 수확이 2배예요 · 밀밭·약초밭은 농사 마을만 지어요', sp: '', sell: '곡식·약초' } };
+const VONLY = { mine: 'mine', quarry: 'mine', lumber: 'wood', smithy_b: 'smith', smelter: 'smith', brewery_b: 'brew', kitchen_b: 'cook', oven: 'cook', wheat: 'farm', herbg: 'farm' };
+const SPEC2VT = { smith: 'smith', wood: 'wood', cook: 'cook', jewel: 'mine' };
+{ const lite = new Set(['post', 'bwall', 'rail', 'palisade', 'trench', 'sandbag', 'road', 'plot', 'wall_h', 'wall_1', 'wall_post', 'wall_tower']);
+  for (const b of BUILD) { if (VONLY[b.k]) b.vt = VONLY[b.k]; const m = lite.has(b.k) ? 1.5 : 2; b.w = Math.ceil((b.w || 0) * m); b.s = Math.ceil((b.s || 0) * m); if (b.o) for (const k in b.o) b.o[k] = Math.ceil(b.o[k] * m); }
+  WCOST.post.w = 3; WCOST.bwall.s = 5; WCOST.rail.w = 2; }
+let vtFix = 0;
+function myVT() { const t = myT(); if (t) { if (VT[t.vt]) return t.vt; if (t.leader === MYID && VT[P.vt]) { if (!vtFix) { vtFix = 1; t.vt = P.vt; t.spec = VT[P.vt].sp; saveTribeDoc(t); } return P.vt; } if (SPEC2VT[t.spec]) return SPEC2VT[t.spec]; } return VT[P.vt] ? P.vt : ''; }
+const vtLock = b => !!(b && b.vt && b.vt !== myVT());
 const isPaint = k => isWallB(k) || k === 'road' || k === 'plot' || k === 'trench', isFlat = k => k === 'road' || k === 'plot' || k === 'trench';
 const TRENCH = new Set(); const inTrench = () => !INTR && TRENCH.has(K2(Math.floor(P.x / TS), Math.floor((P.y - 2) / TS)));
 let placing = null; const mouse = { x: 0, y: 0, t: -99 };
@@ -1003,10 +1019,10 @@ function parsePB(v) { v = v || {}; v.n = '모험가'; const list = [];
   for (const e of Array.isArray(v.l) ? v.l.slice(0, MAXB) : []) { if (!Array.isArray(e) || typeof e[0] !== 'string' || !Object.prototype.hasOwnProperty.call(OB, e[0]) || !bdef(e[0])) continue; const b = mkBuild(e[0], clamp(e[1] | 0, -30000, 30000), clamp(e[2] | 0, -30000, 30000)); b.mine = false; const dc = parseDec(e[3]); if (dc) b.dec = dc; list.push(b); }
   return { n: String(v.n || '모험가').slice(0, 12), tb: String(v.tb || '').slice(0, 24), c: Math.max(0, Math.min(1e6, v.c | 0)), list }; }
 function parseDec(a) { if (!Array.isArray(a)) return null; const out = []; for (const e of a.slice(0, 60)) if (Array.isArray(e) && typeof e[0] === 'string' && /^i_/.test(e[0]) && OB[e[0]]) out.push([e[0], clamp(e[1] | 0, 1, 20), clamp(e[2] | 0, 1, 14)]); return out; }
-function parseTribe(id, v) { v = v || {}; return { id, name: String(v.name || '이름없는 부족').slice(0, 16), col: clamp(v.col | 0, 0, NBAN - 1), leader: String(v.leader || '').slice(0, 16), lname: '', cx: +v.cx || 0, cy: +v.cy || 0, t: +v.t || 0, spec: SPECS[v.spec] ? v.spec : '', lost: typeof v.lost === 'string' ? v.lost.slice(0, 24) : '', lostAt: +v.lostAt || 0 }; }
+function parseTribe(id, v) { v = v || {}; return { id, name: String(v.name || '이름없는 부족').slice(0, 16), col: clamp(v.col | 0, 0, NBAN - 1), leader: String(v.leader || '').slice(0, 16), lname: '', cx: +v.cx || 0, cy: +v.cy || 0, t: +v.t || 0, spec: SPECS[v.spec] ? v.spec : '', vt: VT[v.vt] ? v.vt : '', lost: typeof v.lost === 'string' ? v.lost.slice(0, 24) : '', lostAt: +v.lostAt || 0 }; }
 // 전쟁에서 진 부족의 땅은 이긴 부족 것
 const terrOwner = tb => { const t = tb && TRB.get(tb); return t && t.lost && TRB.has(t.lost) ? t.lost : tb; };
-async function saveTribeDoc(t) { if (!DB) return; try { await DB.doc('ptribes/' + t.id).set({ name: t.name, col: t.col, leader: t.leader, lname: t.lname, cx: t.cx, cy: t.cy, t: t.t, spec: t.spec || '' }); } catch (e) {} }
+async function saveTribeDoc(t) { if (!DB) return; try { await DB.doc('ptribes/' + t.id).set({ name: t.name, col: t.col, leader: t.leader, lname: t.lname, cx: t.cx, cy: t.cy, t: t.t, spec: t.spec || '', vt: t.vt || '' }); } catch (e) {} }
 let pbTimer = 0, pbBusy = false, pbDirty = false;
 function savePB() { pbDirty = true; if (!DB) return; clearTimeout(pbTimer); pbTimer = setTimeout(flushPB, 1200); }
 async function flushPB() { if (!DB || pbBusy || !pbDirty || !started) return; pbBusy = true; pbDirty = false;
@@ -1070,7 +1086,7 @@ async function updInvasion() { if (!INV) return; const alive = INV.mobs.filter(m
   P.st.loot = (P.st.loot || 0) + 1; st.shield = Date.now() + 30 * 60000; st.log.push({ t: Date.now(), m: `${tribeName()}에게 약탈당함: ${got.join(', ')}`, raid: true });
   writeStore(t.id, st); gainExp(Math.round(need(P.lv) * .15)); banner('약탈 성공! 무사히 탈출', got.join(' · ')); sfx('bonus', .7); shake(4); fx('pillar', P.x, P.y - 18, { add: false }); log(`${t.name} 약탈: ${got.join(', ')}`, 'sys'); save(); }
 function adoptMine(v) { const pb = parsePB(v); if (!pb.list.length) return; P.clr = Math.max(P.clr, pb.c); P.builds = pb.list.map(b => { b.mine = true; return b; }); if (!P.tribe && pb.tb) P.tribe = pb.tb; rebuildSets(); setHome(); save(); }
-function foundTribe(cx, cy, quiet) { const t = { id: 't' + MYID, name: TNAMES[Math.floor(Math.random() * TNAMES.length)] + ' 부족', col: P.col, leader: MYID, lname: '', cx, cy, t: Date.now() };
+function foundTribe(cx, cy, quiet) { const t = { id: 't' + MYID, name: TNAMES[Math.floor(Math.random() * TNAMES.length)] + ' 부족', col: P.col, leader: MYID, lname: '', cx, cy, t: Date.now(), vt: VT[P.vt] ? P.vt : '', spec: VT[P.vt] ? VT[P.vt].sp : '' };
   TRB.set(t.id, t); P.tribe = t.id; P.tribeInfo = t; saveTribeDoc(t); savePB();
   if (!quiet) { banner('부족 창설!', `${t.name}이(가) 이 땅에 터를 잡았습니다`); sfx('bonus', .55); log(`${t.name} 창설! 영토 경계 밖 몬스터를 처치할수록 땅이 넓어집니다`, 'sys'); } }
 function joinTribe(t) { if (P.tribe === t.id) return; if (tribeMembers(t.id).length >= 6) { toast('이 부족은 꽉 찼어요 (6명). 한쪽으로 너무 몰리지 않게 다른 부족이나 혼자 해 봐요'); sfx('cancel', .3); return; } P.tribe = t.id; P.clr = 0; P.tribeInfo = null; rebuildSets(); savePB(); save(); banner('부족 가입!', `이제 ${t.name}의 일원입니다`); sfx('accept', .5); openTribes(); }
@@ -1080,7 +1096,7 @@ function afford(b) { if (b.k === 'trench' && bag('g_shovel')) return true; if (b
 function payCost(b) { if (b.k === 'trench' && bag('g_shovel')) return; P.res.w -= b.w; P.res.s -= b.s; P.gold -= b.g || 0; if (b.o) for (const k in b.o) P.res[k] -= b.o[k]; }
 function missTxt(b) { const a = []; if (P.res.w < b.w) a.push(`나무 ${b.w - P.res.w}`); if (P.res.s < b.s) a.push(`돌 ${b.s - P.res.s}`); if (P.gold < (b.g || 0)) a.push(`${b.g - P.gold}G`); if (b.o) for (const k in b.o) if ((P.res[k] || 0) < b.o[k]) a.push(`${ORN[k]} ${b.o[k] - (P.res[k] || 0)}`); return a.join(' · '); }
 const kitN = k => P.kit[k] | 0;
-function craftB(b) { if (!afford(b)) { toast(`재료가 모자라요: ${missTxt(b)}`); sfx('cancel', .3); return; } payCost(b); P.kit[b.k] = kitN(b.k) + 1; sfx('impact', .35, 1.4); toast(`${b.n} 완성! 보관함 ${P.kit[b.k]}개 — 「배치」로 놓으세요`); save(); openBuild(); }
+function craftB(b) { if (vtLock(b)) { toast(`${VT[b.vt].n}만 지을 수 있어요`); sfx('cancel', .3); return; } if (!afford(b)) { toast(`재료가 모자라요: ${missTxt(b)}`); sfx('cancel', .3); return; } payCost(b); P.kit[b.k] = kitN(b.k) + 1; sfx('impact', .35, 1.4); toast(`${b.n} 완성! 보관함 ${P.kit[b.k]}개 — 「배치」로 놓으세요`); save(); openBuild(); }
 function costTxt(b) { const a = []; if (b.w) a.push(`나무 ${b.w}`); if (b.s) a.push(`돌 ${b.s}`); if (b.o) for (const k in b.o) a.push(`${ORN[k]} ${b.o[k]}`); if (b.g) a.push(`${b.g}G`); return a.join(' · ') || '공짜'; }
 let forceGhost = null;
 function ghostPos() { if (forceGhost) return forceGhost; const d = OB[placing.k], w = d[3], h = d[4]; let fx_, fy_;
@@ -1107,7 +1123,7 @@ function canPlace(k, tx, ty) { if (/^i_/.test(k)) return canPlaceF(k, tx, ty); c
   if (isWallB(k) && k !== 'rail') { for (const yy of [ty - 1]) if (BO.has(K2(tx, yy)) && !WALLS.has(K2(tx, yy))) return '담장 위쪽에 건물이 있어요'; const c2 = tAt(tx, ty - 1), i2 = li(tx, ty - 1); if (c2.occ[i2]) return '나무·바위에 걸려요'; }
   for (const n of NPCS) if (n.x >= tx * TS && n.x < (tx + w) * TS && n.y >= ty * TS && n.y < (ty + h) * TS) return 'NPC 자리예요';
   return ''; }
-function startPlace(b) { if (b.furn) { if (!afford(b)) { toast(`재료가 모자라요: ${missTxt(b)}`); sfx('cancel', .3); return; } placing = { b, k: b.k }; $('buildw').classList.add('hidden'); toast(`${b.n} 놓을 곳을 고르세요 (클릭·F)`); sfx('move', .3); return; } if (!kitN(b.k) && !(isPaint(b.k) && afford(b))) { toast('먼저 「만들기」로 재료를 써서 만들어 두세요'); sfx('cancel', .3); return; } placing = { b, k: bkey(b) }; $('buildw').classList.add('hidden'); toast(`${b.n} 놓을 곳을 고르세요`); sfx('move', .3); }
+function startPlace(b) { if (vtLock(b) && !kitN(b.k)) { toast(`${VT[b.vt].n}만 지을 수 있어요`); sfx('cancel', .3); return; } if (b.furn) { if (!afford(b)) { toast(`재료가 모자라요: ${missTxt(b)}`); sfx('cancel', .3); return; } placing = { b, k: b.k }; $('buildw').classList.add('hidden'); toast(`${b.n} 놓을 곳을 고르세요 (클릭·F)`); sfx('move', .3); return; } if (!kitN(b.k) && !(isPaint(b.k) && afford(b))) { toast('먼저 「만들기」로 재료를 써서 만들어 두세요'); sfx('cancel', .3); return; } placing = { b, k: bkey(b) }; $('buildw').classList.add('hidden'); toast(`${b.n} 놓을 곳을 고르세요`); sfx('move', .3); }
 let painting = false, paintLast = '', rebuildT = 0;
 function rebuildSoon() { clearTimeout(rebuildT); rebuildT = setTimeout(() => { rebuildSets(); savePB(); save(); }, 180); }
 function confirmPlace(quiet) { if (!placing) return; const b = placing.b; const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); if (quiet && why) return;
@@ -1147,10 +1163,10 @@ function eat() { if (P.hun >= 98) { toast('배불러요'); return; } const k = [
 const BREW = [['btea', { grain: 2, water: 1 }, 2], ['htea', { herb: 2, water: 1 }, 1], ['sikhye', { grain: 1, milk: 1, water: 1 }, 2]];
 function kitchenMenu() { const cookedK = bag('meat') ? 'meat' : bag('cfish') ? 'cfish' : null;
   showDlg({ x: P.x, y: P.y, free: true }, '화덕', IMG.f_OldMan2, `· 요리하기: 곡식→밥, 날고기→구운 고기, 생선→구운 생선, 강물→끓인 물\n· 전투식량 ×2: 밥 1 + 구운 고기나 구운 생선 1 ${bag('meal') && cookedK ? '✔' : '(재료 부족)'}\n  → 2시간 동안 안 상하는 든든한 도시락 (전쟁 필수)`,
-    [['🔥 요리하기', () => { closeDlg(); cook('화덕'); }], ['🍙 전투식량 만들기', () => { if (!bag('meal') || !cookedK) { toast('밥 1 + 구운 고기나 구운 생선 1이 필요해요'); sfx('cancel', .3); return; } bagTake('meal', 1); bagTake(cookedK, 1); bagAdd('ration', 2); num(P.x, P.y - 26, '전투식량 +2', '#ffe08a', true); sfx('bonus', .4); save(); kitchenMenu(); }], ['닫기', closeDlg]]); }
+    [['🔥 요리하기', () => { closeDlg(); cook('화덕'); }], ['🍙 전투식량 만들기', () => { if (!bag('meal') || !cookedK) { toast('밥 1 + 구운 고기나 구운 생선 1이 필요해요'); sfx('cancel', .3); return; } bagTake('meal', 1); bagTake(cookedK, 1); const rn = myVT() === 'cook' ? 4 : 2; bagAdd('ration', rn); num(P.x, P.y - 26, `전투식량 +${rn}`, '#ffe08a', true); sfx('bonus', .4); save(); kitchenMenu(); }], ['닫기', closeDlg]]); }
 function openBrew() { const has = c => Object.keys(c).every(k => bag(k) >= c[k]), cost = c => Object.keys(c).map(k => `${IT[k].n} ${c[k]}`).join(' + ');
   showDlg({ x: P.x, y: P.y, free: true }, '양조 솥', IMG.f_OldMan2, BREW.map(([k, c, n]) => `· ${IT[k].n} ×${n}: ${cost(c)}  ${has(c) ? '✔' : '(재료 부족)'}`).join('\n') + '\n\n물은 물가·우물(F), 곡식은 밭, 약초는 풀숲, 우유는 젖소에게서 얻어요.',
-    [...BREW.map(([k, c, n]) => [`${IT[k].n} 빚기`, () => { if (!has(c)) { toast(`재료가 모자라요: ${cost(c)}`); sfx('cancel', .3); return; } for (const x in c) bagTake(x, c[x]); bagAdd(k, n); P.st.brew = (P.st.brew || 0) + n; sfx('magic', .4, 1.3); fx('water', P.x, P.y - 10, { scale: .6 }); num(P.x, P.y - 26, `${IT[k].n} +${n}`, '#ffe08a', true); save(); openBrew(); }]), ['닫기', closeDlg]]); }
+    [...BREW.map(([k, c, n]) => [`${IT[k].n} 빚기`, () => { if (!has(c)) { toast(`재료가 모자라요: ${cost(c)}`); sfx('cancel', .3); return; } for (const x in c) bagTake(x, c[x]); if (myVT() === 'brew') n *= 2; bagAdd(k, n); P.st.brew = (P.st.brew || 0) + n; sfx('magic', .4, 1.3); fx('water', P.x, P.y - 10, { scale: .6 }); num(P.x, P.y - 26, `${IT[k].n} +${n}`, '#ffe08a', true); save(); openBrew(); }]), ['닫기', closeDlg]]); }
 function drink() { if (P.thr >= 98) { toast('목마르지 않아요'); return; } const k = ['btea', 'sikhye', 'water', 'htea', 'milk', 'rwater'].find(k => bag(k) > 0); if (!k) { toast('물이 없어요. 물가나 우물에서 F로 떠 오세요'); sfx('cancel', .3); return; } consume(k); }
 const WCAP = 10;
 function pickHerb([c, i, x, y]) { c.dec[i] = -1; c.cv = null; CUT.add('d' + x + ',' + y); const n = 1 + (Math.random() < .25 ? 1 : 0) + (bag('g_sickle') ? 1 : 0); bagAdd('herb', n); burst('grass', (x + .5) * TS, (y + .7) * TS, 3, { up0: 30, up1: 70 }); P.st.herb = (P.st.herb || 0) + n; sfx('move', .35, 1.7); fx('circle', (x + .5) * TS, (y + .5) * TS, { scale: .5 }); num((x + .5) * TS, y * TS, `약초 +${n}`, '#9fe08a'); save(); }
@@ -1314,6 +1330,7 @@ function openBuild() { const box = $('buildl'); box.textContent = ''; const dm =
     $('buildw').classList.remove('hidden'); return; }
   $('buildg').textContent = `${P.tribe ? `${tribeName()} · ${TLV[myLv()][1]} · ` : '첫 건물 = 부족 창설 · '}나무 ${P.res.w} · 돌 ${P.res.s} · ${P.gold.toLocaleString()}G · 내 건물 ${P.builds.length}/${MAXB}`;
   for (const b of BUILD) { if (b.hide) continue; const row = document.createElement('div'); row.className = 'row'; const t = document.createElement('div'); t.textContent = b.n; const s = document.createElement('small'); s.textContent = `${b.d} · ${costTxt(b)}`; t.appendChild(s);
+    if (vtLock(b)) { s.textContent = `🔒 ${VT[b.vt].n} 전용 · 필요한 건 무역소(M)·장터에서 사 와요 · ${s.textContent}`; row.style.opacity = .5; const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn'; bt.textContent = '전용'; bt.style.opacity = .6; bt.addEventListener('click', () => toast(`${VT[b.vt].n}만 지을 수 있어요 · 우리 마을은 ${(VT[myVT()] || {}).n || '마을 없음'}`)); row.append(previewCanvas(bkey(b)), t, bt); box.appendChild(row); continue; }
     const lock = (b.lv || 0) > myLv(); if (lock) { s.textContent = `🔒 ${TLV[b.lv][1]} 단계부터 · ${s.textContent}`; row.style.opacity = .55; }
     else if (!afford(b)) { s.textContent += ` · 모자람: ${missTxt(b)}`; const lk = []; if (P.res.w < b.w) lk.push('w'); if (P.res.s < b.s) lk.push('s'); if (P.gold < (b.g || 0)) lk.push('g'); if (b.o) for (const k in b.o) if ((P.res[k] || 0) < b.o[k]) lk.push(k); if (lk.length) { const h = document.createElement('small'); h.className = 'how'; h.textContent = '얻는 법 · ' + lk.map(getTxt).join(' / '); t.appendChild(h); } }
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; const n = kitN(b.k);
@@ -1612,8 +1629,8 @@ const RECIPES = [['c_sword', { fe: 3, w: 2 }, 1], ['c_axe', { fe: 3, w: 3 }, 1],
   ['c_bow', { w: 6, cu: 1 }, 1], ['arrow', { w: 2, s: 1 }, 10], ['c_pistol', { fe: 4, cu: 3, w: 2 }, 1], ['c_rifle', { fe: 7, cu: 3, w: 4, ag: 1 }, 1], ['c_smg', { fe: 8, ag: 3, au: 1 }, 1], ['bullet', { cu: 1, s: 2 }, 12]];
 let craftMode = 'forge';
 function smeltOre(id, max) { const o = 'o_' + id, n = Math.min(max, Math.floor((P.res[o] || 0) / 2), P.res.w || 0); if (!n) { toast(`${IT[o].n} 2개 + 나무 1개가 필요해요`); sfx('cancel', .3); return; }
-  P.res[o] -= n * 2; P.res.w -= n; P.res[id] += n; P.st.smelt = (P.st.smelt || 0) + n; sfx('fire', .5, .8); shake(1); fx('flam', P.x + rnd(-6, 6), P.y - 14, { scale: .7 }); burst('spark', P.x, P.y - 10, 6, { up0: 60, up1: 120 });
-  num(P.x, P.y - 24, `${IT[id].n} +${n}`, '#ffe08a'); toast(`${IT[o].n} ${n * 2}개를 구워 ${IT[id].n} ${n}개 (나무 ${n}개 땔감)`); save(); openCraft(craftMode); }
+  P.res[o] -= n * 2; P.res.w -= n; const smul = myVT() === 'smith' ? 2 : 1; P.res[id] += n * smul; P.st.smelt = (P.st.smelt || 0) + n; sfx('fire', .5, .8); shake(1); fx('flam', P.x + rnd(-6, 6), P.y - 14, { scale: .7 }); burst('spark', P.x, P.y - 10, 6, { up0: 60, up1: 120 });
+  num(P.x, P.y - 24, `${IT[id].n} +${n * smul}`, '#ffe08a'); toast(`${IT[o].n} ${n * 2}개를 구워 ${IT[id].n} ${n * smul}개 (나무 ${n}개 땔감)${smul > 1 ? ' · 대장간 마을 2배' : ''}`); save(); openCraft(craftMode); }
 function canCraft(c) { for (const k in c) if ((P.res[k] || 0) < c[k]) return false; return true; }
 function craft(r) { const [k, c, n] = r; if (!canCraft(c)) { toast('재료가 모자라요'); sfx('cancel', .3); return; } if (IT[k].deg && P.inv.length >= MAXSLOT) { toast('가방이 꽉 찼어요'); return; }
   for (const x in c) P.res[x] -= c[x]; bagAdd(k, n); if (IT[k].gun) P.st.gun = (P.st.gun || 0) + 1; P.st.craft = (P.st.craft || 0) + 1;
@@ -1664,7 +1681,7 @@ const AN = {
 };
 for (const k in AN) { const a = AN[k]; if (a.ms) { a.im = a.ms; IMGS['m_' + a.ms] = 'm/' + a.ms; IMGS['anf_' + k] = 'm/' + a.ms + '_f'; } else { IMGS['an_' + a.im] = 'an/' + a.im; IMGS['anf_' + k] = 'an/' + a.im + '_f'; } if (a.side) IMGS['an_' + a.side] = 'an/' + a.side;
   MT['A_' + k] = { n: (a.pass ? '' : '야생 ') + a.n, s: 'a', sp: k, spd: a.spd, r: k === 'lion' || k === 'cow' ? 8 : 6, h: k === 'lion' ? 18 : 13, hpM: a.hp, passive: !!a.pass, neutral: !!a.neu, fly: !!a.fly, swim: !!a.swim, aqua: !!a.aqua }; }
-IMGS.emoH = 'ui/emote27'; IMGS.emoB = 'ui/emote26';
+IMGS.qarrow = 'ui/qarrow'; IMGS.emoH = 'ui/emote27'; IMGS.emoB = 'ui/emote26';
 function animalSpawn(tx, ty, r1, inCoreZ, dv, m, B) { let pool;
   if (inCoreZ) pool = dv < 40 ? ['chicken', 'chicken', 'pig', 'cow', 'horse', 'dog', 'parrot'] : ['horse', 'cow', 'donkey', 'pig', 'boar', 'monkey', 'dog', 'parrot'];
   else if (B < -.28) pool = ['hyena', 'dog', 'boar', 'hyena', 'eagle']; else if (m > .05) pool = ['boar', 'monkey', 'dog', 'pig', 'boar', 'horseb', 'parrot', 'eagle'];
@@ -1755,7 +1772,7 @@ const isWet = b => { const c = cropObj(pkey(b)); return !!(c && c.w > Date.now()
 function farmNear(b) { const mine = P.builds.filter(p => p.k === 'plot' && Math.abs(p.tx - b.tx) <= 4 && Math.abs(p.ty - b.ty) <= 4); let pl = 0, hv = 0, wt = 0, noSeed = 0, wl = 0; const now = Date.now();
   for (const p of mine) { const k = pkey(p), st = cropStage(p), px = (p.tx + .5) * TS, py = (p.ty + .8) * TS;
     if (st < 0) { if (bag('seed')) { bagTake('seed', 1); P.crop[k] = { g: 0, lu: now, w: 0 }; pl++; burst('grass', px, py, 2, { up0: 20, up1: 50, sp1: 20 }); } else noSeed++; continue; }
-    if (st === 3) { delete P.crop[k]; hv++; dropLocal('grain', 2 + (Math.random() < .3 ? 1 : 0), px, py); dropLocal('seed', 1 + (Math.random() < .5 ? 1 : 0), px, py); if (Math.random() < .3) dropLocal('grass', 1, px, py); burst('grass', px, py - 4, 4, { up0: 50, up1: 100 }); continue; }
+    if (st === 3) { delete P.crop[k]; hv++; dropLocal('grain', (2 + (Math.random() < .3 ? 1 : 0)) * (myVT() === 'farm' ? 2 : 1), px, py); dropLocal('seed', 1 + (Math.random() < .5 ? 1 : 0), px, py); if (Math.random() < .3) dropLocal('grass', 1, px, py); burst('grass', px, py - 4, 4, { up0: 50, up1: 100 }); continue; }
     const c = cropObj(k); if (c.w <= now) { if (wl <= 0) { if (bag('water')) { bagTake('water', 1); wl = bag('g_can') ? 8 : 4; } } if (wl > 0) { wl--; c.w = now + WETMS; wt++; later(wt * .05, () => fx('water', px, py - 6, { scale: .45, fps: 22 })); } } }
   if (hv) { P.st.farm += hv; const g = hv * 3; P.gold += g; num(P.x, P.y - 30, `수확 ${hv}칸! +${g}G`, '#ffe08a', true); sfx('bonus', .4); }
   if (pl) toast(`씨앗 ${pl}개를 심었어요 · 물을 주면 4배 빨리 자라요`); if (wt) { toast(`밭 ${wt}칸에 물을 줬어요 (물 ${Math.ceil(wt / 4)}개 사용) · 2분 30초 동안 촉촉`); sfx('magic', .3, 1.7); }
@@ -1966,7 +1983,7 @@ function ruleNext() { if ($('ruleBtn').disabled) return; sfx('move', .3); if (rP
 function titleGate() { const b = banInfo(), msg = $('gatemsg'); if (b) { msg.textContent = `접속 정지 중 · ${fmtMin(b.until - Date.now())} 남음\n${b.why}`; msg.classList.remove('hidden'); return false; }
   if (schoolLock()) { msg.textContent = `운영자가 게임을 잠갔어요${LOCK.msg ? ' · ' + LOCK.msg : ''}`; msg.classList.remove('hidden'); return false; }
   const why = nickProblem($('nick').value); if (why) { msg.textContent = why; msg.classList.remove('hidden'); sfx('cancel', .3); return false; } msg.classList.add('hidden'); return true; }
-function tryStart() { if (started || MOBILE) return; if (!titleGate()) return; if (!rulesOK()) { showRules(() => { $('title').classList.remove('hidden'); if (titleGate()) start(); }); return; } start(); }
+function tryStart() { if (started || MOBILE) return; if (!titleGate()) return; if (!VTSEL) { const m = $('gatemsg'); m.textContent = '어떤 마을을 할지 먼저 골라 주세요'; m.classList.remove('hidden'); return; } if (!rulesOK()) { showRules(() => { $('title').classList.remove('hidden'); if (titleGate()) start(); }); return; } start(); }
 // 공용 말풍선 (Ninja Adventure 말풍선 그림을 늘려서)
 function bubble(t, x, y) { ctx.font = FONT(); const im = IMG.bub; const tw = ctx.measureText(t).width, k = Math.max(2, Math.round(Z * .75));
   if (!im) return; const aw = Math.max(19, Math.ceil(tw / k) + 9), s = aw - 17, sl = Math.floor(s / 2), sr = s - sl, X = Math.round(x - aw * k / 2), Y = Math.round(y - 16 * k);
@@ -2043,8 +2060,9 @@ function openDex() { $('dexw').classList.remove('hidden'); if (!P.dex) P.dex = {
     im.src = c === 'm' ? (MT[k].s === 'c' ? `assets/c/${k}_f.png` : `assets/m/${k}_f.png`) : c === 'a' ? `assets/${AN[k].ms ? 'm/' : 'an/'}${AN[k].im}_f.png` : `assets/${IT[k].ic}.png`; im.alt = ''; im.onerror = () => { im.style.visibility = 'hidden'; };
     const n = document.createElement('small'); n.textContent = on ? (c === 'm' ? MT[k].n : c === 'a' ? AN[k].n : IT[k].n) : '???'; d.append(im, n); L.appendChild(d); }
   $('dexh').textContent = `${have} / ${all.length}칸 (${Math.round(have / all.length * 100)}%) · 10%·25%·50%·75%·100%마다 골드와 보석 · 몬스터는 잡거나, 동물은 길들이거나, 아이템은 얻으면 채워져요`; }
-function questSkip() { while (P.q < QUESTS.length && P.qdone.includes(QUESTS[P.q].id)) P.q++; }
-function questTick() { const q = questDef(); if (P.qs === 1 && q.goal.k === 'st' && (P.st[q.goal.s] || 0) - (P.qb || 0) >= q.goal.n) { P.qs = 2; toast('퀘스트 완료! 촌장에게 돌아가세요'); sfx('bonus', .5); save(); } }
+const QBLK = { n_kitchen: 'cook', n_smithy: 'smith', n_brew: 'brew' }, qBlocked = q => !!(q && QBLK[q.id] && myVT() && QBLK[q.id] !== myVT());
+function questSkip() { while (P.q < QUESTS.length && (P.qdone.includes(QUESTS[P.q].id) || qBlocked(QUESTS[P.q]))) P.q++; }
+function questTick() { if (qBlocked(QUESTS[P.q])) { P.q++; questSkip(); P.qs = 0; P.qc = 0; } const q = questDef(); if (P.qs === 1 && q.goal.k === 'st' && (P.st[q.goal.s] || 0) - (P.qb || 0) >= q.goal.n) { P.qs = 2; toast('퀘스트 완료! 촌장에게 돌아가세요'); sfx('bonus', .5); save(); } }
 
 // ───── 입력 ─────
 const keys = new Set(); const joy = { on: false, x: 0, y: 0 }; let started = false, chatting = false;
@@ -2251,7 +2269,7 @@ function pushPresence(moving) { if (!room || NOW - lastPres < (moving || P.movin
 // ───── 저장 ─────
 const SAVE = 'hwanjang2d_v2';
 function save() { try { localStorage.setItem(SAVE, JSON.stringify({ name: P.name, job: P.job, lv: P.lv, exp: P.exp, gold: P.gold, enh: P.enh, pots: P.pots, q: P.q, qid: questDef().id || '', qs: P.qs, qc: P.qc, qb: P.qb, qdone: P.qdone.slice(0, 80), qv: 2, kills: P.kills,
-  cut: [...CUT].slice(-6000), res: P.res, kit: P.kit, clr: P.clr, prod: P.prod, crop: P.crop, hun: P.hun, thr: P.thr, daily: P.daily, streak: P.streak, dex: P.dex, dexM: P.dexM, tmp: Math.round(P.tmp), slp: Math.round(P.slp), sick: Math.round(P.sick), bleed: Math.round(P.bleed), hints: P.hints, stash: P.stash, inv: P.inv.slice(0, MAXSLOT).map(e => [e.k, e.n, e.t, e.u || 0]), eq: P.eq, pets: P.pets.map(p => [p.sp, Math.round(p.hun), Math.round(p.thr), p.stay ? 1 : 0]), farmGift: P.farmGift || 0, builds: P.builds.map(b => b.dec ? [b.k, b.tx, b.ty, b.dec] : [b.k, b.tx, b.ty]), col: P.col, conq: P.conq, wins: P.wins, tribes: SAVED_T, pal: [...PAL].slice(0, 50), tribe: P.tribe, tribeInfo: P.tribeInfo || (myT() && myT().leader === MYID ? myT() : null), ach: P.ach, st: P.st, wt: P.wt, lstore: P.lstore || null, seenRaid: P.seenRaid || 0 })); } catch (e) {} }
+  cut: [...CUT].slice(-6000), res: P.res, kit: P.kit, clr: P.clr, prod: P.prod, crop: P.crop, hun: P.hun, thr: P.thr, vt: P.vt, daily: P.daily, streak: P.streak, dex: P.dex, dexM: P.dexM, tmp: Math.round(P.tmp), slp: Math.round(P.slp), sick: Math.round(P.sick), bleed: Math.round(P.bleed), hints: P.hints, stash: P.stash, inv: P.inv.slice(0, MAXSLOT).map(e => [e.k, e.n, e.t, e.u || 0]), eq: P.eq, pets: P.pets.map(p => [p.sp, Math.round(p.hun), Math.round(p.thr), p.stay ? 1 : 0]), farmGift: P.farmGift || 0, builds: P.builds.map(b => b.dec ? [b.k, b.tx, b.ty, b.dec] : [b.k, b.tx, b.ty]), col: P.col, conq: P.conq, wins: P.wins, tribes: SAVED_T, pal: [...PAL].slice(0, 50), tribe: P.tribe, tribeInfo: P.tribeInfo || (myT() && myT().leader === MYID ? myT() : null), ach: P.ach, st: P.st, wt: P.wt, lstore: P.lstore || null, seenRaid: P.seenRaid || 0 })); } catch (e) {} }
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (s && typeof s.lv === 'number') return s;
   const o = JSON.parse(localStorage.getItem('hwanjang2d_v1') || 'null'); if (o && typeof o.lv === 'number') { o.q = (o.q || 0) >= 2 ? o.q + 1 : o.q || 0; return o; } } catch (e) {} return null; }
 
@@ -2407,12 +2425,18 @@ async function main() {
   genCore(); buildChestImgs();
   $('load').classList.add('hidden'); $('title').classList.remove('hidden');
   if (sv) { $('nick').value = sv.name || ''; $('startBtn').textContent = `이어하기 (Lv.${sv.lv})`; }
+  vtPicker(sv); $('nick').addEventListener('input', () => vtPicker(loadSave()));
   $('nick').addEventListener('keydown', e => { if (e.key === 'Enter') tryStart(); }); $('startBtn').addEventListener('click', tryStart); $('ruleBtn').addEventListener('click', ruleNext); $('rulesBtn').addEventListener('click', () => showRules(null)); $('kickBtn').addEventListener('click', () => location.reload());
   if (MOBILE) { $('nick').classList.add('hidden'); $('startBtn').classList.add('hidden'); $('mobmsg').classList.remove('hidden'); }
   requestAnimationFrame(t => { last = t; loop(t); }); initRoom(); initDB().then(initDrops); window.__ready = true; }
+let VTSEL = '';
+function vtPicker(sv) { const L = $('vtl'); if (!L) return; const nm = ($('nick').value || '').trim().slice(0, 10), fixed = sv && sv.name === nm && VT[sv.vt] ? sv.vt : ''; if (fixed) VTSEL = fixed; else if (VTSEL && sv && sv.name === nm && VT[sv.vt]) VTSEL = sv.vt; L.textContent = '';
+  for (const id in VT) { const v = VT[id], b = document.createElement('button'); b.type = 'button'; b.className = 'btn vt' + (VTSEL === id ? ' on' : '') + (fixed && fixed !== id ? ' off' : ''); b.append(icoImg('assets/' + v.ic + '.png', 'rico')); const sp = document.createElement('span'); sp.textContent = v.n; b.appendChild(sp);
+    b.addEventListener('click', () => { if (fixed) { toast('마을은 시장(M) 「우리 마을」 탭에서 바꿀 수 있어요'); return; } VTSEL = id; $('gatemsg').classList.add('hidden'); vtPicker(sv); }); L.appendChild(b); }
+  $('vtd').textContent = VTSEL ? VT[VTSEL].d + (fixed ? ' (이어하기)' : '') : '마을마다 잘하는 일이 하나씩 있어요. 못 하는 건 다른 마을과 무역해요'; }
 const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches);
 function start() { if (started || MOBILE || kicked) return; const nm = ($('nick').value || '').trim().slice(0, 10) || '환장러' + Math.floor(Math.random() * 900 + 100);
-  const sv = loadSave(); if (sv && sv.name === nm) { Object.assign(P, { lv: sv.lv, exp: sv.exp, gold: sv.gold, enh: sv.enh || 0, pots: sv.pots || P.pots, q: sv.q || 0, qs: sv.qs || 0, qc: sv.qc || 0, kills: sv.kills || 0, col: (sv.col | 0) % NBAN, conq: sv.conq | 0, wins: sv.wins | 0 });
+  P.vt = VTSEL; const sv = loadSave(); if (sv && sv.name === nm) { Object.assign(P, { lv: sv.lv, exp: sv.exp, gold: sv.gold, enh: sv.enh || 0, pots: sv.pots || P.pots, q: sv.q || 0, qs: sv.qs || 0, qc: sv.qc || 0, kills: sv.kills || 0, col: (sv.col | 0) % NBAN, conq: sv.conq | 0, wins: sv.wins | 0 });
     if (sv.res) for (const k in P.res) P.res[k] = sv.res[k] | 0; if (sv.wt) for (const k in P.wt) P.wt[k] = clamp(sv.wt[k] | 0, k === 'none' ? 0 : 1, 4); if (Array.isArray(sv.pal)) sv.pal.forEach(id => PAL.add(String(id)));
     if (sv.qv === 2) { P.qb = +sv.qb || 0; if (Array.isArray(sv.qdone)) P.qdone = sv.qdone.filter(x => typeof x === 'string').slice(0, 80); if (typeof sv.qid === 'string' && sv.qid && (QUESTS[P.q] || {}).id !== sv.qid) { const i = QUESTS.findIndex(q => q.id === sv.qid); if (i >= 0) P.q = i; } }
     else { const oi = clamp(sv.q | 0, 0, OLDQ.length); P.qdone = OLDQ.slice(0, oi).map(q => q.id); P.q = 0; questSkip(); if (!(oi < OLDQ.length && QUESTS[P.q] === OLDQ[oi])) { P.qs = 0; P.qc = 0; } }
@@ -2436,7 +2460,7 @@ function start() { if (started || MOBILE || kicked) return; const nm = ($('nick'
 setInterval(() => { if (started) save(); }, 15000);
 
 // ═════ 생존 확장: 체온 · 피로 · 배탈 · 출혈 · 집 저장고(얼음/풀) · 생존 수첩 · 첫 경험 안내 ═════
-function loadSurv(sv) { const n = (v, d) => typeof v === 'number' && isFinite(v) ? v : d; if (sv.daily && typeof sv.daily === 'object' && Array.isArray(sv.daily.q)) P.daily = sv.daily; if (sv.streak && typeof sv.streak === 'object') P.streak = { n: n(sv.streak.n, 0) | 0, d: String(sv.streak.d || '') }; if (sv.dex && typeof sv.dex === 'object') { P.dex = {}; for (const k in sv.dex) if (typeof k === 'string' && k.length < 40) P.dex[k] = 1; P.st.dex = Object.keys(P.dex).length; } P.dexM = n(sv.dexM, 0) | 0; P.tmp = clamp(n(sv.tmp, 80), 0, 100); P.slp = clamp(n(sv.slp, 100), 0, 100); P.sick = clamp(n(sv.sick, 0), 0, 600); P.bleed = clamp(n(sv.bleed, 0), 0, 600);
+function loadSurv(sv) { const n = (v, d) => typeof v === 'number' && isFinite(v) ? v : d; if (VT[sv.vt]) P.vt = sv.vt; if (sv.daily && typeof sv.daily === 'object' && Array.isArray(sv.daily.q)) P.daily = sv.daily; if (sv.streak && typeof sv.streak === 'object') P.streak = { n: n(sv.streak.n, 0) | 0, d: String(sv.streak.d || '') }; if (sv.dex && typeof sv.dex === 'object') { P.dex = {}; for (const k in sv.dex) if (typeof k === 'string' && k.length < 40) P.dex[k] = 1; P.st.dex = Object.keys(P.dex).length; } P.dexM = n(sv.dexM, 0) | 0; P.tmp = clamp(n(sv.tmp, 80), 0, 100); P.slp = clamp(n(sv.slp, 100), 0, 100); P.sick = clamp(n(sv.sick, 0), 0, 600); P.bleed = clamp(n(sv.bleed, 0), 0, 600);
   P.hints = sv.hints && typeof sv.hints === 'object' ? sv.hints : {}; P.stash = {};
   if (sv.stash && typeof sv.stash === 'object') for (const key in sv.stash) { const x = sv.stash[key]; if (!x || !Array.isArray(x.it) || !/^-?\d+,-?\d+$/.test(key)) continue;
     P.stash[key] = { it: x.it.filter(e => Array.isArray(e) && IT[e[0]] && !isRes(e[0])).slice(0, STASH_MAX + 40).map(e => [e[0], clamp(e[1] | 0, 1, 9999), +e[2] || Date.now()]), at: +x.at || Date.now(), ice: +x.ice || 0, grass: +x.grass || 0, cap: clamp(x.cap | 0, 0, 40) }; } }
@@ -2573,14 +2597,25 @@ const GOODS = [['g_hoe', { fe: 2, w: 1 }], ['g_pick', { fe: 3, w: 1 }], ['g_sick
 const villT = () => { const t = myT(); if (!t || INTR && INTR.cave) return null; if (INTR) return INTR.mine ? t : null; return Math.hypot(P.x / TS - t.cx, P.y / TS - t.cy) <= TER(t.id) ? t : null; };
 function tribeHasF(fs) { for (const b of P.builds) if (fs.includes((bdef(b.k) || {}).f)) return true; for (const [, w] of WB) if (w.tb === P.tribe && P.tribe) for (const b of w.list) if (fs.includes((bdef(b.k) || {}).f)) return true; return false; }
 const inMarket = () => !INTR && (Math.hypot(P.x / TS - VX, P.y / TS - VY) < 30 || (!!villT() && tribeHasF(['shop', 'stall'])));
-let MK = { pr: {}, hot: '', list: [], at: 0 }, mkTab = 'npc';
+let MK = { pr: {}, hot: '', list: [], at: 0, tp: {} }, mkTab = 'trade';
+const TRK = ['w', 's', 'o_cu', 'o_fe', 'o_ag', 'o_au', 'o_mi', 'cu', 'fe', 'ag', 'au', 'mi', 'gem', 'grain', 'herb', 'water', 'meal', 'meat', 'cfish', 'ration', 'btea', 'htea', 'sikhye'];
+const TSPEC = { mine: ['s', 'o_cu', 'o_fe', 'o_ag', 'o_au', 'o_mi', 'gem'], wood: ['w'], smith: ['cu', 'fe', 'ag', 'au', 'mi'], brew: ['btea', 'htea', 'sikhye'], cook: ['meal', 'meat', 'cfish', 'ration'], farm: ['grain', 'herb'] };
+const tpOf = k => (MK.tp && MK.tp[k]) || [0, 0], vtOfItem = k => Object.keys(TSPEC).find(v => TSPEC[v].includes(k)) || '';
+async function tradeSell(k, n) { if (!inMarket()) { toast('시장(환장리 광장 · 상점/노점이 있는 우리 마을)에서만 팔 수 있어요'); return; } n = Math.min(n, bag(k)); if (n <= 0) { toast('가방에 없어요'); return; }
+  const got = bagTake(k, n); save(); const r = await mkReq({ t: 'mk_tsell', k, n: got.n, s: myVT() }); if (!r.ok) { bagAdd(k, got.n, got.t); toast(r.m || '팔지 못했어요'); save(); openMarket(); return; }
+  P.gold += r.g; P.st.sold = (P.st.sold || 0) + r.g; questTick(); MK.tp = r.tp || MK.tp; sfx('coin', .5); num(P.x, P.y - 24, `+${r.g}G`, '#ffd66b', true); toast(`${IT[k].n} ${got.n}개를 무역소에 ${r.g}G에 팔았어요`); save(); openMarket(); }
+function tradeCost(k, n) { const b = tpOf(k)[1], base = b / 1.8; let f = 1, t = 0; for (let i = 0; i < n; i++) { t += Math.max(1, Math.ceil(base * f * 1.8 - 1e-9)); f = Math.min(3, f * 1.006); } return Math.max(t, b * n); }
+async function tradeBuy(k, n) { if (!inMarket()) { toast('시장(환장리 광장 · 상점/노점이 있는 우리 마을)에서만 살 수 있어요'); return; } if (!isRes(k) && P.inv.length >= MAXSLOT && !P.inv.some(e => e.k === k)) { toast('가방이 꽉 찼어요'); return; }
+  const pay = Math.ceil(tradeCost(k, n) * 1.01); if (P.gold < pay) { toast(`금화가 모자라요 (${pay.toLocaleString()}G 필요)`); sfx('cancel', .3); return; }
+  P.gold -= pay; save(); const r = await mkReq({ t: 'mk_tbuy', k, n, pr: pay }); MK.tp = r.tp || MK.tp; if (!r.ok) { P.gold += pay; toast(r.m || '사지 못했어요'); save(); openMarket(); return; }
+  P.gold += r.back || 0; bagAdd(k, n); sfx('coin', .5, 1.2); num(P.x, P.y - 24, `${IT[k].n} +${n}`, '#ffe08a'); toast(`${IT[k].n} ${n}개를 ${(pay - (r.back || 0)).toLocaleString()}G에 샀어요`); save(); openMarket(); }
 function goodsCost(c) { for (const k in c) if (bag(k) < c[k]) return false; return true; }
 function makeGood(k, c, times) { const t = villT(); if (!t) { toast('특산품은 우리 마을 땅 안에서만 만들 수 있어요'); sfx('cancel', .3); return; } let made = 0;
-  for (let i = 0; i < times && goodsCost(c); i++) { for (const x in c) bagTake(x, c[x]); const n = t.spec === IT[k].good ? 2 : 1; bagAdd(k, n); made += n; }
+  for (let i = 0; i < times && goodsCost(c); i++) { for (const x in c) bagTake(x, c[x]); const n = (VT[myVT()] || {}).sp === IT[k].good ? 2 : 1; bagAdd(k, n); made += n; }
   if (!made) { toast('재료가 모자라요'); sfx('cancel', .3); return; } P.st.goods = (P.st.goods || 0) + made; questTick(); sfx('impact', .4, 1.3); fx('circle', P.x, P.y - 8, { scale: .8 }); num(P.x, P.y - 24, `${IT[k].n} +${made}`, '#ffe08a');
-  toast(`${IT[k].n} ${made}개 완성!${t.spec === IT[k].good ? ' (우리 마을 특산이라 2배)' : ''}`); hint('workshop'); hint('goodsuse'); save(); openMarket('craft'); }
+  toast(`${IT[k].n} ${made}개 완성!${(VT[myVT()] || {}).sp === IT[k].good ? ' (우리 마을 특산이라 2배)' : ''}`); hint('workshop'); hint('goodsuse'); save(); openMarket('craft'); }
 async function mkReq(o) { const N = window.__NET; if (!N || !N.req) return { ok: false, m: '서버에 연결되지 않았어요' }; return N.req(o); }
-async function mkRefresh() { const r = await mkReq({ t: 'mk_open' }); if (r.ok) { MK = { pr: r.pr || {}, hot: r.hot || '', list: r.list || [], at: Date.now() }; } return r.ok; }
+async function mkRefresh() { const r = await mkReq({ t: 'mk_open' }); if (r.ok) { MK = { pr: r.pr || {}, hot: r.hot || '', list: r.list || [], at: Date.now(), tp: r.tp || {} }; } return r.ok; }
 function mkPrice(k) { return Math.max(1, Math.round(MK.pr[k] || 0)); }
 async function sellNPC(k, n) { if (!inMarket()) { toast('시장(환장리 광장 · 상점/노점이 있는 우리 마을)에서만 팔 수 있어요'); return; } n = Math.min(n, bag(k)); if (n <= 0) return;
   const got = bagTake(k, n); save(); const r = await mkReq({ t: 'mk_sell', k, n: got.n }); if (!r.ok) { bagAdd(k, got.n, got.t); toast(r.m || '팔지 못했어요'); save(); openMarket(); return; }
@@ -2596,12 +2631,19 @@ async function cancelItem(l) { const r = await mkReq({ t: 'mk_cancel', id: l.id 
 function mkPaid(m) { if (m.g) { P.gold += m.g; num(P.x, P.y - 30, `+${m.g}G`, '#ffd66b', true); sfx('coin', .5); } for (const [k, n, t] of m.it || []) { if (IT[k]) bagAdd(k, n, t); else if (RESK.includes(k)) P.res[k] = (P.res[k] || 0) + (n | 0); } if (m.m) log(m.m, 'k'); if (m.g) toast(m.m && /보스/.test(m.m) ? `${m.m} +${m.g}G` : `장터 판매 대금 +${m.g}G`); save(); }
 async function openMarket(tab) { if (tab) mkTab = tab; const box = $('mktl'); box.textContent = ''; if (Date.now() - MK.at > 4000) { const ok = await mkRefresh(); if (!ok && !MK.at) { const d = document.createElement('div'); d.textContent = '시장 서버에 연결되지 않았어요'; box.appendChild(d); } }
   box.textContent = ''; const t = myT(), vt = villT(), here = inMarket(), hot = SPECS[MK.hot];
-  $('mktg').textContent = `${here ? '시장 안' : '시장 밖 (시세 보기만)'} · 보유 ${P.gold.toLocaleString()}G · 오늘의 인기: ${hot ? hot.n + ' (상인이 1.5배로 사요)' : '-'} · 우리 마을 특산: ${t && SPECS[t.spec] ? SPECS[t.spec].n : '없음'}`;
-  const tabs = document.createElement('div'); tabs.className = 'opts2'; for (const [id, l] of [['npc', '상인에게 팔기'], ['pl', '사람 장터'], ['craft', '공방 (특산품 만들기)'], ['spec', '우리 마을 특산']]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (mkTab === id ? ' on' : ''); b.textContent = l; b.addEventListener('click', () => openMarket(id)); tabs.appendChild(b); } box.appendChild(tabs);
+  $('mktg').textContent = `${here ? '시장 안' : '시장 밖 (시세 보기만)'} · 보유 ${P.gold.toLocaleString()}G · 오늘의 인기: ${hot ? hot.n + ' (상인이 1.5배로 사요)' : '-'} · 우리 마을: ${(VT[myVT()] || {}).n || '없음'}`;
+  const tabs = document.createElement('div'); tabs.className = 'opts2'; for (const [id, l] of [['trade', '무역소'], ['pl', '사람 장터'], ['npc', '특산품 팔기'], ['craft', '공방'], ['spec', '우리 마을']]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (mkTab === id ? ' on' : ''); b.textContent = l; b.addEventListener('click', () => openMarket(id)); tabs.appendChild(b); } box.appendChild(tabs);
   const head = x => { const h = document.createElement('b'); h.className = 'sub'; h.textContent = x; box.appendChild(h); };
   const row = (k, title, sub, btns) => { const r = document.createElement('div'); r.className = 'row'; r.append(icoImg('assets/' + IT[k].ic + '.png', 'rico')); const d = document.createElement('div'); d.textContent = title; const sm = document.createElement('small'); sm.textContent = sub; d.appendChild(sm); r.appendChild(d);
     for (const [l, fn, off, red] of btns) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (off ? ' off' : '') + (red ? ' red' : ''); b.textContent = l; b.addEventListener('click', fn); r.appendChild(b); } box.appendChild(r); };
-  if (mkTab === 'npc') { head('환장 상인 시세 (모든 플레이어 공통 · 많이 팔리면 내려가요)');
+  if (mkTab === 'trade') { const vt = myVT(), mine = TSPEC[vt] || [];
+    head(`우리 특산 (팔면 +20%) · 사는 값이 파는 값보다 비싸서 직접 캐는 게 이득`);
+    const ord = [...mine, ...TRK.filter(k => !mine.includes(k))];
+    for (const k of ord) { const [sv, bv] = tpOf(k), n = bag(k), sp = mine.includes(k), ov = vtOfItem(k), lockedHere = ov && ov !== vt && Object.values(VONLY).includes(ov);
+      if (k === (mine.length ? ord[mine.length] : null)) head('다른 마을 물건 (필요하면 사 오세요)');
+      row(k, `${IT[k].n} · 팔 때 ${sp ? Math.round(sv * 1.2) : sv}G · 살 때 ${bv}G`, `${sp ? '★ 우리 특산 (팔면 +20%)' : lockedHere ? `${VT[ov].n} 특산` : '모두 만들 수 있음'} · 가방에 ${n}개`,
+        [['팔기 1', () => tradeSell(k, 1), !here || !n], [`팔기 ${Math.min(n, 50) || 50}`, () => tradeSell(k, Math.min(n, 50)), !here || !n], ['사기 1', () => tradeBuy(k, 1), !here || !bv || P.gold < bv], ['사기 10', () => tradeBuy(k, 10), !here || !bv || P.gold < bv * 10]]); } }
+  else if (mkTab === 'npc') { head('환장 상인 시세 (모든 플레이어 공통 · 많이 팔리면 내려가요)');
     for (const [k] of GOODS) { const d = IT[k], pr = mkPrice(k), base = MK.pr['_' + k] || pr, n = bag(k), arrow = pr > base * 1.05 ? '↑' : pr < base * .95 ? '↓' : '－';
       row(k, `${d.n} · ${pr}G ${arrow}`, `${SPECS[d.good].n}${MK.hot === d.good ? ' · 오늘 인기!' : ''} · 기본값 ${base}G · 가방에 ${n}개`, [['1개 팔기', () => sellNPC(k, 1), !here || !n], [`전부 (${n})`, () => sellNPC(k, n), !here || !n]]); } }
   else if (mkTab === 'pl') { const mine = MK.list.filter(l => l.by === MYID), oth = MK.list.filter(l => l.by !== MYID).sort((a, b) => a.p / a.n - b.p / b.n);
@@ -2612,14 +2654,15 @@ async function openMarket(tab) { if (tab) mkTab = tab; const box = $('mktl'); bo
       const r = document.createElement('div'); r.className = 'row'; r.append(icoImg('assets/' + d.ic + '.png', 'rico')); const tx = document.createElement('div'); tx.textContent = `${d.n} ×${e.n}`; const sm = document.createElement('small'); sm.textContent = d.life ? freshTxt(e) : d.d; tx.appendChild(sm); r.appendChild(tx);
       const inp = document.createElement('input'); inp.className = 'inp'; inp.type = 'number'; inp.min = '1'; inp.value = sug; inp.style.width = '90px'; inp.addEventListener('keydown', ev => ev.stopPropagation()); r.appendChild(inp);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (here ? '' : ' off'); b.textContent = '올리기'; b.addEventListener('click', () => listItem(e, e.n, +inp.value)); r.appendChild(b); box.appendChild(r); } }
-  else if (mkTab === 'craft') { head(vt ? `공방 · ${vt.name}${SPECS[vt.spec] ? ` (특산: ${SPECS[vt.spec].n} → 같은 분야 2배)` : ' (특산을 정하면 그 분야가 2배)'}` : '공방은 우리 마을 땅(또는 우리 건물 안)에서만 열려요');
-    for (const [k, c] of GOODS) { const d = IT[k], sp = vt && vt.spec === d.good; const cs = Object.entries(c).map(([x, v]) => `${IT[x].n} ${v}${bag(x) < v ? '✗' : ''}`).join(' · ');
+  else if (mkTab === 'craft') { head(vt ? `공방 · ${vt.name}${SPECS[vt.spec] ? ` (특산: ${SPECS[vt.spec].n} → 같은 분야 2배)` : ''}` : '공방은 우리 마을 땅(또는 우리 건물 안)에서만 열려요');
+    for (const [k, c] of GOODS) { const d = IT[k], sp = vt && (VT[myVT()] || {}).sp === d.good; const cs = Object.entries(c).map(([x, v]) => `${IT[x].n} ${v}${bag(x) < v ? '✗' : ''}`).join(' · ');
       row(k, `${d.n}${sp ? ' ×2' : ''} · [${SPECS[d.good].n}]`, `${cs} · ${d.d}`, [['만들기', () => makeGood(k, c, 1), !vt || !goodsCost(c)], ['5번', () => makeGood(k, c, 5), !vt || !goodsCost(c)]]); } }
-  else { head('우리 마을 특산 정하기 (족장만)'); const lead = t && t.leader === MYID;
-    for (const id in SPECS) { const s = SPECS[id], r = document.createElement('div'); r.className = 'row'; r.append(icoImg('assets/' + s.ic + '.png', 'rico')); const d = document.createElement('div'); d.textContent = s.n + (t && t.spec === id ? ' (지금 특산)' : ''); const sm = document.createElement('small');
-      sm.textContent = `${s.d} · 만들 수 있는 것: ${GOODS.filter(([k]) => IT[k].good === id).map(([k]) => IT[k].n).join(', ')}`; d.appendChild(sm); r.appendChild(d);
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (lead && t.spec !== id ? '' : ' off'); b.textContent = '이걸로'; b.addEventListener('click', () => { if (!lead) { toast(t ? '족장만 바꿀 수 있어요' : '먼저 부족을 만들거나 가입해요'); return; } t.spec = id; P.tribeInfo = t; saveTribeDoc(t); save(); sfx('bonus', .4); toast(`우리 마을 특산: ${s.n}! 이 분야 특산품을 2배로 만들어요`); hint('trade'); openMarket('spec'); }); r.appendChild(b); box.appendChild(r); }
-    const d = document.createElement('div'); d.style.fontSize = '12px'; d.style.marginTop = '6px'; d.textContent = '마을마다 특산을 다르게 정하고 서로 사고팔면 경제가 돌아가요. 특산품은 상인에게 팔거나 장터에서 다른 플레이어에게 팔 수 있어요.'; box.appendChild(d); }
+  else { const vt = myVT(), lead = !t || t.leader === MYID, cost = 2000; head(`우리 마을: ${(VT[vt] || {}).n || '없음'}${t ? '' : ' (아직 부족 없음)'}`);
+    for (const id in VT) { const v = VT[id], r = document.createElement('div'); r.className = 'row'; r.append(icoImg('assets/' + v.ic + '.png', 'rico')); const d = document.createElement('div'); d.textContent = v.n + (vt === id ? ' (지금 우리 마을)' : ''); const sm = document.createElement('small');
+      sm.textContent = `${v.d} · 무역소 특산: ${v.sell} (팔면 +20%)`; d.appendChild(sm); r.appendChild(d);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (lead && vt !== id && P.gold >= cost ? '' : ' off'); b.textContent = vt === id ? '지금' : `바꾸기 ${cost}G`;
+      b.addEventListener('click', () => { if (vt === id) return; if (!lead) { toast('족장만 바꿀 수 있어요'); return; } if (P.gold < cost) { toast(`${cost}G가 필요해요`); return; } P.gold -= cost; P.vt = id; if (t) { t.vt = id; t.spec = v.sp; P.tribeInfo = t; saveTribeDoc(t); } save(); sfx('bonus', .4); toast(`이제 우리는 ${v.n}!`); openMarket('spec'); }); r.appendChild(b); box.appendChild(r); }
+    const d = document.createElement('div'); d.style.fontSize = '12px'; d.style.marginTop = '6px'; d.textContent = '마을마다 전용 건물이 있어요. 다른 마을 특산은 무역소나 사람 장터에서 사 오고, 우리 특산은 팔아서 돈을 벌어요.'; box.appendChild(d); }
   hint('market'); $('mktw').classList.remove('hidden'); }
 
 // ═════ 퀘스트 길잡이: 목표 위치 찾기 · 플레이어 주변 화살표 · 「어떻게」 안내 ═════
@@ -2668,11 +2711,9 @@ function questTarget() { const q = questDef(), g = q.goal, npc = id => NPCS.find
   return { x: 0, y: 0, n: null, how: '' }; }
 function updQuestGuide() { if (NOW < qtT) return; qtT = NOW + .4; QT = questTarget(); let h = $('qh'); if (!h) { h = document.createElement('div'); h.id = 'qh'; $('qd').after(h); }
   const t = (QT.n ? `→ ${QT.n} ${far(QT.x, QT.y)} · ` : '') + (QT.how || ''); if (h.textContent !== t) h.textContent = t; }
-function drawQuestArrow() { const el = $('qedge'); if (!QT || !QT.n || P.dead || INTR) { if (el) el.classList.add('hidden'); return; } const dx = QT.x - P.x, dy = QT.y - P.y, dd = Math.hypot(dx, dy);
-  const onScr = Math.abs(QT.x - cam.x - VWp / 2) < VWp / 2 - 8 && Math.abs(QT.y - cam.y - VHp / 2) < VHp / 2 - 8;
-  if (onScr) { if (el) el.classList.add('hidden'); if (dd > 24 && Math.random() < .08) burst('spark', QT.x + rnd(-5, 5), QT.y - 10, 1, { up0: 8, up1: 20 }); return; }
-  if (!el) return; el.classList.remove('hidden'); const a = Math.atan2(dy, dx), W = innerWidth, H = innerHeight, cx = W / 2, cy = H / 2, m = 60, k = Math.min((cx - m) / Math.max(1e-6, Math.abs(Math.cos(a))), (cy - m) / Math.max(1e-6, Math.abs(Math.sin(a))));
-  el.style.left = Math.round(cx + Math.cos(a) * k) + 'px'; el.style.top = Math.round(cy + Math.sin(a) * k) + 'px'; el.querySelector('i').style.transform = `rotate(${a}rad)`; el.querySelector('span').textContent = `${QT.n} ${Math.round(dd / TS)}m`; }
+function drawQuestArrow() { if (!QT || !QT.n || P.dead || INTR) return; const dx = QT.x - P.x, dy = QT.y - P.y, dd = Math.hypot(dx, dy);
+  if (dd < 40) return; const a = Math.atan2(dy, dx), im = IMG.qarrow, r = 36; if (!im) return;
+  ctx.save(); ctx.translate(Math.round(P.x + Math.cos(a) * r - cam.x), Math.round(P.y - 8 + Math.sin(a) * r - cam.y)); ctx.rotate(a); ctx.drawImage(im, 0, 0, 16, 16, -8, -8, 16, 16); ctx.restore(); }
 window.__H = { mkPaid, save, P, parsePB, rebuildSets, setHome, toast, log, banner, openInv, bagAdd, GD, IT, getINTR: () => INTR, isStarted: () => started, myId: () => MYID };
 window.__dbg = () => ({ savePB, foundTribe, openMarket, makeGood, sellNPC, listItem, buyItem, myT, villT, inMarket, mkBuild, enterBuilding, openStash, openNote, stashOf, hint, IT, AN, bag, bagAdd, bagTake, openInv, openCraft, enterCave, makeCave, tameMob, toggleRide, burst, dropLocal, dropShared, GI, GD, parts, DYING, FARMER, FARM, PUBMINE, hitObj, consume, fireGun, eat, drink, cook, collectProd, prodReady, farmNear, cropStage, fetchWater, TOWN, canEnter, makeAlly, enterBuilding, exitBuilding, killMob, spawnMob, TER, FURN, removeFurn, TERR, getINTR: () => INTR, lootObj, updInvasion, autoWall, VILLS: () => VILLS, rebuildSets0, VD, setZ: z => { Z = z; VWp = cv.width / Z; VHp = cv.height / Z; }, mkBuild, openStore, startInvasion, getINV: () => INV, getSTORE: () => STORE, moveRes, openForge, oreDrop, WPN, TRB, WB, terrAt, tribeLv, rebuildSets, parsePB, foundTribe, joinTribe, openAch, checkAch, ACH, myLv, getDB: () => DB, W, H, ZONES, P, mobs, useSkill, setJob, NPCS, openDlg, others, syncOther, tchunk, vAt, solidAt, campOf, nearbyTribes, declareWar, conquer, makeAlly, summonMercs, allies, openBuild, openTribes, startPlace, confirmPlace, BUILD, ghostPos, canPlace, chop, TCH, openTribeDlg, interact, nearestInteract, emote, raid: () => raid, setRaid: t => { raidNext = t; }, cam, getPlacing: () => placing, MYID, PAL, startDuel, handleReq, coastW, coastS });
 // 창이 열리면 다른 창·팁·대화는 닫아서 겹치지 않게

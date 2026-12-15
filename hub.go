@@ -354,7 +354,7 @@ func (h *Hub) handle(c *Client, m *In) {
 		h.onCave(c, m.K, m.Pub == 1)
 	case "ore":
 		h.onOre(c, m.K, m.I, m.Pw)
-	case "mk_open", "mk_sell", "mk_list", "mk_buy", "mk_cancel":
+	case "mk_open", "mk_sell", "mk_list", "mk_buy", "mk_cancel", "mk_tsell", "mk_tbuy":
 		h.onMarket(c, m)
 	case "raze":
 		h.onRaze(c, m.ID, m.K, m.I, m.N)
