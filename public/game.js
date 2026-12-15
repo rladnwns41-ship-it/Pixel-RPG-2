@@ -977,7 +977,7 @@ function openStore() { subStore(); const box = $('storel'); box.textContent = ''
   $('storew').classList.remove('hidden'); }
 let INV = null;
 function canInvade(t) { if (!DB) return '공유 저장소에 연결되어야 침략할 수 있어요'; if (t.id === P.tribe) return '우리 부족이에요'; if (INV) return '이미 침략 중이에요';
-  if (tribeLv(t.id) < myLv() - 2) return '우리보다 훨씬 작은 부족은 침략할 수 없어요 (학살 금지)'; if (!INTR && terrAt(Math.floor(P.x / TS), Math.floor(P.y / TS)) !== t.id) return `${t.name} 땅 안으로 들어가야 시작할 수 있어요`; return ''; }
+  if (!INTR && terrAt(Math.floor(P.x / TS), Math.floor(P.y / TS)) !== t.id) return `${t.name} 땅 안으로 들어가야 시작할 수 있어요`; return ''; }
 async function startInvasion(t) { const why = canInvade(t); if (why) { toast(why); sfx('cancel', .3); return; }
   let st; try { const sn = await DB.doc('pstore/' + t.id).get(); st = parseStore(sn.exists ? sn.data() : {}); } catch (e) { toast('상대 창고를 읽지 못했어요'); return; }
   if (st.shield > Date.now()) { toast(`${t.name}은(는) 약탈 보호막 중 (${Math.ceil((st.shield - Date.now()) / 60000)}분)`); return; }
@@ -1820,7 +1820,7 @@ const RPAGES = [
   ['이름 없는 Survival RPG에 온 걸 환영해요', 'ach/Ring', '시작하기 전에 꼭 지켜야 할 규칙이에요. 건너뛸 수 없어요.\n\n① 신상은 절대 공개하지 마세요\n실명·학교·학년/반·사는 곳·전화번호·SNS·얼굴 사진을 게임 안에서든 현실에서든 밝히지 마세요. 신상이 노출되면 게임에서 생긴 일로 현실에서 압박받을 수 있어요.\n그래서 이 게임에서는 서로 닉네임이 안 보여요. 채팅에 개인정보를 쓰면 자동으로 막히고 경고가 쌓여요.'],
   ['싸움은 게임 안에서만', 'ach/Helmet', '② 침략·약탈·놀리기는 이 게임의 재미예요. 마음껏 해도 돼요.\n하지만 하고 싶은 말은 게임 채팅으로만! 현실에서 따로 찾아가거나, 메신저·DM·단톡으로 따지면 안 돼요.\n\n③ 한쪽 팀으로 너무 몰리지 마세요\n한 부족에 사람이 몰리면 게임이 재미없어져요. 부족은 6명까지만 들어갈 수 있어요.\n\n④ 혼자 해도 괜찮아요\n부족 없이 혼자 자원을 모으고 집을 지어도 충분히 즐길 수 있어요.'],
   ['자원 모으는 법', 'ach/Harvest', '· 나무: 나무를 때리면(J·클릭) 쓰러지고 통나무가 떨어져요. 가까이 가면 저절로 주워요\n· 돌·원석: 바위를 때리거나, 환장리 서북쪽 「환장 폐광」 안에서 광맥을 캐요\n· 주괴: 원석은 바로 못 써요. 미니 화로·대장간(환장리 대장장이)에서 구워요 → 칼·활·총 제작\n· 꼴: 풀숲을 베면 나와요 (말·소 먹이)\n· 곡식: 농부 할매에게 씨앗 받기 → 밭고랑(B 건설)에 심기 → 물 주기 → 수확\n· 고기: 야생 동물 사냥 → 모닥불에 굽기 · 물: 물가·우물에서 F\n· 음식·무기는 오래 두면 상하거나 녹슬어요. 모은 건 가방(I)에서 확인!'],
-  ['하면 정지되는 것', 'ach/Downgrade', '⑤ 수업 시간처럼 하면 안 되는 시간엔 하지 마세요\n운영자가 게임을 잠그면(점검·수업 시간 등) 접속이 막혀요.\n\n⑥ 친목질 금지 · AFK 금지\n끼리끼리 몰려다니며 다른 사람 따돌리기 금지. 5분 동안 아무것도 안 하면 자동으로 접속이 끊겨요.\n\n⑦ 양학·학살 금지\n레벨 차이가 많이 나는 사람과는 맞짱을 걸 수 없고, 훨씬 작은 부족은 침략할 수 없어요. 약한 사람만 골라 괴롭히면 정지.\n\n⑧ 채팅은 고운 말로\n욕은 자동으로 가려지고 경고가 쌓여요. 3번이면 채팅 금지 10분, 6번이면 접속 정지 1시간.'],
+  ['하면 정지되는 것', 'ach/Downgrade', '⑤ 수업 시간처럼 하면 안 되는 시간엔 하지 마세요\n운영자가 게임을 잠그면(점검·수업 시간 등) 접속이 막혀요.\n\n⑥ 친목질 금지 · AFK 금지\n끼리끼리 몰려다니며 다른 사람 따돌리기 금지. 5분 동안 아무것도 안 하면 자동으로 접속이 끊겨요.\n\n⑦ 약한 사람 괴롭히기 금지\nLv.5 미만 초보와 안전 지대(환장리 광장·건물 안)에 있는 사람은 공격할 수 없어요. 약한 사람만 골라 계속 괴롭히면 정지.\n\n⑧ 채팅은 고운 말로\n욕은 자동으로 가려지고 경고가 쌓여요. 3번이면 채팅 금지 10분, 6번이면 접속 정지 1시간.'],
   ['닉네임 규칙 · 약속하기', 'ach/Scroll', '⑨ 닉네임에 실명·욕·전화번호·학교 이름은 쓸 수 없어요. 별명을 지어 주세요.\n\n아래 약속에 모두 체크해야 시작할 수 있어요.'],
 ];
 const RCHECK = ['내 신상(실명·학교·사는 곳·연락처)을 절대 밝히지 않을게요', '침략·놀리기 얘기는 게임 채팅으로만 하고 현실로 가져가지 않을게요', '수업 시간처럼 하면 안 되는 시간엔 하지 않을게요', '친목질·AFK·양학·학살을 하지 않을게요 (어기면 정지)', '채팅은 고운 말로 할게요'];
@@ -1983,13 +1983,13 @@ const otherById = id => { for (const [, o] of others) if (o.id === id) return o;
 const allyPlayerNear = () => { for (const [, o] of others) if (PAL.has(o.id) && Math.hypot(o.x - P.x, o.y - P.y) < 100) return true; return false; };
 function sendFx(k) { fxSeq++; lastFx = [fxSeq, k, Math.round(P.x), Math.round(P.y), P.dir]; }
 function sendChat(t) { t = (t || '').trim().slice(0, 80); if (!t) return; t = chatFilter(t); if (!t) return; log(`나: ${t}`, 'me'); chatMsg = t; chatAt = Date.now(); }
-function sendReq(o, k) { if (!room) { toast('실시간 연결이 없습니다'); return; } if (k === 'duel' && P.duel) { toast('이미 맞짱 중입니다'); return; } if (k === 'duel' && Math.abs(o.lv - P.lv) >= 10) { toast('레벨 차이가 10 이상이면 맞짱을 걸 수 없어요 (양학 금지)'); sfx('cancel', .3); return; }
+function sendReq(o, k) { if (!room) { toast('실시간 연결이 없습니다'); return; } if (k === 'duel' && P.duel) { toast('이미 맞짱 중입니다'); return; } 
   rqSeq++; P.rq = { to: o.id, k, s: rqSeq * 1000 + Math.floor(Math.random() * 999), exp: NOW + 20 }; toast(`${o.tb}에게 ${k === 'ally' ? '협약' : '맞짱'}을 신청했습니다`); sfx('accept', .3); $('tribew').classList.add('hidden'); }
 function startDuel(o, key) { P.duel = { id: o.id, key, until: NOW + 120 }; P.hs = []; o.hsSeen = o.lastHs || 0; P.hp = P.mhp; banner('맞짱 시작!', `${o.tb} 모험가와 1:1! 체력이 바닥나면 패배`); sfx('alert', .6); shake(3); log('맞짱 시작 (2분)', 'k'); }
 const inSafe = (x, y) => Math.hypot(x / TS - VX, y / TS - VY) < 32 || (INTR && !INTR.cave);
 // 이 상대를 때릴 수 있나? 이유 문자열(못 때림) 또는 '' (때릴 수 있음)
 function pvpWhy(o) { if (!o || o.dead) return 'x'; if (P.duel && P.duel.id === o.id) return ''; if (PAL.has(o.id)) return '동맹은 공격할 수 없어요'; if (inSafe(P.x, P.y) || inSafe(o.x, o.y)) return '환장리 광장·건물 안은 안전 지대예요';
-  if (Math.abs((o.lv | 0) - P.lv) >= 10) return '레벨 차이가 10 이상이면 공격할 수 없어요 (양학 금지)'; if (P.lv < 5 || (o.lv | 0) < 5) return 'Lv.5 미만 초보는 보호받아요'; return ''; }
+  if (P.lv < 5 || (o.lv | 0) < 5) return 'Lv.5 미만 초보는 보호받아요'; return ''; }
 let pvpWarnT = 0;
 function pvpHit(x, y, r, mult) { if (!P.hs) P.hs = []; for (const [, o] of others) { const d0 = Math.min(Math.hypot(o.x - x, o.y - y), Math.hypot(o.tx - x, o.ty - y)); if (o.dead || d0 > r + 10) continue; const why = pvpWhy(o);
     if (why) { if (why !== 'x' && NOW > pvpWarnT) { pvpWarnT = NOW + 2; toast(why); num(o.x, o.y - 28, '보호 중', '#9ad0ff'); } continue; }
@@ -1997,7 +1997,6 @@ function pvpHit(x, y, r, mult) { if (!P.hs) P.hs = []; for (const [, o] of other
     o.pend = o.pend || {}; o.pend[hSeq] = NOW; o.flash = NOW + .15; burst('spark', o.x, o.y - 8, 3); sfx('hit', .25, 1.2); } }
 function handleReq(o, s) {
   if (!P.ha) P.ha = []; if (!P.hs) P.hs = [];
-  if (s.rq && s.rq.to === MYID && s.rq.s !== o.rqSeen && s.rq.k === 'duel' && Math.abs(o.lv - P.lv) >= 10) { o.rqSeen = s.rq.s; P.ak = { to: o.id, k: 'no', s: s.rq.s, exp: NOW + 15 }; log('레벨 차이가 커서 맞짱 신청을 자동으로 거절했어요 (양학 금지)', 'sys'); }
   if (s.rq && s.rq.to === MYID && s.rq.s !== o.rqSeen) { o.rqSeen = s.rq.s; const k = s.rq.k === 'duel' ? 'duel' : 'ally', key = o.id + ':' + s.rq.s; sfx('alert', .4);
     showDlg({ x: P.x, y: P.y, free: true }, o.tb, IMG['f_' + (JOBS[o.job] || JOBS.none).ch], `어느 모험가(Lv.${o.lv})가 ${k === 'ally' ? '협약을 제안했습니다! 동맹끼리 붙어 다니면 공격력 +10%' : '맞짱을 신청했습니다! 2분 동안 1:1 대결 (지면 체력 30%로 끝)'}`, [
       ['수락', () => { P.ak = { to: o.id, k, s: s.rq.s, exp: NOW + 15 }; if (k === 'ally') { PAL.add(o.id); banner('협약 체결!', `${o.tb}과(와) 동맹`); save(); } else startDuel(o, key); closeDlg(); }],
