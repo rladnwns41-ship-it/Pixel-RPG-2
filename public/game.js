@@ -387,8 +387,8 @@ function drawWall(o, alpha) { const K = o.key, OW = WOWN.get(K2(o.tx, o.ty)), sa
     ctx.drawImage(IMG.HO, t[0] * TS, t[1] * TS, TS, TS, X, o.ty * TS - cam.y, TS, TS); ctx.globalAlpha = 1; return; }
   const R = K === 'bwall' ? 4 : 0, Y = (o.ty - 1) * TS - cam.y; // 판자(4~5행) / 벽돌(8~9행): 2칸 높이
   const tall = (sx, sy, x) => { const go = (a, b, c, d) => ctx.drawImage(IMG.HO, sx, sy + a, TS, b, x, Y + c, TS, d); go(0, 15, 0, 15); go(6, 9, 15, 9); go(8, 8, 24, 8); };
-  if (e || w) { tall(11 * TS, (5 + R) * TS, X); if (!(e && w)) { ctx.fillStyle = '#1b1416'; ctx.fillRect(e ? X : X + TS - 1, Y + 3, 1, 29); } }
-  else { tall(14 * TS, (4 + R) * TS, X - 3); tall(14 * TS, (4 + R) * TS, X + 3); }
+  // 세로·대각선으로 이어져도 판자를 빈틈없이 (기둥 두 개만 그리던 것 대신)
+  tall(11 * TS, (5 + R) * TS, X); ctx.fillStyle = '#1b1416'; if (!w) ctx.fillRect(X, Y + 3, 1, 29); if (!e) ctx.fillRect(X + TS - 1, Y + 3, 1, 29);
   ctx.globalAlpha = 1; }
 function drawObj(o, alpha = 1) { if (RUIN.size && o.k && !o.ruinDraw) { const ru = RUIN.get(K2(o.tx, o.ty)); if (ru && ru > Date.now()) { const age = 600000 - (ru - Date.now()); if (age < 4000) drawRuin(o, alpha * (1 - age / 4000)); else if (age < 5000 && Math.random() < .2) fx('smoke', (o.tx + Math.random() * o.w) * TS, (o.ty + o.h) * TS - 10, { add: false, alpha: .5 }); return; } }
   const [sh, sx, sy, w, h] = o.d; let ox = 0; if (o.shake > NOW) ox = Math.round(Math.sin(NOW * 60) * (o.hp != null ? 3 : 1.5));
@@ -932,7 +932,7 @@ function razeB(b, tb, mine) { const k = K2(b.tx, b.ty); if (RUIN.has(k)) return;
   if (big) { const pool = INV.st.r, take = INV.taken, got = []; for (const [rk, n] of SRES) { const left = Math.floor(pool[rk] * .5) - (take[rk] || 0); if (left <= 0) continue; const v = Math.min(left, Math.floor(pool[rk] * .05 * rnd(.6, 1.4))); if (v <= 0) continue; take[rk] = (take[rk] || 0) + v; got.push(`${n} ${v.toLocaleString()}`); }
     const g = Math.round((40 + INV.lv * 5) * rnd(.7, 1.3)); INV.bonus += g; got.push(`${g}G`); banner0(`${bName(b)} 박살!`, `전리품 ${got.join(' · ')} · 부순 건물 ${INV.razed}채`); log(`${bName(b)}을(를) 부쉈다! ${got.join(', ')}`, 'k'); }
   else num((b.tx + .5) * TS, b.ty * TS, '성벽 붕괴!', '#ff7a5a', true); }
-function warFxTick() { const now = Date.now(); let ch = false; for (const [k, t] of RUIN) if (t <= now) { RUIN.delete(k); ch = true; } if (ch) rebuildSets();
+function warFxTick() { { const bv = $('bleedvig'); if (bv) bv.classList.toggle('on', P.bleed > 0 && !P.dead); } const now = Date.now(); let ch = false; for (const [k, t] of RUIN) if (t <= now) { RUIN.delete(k); ch = true; } if (ch) rebuildSets();
   const v = $('warvig'); if (v) v.classList.toggle('on', !!INV || NOW < (window.__underAttack || 0)); }
 setInterval(() => { try { warFxTick(); } catch (e) {} }, 500);
 function warAnnounce(a, b, mine, victim) { const el = $('warban'); if (el) { el.querySelector('b').textContent = '⚔ 전쟁 발발 ⚔'; el.querySelector('span').textContent = `${a} → ${b} 침공!`; el.querySelector('small').textContent = victim ? '우리 마을이 공격받고 있어요! 당장 돌아가서 지켜요!' : mine ? '건물을 J로 때려 부수고, 집 안 상자를 털고, 땅 밖으로 탈출!' : '어딘가에서 큰 전쟁이 벌어졌어요';
@@ -1638,8 +1638,8 @@ function drawRider(e, sp, chName, moving, walk, hf, flash, alpha) { const a = AN
     if (im) { ctx.globalAlpha = alpha; ctx.drawImage(im, 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 15 - Math.round(lift * .6) - bob - cam.y), 16, 16); } ctx.globalAlpha = 1; return; }
   if (im) { ctx.globalAlpha = alpha; ctx.drawImage(im, cdir * 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 15 - lift - (front ? 4 : 0) - bob - cam.y), 16, 16); ctx.globalAlpha = 1; }
   drawAnimalAt(sp, e.x, e.y, front ? 0 : 2, moving, walk, hf, flash, alpha, true); }
-function drawMobAnimal(m) { const fl = m.flash > NOW, alpha = m.dead ? Math.max(0, 1 - (NOW - m.deadAt) / .6) : 1; if (m.dir === 2) m.hf = -1; else if (m.dir === 3) m.hf = 1;
-  drawAnimalAt(m.t.sp, m.x, m.y, m.dir, m.moving, m.walk, m.hf || 1, fl, alpha); if (m.emoH && NOW < m.emoH.t) { const im = IMG[m.emoH.k], b = Math.round(Math.sin(NOW * 10)); if (im) ctx.drawImage(im, Math.round(m.x - 7 - cam.x), Math.round(m.y - m.h - 18 + b - cam.y)); } }
+function drawMobAnimal(m) { const fl = m.flash > NOW, alpha = m.dead ? Math.max(0, 1 - (NOW - m.deadAt) / .6) : 1, fd = m.fdir == null ? m.dir : m.fdir; if (fd === 2) m.hf = -1; else if (fd === 3) m.hf = 1;
+  drawAnimalAt(m.t.sp, m.x, m.y, fd, m.moving, m.walk, m.hf || 1, fl, alpha); if (m.emoH && NOW < m.emoH.t) { const im = IMG[m.emoH.k], b = Math.round(Math.sin(NOW * 10)); if (im) ctx.drawImage(im, Math.round(m.x - 7 - cam.x), Math.round(m.y - m.h - 18 + b - cam.y)); } }
 // 길들이기
 const MAXPET = 3;
 function tameMob(m) { if (m.dead) return; const a = AN[m.t.sp]; if (P.pets.length >= MAXPET) { toast(`동물은 ${MAXPET}마리까지 데리고 다닐 수 있어요 (풀어주기로 자리 만들기)`); return; }
@@ -1825,7 +1825,7 @@ function chopCave(x, y, rr) { const r = INTR; if (!r || !r.cave) return; for (co
 window.__G = { ruins(l) { for (const k in l) { const [x, y] = k.split(',').map(Number); if (isFinite(x) && isFinite(y)) RUIN.set(K2(x, y), Date.now() + (+l[k] || 0)); } rebuildSets(); },
   ruin(k, ms, by) { const [x, y] = String(k).split(',').map(Number); if (!isFinite(x) || !isFinite(y) || RUIN.has(K2(x, y))) return; RUIN.set(K2(x, y), Date.now() + (+ms || 600000)); let hit = null, tb = ''; for (const b of P.builds) if (b.tx === x && b.ty === y) { hit = b; tb = P.tribe; } if (!hit) for (const [, w] of WB) for (const b of w.list) if (b.tx === x && b.ty === y) { hit = b; tb = w.tb; }
     rebuildSets(); if (!hit) return; if (Math.hypot((x + hit.w / 2) * TS - P.x, (y + hit.h) * TS - P.y) < 400) boomAt(hit, !isWallB(hit.k)); if (tb && tb === P.tribe && by !== MYID) { banner0(`우리 ${bName(hit)}이(가) 부서졌다!`, '10분 뒤 다시 세워져요 · 침략자를 쫓아내요!'); sfx('alert', .6); window.__underAttack = NOW + 240; } },
-  chat(m) { if (!m || m.id === MYID || typeof m.s !== 'string') return; const t = hasInfo(m.s) ? '(개인정보라 가려졌어요)' : censor(m.s.slice(0, 80)); chatLine(`${String(m.tb || '떠돌이').slice(0, 16)} 모험가`, t);
+  chat(m) { if (!m || m.id === MYID || typeof m.s !== 'string') return; const t = hasInfo(m.s) ? '(개인정보라 가려졌어요)' : censor(m.s.slice(0, 80)); chatLine(`${m.room ? '[방] ' : ''}${String(m.tb || '떠돌이').slice(0, 16)} 모험가`, t, m.room ? 'room' : '');
     for (const [, o] of others) if (o.id === m.id) { o.chat = t; o.chatUntil = Date.now() + 7000; } },
   chatno() { toast('채팅은 1초에 한 번만 보낼 수 있어요'); },
   warst(m) { const mine = (P.tribe && (P.tribe === m.ab || P.tribe === m.bb)) || (INV && INV.T.id === m.bb); if (!mine) return; const a = String(m.a || '떠돌이 무리').slice(0, 16), b = String(m.b || '').slice(0, 16), n = m.need | 0;
@@ -2060,7 +2060,7 @@ const PAL = new Set(); // 협약 맺은 플레이어 부족
 const otherById = id => { for (const [, o] of others) if (o.id === id) return o; return null; };
 const allyPlayerNear = () => { for (const [, o] of others) if (PAL.has(o.id) && Math.hypot(o.x - P.x, o.y - P.y) < 100) return true; return false; };
 function sendFx(k) { fxSeq++; lastFx = [fxSeq, k, Math.round(P.x), Math.round(P.y), P.dir]; }
-function sendChat(t) { t = (t || '').trim().slice(0, 80); if (!t) return; t = chatFilter(t); if (!t) return; chatLine('나', t, 'me'); chatMsg = t; chatAt = Date.now(); if (window.__NET && window.__NET.chat) window.__NET.chat(t); }
+function sendChat(t) { t = (t || '').trim().slice(0, 80); if (!t) return; t = chatFilter(t); if (!t) return; chatLine(INTR && !INTR.cave ? '[방] 나' : '나', t, 'me'); chatMsg = t; chatAt = Date.now(); if (window.__NET && window.__NET.chat) window.__NET.chat(t); }
 function chatLine(who, t, cls = '') { const d = document.createElement('div'); d.className = 'ch ' + cls; const b = document.createElement('b'); b.textContent = who; d.append(b, document.createTextNode(t)); const L = $('log'); L.appendChild(d); while (L.children.length > 60) L.firstChild.remove(); L.scrollTop = L.scrollHeight; }
 function sendReq(o, k) { if (!room) { toast('실시간 연결이 없습니다'); return; } if (k === 'duel' && P.duel) { toast('이미 맞짱 중입니다'); return; } 
   rqSeq++; P.rq = { to: o.id, k, s: rqSeq * 1000 + Math.floor(Math.random() * 999), exp: NOW + 20 }; toast(`${o.tb}에게 ${k === 'ally' ? '협약' : '맞짱'}을 신청했습니다`); sfx('accept', .3); $('tribew').classList.add('hidden'); }
@@ -2246,12 +2246,17 @@ function drawPlayerLike(e, job, moving, alpha) { job = { ...job, w: e === P ? (e
   const back = e.dir === 1; if (gun && back) drawGun(job.w, x, y, e.dir, kick); else if (atk && job.w && back) drawWeapon(job.w, x, y, e.dir, 1 - (e.atk - NOW) / e.atkLen);
   drawChar(job.ch, x, y, row === 6 ? 0 : e.dir, row, e.flash > NOW, alpha);
   if (gun && !back) drawGun(job.w, x, y, e.dir, kick); else if (atk && job.w && !back) drawWeapon(job.w, x, y, e.dir, 1 - (e.atk - NOW) / e.atkLen); }
-function drawMob(m) { if (m.t.s === 'a') { drawMobAnimal(m); return; } const fl = m.flash > NOW, alpha = m.dead ? Math.max(0, 1 - (NOW - m.deadAt) / .6) : 1;
+// 몹이 실제로 움직인 방향으로 얼굴·걸음 맞추기 (옆으로 가면 옆모습). 대각선은 흔들리지 않게 여유를 둬요
+function mobFace(m) { const vx = m.x - (m.lx == null ? m.x : m.lx), vy = m.y - (m.ly == null ? m.y : m.ly); m.lx = m.x; m.ly = m.y;
+  if (Math.abs(m.kx || 0) + Math.abs(m.ky || 0) > 1 || NOW < (m.atk || 0)) return m.dir; const sp = Math.hypot(vx, vy); if (sp < .05) { if (NOW - (m.vdT || 0) > .25) m.vd = null; return m.vd != null ? m.vd : m.dir; }
+  m.vdT = NOW; const ax = Math.abs(vx), ay = Math.abs(vy), cur = m.vd; let nd; if (cur === 2 || cur === 3) nd = ay > ax * 1.6 ? (vy < 0 ? 1 : 0) : (vx < 0 ? 2 : 3); else if (cur === 0 || cur === 1) nd = ax > ay * 1.6 ? (vx < 0 ? 2 : 3) : (vy < 0 ? 1 : 0); else nd = dirOf(vx, vy);
+  m.vd = nd; return nd; }
+function drawMob(m) { { const f = mobFace(m); m.fdir = f; } if (m.t.s === 'a') { drawMobAnimal(m); return; } const fl = m.flash > NOW, alpha = m.dead ? Math.max(0, 1 - (NOW - m.deadAt) / .6) : 1;
   if (m.t.s === 'b') { const walk = m.moving; const im = fl ? IMG.boss_hit : walk ? IMG.boss_walk : IMG.boss_idle; const n = fl ? 3 : walk ? 6 : 5; const fr = Math.floor(NOW * 8) % n; const left = P.x < m.x;
     ctx.globalAlpha = .5 * alpha; ctx.drawImage(IMG.shadow, Math.round(m.x - 18 - cam.x), Math.round(m.y - 6 - cam.y), 36, 12); ctx.globalAlpha = alpha; ctx.save(); ctx.translate(Math.round(m.x - cam.x), Math.round(m.y - cam.y)); if (left) ctx.scale(-1, 1); ctx.drawImage(im, fr * 50, 0, 50, 50, -25, -48, 50, 50); ctx.restore(); ctx.globalAlpha = 1; return; }
   const fr = m.moving ? Math.floor(m.walk * 7) % 4 : 0;
-  if (m.t.s === 'c') { drawChar(m.type, m.x, m.y, m.dir, NOW < m.atk ? 4 : NOW < (m.cheer || 0) ? 6 : fr, fl, alpha); return; }
-  drawMon(m.type, m.x, m.y, m.dir, NOW < m.atk ? 1 : m.t.fly ? Math.floor(NOW * 8 + m.x) % 4 : fr, fl, m.sc, alpha, m.t.fly ? 12 + Math.round(Math.sin(NOW * 5 + m.x) * 2) : 0); }
+  if (m.t.s === 'c') { drawChar(m.type, m.x, m.y, m.fdir, NOW < m.atk ? 4 : NOW < (m.cheer || 0) ? 6 : fr, fl, alpha); return; }
+  drawMon(m.type, m.x, m.y, m.fdir, NOW < m.atk ? 1 : m.t.fly ? Math.floor(NOW * 8 + m.x) % 4 : fr, fl, m.sc, alpha, m.t.fly ? 12 + Math.round(Math.sin(NOW * 5 + m.x) * 2) : 0); }
 
 // ───── 메인 루프 ─────
 let last = performance.now(), titleT = 0, zoneName = '';
@@ -2346,7 +2351,7 @@ let survT = 0, nodT = 0;
 function updSurv(dt) { if (P.dead) return; const tg = tempTarget(), d = tg - P.tmp; P.tmp = clamp(P.tmp + (d > 0 ? Math.min(d, (nearFire() ? 6 : 1.5) * dt) : Math.max(d, -.5 * dt)), 0, 100);
   if (!INV) P.slp = Math.max(0, P.slp - dt / 36); // 약 1시간이면 졸려요
   if (P.sick > 0) { P.sick = Math.max(0, P.sick - dt); P.thr = Math.max(0, P.thr - dt / 14); if (P.hp > P.mhp * .15) P.hp -= P.mhp * .0025 * dt; if (P.sick <= 0) toast('배탈이 나았어요'); }
-  if (P.bleed > 0) { P.bleed = Math.max(0, P.bleed - dt); if (P.hp > 1) P.hp = Math.max(1, P.hp - P.mhp * .004 * dt); if (Math.random() < dt * 2) burst('blood', P.x + rnd(-3, 3), P.y - 8, 1, { up0: 5, up1: 20 }); if (P.bleed <= 0) toast('피가 멎었어요'); }
+  if (P.bleed > 0) { P.bleed = Math.max(0, P.bleed - dt); if (P.hp > 1) P.hp = Math.max(1, P.hp - P.mhp * .004 * dt);  if (P.bleed <= 0) toast('피가 멎었어요'); }
   if (P.tmp < 15 && !nearFire() && P.hp > P.mhp * .1) P.hp -= P.mhp * .003 * dt;
   if (P.slp <= 0 && NOW > nodT && P.moving) { nodT = NOW + 25; P.moveLock = NOW + 1; num(P.x, P.y - 24, '꾸벅…', '#c8c8ff'); toast('너무 졸려서 꾸벅 졸았어요! 침낭이나 집 침대에서 자요'); }
   if (NOW > survT) { survT = NOW + 1; if (P.tmp < 40) { hint('cold'); hint('warm'); } if (nearFire()) hint('fire'); if (P.slp < 30) hint('sleep'); if (P.hun < 40) hint('hunger');

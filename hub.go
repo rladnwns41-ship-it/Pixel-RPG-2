@@ -1783,9 +1783,10 @@ func (h *Hub) onChat(c *Client, s string) {
 		return
 	}
 	tb := h.tribeNameOf(c.user.pb.Tb)
-	out := mj(map[string]any{"t": "chat", "id": c.pid, "tb": tb, "s": cs})
+	room := c.pl != "" && strings.HasPrefix(c.pl, "b:") // 건물 안 방이면 그 방 사람끼리만
+	out := mj(map[string]any{"t": "chat", "id": c.pid, "tb": tb, "s": cs, "room": room})
 	for o := range h.clients {
-		if o.authed {
+		if o.authed && (!room || o.pl == c.pl) {
 			o.out(out)
 		}
 	}
