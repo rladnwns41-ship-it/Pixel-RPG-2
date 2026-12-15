@@ -49,6 +49,7 @@ type Client struct {
 	storeSub       string
 	lastPres       time.Time
 	jumpAt         time.Time
+	razeAt, warAt  time.Time
 	lastChat       string
 	chatAt         time.Time
 	cleanC         any

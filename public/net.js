@@ -92,6 +92,9 @@ function onMsg(m) {
     case 'st': DBS.store(m.id, m.d); break;
     case 'caveSt': okCave = m.k; if (window.__G) window.__G.caveState(m.k, m.b || []); break;
     case 'caveNo': okCave = null; break;
+    case 'ruins': if (window.__G && window.__G.ruins) window.__G.ruins(m.l || {}); else pendRuin = m.l; break;
+    case 'ruin': if (window.__G && window.__G.ruin) window.__G.ruin(m.k, m.ms, m.by); break;
+    case 'war': if (window.__G && window.__G.war) window.__G.war(m); break;
     case 'oreB': if (window.__G) window.__G.oreBroken(m.k, m.i, m.loot, m.mine); break;
     case 'fixres': { const H = window.__H; if (!H) break; for (const k in m.res) H.P.res[k] = Math.floor(m.res[k]); if (typeof m.gold === 'number') H.P.gold = Math.floor(m.gold); H.toast(typeof m.gold === 'number' && !Object.keys(m.res).length ? '서버 확인: 출처를 알 수 없는 금화가 정리됐어요' : '서버 확인: 출처를 알 수 없는 광물이 정리됐어요'); H.save(); break; }
     case 'lock': window.__LOCK = { on: !!m.on, msg: m.msg || '' }; if (window.__G && window.__G.setLock) window.__G.setLock(m.on, m.msg); break;
@@ -156,10 +159,14 @@ window.claude = { use: async k => k === 'db' ? DB : k === 'room' ? ROOM : null }
 
 // ───── 무한 갱도 (서버가 광맥을 관리) ─────
 let okCave = null, curCave = '', curPub = 0;
+let pendRuin = null;
 window.__NET = {
   on: () => !!(ws && ws.readyState === 1 && okCave && window.__H && (window.__H.getINTR() || {}).skey === okCave),
   cave(k, pub) { okCave = null; curCave = k; curPub = pub; send({ t: 'cave', k, pub }); },
   ore(k, i, pw) { send({ t: 'ore', k, i, pw }); },
+  raze(tb, k, x, y) { send({ t: 'raze', id: tb, k, i: x, n: y }); },
+  war(tb) { send({ t: 'war', id: tb }); },
+  takeRuins() { const l = pendRuin; pendRuin = null; return l; },
   req(o) { if (o.t === 'mk_sell' || o.t === 'mk_list' || o.t === 'mk_buy') saveNow(); return req(o); },
   flushPaid() { const H = window.__H; if (!H || !H.isStarted()) { if (pendPaid.length) setTimeout(() => window.__NET.flushPaid(), 2000); return; } while (pendPaid.length) H.mkPaid(pendPaid.shift()); } };
 })();

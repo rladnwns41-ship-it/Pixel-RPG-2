@@ -27,6 +27,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #tpb i{background:#e8705a}#slb i{background:#9a8ae8}#sts{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px;min-height:0}#sts .st{font-size:9px;line-height:14px;padding:0 5px;border-radius:3px;color:#fff;background:#555}#sts .c{background:#3a7ad8}#sts .w{background:#d8823a}#sts .s{background:#6a5ab8}#sts .p{background:#6a9a20}#sts .b{background:#c02828}#tipw{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:30;width:min(440px,calc(100vw - 520px));min-width:240px;padding:8px 14px;cursor:pointer;font-size:13px;line-height:1.55;color:#3a2412}#tipw b{display:block;color:#9a2a10;font-size:14px;margin-bottom:2px}#tipw small{display:block;opacity:.6;font-size:10px;margin-top:3px}#notel{max-height:60vh;overflow:auto;padding-right:6px}#notel h3,.sth{margin:10px 0 4px;font-size:15px;color:#7a2a10}#notel .note{padding:5px 8px;margin:3px 0;background:#0000000d;border-radius:4px;font-size:12px;line-height:1.55}#notel .note b{color:#5a2a10}#notel .note.new b{color:#c0401a}#std .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 #mktl{overflow:auto;max-height:64vh;padding-right:6px}#mktl .opts2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}#mktl .btn.on{filter:brightness(1.25);outline:3px solid #ffd66b}
 body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12px;line-height:1;padding:0 2px;color:#fff4dc;font-weight:bold;letter-spacing:0;text-shadow:1px 0 0 #4a1c08,-1px 0 0 #4a1c08,0 1px 0 #4a1c08,0 -1px 0 #4a1c08,1px 1px 0 #4a1c08;display:inline-flex;align-items:center;justify-content:center;gap:3px}body #hbtn .btn b{color:#ffd66b}body #hbtn .btn:hover{filter:brightness(1.15);color:#fff4dc;text-shadow:1px 0 0 #4a1c08,-1px 0 0 #4a1c08,0 1px 0 #4a1c08,0 -1px 0 #4a1c08}
+.how{display:block;margin-top:2px;color:#2f6a1e;font-size:11px;line-height:1.4}
+#warvig{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .6s;box-shadow:inset 0 0 120px 30px #c0140acc}#warvig.on{opacity:1;animation:warp 1.6s ease-in-out infinite}@keyframes warp{50%{box-shadow:inset 0 0 160px 50px #e01a0cee}}
+#warban{position:fixed;left:0;right:0;top:22%;z-index:40;pointer-events:none;text-align:center;opacity:0;color:#fff;text-shadow:0 0 12px #f00,3px 3px 0 #300}
+#warban.on{animation:warban 5.2s ease-out both}#warban b{display:block;font-size:clamp(40px,8vw,92px);letter-spacing:6px;color:#ffd24a}#warban span{display:block;font-size:clamp(20px,3.6vw,40px);margin-top:4px}#warban small{display:block;font-size:clamp(13px,1.8vw,19px);margin-top:8px;color:#ffe0c0}
+#warban::before{content:'';position:absolute;left:0;right:0;top:-30px;bottom:-30px;background:linear-gradient(90deg,transparent,#7a0a04dd 15%,#7a0a04dd 85%,transparent);z-index:-1}
+@keyframes warban{0%{opacity:0;transform:scale(2.4)}8%{opacity:1;transform:scale(.95)}12%{transform:scale(1.03)}16%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1)}}
 </style>
 </head>
 <body>
@@ -125,7 +131,7 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 </div>
 
 <style>
-#dlg{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:min(620px,96vw);z-index:30;display:flex;gap:10px}
+#dlg{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);width:min(620px,96vw);z-index:33;display:flex;gap:10px}
 #dlg .fb{width:72px;height:72px;flex:none;background:url(assets/ui/FacesetBox.png) 0 0/72px 72px;image-rendering:pixelated;display:grid;place-items:center}
 #dlg .fb canvas{width:57px;height:57px;image-rendering:pixelated}
 #dlg h2{margin:0 0 4px;font-size:15px;color:#9a2a10}
@@ -172,6 +178,7 @@ b.sub{display:block;margin:10px 0 4px;color:#7a2a10;font-size:14px}
 #petp{width:100%;font-size:11px;padding:0 4px}.pet{display:flex;gap:5px;align-items:center;margin:1px 0}.pet .pf{width:26px;height:26px;image-rendering:pixelated;flex:none}.pet .pn2{flex:1}.pet b{font-size:11px;display:block;color:#7a2a10}
 .pet .gb{height:8px;margin-top:1px;border-width:1px}.pet .gb em{font-size:8px;line-height:7px}.pet .ph i{background:#e8913a}.pet .pt i{background:#4fa8e8}.pet.warn b{color:#c0201a}
 </style>
+<div id="warvig"></div><div id="warban"><b></b><span></span><small></small></div>
 <div id="dlg" class="pn hidden"><div class="fb"><canvas id="dface" width="38" height="38"></canvas></div><div style="flex:1"><h2 id="dn">-</h2><div class="tx" id="dt"></div><div class="opts" id="do"></div></div></div>
 <div id="jobw" class="win pn hidden"><button class="x" data-close="jobw" type="button" aria-label="닫기">✕</button><h2><img src="assets/ach/Permutation.png" alt="">변신의 신전</h2><div class="head">Lv.3부터 원하는 직업으로 언제든 변신. 레벨·강화는 유지됩니다.</div><div class="jobs" id="jobs"></div></div>
 <div id="shopw" class="win pn hidden"><button class="x" data-close="shopw" type="button" aria-label="닫기">✕</button><h2><img src="assets/icon/MoneyBag.png" alt="">바가지 상점</h2><div id="shopg" class="head"></div><div id="shop"></div></div>

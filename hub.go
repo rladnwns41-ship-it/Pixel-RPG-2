@@ -107,11 +107,12 @@ type Hub struct {
 	lock     LockState
 	pbVer    int
 	dropVer  int
+	ruins    map[string]time.Time // 전쟁으로 부서진 건물 "x,y" → 다시 세워지는 시각
 }
 
 func NewHub(st Store, obsz map[string][3]int) *Hub {
 	h := &Hub{st: st, ev: make(chan func(), 4096), clients: map[*Client]bool{}, users: map[string]*User{}, chunks: map[string]*Chunk{}, placeD: map[string]map[string]*Drop{},
-		tribes: map[string]json.RawMessage{}, tribeDty: map[string]bool{}, stores: map[string]*TStore{}, floors: map[string]*Floor{}, obsz: obsz}
+		tribes: map[string]json.RawMessage{}, tribeDty: map[string]bool{}, stores: map[string]*TStore{}, floors: map[string]*Floor{}, obsz: obsz, ruins: map[string]time.Time{}}
 	if all, err := st.GetAll("tribes"); err == nil {
 		for k, v := range all {
 			if json.Valid([]byte(v)) {
@@ -265,6 +266,7 @@ func (h *Hub) attach(c *Client, u *User) {
 	}
 	c.msg(h.lockMsg(c))
 	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save})
+	h.sendRuins(c)
 	h.mkOnLogin(c)
 }
 
@@ -348,6 +350,10 @@ func (h *Hub) handle(c *Client, m *In) {
 		h.onOre(c, m.K, m.I, m.Pw)
 	case "mk_open", "mk_sell", "mk_list", "mk_buy", "mk_cancel":
 		h.onMarket(c, m)
+	case "raze":
+		h.onRaze(c, m.ID, m.K, m.I, m.N)
+	case "war":
+		h.onWar(c, m.ID)
 	case "ping":
 		c.msg(map[string]any{"t": "pong", "rid": m.Rid})
 	}
@@ -1496,4 +1502,96 @@ func (h *Hub) FlushAll(done chan struct{}) {
 		}
 		close(done)
 	})
+}
+
+// ───────── 전쟁: 건물 부수기 · 전쟁 선포 ─────────
+const RuinFor = 10 * time.Minute
+
+func (h *Hub) sendRuins(c *Client) {
+	now := time.Now()
+	l := map[string]int64{}
+	for k, t := range h.ruins {
+		if t.After(now) {
+			l[k] = t.Sub(now).Milliseconds()
+		} else {
+			delete(h.ruins, k)
+		}
+	}
+	c.msg(map[string]any{"t": "ruins", "l": l})
+}
+
+// tb 부족의 k 건물이 (x,y)에 정말 있고, 때린 사람이 그 부족이 아니고 가까이 있을 때만 부서져요
+func (h *Hub) onRaze(c *Client, tb, k string, x, y int) {
+	if time.Since(c.razeAt) < 250*time.Millisecond || tb == "" || len(tb) > 24 || len(k) > 24 {
+		return
+	}
+	c.razeAt = time.Now()
+	if c.user.pb.Tb == tb || c.pl != "" {
+		return
+	}
+	if math.Hypot(float64(x*TS)-c.sx, float64(y*TS)-c.sy) > 14*TS || time.Since(c.jumpAt) < 2*time.Second {
+		return
+	}
+	cx, cy := chunkOf(x, y)
+	ch := h.chunks[fmt.Sprintf("%d_%d", cx, cy)]
+	if ch == nil {
+		return
+	}
+	found := false
+	for _, pb := range ch.B {
+		if pb.Tb != tb {
+			continue
+		}
+		for _, b := range parseBuilds(pb.L) {
+			if b.K == k && b.X == x && b.Y == y {
+				found = true
+			}
+		}
+	}
+	if !found {
+		return
+	}
+	key := fmt.Sprintf("%d,%d", x, y)
+	if t, ok := h.ruins[key]; ok && t.After(time.Now()) {
+		return
+	}
+	h.ruins[key] = time.Now().Add(RuinFor)
+	out := mj(map[string]any{"t": "ruin", "k": key, "ms": RuinFor.Milliseconds(), "by": c.user.pid})
+	for o := range h.clients {
+		if o.authed {
+			o.out(out)
+		}
+	}
+}
+
+func (h *Hub) tribeNameOf(id string) string {
+	var t map[string]any
+	if raw, ok := h.tribes[id]; ok && json.Unmarshal(raw, &t) == nil {
+		if n, ok := t["name"].(string); ok {
+			return cleanName(n, 16, "이름없는 부족")
+		}
+	}
+	return ""
+}
+
+// 전쟁 선포: 서버 전체에 알려요 (1분에 한 번)
+func (h *Hub) onWar(c *Client, tb string) {
+	if time.Since(c.warAt) < time.Minute || tb == c.user.pb.Tb {
+		return
+	}
+	tn := h.tribeNameOf(tb)
+	if tn == "" {
+		return
+	}
+	c.warAt = time.Now()
+	an := h.tribeNameOf(c.user.pb.Tb)
+	if an == "" {
+		an = "떠돌이 무리"
+	}
+	out := mj(map[string]any{"t": "war", "a": an, "ab": c.user.pb.Tb, "b": tn, "bb": tb, "x": int(c.sx), "y": int(c.sy)})
+	for o := range h.clients {
+		if o.authed {
+			o.out(out)
+		}
+	}
 }
