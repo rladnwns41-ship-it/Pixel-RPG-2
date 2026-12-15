@@ -97,6 +97,7 @@ function onMsg(m) {
     case 'war': if (window.__G && window.__G.war) window.__G.war(m); break;
     case 'wb': if (window.__G && window.__G.wb) window.__G.wb(m); else pendWB = m; break;
     case 'wbend': if (window.__G && window.__G.wbend) window.__G.wbend(m); break;
+    case 'lostB': if (window.__G && window.__G.lostB) window.__G.lostB(String(m.k), m.x | 0, m.y | 0); break;
     case 'cnt': window.__ONLINE = m.n; window.__WHO = Array.isArray(m.who) ? m.who : []; if (window.__onOnline) window.__onOnline(m.n, window.__WHO); break;
     case 'chat': if (window.__G && window.__G.chat) window.__G.chat(m); break;
     case 'chatno': if (window.__G && window.__G.chatno) window.__G.chatno(); break;

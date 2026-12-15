@@ -1150,15 +1150,15 @@ function confirmPlace(quiet) { if (!placing) return; const b = placing.b; const 
   if (quiet && !founded) { markBuild(nb, true); if (isWallB(nb.k)) { WALLS.set(K2(tx, ty), nb.k); WOWN.set(K2(tx, ty), myWallOwner()); } P.st.built--; rebuildSoon(); sfx('move', .12, 1.6); if (!kitN(b.k) && !(isPaint(b.k) && afford(b))) { placing = null; painting = false; toast('재료가 떨어졌어요'); } return; }
   rebuildSets(); savePB();
   fx('smoke', (tx + nb.w / 2) * TS, (ty + nb.h) * TS - 8, { scale: 1 + nb.w * .3, add: false }); sfx('impact', .4, 1.2); shake(1);
-  if (b.f === 'home' && !P.home) { setHome(); if (!founded) banner('기지 건설!', `${tribeName()}에 내 집이 생겼습니다`); questEvent('build'); }
-  else if (b.f === 'home') questEvent('build');
+  if (!P.home && baseB(nb)) { setHome(); if (!founded) banner('기지 건설!', `${bName(nb)} — 이제 여기서 부활해요`); }
+  if (b.f === 'home') questEvent('build');
   log(`${b.n} 건설 완료`, 'sys'); save(); if (!kitN(b.k) && !(isPaint(b.k) && afford(b))) placing = null; }
 function tribeName() { return myT() ? myT().name : '우리 부족'; }
-function setHome() { const t = (P.homeK && P.builds.find(b => b.tx + ',' + b.ty === P.homeK)) || P.builds.find(b => (bdef(b.k) || {}).f === 'home'); P.home = t ? { x: (t.tx + t.w / 2) * TS, y: (t.ty + t.h) * TS + 10, b: t } : null; }
-function moveBase() { let best = null, bd = 6 * TS; for (const b of P.builds) { if (isFlat(b.k) || isWallB(b.k)) continue; const d = Math.hypot((b.tx + b.w / 2) * TS - P.x, (b.ty + b.h) * TS - P.y); if (d < bd) { bd = d; best = b; } }
-  if (!best) { toast('옮길 곳 가까이(6칸 안)에 내 건물이 있어야 해요 · 새 자리에 텐트나 집을 먼저 지어요'); sfx('cancel', .3); return; }
-  P.homeK = best.tx + ',' + best.ty; setHome(); const t = myT(); if (t && t.leader === MYID) { t.cx = best.tx + Math.floor(best.w / 2); t.cy = best.ty + best.h - 1; saveTribeDoc(t); rebuildSets(); }
-  banner('기지를 옮겼어요!', `${bName(best)} · 이제 여기서 부활해요${t && t.leader === MYID ? ' · 부족 중심도 여기로' : ''}`); sfx('bonus', .5); save(); $('tribew').classList.add('hidden'); }
+/* 기지 기준: 처음 세운 건물(바닥·성벽 빼고). 그게 없어지면 그다음으로 오래된 건물. 다 철거하고 다른 곳에 새로 지으면 거기가 기지(부활 자리·부족 중심) */
+const baseB = b => b && !isFlat(b.k) && !isWallB(b.k) && !(bdef(b.k) || {}).furn;
+function setHome() { let t = P.homeK && P.builds.find(b => b.tx + ',' + b.ty === P.homeK && baseB(b)); if (!t) { t = P.builds.find(baseB) || null; P.homeK = t ? t.tx + ',' + t.ty : ''; }
+  P.home = t ? { x: (t.tx + t.w / 2) * TS, y: (t.ty + t.h) * TS + 10, b: t } : null;
+  const tr = myT(); if (t && tr && tr.leader === MYID) { const cx = t.tx + Math.floor(t.w / 2), cy = t.ty + t.h - 1; if (tr.cx !== cx || tr.cy !== cy) { tr.cx = cx; tr.cy = cy; saveTribeDoc(tr); setTimeout(rebuildSets, 0); } } }
 // X: 가까운 내 건물 철거 (확인 한 번)
 function askDemolish() { let best = null, bd = 34; for (const b of P.builds) { const d = Math.hypot((b.tx + b.w / 2) * TS - P.x, (b.ty + b.h) * TS - P.y); if (d < bd) { bd = d; best = b; } }
   if (!best) { toast('가까이(2칸 안)에 내 건물이 없어요'); sfx('cancel', .3); return; }
@@ -1167,7 +1167,7 @@ function demolish() { let best = null, bd = 34; for (const b of P.builds) { cons
   if (!best) { toast('가까이 있는 내 건물이 없습니다'); sfx('cancel', .3); return; } const bd2 = bdef(best.k) || { w: 0, s: 0 };
   P.builds.splice(P.builds.indexOf(best), 1); rebuildSets(); savePB(); if (bd2.k && isPaint(bd2.k)) { P.res.w += bd2.w || 0; P.res.s += bd2.s || 0; } else if (bd2.k) P.kit[bd2.k] = kitN(bd2.k) + 1;
   fx('smoke', (best.tx + best.w / 2) * TS, (best.ty + best.h) * TS - 8, { scale: 1.5, add: false }); sfx('impact', .4, .7); toast(`${bd2.n || '건물'} 뜯어서 보관함에 넣었어요 (다시 배치 가능)`);
-  if (P.home && P.home.b === best) setHome(); save(); openBuild(); }
+  setHome(); if (!P.home && P.builds.length === 0) toast('건물이 하나도 없어요 · 다음에 처음 짓는 건물이 새 기지가 돼요'); save(); openBuild(); }
 const PRODF = { herb: [25, 24, '약초'], mine: [45, 30, '광석'], lumber: [15, 60, '나무'], quarry: [18, 60, '돌'] }; // 초당 1개, 최대 저장
 function prodReady(b) { const f = (bdef(b.k) || {}).f, d = PRODF[f]; if (!d) return 0; const k = pkey(b); if (!P.prod[k]) P.prod[k] = Date.now(); return Math.min(d[1], Math.floor((Date.now() - P.prod[k]) / 1000 / d[0])); }
 function collectProd(b) { const f = (bdef(b.k) || {}).f, d = PRODF[f], n = prodReady(b), cx = (b.tx + b.w / 2) * TS, cy = (b.ty + 1) * TS;
@@ -1377,7 +1377,7 @@ function openTribes() { const box = $('tribel'); box.textContent = '';
         '④ 부족원 모으기: 친구가 T → 우리 부족 「가입」 (최대 6명)',
         unlock.length ? `다음 단계에서 열리는 건물: ${unlock.join(', ')}` : ''].filter(Boolean)) { const p = document.createElement('div'); p.textContent = t; g.appendChild(p); }
       box.appendChild(g); hint('tribeup');
-      const mv = document.createElement('button'); mv.type = 'button'; mv.className = 'btn'; mv.textContent = '🏠 가까운 내 건물로 기지 옮기기'; mv.style.marginTop = '6px'; mv.addEventListener('click', moveBase); g.appendChild(mv); }
+    }
     if (mt && mt.leader === MYID) { const row = document.createElement('div'); row.className = 'opts2'; const inp = document.createElement('input'); inp.maxLength = 12; inp.value = mt.name; inp.className = 'inp'; inp.style.flex = '1';
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '이름 바꾸기'; b.addEventListener('click', () => { const v = inp.value.trim().slice(0, 12); if (!v) return; if (hasBad(v) || hasInfo(v)) { toast('욕·개인정보가 들어간 이름은 쓸 수 없어요'); sfx('cancel', .3); return; } mt.name = /부족$/.test(v) ? v : v + ' 부족'; P.tribeInfo = mt; saveTribeDoc(mt); save(); toast(`부족 이름: ${mt.name}`); openTribes(); });
       inp.addEventListener('keydown', e => e.stopPropagation()); row.append(inp, b); box.appendChild(row); }
@@ -1912,7 +1912,9 @@ function breakOre(o, loot, mine) { const r = INTR; if (!r || o.gone) return; o.g
   for (const [k, n] of loot) { if (!IT[k] || n <= 0) continue; dropLocal(k, n, ox, oy); if (k !== 's') P.st.ore += n; } }
 function chopCave(x, y, rr) { const r = INTR; if (!r || !r.cave) return; for (const o of r.objs.slice()) { if (!o.ore) continue; const ox = (o.tx + o.w / 2) * TS, oy = (o.ty + o.h) * TS - 6; if (Math.hypot(ox - x, oy - y) < rr + o.w * 5) hitOre(o); } }
 // 서버 → 게임: 광맥 상태
-window.__G = { ruins(l) { for (const k in l) { const [x, y] = k.split(',').map(Number); if (isFinite(x) && isFinite(y)) RUIN.set(K2(x, y), Date.now() + (+l[k] || 0)); } rebuildSets(); },
+window.__G = { lostB(k, x, y) { const i = P.builds.findIndex(b => b.k === k && b.tx === x && b.ty === y); if (i < 0) return; const b = P.builds[i]; P.builds.splice(i, 1); rebuildSets(); setHome(); save();
+    log(`💥 내 ${bName(b)}이(가) 전쟁에서 부서져 완전히 사라졌어요${P.builds.some(baseB) ? '' : ' · 이제 건물이 없어서 환장리에서 부활해요'}`, 'k'); },
+  ruins(l) { for (const k in l) { const [x, y] = k.split(',').map(Number); if (isFinite(x) && isFinite(y)) RUIN.set(K2(x, y), Date.now() + (+l[k] || 0)); } rebuildSets(); },
   ruin(k, ms, by) { const [x, y] = String(k).split(',').map(Number); if (!isFinite(x) || !isFinite(y) || RUIN.has(K2(x, y))) return; RUIN.set(K2(x, y), Date.now() + (+ms || 600000)); let hit = null, tb = ''; for (const b of P.builds) if (b.tx === x && b.ty === y) { hit = b; tb = P.tribe; } if (!hit) for (const [, w] of WB) for (const b of w.list) if (b.tx === x && b.ty === y) { hit = b; tb = w.tb; }
     rebuildSets(); if (!hit) return; if (Math.hypot((x + hit.w / 2) * TS - P.x, (y + hit.h) * TS - P.y) < 400) boomAt(hit, !isWallB(hit.k)); if (tb && tb === P.tribe && by !== MYID) { banner0(`우리 ${bName(hit)}이(가) 부서졌다!`, '10분 뒤 다시 세워져요 · 침략자를 쫓아내요!'); sfx('alert', .6); window.__underAttack = NOW + 240; } },
   wb(m) { return; const was = WBOSS && WBOSS.on; WBOSS = { on: !!m.on, hp: +m.hp || 0, max: +m.max || 1, end: Date.now() + (+m.left || 0) }; if (WBOSS.on && !was) { const el = $('warban'); if (el) { el.querySelector('b').textContent = '🐉 월드 보스 출현!'; el.querySelector('span').textContent = '환장리 동쪽 들판으로 모두 모여요!'; el.querySelector('small').textContent = '다 같이 때려서 쓰러뜨리면 모두 보상 · 많이 때릴수록 더 많이'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 5200); } sfx('alert', .7, .6); later(.3, () => sfx('boom', .5, .5)); log('🐉 월드 보스가 환장리 동쪽 들판에 나타났어요!', 'k'); } wbSync(); },

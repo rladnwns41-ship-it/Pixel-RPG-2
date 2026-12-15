@@ -116,14 +116,16 @@ type Hub struct {
 	lock     LockState
 	pbVer    int
 	dropVer  int
-	ruins    map[string]time.Time // 전쟁으로 부서진 건물 "x,y" → 다시 세워지는 시각
-	wars     map[string]*War      // 공격받는 부족 id → 전쟁
+	ruins    map[string]time.Time       // 전쟁으로 부서진 건물 "x,y" → 폭발 연출 시간
+	razedB   map[string]map[string]bool // 전쟁으로 완전히 없어진 건물: 주인 pid → "k|x|y" (예전 저장으로 되살아나지 않게)
+	razedDty bool
+	wars     map[string]*War // 공격받는 부족 id → 전쟁
 	wb       WorldBoss
 }
 
 func NewHub(st Store, obsz map[string][3]int) *Hub {
 	h := &Hub{st: st, ev: make(chan func(), 4096), clients: map[*Client]bool{}, users: map[string]*User{}, chunks: map[string]*Chunk{}, placeD: map[string]map[string]*Drop{},
-		tribes: map[string]json.RawMessage{}, tribeDty: map[string]bool{}, stores: map[string]*TStore{}, floors: map[string]*Floor{}, obsz: obsz, ruins: map[string]time.Time{}, wars: map[string]*War{}}
+		tribes: map[string]json.RawMessage{}, tribeDty: map[string]bool{}, stores: map[string]*TStore{}, floors: map[string]*Floor{}, obsz: obsz, ruins: map[string]time.Time{}, wars: map[string]*War{}, razedB: map[string]map[string]bool{}}
 	if all, err := st.GetAll("tribes"); err == nil {
 		for k, v := range all {
 			if json.Valid([]byte(v)) {
@@ -135,6 +137,12 @@ func NewHub(st Store, obsz map[string][3]int) *Hub {
 		logf("부족 불러오기 실패: %v", err)
 	}
 	h.loadMarket()
+	if raw, ok, err := h.st.Get("razed"); err == nil && ok {
+		_ = json.Unmarshal([]byte(raw), &h.razedB)
+		if h.razedB == nil {
+			h.razedB = map[string]map[string]bool{}
+		}
+	}
 	h.lock = h.readLock()
 	go h.pollLock()
 	return h
@@ -249,6 +257,7 @@ func (h *Hub) loadUser(c *Client, uid string) {
 						if json.Unmarshal([]byte(rec.PB), &pb) == nil {
 							u.pb = pb
 							u.builds = parseBuilds(pb.L)
+							h.dropRazed(u)
 						}
 					}
 					for k, v := range rec.Gain {
@@ -757,6 +766,31 @@ func (h *Hub) onPB(c *Client, raw json.RawMessage) {
 		pb.C = 0
 	}
 	nb := parseBuilds(pb.L)
+	if rz := h.razedB[u.pid]; len(rz) > 0 { // 전쟁으로 없어진 건물이 예전 저장으로 되살아나지 않게
+		seen := map[string]bool{}
+		keep := nb[:0:0]
+		for _, b := range nb {
+			if k := razeKey(b.K, b.X, b.Y); rz[k] {
+				seen[k] = true
+				continue
+			}
+			keep = append(keep, b)
+		}
+		for k := range rz {
+			if !seen[k] { // 손님 쪽에서도 지워졌으면 기록은 그만 들고 있어도 돼요
+				delete(rz, k)
+				h.razedDty = true
+			}
+		}
+		if len(rz) == 0 {
+			delete(h.razedB, u.pid)
+		}
+		nb = keep
+		pb.L = make([]json.RawMessage, 0, len(nb))
+		for _, b := range nb {
+			pb.L = append(pb.L, b.Raw)
+		}
+	}
 	reject := func(why string) {
 		cur := u.pb
 		if cur.L == nil {
@@ -1519,6 +1553,11 @@ func (h *Hub) tickSlow() {
 			delete(h.chunks, k) // 30분 동안 아무도 없으면 메모리에서 내려요
 		}
 	}
+	if h.razedDty {
+		h.razedDty = false
+		v := string(mj(h.razedB))
+		go func() { _ = h.st.Set("razed", v) }()
+	}
 	for pl, m := range h.placeD {
 		for id, d := range m {
 			if nowMs-d.At > 40*60000 {
@@ -1614,6 +1653,9 @@ func (h *Hub) FlushAll(done chan struct{}) {
 		if h.mk.dirty {
 			_ = h.st.Set("market", string(mj(h.mk)))
 		}
+		if h.razedDty {
+			_ = h.st.Set("razed", string(mj(h.razedB)))
+		}
 		close(done)
 	})
 }
@@ -1651,18 +1693,18 @@ func (h *Hub) onRaze(c *Client, tb, k string, x, y int) {
 	if ch == nil {
 		return
 	}
-	found := false
-	for _, pb := range ch.B {
+	owner := ""
+	for pid, pb := range ch.B {
 		if pb.Tb != tb {
 			continue
 		}
 		for _, b := range parseBuilds(pb.L) {
 			if b.K == k && b.X == x && b.Y == y {
-				found = true
+				owner = pid
 			}
 		}
 	}
-	if !found {
+	if owner == "" {
 		return
 	}
 	key := fmt.Sprintf("%d,%d", x, y)
@@ -1676,6 +1718,7 @@ func (h *Hub) onRaze(c *Client, tb, k string, x, y int) {
 			o.out(out)
 		}
 	}
+	h.removeBuild(owner, k, x, y) // 전쟁으로 부서진 건물은 다시 안 세워지고 완전히 없어져요
 	if w := h.wars[tb]; w != nil && time.Now().Before(w.until) && h.allRazed(tb) {
 		h.endWar(w, w.A, w.Ap, tb, "razed")
 	}
@@ -1775,7 +1818,7 @@ func (h *Hub) allRazed(tb string) bool {
 			}
 		}
 	}
-	return n > 0
+	return true // 남은 건물이 없거나 남은 게 전부 막 무너지는 중
 }
 
 func (h *Hub) clientByPid(pid string) *Client {
@@ -2071,4 +2114,75 @@ func abs(a int) int {
 		return -a
 	}
 	return a
+}
+
+func razeKey(k string, x, y int) string { return fmt.Sprintf("%s|%d|%d", k, x, y) }
+
+// 전쟁으로 부서진 건물을 주인 건물 목록·청크에서 완전히 지워요 (주인이 접속 중이 아니어도)
+func (h *Hub) removeBuild(pid, k string, x, y int) {
+	cut := func(l []json.RawMessage) ([]json.RawMessage, bool) {
+		out := make([]json.RawMessage, 0, len(l))
+		hit := false
+		for _, r := range l {
+			if bs := parseBuilds([]json.RawMessage{r}); len(bs) == 1 && bs[0].K == k && bs[0].X == x && bs[0].Y == y && !hit {
+				hit = true
+				continue
+			}
+			out = append(out, r)
+		}
+		return out, hit
+	}
+	cx, cy := chunkOf(x, y)
+	if ch := h.chunks[fmt.Sprintf("%d_%d", cx, cy)]; ch != nil {
+		if pb := ch.B[pid]; pb != nil {
+			if l, hit := cut(pb.L); hit {
+				if len(l) == 0 {
+					delete(ch.B, pid)
+				} else {
+					ch.B[pid] = &PB{Tb: pb.Tb, C: pb.C, L: l}
+				}
+				ch.dirty = true
+				ch.vb++
+			}
+		}
+	}
+	if h.razedB[pid] == nil {
+		h.razedB[pid] = map[string]bool{}
+	}
+	h.razedB[pid][razeKey(k, x, y)] = true
+	h.razedDty = true
+	for _, u := range h.users {
+		if u.pid != pid {
+			continue
+		}
+		if l, hit := cut(u.pb.L); hit {
+			u.pb.L = l
+			u.builds = parseBuilds(l)
+			u.dirty = true
+			h.pbVer++
+		}
+		if u.client != nil {
+			u.client.msg(map[string]any{"t": "lostB", "k": k, "x": x, "y": y})
+		}
+	}
+}
+
+// 접속할 때: 자리를 비운 사이 부서진 건물은 빼고 불러와요
+func (h *Hub) dropRazed(u *User) {
+	rz := h.razedB[u.pid]
+	if len(rz) == 0 {
+		return
+	}
+	l := make([]json.RawMessage, 0, len(u.pb.L))
+	for _, r := range u.pb.L {
+		if bs := parseBuilds([]json.RawMessage{r}); len(bs) == 1 && rz[razeKey(bs[0].K, bs[0].X, bs[0].Y)] {
+			continue
+		}
+		l = append(l, r)
+	}
+	if len(l) != len(u.pb.L) {
+		u.pb.L = l
+		u.builds = parseBuilds(l)
+		u.dirty = true
+	}
 }
