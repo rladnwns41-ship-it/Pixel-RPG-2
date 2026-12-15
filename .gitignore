@@ -5,3 +5,4 @@ service-account*.json
 # 관리자 잠금 키 (절대 올리지 않기)
 admin_key.txt
 **/admin_key.txt
+__pycache__/
