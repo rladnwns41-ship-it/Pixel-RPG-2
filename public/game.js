@@ -46,7 +46,7 @@ const WT = [{ m: 1, c: 0 }, { m: 1.15, c: 0 }, { m: 1.4, c: .03 }, { m: 1.85, c:
 const UPC = [null, { g: 150, cu: 3 }, { g: 1500, cu: 4, fe: 6 }, { g: 8000, ag: 6, au: 3 }, { g: 30000, mi: 6, au: 4, gem: 2 }];
 const ORES = [['cu', '구리', 'BarCopper'], ['fe', '철', 'BarIron'], ['ag', '은', 'BarSilver'], ['au', '금', 'BarGold'], ['mi', '미스릴', 'BarMithril'], ['gem', '보석', 'GemRed']];
 const ORN = Object.fromEntries(ORES.map(o => [o[0], o[1]]));
-IMGS.rodimg = 'i/w_Stick'; const WNAMES = new Set(); for (const j in WPN) for (const [w] of WPN[j]) { WNAMES.add(w); IMGS['w_' + w] = 'i/w_' + w; }
+IMGS.rodimg = 'i/w_Stick'; IMGS.w_Stick = 'i/w_Stick'; const WNAMES = new Set(); for (const j in WPN) for (const [w] of WPN[j]) { WNAMES.add(w); IMGS['w_' + w] = 'i/w_' + w; }
 function loadImages(onp) { const ks = Object.keys(IMGS); let n = 0; return Promise.all(ks.map(k => new Promise(ok => { const im = new Image(); im.onload = () => { IMG[k] = im; onp(++n / ks.length); ok(); }; im.onerror = () => { onp(++n / ks.length); ok(); }; im.src = 'assets/' + IMGS[k] + '.png'; }))); }
 
 // 사운드 / 음악
@@ -334,7 +334,7 @@ function spawnChunk(c) { const x0 = c.cx * CH, y0 = c.cy * CH;
     const n = /chicken|cow|pig|horse$|hyena/.test(type) && hash2(tx, ty, 225) < .6 ? 2 + Math.floor(hash2(tx, ty, 226) * 2) : 1; for (let j = 0; j < n; j++) c.spawns.push({ type, x: px + j * 12, y: py + (j % 2) * 9, lv, mob: null, respawn: 0 }); }
   for (let i = 0; i < 5; i++) { if (hash2(c.cx * 7 + i, c.cy, 230) > .65) continue; const lx = 2 + Math.floor(hash2(c.cx * 13 + i, c.cy, 231) * 28), ly = 2 + Math.floor(hash2(c.cx, c.cy * 17 + i, 232) * 28), k = ly * CH + lx, tx = x0 + lx, ty = y0 + ly;
     if (c.wm[k] !== 15) continue; const dv = Math.hypot(tx - VX, ty - VY); if (dv < 10) continue; const px = tx * TS + 8, py = ty * TS + 8, r = hash2(tx, ty, 233);
-    const type = r < .45 ? 'A_fish' : r < .55 ? 'A_frog' : pickH(['Octopus', 'FishMan', 'Axolot', 'Kappa'], hash2(tx, ty, 234)), lv = clamp(Math.round(4 + dv / 6) + Math.floor(hash2(tx, ty, 235) * 4), 1, 199);
+    const type = r < .4 ? 'A_fish' : r < .5 ? 'A_frog' : r < .62 ? 'A_croc' : pickH(['Octopus', 'FishMan', 'Axolot', 'Kappa'], hash2(tx, ty, 234)), lv = clamp(Math.round(4 + dv / 6) + Math.floor(hash2(tx, ty, 235) * 4), 1, 199);
     const n = type === 'A_fish' ? 2 + Math.floor(hash2(tx, ty, 236) * 2) : 1; for (let j = 0; j < n; j++) c.spawns.push({ type, x: px + j * 10, y: py + (j % 2) * 8, lv, mob: null, respawn: 0 }); }
   if (Math.floor(ZONES.grave.x / CH) === c.cx && Math.floor(ZONES.grave.y / CH) === c.cy) c.spawns.push({ type: 'Boss', x: ZONES.grave.x * TS + 8, y: ZONES.grave.y * TS + 8, lv: 30, mob: null, respawn: 0, boss: true });
   const T = campOf(Math.floor(x0 / RG), Math.floor(y0 / RG)); if (T && T.cx >= x0 && T.cx < x0 + CH && T.cy >= y0 && T.cy < y0 + CH) for (const s of T.mem) c.spawns.push(s); }
@@ -557,7 +557,7 @@ function hurtPlayer0(d, pvp = false) { if (P.dead) return; if (NOW < P.ifr) { nu
 function freeNear(x, y, ok) { for (let r = 4; r <= 80; r += 4) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, nx = x + Math.cos(a) * r, ny = y + Math.sin(a) * r; if (ok(nx, ny)) return [nx, ny]; } return null; }
 const isWaterT = (tx, ty) => { const c = tAt(tx, ty), i = li(tx, ty); return c.wm[i] === 15 || (c.wm[i] > 0 && c.solid[i] === 1); };
 function mvBlk(md, x, y) { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < IOX + 400) return solidAt(tx, ty); if (md === 1) return false; if (md === 3) return !isWaterT(tx, ty); return solidAt(tx, ty) && !isWaterT(tx, ty); }
-function moveEnt(e, dx, dy) { const r = 4, t = e === P ? null : e.t || (typeof e.sp === 'string' && AN[e.sp]) || null, md = t ? (t.fly ? 1 : t.aqua ? 3 : t.swim ? 2 : 0) : 0, bl = md ? (x, y) => mvBlk(md, x, y) : blocked;
+function moveEnt(e, dx, dy) { const r = 4, t = e === P ? (P.ride ? AN[P.ride.sp] : null) : e.t || (typeof e.sp === 'string' && AN[e.sp]) || null, md = t ? (t.fly ? 1 : t.aqua ? 3 : t.swim ? 2 : 0) : 0, bl = md ? (x, y) => mvBlk(md, x, y) : blocked;
   const ok = (x, y) => !bl(x - r, y) && !bl(x + r, y) && !bl(x - r, y - 4) && !bl(x + r, y - 4);
   if (!ok(e.x, e.y)) { const f = freeNear(e.x, e.y, ok); if (f) { e.x = f[0]; e.y = f[1]; return true; } return false; } // 끼었으면(물·벽 속) 가장 가까운 빈 땅으로 — 물을 그냥 건너가지 않게
   if (ok(e.x + dx, e.y + dy)) { e.x += dx; e.y += dy; return true; } if (dx && ok(e.x + dx, e.y)) { e.x += dx; return true; } if (dy && ok(e.x, e.y + dy)) { e.y += dy; return true; } return false; }
@@ -576,14 +576,14 @@ function nearWaterT() { const ptx = Math.floor(P.x / TS), pty = Math.floor(P.y /
 function fishKey() { if (!started || P.dead || INTR) return;
   if (!FISH && !bag('rod')) { showDlg({ x: P.x, y: P.y, free: true }, '낚싯대', IMG.f_OldMan2, `낚시하려면 낚싯대가 있어야 해요.\n나무 3개로 지금 바로 만들 수 있어요. (나무 ${P.res.w || 0}개)`, [['🎣 만들기 (나무 3)', () => { if ((P.res.w || 0) < 3) { toast('나무가 모자라요 · 나무 앞에서 J로 베요'); return; } P.res.w -= 3; bagAdd('rod', 1); closeDlg(); toast('낚싯대를 만들었어요! 물가에서 C'); sfx('bonus', .4); save(); }], ['그만두기', closeDlg]]); return; }
   if (FISH) { if (FISH.bite && NOW < FISH.bite + 1.1) { const r = Math.random(), big = r > .78; if (r < .06) { const g = 30 + Math.floor(Math.random() * 60); P.gold += g; num(P.x, P.y - 28, `보물 상자! +${g}G`, '#ffd66b', true); sfx('coin', .6); CATCH = { k: 'coin', t: NOW, x: FISH.x, y: FISH.y }; } else { bagAdd('fish', big ? 2 : 1); banner0(big ? '🎣 월척이다!!' : '🎣 낚았다!', big ? '생선 2마리 · 모닥불에 구워 먹어요' : '생선 1마리 · 모닥불에 구워 먹어요'); sfx('bonus', .6); later(.15, () => sfx('jump', .4, 1.6)); CATCH = { k: 'fish', t: NOW, x: FISH.x, y: FISH.y, big }; shake(big ? 3 : 1.5); }
-      fx('water', FISH.x, FISH.y - 4, { scale: .7 }); P.st.fish = (P.st.fish || 0) + 1; FISH = null; save(); return; }
+      burst('drop', FISH.x, FISH.y - 4, 10, { up0: 40, up1: 110 }); P.st.fish = (P.st.fish || 0) + 1; FISH = null; save(); return; }
     toast(FISH.bite ? '놓쳤어요… 너무 늦었어요' : '아직이에요! 찌가 「!」 하고 흔들릴 때 C'); FISH = null; sfx('cancel', .3); return; }
   const w = nearWaterT(); if (!w) { toast('물가 바로 옆에서 C를 눌러 낚시해요'); return; }
-  FISH = { x: (w[0] + .5) * TS, y: (w[1] + .7) * TS, t0: NOW, bite: 0, at: NOW + 2 + Math.random() * 4 }; P.dir = dirOf(FISH.x - P.x, FISH.y - P.y); fx('water', FISH.x, FISH.y - 4, { scale: .5 }); sfx('jump', .25, 1.4); toast('찌를 던졌어요 · 「!」가 뜨면 바로 C!'); hint('fish'); }
+  FISH = { x: (w[0] + .5) * TS, y: (w[1] + .7) * TS, t0: NOW, bite: 0, at: NOW + 2 + Math.random() * 4 }; P.dir = dirOf(FISH.x - P.x, FISH.y - P.y); burst('drop', FISH.x, FISH.y - 4, 4, { up0: 20, up1: 50 }); sfx('jump', .25, 1.4); toast('찌를 던졌어요 · 「!」가 뜨면 바로 C!'); hint('fish'); }
 function updFish() { if (!FISH) return; if (P.moving || P.dead || INTR) { FISH = null; return; }
-  if (!FISH.bite && NOW > FISH.at) { FISH.bite = NOW; sfx('alert', .4, 1.5); fx('water', FISH.x, FISH.y - 4, { scale: .8 }); }
+  if (!FISH.bite && NOW > FISH.at) { FISH.bite = NOW; sfx('alert', .4, 1.5); burst('drop', FISH.x, FISH.y - 4, 6, { up0: 30, up1: 70 }); }
   if (FISH.bite && NOW > FISH.bite + 1.1) { toast('물고기가 도망갔어요…'); FISH = null; return; }
-  if (Math.random() < .03) fx('water', FISH.x + rnd(-2, 2), FISH.y - 4, { scale: .35 }); }
+  if (Math.random() < .03) burst('drop', FISH.x + rnd(-2, 2), FISH.y - 2, 1, { up0: 8, up1: 18 }); }
 function potion(t) { if (P.dead || !started) return; if (P.pots[t] <= 0) { toast(t === 'hp' ? '체력 물약이 없습니다' : '마나 물약이 없습니다'); return; } if (NOW < (P.cds['p' + t] || 0)) return;
   P.pots[t]--; P.cds['p' + t] = NOW + 1; if (t === 'hp') heal(.35); else { const v = Math.round(P.mmp * .45); P.mp = Math.min(P.mmp, P.mp + v); num(P.x, P.y - 22, '+' + v, '#7ac8ff'); } fx('aura', P.x, P.y - 8, { follow: P, loop: .6 }); sfx('heal', .4); }
 function dodge() { if (P.ride) return; if (P.dead || !started || NOW < (P.cds.dodge || 0) || NOW < P.moveLock) return; P.cds.dodge = NOW + 1; P.ifr = NOW + .4; P.roll = NOW + .3; const v = moveVec(); if (v) P.dir = dirOf(v[0], v[1]); const [dx, dy] = v || DV[P.dir];
@@ -1434,9 +1434,10 @@ function openChest(c) { const T = CT[c.tier]; c.open = NOW + T.re; c.ot = NOW; c
 
 // ═════ 확장: 입자 · 바닥 아이템 · 가방 · 유통기한 · 제련/제작 · 총 · 동물 · 광산 갱도 · 농사 ═════
 // ───── 입자 (Ninja Adventure 파티클 시트) ─────
-const PSH = { blood: ['p_Blood', 7, 8, 10], leaf: ['p_Leaf', 12, 7, 6], leafp: ['p_LeafPink', 12, 7, 6], wood: ['p_Wood', 16, 16, 6], rock: ['p_Rock', 16, 16, 5], rockg: ['p_RockGray', 16, 16, 5], grass: ['p_Grass', 12, 13, 6], bamboo: ['p_Bamboo', 16, 15, 6], spark: ['p_Spark', 7, 8, 10] };
+const PSH = { drop: ['p_Drop', 7, 8, 10], blood: ['p_Blood', 7, 8, 10], leaf: ['p_Leaf', 12, 7, 6], leafp: ['p_LeafPink', 12, 7, 6], wood: ['p_Wood', 16, 16, 6], rock: ['p_Rock', 16, 16, 5], rockg: ['p_RockGray', 16, 16, 5], grass: ['p_Grass', 12, 13, 6], bamboo: ['p_Bamboo', 16, 15, 6], spark: ['p_Spark', 7, 8, 10] };
 const parts = [];
-function burst(kind, x, y, n, o = {}) { const s = PSH[kind]; if (!s) return; if (kind === 'blood' && !IMG.p_Blood && IMG.p_Spark && IMG.p_Spark.width) { const c = document.createElement('canvas'); c.width = IMG.p_Spark.width; c.height = IMG.p_Spark.height; const g = c.getContext('2d'); g.drawImage(IMG.p_Spark, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#c4161c'; g.fillRect(0, 0, c.width, c.height); IMG.p_Blood = c; } const flut = kind === 'leaf' || kind === 'leafp' || kind === 'grass';
+function burst(kind, x, y, n, o = {}) { const s = PSH[kind]; if (!s) return; if (kind === 'drop' && !IMG.p_Drop && IMG.p_Spark && IMG.p_Spark.width) { const c = document.createElement('canvas'); c.width = IMG.p_Spark.width; c.height = IMG.p_Spark.height; const g = c.getContext('2d'); g.drawImage(IMG.p_Spark, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#bfeeff'; g.fillRect(0, 0, c.width, c.height); IMG.p_Drop = c; }
+  if (kind === 'blood' && !IMG.p_Blood && IMG.p_Spark && IMG.p_Spark.width) { const c = document.createElement('canvas'); c.width = IMG.p_Spark.width; c.height = IMG.p_Spark.height; const g = c.getContext('2d'); g.drawImage(IMG.p_Spark, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#c4161c'; g.fillRect(0, 0, c.width, c.height); IMG.p_Blood = c; } const flut = kind === 'leaf' || kind === 'leafp' || kind === 'grass';
   for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), sp = rnd(o.sp0 ?? 20, o.sp1 ?? 60);
     parts.push({ s, kind, x: x + rnd(-(o.rx ?? 4), o.rx ?? 4), y: y + rnd(-(o.ry ?? 2), o.ry ?? 2), z: -(o.z0 ?? rnd(4, 14)), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp * .45, vz: -rnd(o.up0 ?? 40, o.up1 ?? 110), t: 0, life: rnd(o.l0 ?? .6, o.l1 ?? 1.1), fl: Math.random() < .5,
       f0: flut || kind === 'spark' ? Math.floor(rnd(0, s[3])) : Math.floor(rnd(0, 2)), flut, ph: rnd(0, 6.28) }); }
@@ -1644,26 +1645,30 @@ const AN = {
   monkey: { n: '원숭이', im: 'Monkey', food: ['grain'], spd: 52, hp: 1, tame: 2, atk: .7, pass: 1 },
   hyena: { n: '하이에나', im: 'Hyena', food: ['rawmeat', 'meat'], spd: 54, hp: 1.5, tame: 3, atk: 1.1, meat: 1 },
   lion: { n: '사자', im: 'Lion', side: 'Lion_s', food: ['meat', 'rawmeat'], spd: 50, hp: 3.6, tame: 4, atk: 2, ride: 2.1, weak: 1, meat: 2 },
+  croc: { n: '악어', ms: 'Croc', food: ['fish', 'rawmeat'], spd: 40, hp: 3, tame: 3, atk: 1.4, ride: 1.5, swim: 1, neu: 1, weak: 1, meat: 2 },
+  eagle: { n: '독수리', ms: 'Eagle', food: ['fish', 'rawmeat'], spd: 64, hp: 1.4, tame: 3, atk: 1.2, fly: 1, neu: 1, meat: 1 },
   parrot: { n: '앵무새', im: 'Parrot', food: ['seed', 'grain'], spd: 58, hp: .6, tame: 2, pass: 1, fly: 1, meat: 1 },
   fish: { n: '물고기', im: 'Fish', food: ['seed'], spd: 40, hp: .5, tame: 1, pass: 1, swim: 1, aqua: 1, still: 1, notame: 1, drop: 'fish', meat: 1 },
   frog: { n: '개구리', im: 'Frog', food: ['seed'], spd: 36, hp: .6, tame: 1, pass: 1, swim: 1, meat: 1 },
 };
-for (const k in AN) { const a = AN[k]; IMGS['an_' + a.im] = 'an/' + a.im; IMGS['anf_' + k] = 'an/' + a.im + '_f'; if (a.side) IMGS['an_' + a.side] = 'an/' + a.side;
+for (const k in AN) { const a = AN[k]; if (a.ms) { a.im = a.ms; IMGS['m_' + a.ms] = 'm/' + a.ms; IMGS['anf_' + k] = 'm/' + a.ms + '_f'; } else { IMGS['an_' + a.im] = 'an/' + a.im; IMGS['anf_' + k] = 'an/' + a.im + '_f'; } if (a.side) IMGS['an_' + a.side] = 'an/' + a.side;
   MT['A_' + k] = { n: (a.pass ? '' : '야생 ') + a.n, s: 'a', sp: k, spd: a.spd, r: k === 'lion' || k === 'cow' ? 8 : 6, h: k === 'lion' ? 18 : 13, hpM: a.hp, passive: !!a.pass, neutral: !!a.neu, fly: !!a.fly, swim: !!a.swim, aqua: !!a.aqua }; }
 IMGS.emoH = 'ui/emote27'; IMGS.emoB = 'ui/emote26';
 function animalSpawn(tx, ty, r1, inCoreZ, dv, m, B) { let pool;
   if (inCoreZ) pool = dv < 40 ? ['chicken', 'chicken', 'pig', 'cow', 'horse', 'dog', 'parrot'] : ['horse', 'cow', 'donkey', 'pig', 'boar', 'monkey', 'dog', 'parrot'];
-  else if (B < -.28) pool = ['hyena', 'dog', 'boar', 'hyena']; else if (m > .05) pool = ['boar', 'monkey', 'dog', 'pig', 'boar', 'horseb', 'parrot'];
+  else if (B < -.28) pool = ['hyena', 'dog', 'boar', 'hyena', 'eagle']; else if (m > .05) pool = ['boar', 'monkey', 'dog', 'pig', 'boar', 'horseb', 'parrot', 'eagle'];
   else pool = dv > 140 ? ['lion', 'hyena', 'horseb', 'horse', 'donkey', 'cow', 'lion'] : ['horse', 'donkey', 'cow', 'chicken', 'pig', 'horse', 'hyena'];
   return 'A_' + pickH(pool, r1); }
-function drawAnimalAt(sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) { const a = AN[sp]; if (!a) return; const useSide = a.side && dir !== 0, im = IMG['an_' + (useSide ? a.side : a.im)]; if (!im) return;
+function drawAnimalAt(sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) { const a = AN[sp]; if (!a) return;
+  if (a.ms) { const fr = moving ? Math.floor(walk * 7) % 4 : a.fly ? Math.floor(NOW * 8 + x) % 4 : 0; drawMon(a.ms, x, y, dir, fr, flash, a.fly ? 1.1 : 1.3, alpha, a.fly ? 12 + Math.round(Math.sin(NOW * 5 + x) * 2) : 0); return { fw: 20, fh: 20, X: x - 10, Y: y - 20 }; } const useSide = a.side && dir !== 0, im = IMG['an_' + (useSide ? a.side : a.im)]; if (!im) return;
   const fw = im.width / 2, fh = im.height, fr = a.still ? 0 : a.fly ? Math.floor(NOW * 8 + x) % 2 : moving ? Math.floor(walk * (rider ? 9 : 6)) % 2 : 0, flip = (useSide || !a.side) ? hf < 0 : false;
   ctx.globalAlpha = alpha * .5; ctx.drawImage(IMG.shadow, Math.round(x - fw * .45 - cam.x), Math.round(y - 4 - cam.y), Math.round(fw * .9), 7); ctx.globalAlpha = alpha;
   const X = Math.round(x - fw / 2 - cam.x), Y = Math.round(y - fh + 1 - cam.y - (a.fly ? 12 + Math.round(Math.sin(NOW * 5 + x) * 2) : 0)); if (a.aqua) ctx.globalAlpha = alpha * .8;
   const dr = () => { if (flip) { ctx.save(); ctx.translate(X + fw, Y); ctx.scale(-1, 1); ctx.drawImage(im, fr * fw, 0, fw, fh, 0, 0, fw, fh); ctx.restore(); } else ctx.drawImage(im, fr * fw, 0, fw, fh, X, Y, fw, fh); };
   dr(); if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; dr(); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = 1; return { fw, fh, X, Y }; }
 // 말 탄 사람: 사람 → 말 순서로 그려서 다리가 말 몸통에 가려지게 (앉은 모습)
-function drawRider(e, sp, chName, moving, walk, hf, flash, alpha) { const a = AN[sp]; if (!a) return; const side = !!a.side, sideDir = hf < 0 ? 2 : 3;
+function drawRider(e, sp, chName, moving, walk, hf, flash, alpha) { const a = AN[sp]; if (!a) return;
+  if (a.ms) { drawAnimalAt(sp, e.x, e.y, e.dir, moving, walk, hf, flash, alpha, true); const im0 = IMG['c_' + chName], bob = moving && Math.floor(walk * 9) % 2 ? 1 : 0; if (im0) { ctx.globalAlpha = alpha; ctx.drawImage(im0, e.dir * 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 24 - bob - cam.y), 16, 16); ctx.globalAlpha = 1; } return; } const side = !!a.side, sideDir = hf < 0 ? 2 : 3;
   const front = e.dir === 0 && side, bob = moving && Math.floor(walk * 9) % 2 ? 1 : 0, lift = sp === 'lion' ? 9 : sp === 'boar' ? 6 : 8;
   const cdir = front || e.dir === 0 ? 0 : e.dir === 1 ? 1 : sideDir, im = IMG['c_' + chName];
   // 위로 달릴 때: 옆모습 대신 정면 말 위에 등 돌린 사람 (머리를 사람이 가려서 멀어지는 모습)
@@ -1721,7 +1726,7 @@ function updPets(dt) { for (let i = P.pets.length - 1; i >= 0; i--) { const p = 
 function drawPet(p) { drawAnimalAt(p.sp, p.x, p.y, p.dir, p.moving, p.walk, p.hf, false, 1); if (p.emoH && NOW < p.emoH.t) { const im = IMG[p.emoH.k]; if (im) ctx.drawImage(im, Math.round(p.x - 7 - cam.x), Math.round(p.y - 30 + Math.sin(NOW * 10) - cam.y)); }
   else if ((p.hun < 15 || p.thr < 15) && Math.floor(NOW * 2) % 2) { const im = IMG.emoB; if (im) ctx.drawImage(im, Math.round(p.x - 7 - cam.x), Math.round(p.y - 30 - cam.y)); } }
 function updPetHUD() { const box = $('petp'); if (!P.pets.length) { box.classList.add('hidden'); return; } box.classList.remove('hidden'); const sig = P.pets.map(p => p.u).join();
-  if (box.dataset.s !== sig) { box.dataset.s = sig; box.textContent = ''; for (const p of P.pets) { const r = document.createElement('div'); r.className = 'pet'; const im = icoImg('assets/an/' + AN[p.sp].im + '_f.png', 'pf'); const t = document.createElement('div'); t.className = 'pn2'; const b = document.createElement('b'); t.appendChild(b);
+  if (box.dataset.s !== sig) { box.dataset.s = sig; box.textContent = ''; for (const p of P.pets) { const r = document.createElement('div'); r.className = 'pet'; const im = icoImg('assets/' + (AN[p.sp].ms ? 'm/' : 'an/') + AN[p.sp].im + '_f.png', 'pf'); const t = document.createElement('div'); t.className = 'pn2'; const b = document.createElement('b'); t.appendChild(b);
       for (const c of ['ph', 'pt']) { const g = document.createElement('div'); g.className = 'gb ' + c; g.append(document.createElement('i'), document.createElement('em')); t.appendChild(g); } r.append(im, t); box.appendChild(r); } }
   [...box.children].forEach((r, i) => { const p = P.pets[i]; if (!p) return; r.querySelector('b').textContent = `${p.nm}${P.ride === p ? ' · 타는 중' : p.stay ? ' · 대기' : ''}`; const g = r.querySelectorAll('.gb');
     g[0].firstChild.style.width = p.hun + '%'; g[0].lastChild.textContent = `밥 ${Math.ceil(p.hun)}`; g[1].firstChild.style.width = p.thr + '%'; g[1].lastChild.textContent = `물 ${Math.ceil(p.thr)}`; r.classList.toggle('warn', p.hun < 15 || p.thr < 15); }); }
@@ -2244,7 +2249,7 @@ function render() {
   }
   if (placing) { const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); drawObj(mkBuild(placing.k, tx, ty), why ? (Math.floor(NOW * 6) % 2 ? .2 : .4) : .75); }
   drawProj(); drawParts();
-  drawFX(); if (started) drawQuestArrow(); if (FISH) { const ang = Math.atan2(FISH.y - P.y, FISH.x - P.x), im = IMG.rodimg; if (im) { ctx.save(); ctx.translate(Math.round(P.x + Math.cos(ang) * 6 - cam.x), Math.round(P.y - 8 + Math.sin(ang) * 3 - cam.y)); ctx.rotate(ang - Math.PI / 4); ctx.drawImage(im, -2, -im.height + 2); ctx.restore(); }
+  drawFX(); if (started) drawQuestArrow(); if (FISH) { drawWeapon('Stick', P.x, P.y, P.dir, FISH.bite ? .75 + Math.sin(NOW * 30) * .05 : NOW - FISH.t0 < .35 ? (NOW - FISH.t0) / .35 : .95);
     const bob = IMG.ic_seed; if (bob) { const dip = FISH.bite ? 3 + Math.sin(NOW * 30) * 2 : Math.sin(NOW * 3) * 1; ctx.drawImage(bob, Math.round(FISH.x - 4 - cam.x), Math.round(FISH.y - 8 + dip - cam.y), 8, 8); }
     if (FISH.bite && IMG.emo21) ctx.drawImage(IMG.emo21, Math.round(FISH.x - 7 - cam.x), Math.round(FISH.y - 28 - cam.y)); }
   if (CATCH) { const k = (NOW - CATCH.t) / .55; if (k > 1) CATCH = null; else { const im = CATCH.k === 'coin' ? IMG.coin : IMG.ic_fish; if (im) { const x = CATCH.x + (P.x - CATCH.x) * k, y = CATCH.y + (P.y - 14 - CATCH.y) * k - Math.sin(k * Math.PI) * 30, sc = CATCH.big ? 1.6 : 1.2; ctx.drawImage(im, Math.round(x - 6 * sc - cam.x), Math.round(y - 6 * sc - cam.y), Math.round(12 * sc), Math.round(12 * sc)); } } }
@@ -2597,7 +2602,7 @@ function questTarget() { const q = questDef(), g = q.goal, npc = id => NPCS.find
 function updQuestGuide() { if (NOW < qtT) return; qtT = NOW + .4; QT = questTarget(); let h = $('qh'); if (!h) { h = document.createElement('div'); h.id = 'qh'; $('qd').after(h); }
   const t = (QT.n ? `→ ${QT.n} ${far(QT.x, QT.y)} · ` : '') + (QT.how || ''); if (h.textContent !== t) h.textContent = t; }
 function drawQuestArrow() { if (!QT || !QT.n || P.dead) return; const dx = QT.x - P.x, dy = QT.y - P.y, dd = Math.hypot(dx, dy);
-  { const im2 = IMG.fx_arrow, isNpc = NPCS.some(n => Math.hypot(n.x - QT.x, n.y - QT.y) < 3); if (im2 && !isNpc && Math.abs(dx) < VWp && Math.abs(dy) < VHp) { ctx.save(); ctx.translate(Math.round(QT.x - cam.x), Math.round(QT.y - 22 - cam.y)); ctx.rotate(Math.PI / 2); ctx.scale(1.5, 1.5); ctx.drawImage(im2, 0, 0, 13, 5, -6.5, -2.5, 13, 5); ctx.restore(); } } // 목표 머리 위: 얼굴 말풍선 대신 작은 아래 화살표 (뒤 물체를 덜 가려요)
+  
   if (dd < 40) return; const a = Math.atan2(dy, dx), im = IMG.fx_arrow, r = 34; if (!im) return;
   ctx.save(); ctx.globalAlpha = .95; ctx.translate(Math.round(P.x + Math.cos(a) * r - cam.x), Math.round(P.y - 8 + Math.sin(a) * r - cam.y)); ctx.rotate(a); ctx.scale(2, 2); ctx.drawImage(im, 0, 0, 13, 5, -6.5, -2.5, 13, 5); ctx.restore(); }
 window.__H = { mkPaid, save, P, parsePB, rebuildSets, setHome, toast, log, banner, openInv, bagAdd, GD, IT, getINTR: () => INTR, isStarted: () => started, myId: () => MYID };
