@@ -368,6 +368,10 @@ function drawMon(name, x, y, dir, frame, flash, scale = 1, alpha = 1, lift = 0) 
   ctx.drawImage(im, dir * 16, frame * 16, 16, 16, Math.round(x - s / 2 - cam.x), Math.round(y - s + 1 - cam.y), s, s);
   if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; ctx.drawImage(im, dir * 16, frame * 16, 16, 16, Math.round(x - s / 2 - cam.x), Math.round(y - s + 1 - cam.y), s, s); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = 1; }
 const DV = [[0, 1], [0, -1], [-1, 0], [1, 0]]; // 아래 위 왼 오
+// 하루 20분: 모두 같은 시계(Date.now)라 다 같이 밤이 와요
+const DAYLEN = 20 * 60, dayT = () => (Date.now() / 1000 % DAYLEN) / DAYLEN;
+function nightK() { const t = dayT(); return t < .6 ? 0 : t < .7 ? (t - .6) / .1 : t < .9 ? 1 : 1 - (t - .9) / .1; }
+const clockTxt = () => { const m = Math.floor(dayT() * 24 * 60 + 6 * 60) % (24 * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 const GROUNDK = new Set(['bedroll', 'road', 'plot', 'wheat', 'trench']); // 바닥에 까는 것: 사람·동물이 항상 위에 그려져요
 const dirOf = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0);
 function drawWeapon(name, x, y, dir, t) { const im = IMG['w_' + name]; if (!im) return; const base = [Math.PI, 0, -Math.PI / 2, Math.PI / 2][dir]; const sw = (t - .5) * 2.2 * (dir === 2 ? -1 : 1);
@@ -650,7 +654,7 @@ function updMobs(dt) {
       if (m.boss && NOW > m.special) { bossSpecial(m); continue; }
       const range = m.t.ranged ? m.t.range : m.r + 10;
       if (d > range) { moveEnt(m, dx / d * spd * dt, dy / d * spd * dt); m.moving = true; }
-      else if (NOW > m.atkT) { m.atkT = NOW + (m.boss ? 1.4 : rnd(1.2, 2)); m.atk = NOW + .35; const dmg = (6 + m.lv * 4.2) * (m.elite ? 1.6 : 1) * (m.boss ? 1.3 : 1) * (m.chief ? 1.5 : 1);
+      else if (NOW > m.atkT) { m.atkT = NOW + (m.boss ? 1.4 : rnd(1.2, 2)); m.atk = NOW + .35; const dmg = (6 + m.lv * 4.2) * (m.elite ? 1.6 : 1) * (m.boss ? 1.3 : 1) * (m.chief ? 1.5 : 1) * (!INTR ? 1 + .25 * nightK() : 1); /* 밤엔 몬스터가 25% 세요 */
         later(.25, () => { if (m.dead || P.dead) return; if (m.t.ranged) { const a = Math.atan2(P.y - m.y, P.x - m.x); projs.push({ name: m.t.ranged, x: m.x, y: m.y - 7, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, t: 0, life: 1.4, mult: 0, o: { spin: m.t.ranged === 'shuriken' ? 16 : 0 }, remote: true, hit: new Set(), rot: a, enemy: true, dmg, c: { remote: true } }); sfx('launch', .2); }
           else if (Math.hypot(P.x - m.x, P.y - m.y) < m.r + 16) { hurtPlayer(dmg); fx('claw', P.x, P.y - 8, { fps: 20 }); } }); } }
     else { m.wt -= dt; if (m.wt <= 0) { m.wt = rnd(2, 5); const wr = m.tribe ? 24 : 40; m.wx = m.sp.x + rnd(-wr, wr); m.wy = m.sp.y + rnd(-wr, wr); } const wx = m.wx - m.x, wy = m.wy - m.y, wd = Math.hypot(wx, wy);
@@ -1662,22 +1666,24 @@ function animalSpawn(tx, ty, r1, inCoreZ, dv, m, B) { let pool;
   return 'A_' + pickH(pool, r1); }
 function drawAnimalAt(sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) { const a = AN[sp]; if (!a) return;
   if (a.ms) { const fr = moving ? Math.floor(walk * 7) % 4 : a.fly ? Math.floor(NOW * 6) % 4 : 0; drawMon(a.ms, x, y, dir, fr, flash, a.fly ? 1.1 : 1.3, alpha, a.fly ? 12 : 0); return { fw: 20, fh: 20, X: x - 10, Y: y - 20 }; } const useSide = a.side && dir !== 0, im = IMG['an_' + (useSide ? a.side : a.im)]; if (!im) return;
-  const fw = im.width / 2, fh = im.height, fr = a.still ? 0 : a.fly ? Math.floor(NOW * 6) % 2 : moving ? Math.floor(walk * (rider ? 9 : 6)) % 2 : 0, flip = (useSide || !a.side) ? hf < 0 : false;
+  const rate = rider ? 10 : 8, fw = im.width / 2, fh = im.height, fr = a.still ? 0 : a.fly ? Math.floor(NOW * 6) % 2 : moving ? Math.floor(walk * rate) % 2 : 0, flip = (useSide || !a.side) ? hf < 0 : false;
+  const hop = moving && !a.still && !a.fly ? Math.round(Math.abs(Math.sin(walk * Math.PI * rate)) * (rider ? 2 : 1.5)) : 0; /* 걸음마다 살짝 튀어요 */
   ctx.globalAlpha = alpha * .5; ctx.drawImage(IMG.shadow, Math.round(x - fw * .45 - cam.x), Math.round(y - 4 - cam.y), Math.round(fw * .9), 7); ctx.globalAlpha = alpha;
-  const X = Math.round(x - fw / 2 - cam.x), Y = Math.round(y - fh + 1 - cam.y - (a.fly ? 12 : 0)); if (a.aqua) ctx.globalAlpha = alpha * .8;
+  const X = Math.round(x - fw / 2 - cam.x), Y = Math.round(y - fh + 1 - cam.y - (a.fly ? 12 : 0)) - hop; if (a.aqua) ctx.globalAlpha = alpha * .8;
   const dr = () => { if (flip) { ctx.save(); ctx.translate(X + fw, Y); ctx.scale(-1, 1); ctx.drawImage(im, fr * fw, 0, fw, fh, 0, 0, fw, fh); ctx.restore(); } else ctx.drawImage(im, fr * fw, 0, fw, fh, X, Y, fw, fh); };
-  dr(); if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; dr(); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = 1; return { fw, fh, X, Y }; }
+  dr(); if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; dr(); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = 1; return { fw, fh, X, Y, hop }; }
 // 말 탄 사람: 사람 → 말 순서로 그려서 다리가 말 몸통에 가려지게 (앉은 모습)
 function drawRider(e, sp, chName, moving, walk, hf, flash, alpha) { const a = AN[sp]; if (!a) return;
-  if (a.ms) { drawAnimalAt(sp, e.x, e.y, e.dir, moving, walk, hf, flash, alpha, true); const im0 = IMG['c_' + chName], bob = moving && Math.floor(walk * 9) % 2 ? 1 : 0; if (im0) { ctx.globalAlpha = alpha; ctx.drawImage(im0, e.dir * 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 24 - bob - cam.y), 16, 16); ctx.globalAlpha = 1; } return; } const side = !!a.side, sideDir = hf < 0 ? 2 : 3;
-  const front = e.dir === 0 && side, bob = moving && Math.floor(walk * 9) % 2 ? 1 : 0, lift = sp === 'lion' ? 9 : sp === 'boar' ? 6 : 8;
+  if (a.ms) { drawAnimalAt(sp, e.x, e.y, e.dir, moving, walk, hf, flash, alpha, true); const im0 = IMG['c_' + chName], bob = moving ? Math.round(Math.abs(Math.sin(walk * Math.PI * 7)) * 2) : 0; if (im0) { ctx.globalAlpha = alpha; ctx.drawImage(im0, e.dir * 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 24 - bob - cam.y), 16, 16); ctx.globalAlpha = 1; } return; } const side = !!a.side, sideDir = hf < 0 ? 2 : 3;
+  const front = e.dir === 0 && side, bob = moving ? Math.round(Math.abs(Math.sin(walk * Math.PI * 10)) * 2) : 0, lift = sp === 'lion' ? 9 : sp === 'boar' ? 6 : 8;
   const cdir = front || e.dir === 0 ? 0 : e.dir === 1 ? 1 : sideDir, im = IMG['c_' + chName];
   // 위로 달릴 때: 옆모습 대신 정면 말 위에 등 돌린 사람 (머리를 사람이 가려서 멀어지는 모습)
-  if (e.dir === 1 && side) { const hm = IMG['an_' + a.im]; if (hm) { const fw = hm.width / 2, fh = hm.height, cut = Math.round(fh * .55), fr = moving ? Math.floor(walk * 9) % 2 : 0, X = Math.round(e.x - fw / 2 - cam.x), Y = Math.round(e.y - fh + 1 - cam.y);
+  if (e.dir === 1 && side) { const hm = IMG['an_' + a.im]; if (hm) { const fw = hm.width / 2, fh = hm.height, cut = Math.round(fh * .55), fr = moving ? Math.floor(walk * 10) % 2 : 0, X = Math.round(e.x - fw / 2 - cam.x), Y = Math.round(e.y - fh + 1 - cam.y) - bob;
       ctx.globalAlpha = alpha * .5; ctx.drawImage(IMG.shadow, Math.round(e.x - fw * .45 - cam.x), Math.round(e.y - 4 - cam.y), Math.round(fw * .9), 7); ctx.globalAlpha = alpha; ctx.drawImage(hm, fr * fw, cut, fw, fh - cut, X, Y + cut, fw, fh - cut); } // 말 머리는 빼고 몸통·다리만 (뒷모습처럼)
     if (im) { ctx.globalAlpha = alpha; ctx.drawImage(im, 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 15 - Math.round(lift * .6) - bob - cam.y), 16, 16); } ctx.globalAlpha = 1; return; }
   if (im) { ctx.globalAlpha = alpha; ctx.drawImage(im, cdir * 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 15 - lift - (front ? 4 : 0) - bob - cam.y), 16, 16); ctx.globalAlpha = 1; }
   drawAnimalAt(sp, e.x, e.y, front ? 0 : 2, moving, walk, hf, flash, alpha, true); }
+
 function drawMobAnimal(m) { const fl = m.flash > NOW, alpha = m.dead ? Math.max(0, 1 - (NOW - m.deadAt) / .6) : 1, fd = m.fdir == null ? m.dir : m.fdir; if (fd === 2) m.hf = -1; else if (fd === 3) m.hf = 1;
   drawAnimalAt(m.t.sp, m.x, m.y, fd, m.moving, m.walk, m.hf || 1, fl, alpha); if (m.emoH && NOW < m.emoH.t) { const im = IMG[m.emoH.k], b = 0; if (im) ctx.drawImage(im, Math.round(m.x - 7 - cam.x), Math.round(m.y - m.h - 18 + b - cam.y)); } }
 // 길들이기
@@ -1709,7 +1715,8 @@ function toggleRide(p) { if (P.ride) { const r = P.ride; P.ride = null; r.x = P.
   if (!p) { let bd = 30; for (const q of P.pets) { const d = Math.hypot(q.x - P.x, q.y - P.y); if (AN[q.sp].ride && d < bd) { bd = d; p = q; } } if (!p) { toast('가까이에 탈 수 있는 동물이 없어요'); return; } }
   if (!AN[p.sp].ride) { toast('이 동물은 탈 수 없어요'); return; } if (INTR) { toast('안에서는 탈 수 없어요'); return; } if (p.hun < 5 || p.thr < 5) { toast(`${p.nm}가 너무 지쳤어요. 먹이와 물부터!`); return; }
   P.ride = p; p.stay = 0; P.x = p.x; P.y = p.y; P.st.ride = (P.st.ride || 0) + 1; sfx('jump', .4, .8); later(.1, () => sfx('voice2', .3, .6)); toast(`${p.nm} 타기! (V로 내리기)`); sendFx('ride'); }
-function updPets(dt) { for (let i = P.pets.length - 1; i >= 0; i--) { const p = P.pets[i], a = AN[p.sp], riding = P.ride === p;
+function updPets(dt) { if (!P.trail) P.trail = []; if (!INTR && (!P.trail.length || Math.hypot(P.x - P.trail[P.trail.length - 1][0], P.y - P.trail[P.trail.length - 1][1]) > 4)) { P.trail.push([P.x, P.y]); if (P.trail.length > 80) P.trail.shift(); }
+  let fi = 0; for (let i = P.pets.length - 1; i >= 0; i--) { const p = P.pets[i], a = AN[p.sp], riding = P.ride === p;
     const k = riding && P.moving ? 1.6 : 1; p.hun = Math.max(0, p.hun - dt / 15 * k); p.thr = Math.max(0, p.thr - dt / 11 * k);
     if (p.hun <= 0 || p.thr <= 0) { p.zero += dt; if (p.zero > 300) { if (riding) P.ride = null; P.pets.splice(i, 1); banner(`${p.nm}가 떠났어요…`, '배고프고 목말라서 야생으로 돌아갔습니다'); sfx('cancel', .5); save(); continue; } } else p.zero = 0;
     if (riding) { p.x = P.x; p.y = P.y; p.dir = P.dir; if (P.dir === 2) p.hf = -1; else if (P.dir === 3) p.hf = 1; p.moving = P.moving; if (p.moving) p.walk += dt; continue; }
@@ -1720,8 +1727,9 @@ function updPets(dt) { for (let i = P.pets.length - 1; i >= 0; i--) { const p = 
     if (NOW < p.atk) continue; const sp = a.spd * (weak ? .6 : 1.5);
     if (tg) { const d = Math.hypot(tg.x - p.x, tg.y - p.y); p.dir = dirOf(tg.x - p.x, tg.y - p.y); if (d > 12 + tg.r) { p.moving = moveEnt(p, (tg.x - p.x) / d * sp * 1.2 * dt, (tg.y - p.y) / d * sp * 1.2 * dt); }
       else if (NOW > p.cd) { p.cd = NOW + .8; p.atk = NOW + .25; later(.12, () => { if (tg.dead) return; fx('claw', tg.x, tg.y - 8, { fps: 22 }); damageMob(tg, Math.round((6 + P.lv * 3.2) * a.atk * rnd(.9, 1.1)), false, p.x, p.y, 1); }); } }
-    else if (!p.stay) { const ang = p.u % 5 * 1.25 + 2, tx = P.x + Math.cos(ang) * 24, ty = P.y + Math.sin(ang) * 14, d = Math.hypot(tx - p.x, ty - p.y);
-      if (d > 260) { p.x = P.x - 10; p.y = P.y + 4; } else if (d > 12) { p.dir = dirOf(tx - p.x, ty - p.y); p.moving = moveEnt(p, (tx - p.x) / d * Math.min(sp * (d > 70 ? 1.8 : 1), d * 4) * dt, (ty - p.y) / d * Math.min(sp * (d > 70 ? 1.8 : 1), d * 4) * dt); } }
+    else if (!p.stay) { fi++; const tr = P.trail, ti = tr.length - 1 - fi * 5, tp = ti >= 0 ? tr[ti] : [P.x, P.y], tx = tp[0], ty = tp[1], d = Math.hypot(tx - p.x, ty - p.y), dP = Math.hypot(P.x - p.x, P.y - p.y);
+      if (dP > 260) { p.x = P.x - 10; p.y = P.y + 4; p.vx = p.vy = 0; } else { const want = dP < 14 + fi * 6 || d < 3 ? 0 : Math.min(sp * (d > 70 ? 1.8 : 1.15), d * 5), dvx = d > .01 ? (tx - p.x) / d * want : 0, dvy = d > .01 ? (ty - p.y) / d * want : 0, k = Math.min(1, dt * 7);
+        p.vx = (p.vx || 0) + (dvx - (p.vx || 0)) * k; p.vy = (p.vy || 0) + (dvy - (p.vy || 0)) * k; const spd = Math.hypot(p.vx, p.vy); if (spd > 4) { moveEnt(p, p.vx * dt, p.vy * dt); p.moving = true; p.dir = dirOf(p.vx, p.vy); } } }
     else if (Math.random() < dt * .3) { p.wx = p.x + rnd(-12, 12); p.wy = p.y + rnd(-8, 8); }
     if (p.dir === 2) p.hf = -1; else if (p.dir === 3) p.hf = 1; if (p.moving) p.walk += dt; } }
 function drawPet(p) { const fd = mobFace(p), hf = fd === 2 ? -1 : fd === 3 ? 1 : (p.hfS || p.hf); p.hfS = hf; drawAnimalAt(p.sp, p.x, p.y, fd, p.moving, p.walk, hf, false, 1); if (p.emoH && NOW < p.emoH.t) { const im = IMG[p.emoH.k]; if (im) ctx.drawImage(im, Math.round(p.x - 7 - cam.x), Math.round(p.y - 30 - cam.y)); }
@@ -2252,6 +2260,11 @@ function render() {
     const bob = IMG.ic_seed; if (bob) { const dip = FISH.bite ? 3 + Math.sin(NOW * 30) * 2 : Math.sin(NOW * 3) * 1; ctx.drawImage(bob, Math.round(FISH.x - 4 - cam.x), Math.round(FISH.y - 8 + dip - cam.y), 8, 8); }
     if (FISH.bite && IMG.emo21) ctx.drawImage(IMG.emo21, Math.round(FISH.x - 7 - cam.x), Math.round(FISH.y - 28 - cam.y)); }
   if (CATCH) { const k = (NOW - CATCH.t) / .55; if (k > 1) CATCH = null; else { const im = CATCH.k === 'coin' ? IMG.coin : IMG.ic_fish; if (im) { const x = CATCH.x + (P.x - CATCH.x) * k, y = CATCH.y + (P.y - 14 - CATCH.y) * k - Math.sin(k * Math.PI) * 30, sc = CATCH.big ? 1.6 : 1.2; ctx.drawImage(im, Math.round(x - 6 * sc - cam.x), Math.round(y - 6 * sc - cam.y), Math.round(12 * sc), Math.round(12 * sc)); } } }
+  { const nk = INTR ? 0 : nightK(); if (nk > .01) { if (!window.__nc) { window.__nc = document.createElement('canvas'); } const nc = window.__nc, W = Math.ceil(VWp) + 4, H = Math.ceil(VHp) + 4; if (nc.width !== W || nc.height !== H) { nc.width = W; nc.height = H; }
+      const g = nc.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.fillStyle = `rgba(14,18,52,${.62 * nk})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out';
+      const hole = (x, y, r) => { const gx = x - cam.x + 1, gy = y - cam.y + 1; if (gx < -r || gy < -r || gx > W + r || gy > H + r) return; const gr = g.createRadialGradient(gx, gy, r * .2, gx, gy, r); gr.addColorStop(0, 'rgba(0,0,0,.95)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(gx, gy, r, 0, 7); g.fill(); };
+      if (started) hole(P.x, P.y - 8, 70); for (const [, o] of others) hole(o.x, o.y - 8, 46); for (const n of NPCS) hole(n.x, n.y - 8, 30);
+      for (const L of LIGHTS) hole(L[0], L[1], L[2]); ctx.drawImage(nc, -1, -1); } }
   // 이모트 (머리 위)
   const emoAt = (em, x, y) => { if (!em || NOW > em.t) return; const im = IMG['emo' + EMO[em.i]]; if (!im) return; const b = 0; ctx.drawImage(im, Math.round(x - 7 - cam.x), Math.round(y - 36 + b - cam.y)); };
   if (started) emoAt(P.emo, P.x, P.y); for (const [, o] of others) emoAt(o.emo, o.x, o.y); for (const v of VILLS) emoAt(v.emo, v.x, v.y);
@@ -2327,7 +2340,7 @@ function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - la
     cam.x = lerp(cam.x, tcx, Math.min(1, dt * 8)); cam.y = lerp(cam.y, tcy, Math.min(1, dt * 8));
     if (dlgOpen && !dlgOpen.free && Math.hypot(dlgOpen.x - P.x, dlgOpen.y - P.y) > 40) closeDlg();
     updHUD();
-    const [zn0, zm0] = zoneAt(); let zm = zm0; const zn = zn0 + (started && inSafe(P.x, P.y) ? ' · 안전 지대' : '');
+    const [zn0, zm0] = zoneAt(); let zm = zm0; const zn = zn0 + (started && inSafe(P.x, P.y) ? ' · 안전 지대' : '') + (!INTR && nightK() > .5 ? ' · 🌙 밤' : '');
     const bossNear = mobs.some(m => (m.boss || (m.chief && m.aggro) || m.raider) && !m.dead && Math.hypot(m.x - P.x, m.y - P.y) < 150); if (bossNear) zm = 'boss'; music(zm);
     if (zn !== zoneName) { const first = !zoneName; zoneName = zn; st('zone', zn); if (!first && !zn.includes('끝없는 땅') && zn !== '야생') toast(zn); }
     if (bannerT && NOW > bannerT) { $('banner').classList.remove('on'); bannerT = 0; }
@@ -2379,7 +2392,7 @@ function loadSurv(sv) { const n = (v, d) => typeof v === 'number' && isFinite(v)
   if (sv.stash && typeof sv.stash === 'object') for (const key in sv.stash) { const x = sv.stash[key]; if (!x || !Array.isArray(x.it) || !/^-?\d+,-?\d+$/.test(key)) continue;
     P.stash[key] = { it: x.it.filter(e => Array.isArray(e) && IT[e[0]] && !isRes(e[0])).slice(0, STASH_MAX + 40).map(e => [e[0], clamp(e[1] | 0, 1, 9999), +e[2] || Date.now()]), at: +x.at || Date.now(), ice: +x.ice || 0, grass: +x.grass || 0, cap: clamp(x.cap | 0, 0, 40) }; } }
 // 체온: 모닥불 100 · 건물 안 88 · 바깥 72 · 갱도는 깊을수록 추움 (따뜻한 밥/고기를 먹으면 잠깐 덜 추워요)
-function tempTarget() { if (nearFire()) return 100; let t = INTR ? (INTR.cave ? Math.max(4, 62 - INTR.dp * 5) : 88) : 72; if (NOW < (P.warmT || 0)) t += 30; return Math.min(100, t); }
+function tempTarget() { if (nearFire()) return 100; let t = INTR ? (INTR.cave ? Math.max(4, 62 - INTR.dp * 5) : 88) : 72 - 40 * nightK(); if (NOW < (P.warmT || 0)) t += 30; return Math.min(100, t); }
 const survSpd = () => (inTrench() ? .85 : 1) * (P.tmp < 35 ? .85 : 1) * (P.slp < 25 ? .9 : 1) * (P.sick > 0 ? .9 : 1);
 const survRegen = () => P.sick > 0 || P.bleed > 0 ? 0 : (P.slp < 25 ? .5 : 1) * (P.tmp < 35 ? .5 : 1) * (P.hun >= 70 && P.thr >= 70 ? 1.6 : P.hun < 25 || P.thr < 25 ? .4 : 1);
 function getSick(sec) { const was = P.sick > 0; P.sick = Math.max(P.sick, sec); num(P.x, P.y - 22, '배탈!', '#c0e060'); sfx('cancel', .35, .7); if (!was) hint('sick'); }
@@ -2389,7 +2402,11 @@ function sleepBed(house) { if (NOW < (P.slpCd || 0)) { toast(`아직 잠이 안 
   const before = P.slp; P.slp = house ? 100 : Math.min(100, P.slp + 60); if (house) { P.moveLock = NOW + 1.5; P.cheer = NOW + 1.5; P.st.nap++; later(1.4, () => { P.hp = P.mhp; P.mp = P.mmp; num(P.x, P.y - 22, '푹 잤어요!', '#7dff8a'); fx('aura', P.x, P.y - 8, { follow: P, loop: .8 }); sfx('heal', .5); }); toast('집 침대에서 푹 잤어요 · 피로 완전 회복 + 체력 회복'); }
   if (before < 50) log(`피로 ${Math.round(before)} → ${Math.round(P.slp)}`, 'k'); save(); }
 let survT = 0, nodT = 0;
-function updSurv(dt) { if (P.dead) return; const tg = tempTarget(), d = tg - P.tmp; P.tmp = clamp(P.tmp + (d > 0 ? Math.min(d, (nearFire() ? 6 : 1.5) * dt) : Math.max(d, -.5 * dt)), 0, 100);
+// 밤에 빛나는 것들: 모닥불·화로·등불·횃불 (2초마다 다시 찾아요)
+let LIGHTS = [], lightT = 0; const LIGHTK = { fire1: 64, fire2: 64, spit: 50, smelter: 50, kiln: 44, lantern: 46, oven: 40, tow_fire: 56, tow_crystal: 50 };
+function updLights() { if (NOW < lightT) return; lightT = NOW + 2; LIGHTS = []; const add = o => { const r = LIGHTK[o.key || o.k]; if (r) LIGHTS.push([(o.tx + o.w / 2) * TS, (o.ty + o.h - 1) * TS, r]); };
+  for (const b of P.builds) add(b); for (const [, w] of WB) for (const b of w.list) add(b); const cx = Math.floor(P.x / TS / CH), cy = Math.floor(P.y / TS / CH); for (let y = cy - 1; y <= cy + 1; y++) for (let x = cx - 1; x <= cx + 1; x++) { const c = TCH.get(K2(x, y)); if (c) for (const o of c.objs) add(o); } }
+function updSurv(dt) { updLights(); if (nightK() > .5 && !INTR) hint('night'); if (P.dead) return; const tg = tempTarget(), d = tg - P.tmp; P.tmp = clamp(P.tmp + (d > 0 ? Math.min(d, (nearFire() ? 6 : 1.5) * dt) : Math.max(d, -.5 * dt)), 0, 100);
   if (!INV) P.slp = Math.max(0, P.slp - dt / 36); // 약 1시간이면 졸려요
   if (P.sick > 0) { P.sick = Math.max(0, P.sick - dt); P.thr = Math.max(0, P.thr - dt / 14); if (P.hp > P.mhp * .15) P.hp -= P.mhp * .0025 * dt; if (P.sick <= 0) toast('배탈이 나았어요'); }
   if (P.bleed > 0) { P.bleed = Math.max(0, P.bleed - dt); if (P.hp > 1) P.hp = Math.max(1, P.hp - P.mhp * .004 * dt);  if (P.bleed <= 0) toast('피가 멎었어요'); }
@@ -2481,6 +2498,7 @@ const NOTES = [
     ['pet', '동물도 먹고 마셔요', '길들인 동물도 배고프고 목말라요. 배고픈 동물은 느려져요. 꼴(풀)·곡식·날고기를 챙겨요.'],
     ['pvp', '플레이어끼리 싸우기', '야생에서는 다른 플레이어를 때릴 수 있어요. 환장리 광장·건물 안은 안전 지대, 동맹·레벨 10 이상 차이·Lv.5 미만 초보는 공격이 안 돼요. 상대가 맞았다고 확인해 주면 빨간 숫자(치명타는 노란 숫자), 피하면 「회피」가 떠요.'],
     ['tribeup', '부족 키우기', '부족 단계(터→야영지→마을→큰 마을→성읍→도시→왕국→제국)는 부족원 모두가 지은 건물 수로 올라가요. 단계가 오르면 새 건물이 열려요. T 창 「부족 키우는 법」에서 다음 단계까지 몇 개 남았는지 볼 수 있어요.'],
+    ['night', '밤이 왔어요', '하루는 20분이에요 (낮 12분 · 밤 4분). 밤에는 어둡고 추워져요 — 모닥불·화로·등불 근처는 밝고 따뜻해요. 밤에는 몬스터가 더 세고 더 많이 나오니 기지 근처에 있어요. 아침이 되면 다시 밝아져요.'],
     ['croc', '악어·독수리', '악어는 호수·강 같은 물가와 물속에 살아요 (환장리 남동쪽 멀미 호수에 많아요). 사나우니 먼저 때려서 체력을 35% 아래로 깎고, 생선이나 날고기를 3번 주면 길들여져요. 타면(V) 물 위로 다닐 수 있어요. 독수리는 숲·어두운 땅 하늘을 날아다녀요. 생선이나 날고기 3번이면 친구가 돼요.'],
     ['farm', '농사 순서', '① 감자 할매에게 F (씨앗·물·밭고랑) ② B → 밭고랑 → 「배치」 ③ 밭 앞 F = 심기 ④ 한 번 더 F = 물 주기 ⑤ 2분쯤 뒤 F = 수확. 물을 안 주면 4배 느려요.'],
     ['tribe', '부족', '부족 창고에 모아둔 자원은 침략당하면 털릴 수 있어요. 털린 뒤엔 30분 보호막이 생겨요.']]],
