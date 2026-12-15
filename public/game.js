@@ -385,7 +385,7 @@ function drawWall(o, alpha) { const K = o.key, OW = WOWN.get(K2(o.tx, o.ty)), sa
   if (e || w) { tall(11 * TS, (5 + R) * TS, X); if (!(e && w)) { ctx.fillStyle = '#1b1416'; ctx.fillRect(e ? X : X + TS - 1, Y + 3, 1, 29); } }
   else { tall(14 * TS, (4 + R) * TS, X - 3); tall(14 * TS, (4 + R) * TS, X + 3); }
   ctx.globalAlpha = 1; }
-function drawObj(o, alpha = 1) { if (RUIN.size && o.k && !o.ruinDraw) { const ru = RUIN.get(K2(o.tx, o.ty)); if (ru && ru > Date.now()) { drawRuin(o, alpha); return; } }
+function drawObj(o, alpha = 1) { if (RUIN.size && o.k && !o.ruinDraw) { const ru = RUIN.get(K2(o.tx, o.ty)); if (ru && ru > Date.now()) { const age = 600000 - (ru - Date.now()); if (age < 4000) drawRuin(o, alpha * (1 - age / 4000)); else if (age < 5000 && Math.random() < .2) fx('smoke', (o.tx + Math.random() * o.w) * TS, (o.ty + o.h) * TS - 10, { add: false, alpha: .5 }); return; } }
   const [sh, sx, sy, w, h] = o.d; let ox = 0; if (o.shake > NOW) ox = Math.round(Math.sin(NOW * 60) * (o.hp != null ? 3 : 1.5));
   if (isWallB(o.key)) { drawWall(o, alpha); return; }
   if (o.key === 'road') { if (alpha !== 1) { ctx.globalAlpha = alpha; ctx.drawImage(IMG.F, TS, 8 * TS, TS, TS, o.tx * TS - cam.x, o.ty * TS - cam.y, TS, TS); ctx.globalAlpha = 1; } return; }
