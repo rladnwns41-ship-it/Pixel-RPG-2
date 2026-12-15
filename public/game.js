@@ -1104,7 +1104,7 @@ function showDlg(who, name, face, txt, opts) { dlgOpen = who; drawFaceTo($('dfac
   $('dlg').classList.remove('hidden'); }
 function openDlg(npc) { sfx('voice', .4); const opts = []; let txt = '';
   if (npc.act === 'quest') { const q = questDef();
-    if (P.qs === 0) { txt = q.a; opts.push(['수락한다', () => { P.qs = 1; P.qc = 0; if (q.goal.k === 'st') P.qb = P.st[q.goal.s] || 0; if (questDone(q.goal.k)) P.qs = 2; sfx('accept', .4); closeDlg(); toast('퀘스트 수락: ' + q.t); save(); }], ['나중에', closeDlg]); }
+    if (P.qs === 0) { txt = q.a; opts.push(['수락한다', () => { P.qs = 1; P.qc = 0; if (q.goal.k === 'st') P.qb = P.st[q.goal.s] || 0; if (questDone(q.goal.k)) P.qs = 2; sfx('accept', .4); closeDlg(); toast('퀘스트 수락: ' + q.t); qtT = 0; setTimeout(() => { const t = questTarget(); if (t.how) banner(q.t, (t.n ? '화살표를 따라가요 · ' : '') + t.how); }, 300); save(); }], ['나중에', closeDlg]); }
     else if (P.qs === 1) { txt = q.p; opts.push(['알겠습니다', closeDlg]); }
     else { txt = q.d; opts.push(['보상 받기', () => { const r = q.rew; const ex = r.exp || Math.round(need(P.lv) * .25), g = r.gold || P.lv * 30; gainExp(ex); P.gold += g; P.pots.hp += r.hp || 2; P.pots.mp += r.mp || 0;
       log(`퀘스트 보상: ${ex} EXP, ${g}G`, 'sys'); banner('퀘스트 완료!', q.t); sfx('bonus', .55); if (q.id && !P.qdone.includes(q.id)) P.qdone.push(q.id); if (P.q < QUESTS.length) P.q++; questSkip(); P.qs = 0; P.qc = 0; closeDlg(); save(); }]); } }
@@ -2003,7 +2003,7 @@ function render() {
   if (placing) { const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); drawObj(mkBuild(placing.k, tx, ty), why ? (Math.floor(NOW * 6) % 2 ? .2 : .4) : .75); }
   drawGI(); drawProj(); drawParts();
   for (const c of coins) ctx.drawImage(IMG.coin, Math.round(c.x - 3 - cam.x), Math.round(c.y + c.z - 3 - cam.y));
-  drawFX();
+  drawFX(); if (started) drawQuestArrow();
   // 이모트 (머리 위)
   const emoAt = (em, x, y) => { if (!em || NOW > em.t) return; const im = IMG['emo' + EMO[em.i]]; if (!im) return; const b = Math.round(Math.sin(NOW * 10) * 1); ctx.drawImage(im, Math.round(x - 7 - cam.x), Math.round(y - 36 + b - cam.y)); };
   if (started) emoAt(P.emo, P.x, P.y); for (const [, o] of others) emoAt(o.emo, o.x, o.y); for (const v of VILLS) emoAt(v.emo, v.x, v.y);
@@ -2067,7 +2067,7 @@ function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - la
     if (nearFire()) P.st.fire += dt; if (NOW > achT) { achT = NOW + 1; checkAch(); }
     if (INTR && P.y > (INTR.H - .45) * TS) { if (INTR.cave && INTR.dp > 1) caveUp(); else exitBuilding(); }
     if (NOW > (P.invT || 0)) { P.invT = NOW + .5; updInvasion(); subStore(); }
-    updRules(); updSurv(dt); updVillagers(dt); updFarmer(dt); updCave(); updMobs(dt); updAllies(dt); updPets(dt); updGI(dt); flushPick(); invClean(); updTowers(); updRaid(); updProj(dt); updOthers(dt); pushPresence(moving);
+    updRules(); updSurv(dt); updQuestGuide(); updVillagers(dt); updFarmer(dt); updCave(); updMobs(dt); updAllies(dt); updPets(dt); updGI(dt); flushPick(); invClean(); updTowers(); updRaid(); updProj(dt); updOthers(dt); pushPresence(moving);
     if (P.duel && NOW > P.duel.until) { P.duel = null; banner('맞짱 무승부', '시간 초과! 둘 다 대단했다'); sfx('cancel', .4); }
     let tcx = P.x - VWp / 2, tcy = P.y - 8 - VHp / 2; if (INTR) { if (INTR.W * TS < VWp) tcx = IOX * TS + INTR.W * TS / 2 - VWp / 2; if (INTR.H * TS < VHp) tcy = INTR.H * TS / 2 - VHp / 2; }
     cam.x = lerp(cam.x, tcx, Math.min(1, dt * 8)); cam.y = lerp(cam.y, tcy, Math.min(1, dt * 8));
@@ -2297,6 +2297,42 @@ async function openMarket(tab) { if (tab) mkTab = tab; const box = $('mktl'); bo
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (lead && t.spec !== id ? '' : ' off'); b.textContent = '이걸로'; b.addEventListener('click', () => { if (!lead) { toast(t ? '족장만 바꿀 수 있어요' : '먼저 부족을 만들거나 가입해요'); return; } t.spec = id; P.tribeInfo = t; saveTribeDoc(t); save(); sfx('bonus', .4); toast(`우리 마을 특산: ${s.n}! 이 분야 특산품을 2배로 만들어요`); hint('trade'); openMarket('spec'); }); r.appendChild(b); box.appendChild(r); }
     const d = document.createElement('div'); d.style.fontSize = '12px'; d.style.marginTop = '6px'; d.textContent = '마을마다 특산을 다르게 정하고 서로 사고팔면 경제가 돌아가요. 특산품은 상인에게 팔거나 장터에서 다른 플레이어에게 팔 수 있어요.'; box.appendChild(d); }
   hint('market'); $('mktw').classList.remove('hidden'); }
+
+// ═════ 퀘스트 길잡이: 목표 위치 찾기 · 플레이어 주변 화살표 · 「어떻게」 안내 ═════
+const QZONE = { Bamboo: 'bamboo', Snake: 'bamboo', Racoon: 'bamboo', NinjaRed: 'bandit', NinjaGray: 'bandit', Caveman: 'bandit', Skeleton: 'grave', SkeletonDemon: 'grave', Spirit: 'grave', Skull: 'grave', Eye: 'grave', Boss: 'grave' };
+let QT = null, qtT = 0;
+function questTarget() { const q = questDef(), g = q.goal, npc = id => NPCS.find(n => n.id === id) || (id === 'farmer' ? FARMER : null), T = (o, n, how) => o ? { x: o.x, y: o.y, n, how } : { x: 0, y: 0, n: null, how };
+  let best = null, bd = 1e9; const near = (x, y, n) => { const dd = Math.hypot(x - P.x, y - P.y); if (dd < bd) { bd = dd; best = { x, y, n }; } };
+  if (INTR) { const exitT = { x: (IOX + INTR.dx + 1) * TS, y: (INTR.H - 1) * TS, n: '출구' };
+    if (INTR.cave && P.qs === 1 && g.k === 'st' && g.s === 'ore') { for (const o of INTR.objs) if (o.ore && o.ore !== 's') near((o.tx + o.w / 2) * TS, (o.ty + o.h) * TS, '광맥'); return best ? { ...best, how: '반짝이는 광맥을 J(또는 클릭)로 계속 때려요' } : { ...exitT, how: '이 층 광맥은 다 캤어요 · 구멍(F)으로 더 내려가요' }; }
+    return { ...exitT, how: INTR.cave ? '아래 계단으로 걸어 나가요' : '아래 문으로 걸어 나가요' }; }
+  if (P.qs !== 1) return T(npc('chief'), '촌장 김환장', P.qs === 2 ? '촌장 앞에서 F → 보상 받기' : '촌장 앞에서 F로 말 걸기 → 「수락한다」');
+  if (g.k === 'kill') { const want = g.m === '*' ? null : new Set(g.m), nm = g.boss ? '대마왕 김뼈다귀' : g.m === '*' ? '괴물' : MT[g.m[0]].n;
+    for (const m of mobs) if (!m.dead && !m.chief && m.t.s !== 'a' && (!want || want.has(m.type))) near(m.x, m.y, nm);
+    if (!best) nearChunks(3, c => { for (const sp of c.spawns || []) if (!want || want.has(sp.type)) near(sp.x, sp.y, nm); });
+    if (!best && want) { const z = ZONES[QZONE[g.m[0]]]; if (z) best = { x: z.x * TS, y: z.y * TS, n: z.name }; else best = { x: (VX + 18) * TS, y: VY * TS, n: '마을 밖 들판' }; }
+    return { ...(best || { x: 0, y: 0, n: null }), how: `${nm}에게 다가가 J(또는 클릭)로 공격 · ${P.qc}/${g.n}` }; }
+  if (g.k === 'job') return T(npc('priest'), '변신교 교주', P.lv < 3 ? `레벨 3이 되면 교주에게 F (지금 Lv.${P.lv} · 슬라임을 더 잡아요)` : '교주 앞에서 F → 「변신하기」 → 직업 고르기');
+  if (g.k === 'build') { if ((P.res.w || 0) < 8) { nearChunks(1, c => { for (const o of c.objs) if (/tree|bamboo/.test(o.key)) near((o.tx + o.w / 2) * TS, (o.ty + o.h) * TS, '나무'); }); return { ...(best || { x: 0, y: 0, n: null }), how: '나무를 J로 계속 때려 통나무를 모아요 → B를 눌러 텐트 짓기' }; } return { x: 0, y: 0, n: null, how: 'B를 누르고 텐트를 골라 빈 땅을 클릭해요' }; }
+  if (g.k === 'st') { const s2 = g.s;
+    if (s2 === 'tree') { nearChunks(1, c => { for (const o of c.objs) if (/tree|bamboo/.test(o.key)) near((o.tx + o.w / 2) * TS, (o.ty + o.h) * TS, '나무'); }); return { ...(best || { x: 0, y: 0, n: null }), how: '나무 옆에서 J(또는 클릭)로 계속 때리면 쓰러져요' }; }
+    if (s2 === 'ore') { const m = TOWN.find(o => o.key === 'mine'); if (m) { const [x, y] = doorOf(m); return { x, y, n: '환장 폐광', how: '폐광 입구 앞에서 F → 안에서 광맥을 J로 캐요' }; } }
+    if (s2 === 'smelt') return T(npc('smith'), '대장장이', '대장장이 앞에서 F → 「원석 굽기」 (원석 2개 + 나무 1개)');
+    if (s2 === 'craft' || s2 === 'gun') return T(npc('smith'), '대장장이', '대장장이 앞에서 F → 주괴로 칼·활·총 만들기');
+    if (s2 === 'farm') return T(npc('farmer'), '감자 할매', '할매에게 F로 씨앗 받기 → 밭에 심고(F) 물 주고(F) 다 자라면 수확');
+    if (s2 === 'cook') { for (const b of P.builds) if ((bdef(b.k) || {}).f === 'fire') near((b.tx + b.w / 2) * TS, (b.ty + b.h) * TS, '내 모닥불'); return { ...(best || { x: 0, y: 0, n: null }), how: best ? '모닥불 앞에서 F (곡식 2개 → 밥, 날고기 → 구운 고기)' : 'B로 모닥불을 짓고 그 앞에서 F' }; }
+    if (s2 === 'tame' || s2 === 'hunt') { for (const m of mobs) if (!m.dead && m.t.s === 'a' && !m.tamed) near(m.x, m.y, '야생 동물'); return { ...(best || { x: 0, y: 0, n: null }), how: s2 === 'tame' ? '먹이(꼴·곡식·날고기)를 들고 동물에게 다가가 F' : '야생 동물을 J로 공격해요' }; }
+    if (s2 === 'ride') return { x: 0, y: 0, n: null, how: '길들인 동물 옆에서 V를 눌러 올라타요' };
+    if (s2 === 'chest') { nearChunks(3, c => { for (const ch of c.chests) if (ch.open <= NOW) near(ch.x, ch.y, '보물 상자'); }); return { ...(best || { x: 0, y: 0, n: null }), how: '상자 앞에서 F로 열어요 (가끔 물어요!)' }; } }
+  if (g.k === 'ally' || g.k === 'conquer') { const t = nearbyTribes(4)[0]; return { ...(t ? { x: t.x, y: t.y, n: t.name } : { x: 0, y: 0, n: null }), how: g.k === 'ally' ? '족장에게 F → 선물을 주고 「협약 맺기」' : '족장에게 F → 「맞짱 뜨자!」 → 족장 쓰러뜨리기' }; }
+  if (g.k === 'village') return { ...(P.home ? { x: P.home.x, y: P.home.y, n: '우리 기지' } : { x: 0, y: 0, n: null }), how: 'B로 건물을 계속 지어요 (부족 건물 12개)' };
+  return { x: 0, y: 0, n: null, how: '' }; }
+function updQuestGuide() { if (NOW < qtT) return; qtT = NOW + .4; QT = questTarget(); let h = $('qh'); if (!h) { h = document.createElement('div'); h.id = 'qh'; $('qd').after(h); }
+  const t = (QT.n ? `→ ${QT.n} ${far(QT.x, QT.y)} · ` : '') + (QT.how || ''); if (h.textContent !== t) h.textContent = t; }
+function drawQuestArrow() { if (!QT || !QT.n || P.dead) return; const dx = QT.x - P.x, dy = QT.y - P.y, dd = Math.hypot(dx, dy);
+  const em = IMG.emo21; if (em && Math.abs(dx) < VWp && Math.abs(dy) < VHp) ctx.drawImage(em, Math.round(QT.x - 7 - cam.x), Math.round(QT.y - 40 + Math.sin(NOW * 6) * 2 - cam.y));
+  if (dd < 40) return; const a = Math.atan2(dy, dx), im = IMG.fx_arrow, r = 24 + Math.sin(NOW * 6) * 2; if (!im) return;
+  ctx.save(); ctx.globalAlpha = .95; ctx.translate(Math.round(P.x + Math.cos(a) * r - cam.x), Math.round(P.y - 8 + Math.sin(a) * r - cam.y)); ctx.rotate(a); ctx.scale(2, 2); ctx.drawImage(im, 0, 0, 13, 5, -6.5, -2.5, 13, 5); ctx.restore(); }
 window.__H = { mkPaid, save, P, parsePB, rebuildSets, setHome, toast, log, banner, openInv, bagAdd, GD, IT, getINTR: () => INTR, isStarted: () => started, myId: () => MYID };
 window.__dbg = () => ({ foundTribe, openMarket, makeGood, sellNPC, listItem, buyItem, myT, villT, inMarket, mkBuild, enterBuilding, openStash, openNote, stashOf, hint, IT, AN, bag, bagAdd, bagTake, openInv, openCraft, enterCave, makeCave, tameMob, toggleRide, burst, dropLocal, dropShared, GI, GD, parts, DYING, FARMER, FARM, PUBMINE, hitObj, consume, fireGun, eat, drink, cook, collectProd, prodReady, farmNear, cropStage, fetchWater, TOWN, canEnter, makeAlly, enterBuilding, exitBuilding, killMob, spawnMob, TER, FURN, removeFurn, TERR, getINTR: () => INTR, lootObj, updInvasion, autoWall, VILLS: () => VILLS, rebuildSets0, VD, setZ: z => { Z = z; VWp = cv.width / Z; VHp = cv.height / Z; }, mkBuild, openStore, startInvasion, getINV: () => INV, getSTORE: () => STORE, moveRes, openForge, oreDrop, WPN, TRB, WB, terrAt, tribeLv, rebuildSets, parsePB, foundTribe, joinTribe, openAch, checkAch, ACH, myLv, getDB: () => DB, W, H, ZONES, P, mobs, useSkill, setJob, NPCS, openDlg, others, syncOther, tchunk, vAt, solidAt, campOf, nearbyTribes, declareWar, conquer, makeAlly, summonMercs, allies, openBuild, openTribes, startPlace, confirmPlace, BUILD, ghostPos, canPlace, chop, TCH, openTribeDlg, interact, nearestInteract, emote, raid: () => raid, setRaid: t => { raidNext = t; }, cam, getPlacing: () => placing, MYID, PAL, startDuel, handleReq, coastW, coastS });
 main();
