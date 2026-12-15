@@ -32,7 +32,7 @@ for (const m of MONS) { IMGS['m_' + m] = 'm/' + m; IMGS['mf_' + m] = 'm/' + m + 
 const FLAGC = ['Red', 'Yellow', 'Gray', 'Green', 'Brown', 'Blue', 'Black']; for (const c of FLAGC) IMGS['FL' + c] = 'anim/Flag' + c;
 const EMO = [1, 4, 7, 10, 13, 19, 21, 28], EMON = ['헉', '화남', '갸웃', '무덤덤', '시무룩', '엉엉', '느낌표', '어질어질'];
 for (const n of EMO) IMGS['emo' + n] = 'ui/emote' + n;
-const FXD = { thunder: [20, 28, 8], ice: [32, 32, 10], flam: [20, 30, 10], explosion: [40, 40, 9], rockspike: [45, 48, 12], bigspin: [54, 55, 7], spin: [32, 32, 4], slash: [32, 32, 4], cut: [32, 32, 4], cutx: [32, 32, 4], claw: [32, 32, 4], smoke: [32, 32, 6], circle: [32, 32, 6], spirit: [32, 32, 5], pillar: [30, 41, 9], aura: [25, 24, 5], fireball: [16, 16, 4], energy: [16, 16, 4], shuriken: [16, 16, 2], arrow: [13, 5, 1], kunai: [14, 5, 1], rock: [16, 16, 4], bullet: [7, 8, 1], sparkp: [7, 8, 10], water: [44, 33, 10] };
+const FXD = { thunder: [20, 28, 8], ice: [32, 32, 10], flam: [25, 30, 8], explosion: [40, 40, 9], rockspike: [54, 48, 10], bigspin: [63, 55, 6], spin: [32, 32, 4], slash: [32, 32, 4], cut: [32, 32, 4], cutx: [32, 32, 4], claw: [32, 32, 4], smoke: [32, 32, 6], circle: [32, 32, 6], spirit: [32, 32, 5], pillar: [30, 41, 9], aura: [25, 24, 5], fireball: [16, 16, 4], energy: [16, 16, 4], shuriken: [16, 16, 2], arrow: [13, 5, 1], kunai: [14, 5, 1], rock: [16, 16, 4], bullet: [7, 8, 1], sparkp: [10, 8, 7], water: [44, 33, 10] };
 for (const k in FXD) IMGS['fx_' + k] = 'fx/' + k;
 // 직업별 무기 4단계 (대장간에서 업그레이드)
 const WPN = {
@@ -375,7 +375,7 @@ const DV = [[0, 1], [0, -1], [-1, 0], [1, 0]]; // 아래 위 왼 오
 const DAYLEN = 20 * 60, dayT = () => (Date.now() / 1000 % DAYLEN) / DAYLEN;
 function nightK() { const t = dayT(); return t < .6 ? 0 : t < .7 ? (t - .6) / .1 : t < .9 ? 1 : 1 - (t - .9) / .1; }
 const clockTxt = () => { const m = Math.floor(dayT() * 24 * 60 + 6 * 60) % (24 * 60); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
-const GROUNDK = new Set(['bedroll', 'road', 'plot', 'wheat', 'trench']); // 바닥에 까는 것: 사람·동물이 항상 위에 그려져요
+const GROUNDK = new Set(['bedroll', 'road', 'plot', 'wheat', 'herbg', 'trench']); // 바닥에 까는 것: 사람·동물이 항상 위에 그려져요
 const dirOf = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 2 : 3) : (dy < 0 ? 1 : 0);
 function drawWeapon(name, x, y, dir, t) { const im = IMG['w_' + name]; if (!im) return; const base = [Math.PI, 0, -Math.PI / 2, Math.PI / 2][dir]; const sw = (t - .5) * 2.2 * (dir === 2 ? -1 : 1);
   const [dx, dy] = DV[dir]; ctx.save(); ctx.translate(Math.round(x + dx * 6 - cam.x), Math.round(y - 7 + dy * 5 - cam.y)); ctx.rotate(base + sw); ctx.drawImage(im, -im.width / 2, -im.height - 2); ctx.restore(); }
@@ -1465,7 +1465,7 @@ function openChest(c) { const T = CT[c.tier]; c.open = NOW + T.re; c.ot = NOW; c
 
 // ═════ 확장: 입자 · 바닥 아이템 · 가방 · 유통기한 · 제련/제작 · 총 · 동물 · 광산 갱도 · 농사 ═════
 // ───── 입자 (Ninja Adventure 파티클 시트) ─────
-const PSH = { drop: ['p_Drop', 7, 8, 10], blood: ['p_Blood', 7, 8, 10], leaf: ['p_Leaf', 12, 7, 6], leafp: ['p_LeafPink', 12, 7, 6], wood: ['p_Wood', 16, 16, 6], rock: ['p_Rock', 16, 16, 5], rockg: ['p_RockGray', 16, 16, 5], grass: ['p_Grass', 12, 13, 6], bamboo: ['p_Bamboo', 16, 15, 6], spark: ['p_Spark', 7, 8, 10] };
+const PSH = { drop: ['p_Drop', 7, 8, 10], blood: ['p_Blood', 7, 8, 10], leaf: ['p_Leaf', 12, 7, 6], leafp: ['p_LeafPink', 12, 7, 6], wood: ['p_Wood', 16, 16, 6], rock: ['p_Rock', 16, 16, 5], rockg: ['p_RockGray', 16, 16, 5], grass: ['p_Grass', 12, 13, 6], bamboo: ['p_Bamboo', 16, 15, 6], spark: ['p_Spark', 10, 8, 7] };
 const parts = [];
 function burst(kind, x, y, n, o = {}) { const s = PSH[kind]; if (!s) return; if (kind === 'drop' && !IMG.p_Drop && IMG.p_Spark && IMG.p_Spark.width) { const c = document.createElement('canvas'); c.width = IMG.p_Spark.width; c.height = IMG.p_Spark.height; const g = c.getContext('2d'); g.drawImage(IMG.p_Spark, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#bfeeff'; g.fillRect(0, 0, c.width, c.height); IMG.p_Drop = c; }
   if (kind === 'blood' && !IMG.p_Blood && IMG.p_Spark && IMG.p_Spark.width) { const c = document.createElement('canvas'); c.width = IMG.p_Spark.width; c.height = IMG.p_Spark.height; const g = c.getContext('2d'); g.drawImage(IMG.p_Spark, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#c4161c'; g.fillRect(0, 0, c.width, c.height); IMG.p_Blood = c; } const flut = kind === 'leaf' || kind === 'leafp' || kind === 'grass';
@@ -1796,7 +1796,7 @@ function openFarmerDlg() { const left = Math.ceil(((P.farmGift || 0) + 10 * MIN 
     [left > 0 ? `씨앗 받기 (${fmtMin(left * 1000)} 뒤)` : '씨앗·물·밭고랑 받기', () => { if (Date.now() < (P.farmGift || 0) + 10 * MIN) { toast('조금 이따 다시 오게'); return; } P.farmGift = Date.now(); bagAdd('seed', 8); bagAdd('water', 5); bagAdd('grain', 4); const np = P.builds.filter(b => b.k === 'plot').length + kitN('plot'); if (np < 6) P.kit.plot = kitN('plot') + (6 - np); sfx('accept', .4); toast(np < 6 ? `씨앗 8 · 물 5 · 곡식 4 · 밭고랑 ${6 - np}개 받았어요 → B → 밭고랑 → 「배치」로 깔아요` : '씨앗 8 · 물 5 · 곡식 4 받았어요 (가방 I)'); hint('farm'); closeDlg(); save(); }],
     ['곡식 10개 팔기 (+40G)', () => { if (bag('grain') < 10) { toast('곡식이 10개 있어야 해'); return; } bagTake('grain', 10); P.gold += 40; sfx('coin', .4); toast('곡식 판 돈 +40G'); }], ['고마워요', closeDlg]]); }
 function drawFarmDemo() { const vx0 = cam.x - 32, vx1 = cam.x + VWp + 32, vy0 = cam.y - 48, vy1 = cam.y + VHp + 32; if ((FARM.x0 + FARM.w) * TS < vx0 || FARM.x0 * TS > vx1 || (FARM.y0 + FARM.h) * TS < vy0 || FARM.y0 * TS > vy1) return [];
-  const L = []; for (let j = 0; j < FARM.h; j++) for (let i = 0; i < FARM.w; i++) { const idx = j * FARM.w + i; L.push([(FARM.y0 + j + 1) * TS, 0, { demo: 1, tx: FARM.x0 + i, ty: FARM.y0 + j, st: farmDemoStage(idx), wet: (idx * 7) % 5 < 3 }]); } return L; }
+  const L = []; for (let j = 0; j < FARM.h; j++) for (let i = 0; i < FARM.w; i++) { const idx = j * FARM.w + i; L.push([-1e9 + (FARM.y0 + j + 1) * TS, 0, { demo: 1, tx: FARM.x0 + i, ty: FARM.y0 + j, st: farmDemoStage(idx), wet: (idx * 7) % 5 < 3 }]); } return L; }
 function drawCropAt(tx, ty, st, wet, alpha = 1) { const X = tx * TS - cam.x, Y = ty * TS - cam.y; if (alpha !== 1) ctx.globalAlpha = alpha;
   if (wet) { ctx.globalAlpha = .8 * alpha; ctx.drawImage(IMG.F, 12 * TS, 15 * TS, TS, TS, X, Y, TS, TS); ctx.globalAlpha = alpha; }
   if (st === 0) { const im = IMG.ic_seed; if (im) { ctx.drawImage(im, X + 2, Y + 6); ctx.drawImage(im, X + 7, Y + 3); } }
