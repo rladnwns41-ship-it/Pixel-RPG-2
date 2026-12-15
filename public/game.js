@@ -2108,8 +2108,12 @@ function render() {
   if (started) L.push([P.y, 5, P]);
   { const v = (x, y) => Math.abs(x - P.x) < VWp && Math.abs(y - P.y) < VHp; for (const g of GI) if (v(g.x, g.y)) L.push([g.y - .5, 12, g]); for (const [, g] of GD) if (v(g.x, g.y) && !!INTR === g.x < (IOX + 400) * TS) L.push([g.y - .5, 13, g]); for (const c of coins) L.push([c.y - .5, 14, c]); }
   L.sort((a, b) => a[0] - b[0]);
+  // 내 캐릭터 앞을 가리는 지붕·천막·나무는 반투명하게 (뒤에 들어가도 보이게)
+  let pDrawn = false; const pr = started && !P.dead ? [P.x - 9, P.y - (P.ride ? 30 : 22), P.x + 9, P.y] : null;
+  const covers = e => pr && pDrawn && e.h && !(e.k && isFlat(e.k)) && e.tx * TS < pr[2] && (e.tx + e.w) * TS > pr[0] && e.y - e.h * TS < pr[3] && e.y > pr[1];
   for (const [, k, e] of L) {
-    if (k === 0) { if (e.demo) drawCropAt(e.tx, e.ty, e.st, e.wet); else drawObj(e, e.looted ? .55 : 1); }
+    if (k === 5) pDrawn = true;
+    if (k === 0) { if (e.demo) drawCropAt(e.tx, e.ty, e.st, e.wet); else drawObj(e, (e.looted ? .55 : 1) * (covers(e) ? .4 : 1)); }
     else if (k === 10) drawPet(e);
     else if (k === 11) drawAnimalAt(e.sp, e.x, e.y, e.dir, e.mv, e.walk, e.hf, false, 1);
     else if (k === 8) drawDying(e);
