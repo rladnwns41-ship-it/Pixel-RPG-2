@@ -1648,7 +1648,7 @@ const AN = {
   lion: { n: '사자', im: 'Lion', side: 'Lion_s', food: ['meat', 'rawmeat'], spd: 50, hp: 3.6, tame: 4, atk: 2, ride: 2.1, weak: 1, meat: 2 },
   croc: { n: '악어', ms: 'Croc', food: ['fish', 'rawmeat'], spd: 40, hp: 3, tame: 3, atk: 1.4, ride: 1.5, swim: 1, neu: 1, weak: 1, meat: 2 },
   eagle: { n: '독수리', ms: 'Eagle', food: ['fish', 'rawmeat'], spd: 64, hp: 1.4, tame: 3, atk: 1.2, fly: 1, neu: 1, meat: 1 },
-  parrot: { n: '앵무새', im: 'Parrot', food: ['seed', 'grain'], spd: 58, hp: .6, tame: 2, pass: 1, fly: 1, meat: 1 },
+  parrot: { n: '앵무새', im: 'Parrot', food: ['seed', 'grain'], spd: 46, hp: .6, tame: 2, pass: 1, meat: 1 },
   fish: { n: '물고기', im: 'Fish', food: ['seed'], spd: 40, hp: .5, tame: 1, pass: 1, swim: 1, aqua: 1, still: 1, notame: 1, drop: 'fish', meat: 1 }, // 물가에서 J로 잡아요
   frog: { n: '개구리', im: 'Frog', food: ['seed'], spd: 36, hp: .6, tame: 1, pass: 1, swim: 1, meat: 1 },
 };
@@ -1661,10 +1661,10 @@ function animalSpawn(tx, ty, r1, inCoreZ, dv, m, B) { let pool;
   else pool = dv > 140 ? ['lion', 'hyena', 'horseb', 'horse', 'donkey', 'cow', 'lion'] : ['horse', 'donkey', 'cow', 'chicken', 'pig', 'horse', 'hyena'];
   return 'A_' + pickH(pool, r1); }
 function drawAnimalAt(sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) { const a = AN[sp]; if (!a) return;
-  if (a.ms) { const fr = moving ? Math.floor(walk * 7) % 4 : a.fly ? Math.floor(NOW * 8 + x) % 4 : 0; drawMon(a.ms, x, y, dir, fr, flash, a.fly ? 1.1 : 1.3, alpha, a.fly ? 12 + Math.round(Math.sin(NOW * 5 + x) * 2) : 0); return { fw: 20, fh: 20, X: x - 10, Y: y - 20 }; } const useSide = a.side && dir !== 0, im = IMG['an_' + (useSide ? a.side : a.im)]; if (!im) return;
-  const fw = im.width / 2, fh = im.height, fr = a.still ? 0 : a.fly ? Math.floor(NOW * 8 + x) % 2 : moving ? Math.floor(walk * (rider ? 9 : 6)) % 2 : 0, flip = (useSide || !a.side) ? hf < 0 : false;
+  if (a.ms) { const fr = moving ? Math.floor(walk * 7) % 4 : a.fly ? Math.floor(NOW * 6) % 4 : 0; drawMon(a.ms, x, y, dir, fr, flash, a.fly ? 1.1 : 1.3, alpha, a.fly ? 12 : 0); return { fw: 20, fh: 20, X: x - 10, Y: y - 20 }; } const useSide = a.side && dir !== 0, im = IMG['an_' + (useSide ? a.side : a.im)]; if (!im) return;
+  const fw = im.width / 2, fh = im.height, fr = a.still ? 0 : a.fly ? Math.floor(NOW * 6) % 2 : moving ? Math.floor(walk * (rider ? 9 : 6)) % 2 : 0, flip = (useSide || !a.side) ? hf < 0 : false;
   ctx.globalAlpha = alpha * .5; ctx.drawImage(IMG.shadow, Math.round(x - fw * .45 - cam.x), Math.round(y - 4 - cam.y), Math.round(fw * .9), 7); ctx.globalAlpha = alpha;
-  const X = Math.round(x - fw / 2 - cam.x), Y = Math.round(y - fh + 1 - cam.y - (a.fly ? 12 + Math.round(Math.sin(NOW * 5 + x) * 2) : 0)); if (a.aqua) ctx.globalAlpha = alpha * .8;
+  const X = Math.round(x - fw / 2 - cam.x), Y = Math.round(y - fh + 1 - cam.y - (a.fly ? 12 : 0)); if (a.aqua) ctx.globalAlpha = alpha * .8;
   const dr = () => { if (flip) { ctx.save(); ctx.translate(X + fw, Y); ctx.scale(-1, 1); ctx.drawImage(im, fr * fw, 0, fw, fh, 0, 0, fw, fh); ctx.restore(); } else ctx.drawImage(im, fr * fw, 0, fw, fh, X, Y, fw, fh); };
   dr(); if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; dr(); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = 1; return { fw, fh, X, Y }; }
 // 말 탄 사람: 사람 → 말 순서로 그려서 다리가 말 몸통에 가려지게 (앉은 모습)
@@ -1679,7 +1679,7 @@ function drawRider(e, sp, chName, moving, walk, hf, flash, alpha) { const a = AN
   if (im) { ctx.globalAlpha = alpha; ctx.drawImage(im, cdir * 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 15 - lift - (front ? 4 : 0) - bob - cam.y), 16, 16); ctx.globalAlpha = 1; }
   drawAnimalAt(sp, e.x, e.y, front ? 0 : 2, moving, walk, hf, flash, alpha, true); }
 function drawMobAnimal(m) { const fl = m.flash > NOW, alpha = m.dead ? Math.max(0, 1 - (NOW - m.deadAt) / .6) : 1, fd = m.fdir == null ? m.dir : m.fdir; if (fd === 2) m.hf = -1; else if (fd === 3) m.hf = 1;
-  drawAnimalAt(m.t.sp, m.x, m.y, fd, m.moving, m.walk, m.hf || 1, fl, alpha); if (m.emoH && NOW < m.emoH.t) { const im = IMG[m.emoH.k], b = Math.round(Math.sin(NOW * 10)); if (im) ctx.drawImage(im, Math.round(m.x - 7 - cam.x), Math.round(m.y - m.h - 18 + b - cam.y)); } }
+  drawAnimalAt(m.t.sp, m.x, m.y, fd, m.moving, m.walk, m.hf || 1, fl, alpha); if (m.emoH && NOW < m.emoH.t) { const im = IMG[m.emoH.k], b = 0; if (im) ctx.drawImage(im, Math.round(m.x - 7 - cam.x), Math.round(m.y - m.h - 18 + b - cam.y)); } }
 // 길들이기
 const MAXPET = 3;
 function tameMob(m) { if (m.dead) return; const a = AN[m.t.sp]; if (P.pets.length >= MAXPET) { toast(`동물은 ${MAXPET}마리까지 데리고 다닐 수 있어요 (풀어주기로 자리 만들기)`); return; }
@@ -1724,7 +1724,7 @@ function updPets(dt) { for (let i = P.pets.length - 1; i >= 0; i--) { const p = 
       if (d > 260) { p.x = P.x - 10; p.y = P.y + 4; } else if (d > 12) { p.dir = dirOf(tx - p.x, ty - p.y); p.moving = moveEnt(p, (tx - p.x) / d * Math.min(sp * (d > 70 ? 1.8 : 1), d * 4) * dt, (ty - p.y) / d * Math.min(sp * (d > 70 ? 1.8 : 1), d * 4) * dt); } }
     else if (Math.random() < dt * .3) { p.wx = p.x + rnd(-12, 12); p.wy = p.y + rnd(-8, 8); }
     if (p.dir === 2) p.hf = -1; else if (p.dir === 3) p.hf = 1; if (p.moving) p.walk += dt; } }
-function drawPet(p) { drawAnimalAt(p.sp, p.x, p.y, p.dir, p.moving, p.walk, p.hf, false, 1); if (p.emoH && NOW < p.emoH.t) { const im = IMG[p.emoH.k]; if (im) ctx.drawImage(im, Math.round(p.x - 7 - cam.x), Math.round(p.y - 30 + Math.sin(NOW * 10) - cam.y)); }
+function drawPet(p) { const fd = mobFace(p), hf = fd === 2 ? -1 : fd === 3 ? 1 : (p.hfS || p.hf); p.hfS = hf; drawAnimalAt(p.sp, p.x, p.y, fd, p.moving, p.walk, hf, false, 1); if (p.emoH && NOW < p.emoH.t) { const im = IMG[p.emoH.k]; if (im) ctx.drawImage(im, Math.round(p.x - 7 - cam.x), Math.round(p.y - 30 - cam.y)); }
   else if ((p.hun < 15 || p.thr < 15) && Math.floor(NOW * 2) % 2) { const im = IMG.emoB; if (im) ctx.drawImage(im, Math.round(p.x - 7 - cam.x), Math.round(p.y - 30 - cam.y)); } }
 function updPetHUD() { const box = $('petp'); if (!P.pets.length) { box.classList.add('hidden'); return; } box.classList.remove('hidden'); const sig = P.pets.map(p => p.u).join();
   if (box.dataset.s !== sig) { box.dataset.s = sig; box.textContent = ''; for (const p of P.pets) { const r = document.createElement('div'); r.className = 'pet'; const im = icoImg('assets/' + (AN[p.sp].ms ? 'm/' : 'an/') + AN[p.sp].im + '_f.png', 'pf'); const t = document.createElement('div'); t.className = 'pn2'; const b = document.createElement('b'); t.appendChild(b);
@@ -2171,9 +2171,8 @@ function sepCrowd(dt) { const L = []; const vx0 = cam.x - 40, vx1 = cam.x + VWp 
   for (const m of mobs) if (!m.dead && !m.boss && m.x > vx0 && m.x < vx1 && m.y > vy0 && m.y < vy1) L.push([m, (m.r || 6) + 1]); if (!INTR) for (const p of P.pets) if (p !== P.ride) L.push([p, 6]);
   if (L.length > 80) L.length = 80; const pr = [P.x, P.y, P.ride ? 12 : 8];
   for (let i = 0; i < L.length; i++) { const [a, ra] = L[i]; let px = 0, py = 0;
-    for (let j = 0; j < L.length; j++) { if (i === j) continue; const [b, rb] = L[j]; if (!!(a.t && a.t.fly) !== !!(b.t && b.t.fly)) continue; const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy), rr = ra + rb; if (d >= rr) continue; if (d < .01) { px += (i < j ? 1 : -1); continue; } const k = (rr - d) / rr; px += dx / d * k; py += dy / d * k; }
-    if (!(a.t && a.t.fly)) { const dx = a.x - pr[0], dy = a.y - pr[1], d = Math.hypot(dx, dy), rr = ra + pr[2]; if (d < rr && d > .01) { const k = (rr - d) / rr; px += dx / d * k * 1.5; py += dy / d * k * 1.5; } }
-    if (px || py) moveEnt(a, clamp(px, -1.5, 1.5) * 60 * dt, clamp(py, -1.5, 1.5) * 60 * dt); } }
+    for (let j = 0; j < L.length; j++) { if (i === j) continue; const [b, rb] = L[j]; if (!!(a.t && a.t.fly) !== !!(b.t && b.t.fly)) continue; const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy), rr = ra + rb - 2; if (d >= rr) continue; if (d < .01) { px += (i < j ? 1 : -1); continue; } const k = (rr - d) / rr; px += dx / d * k; py += dy / d * k; }
+    if (px || py) { const vx = clamp(px, -1, 1) * 35 * dt, vy = clamp(py, -1, 1) * 35 * dt; a.sepX = (a.sepX || 0) * .7 + vx * .3; a.sepY = (a.sepY || 0) * .7 + vy * .3; moveEnt(a, a.sepX, a.sepY); } } }
 function sepChars(dt) { if (P.moving) return; const R = P.ride ? 13 : 10; let px = 0, py = 0; /* 걷는 중엔 sepBlock 만 (서로 밀다가 떨리는 것 방지) */
   const push = (x, y, r) => { const dx = P.x - x, dy = P.y - y, d = Math.hypot(dx, dy); if (d >= r - 1.5) return; const k = (r - d) / r; if (d < .01) { px += (MYID.charCodeAt(0) % 2 ? 1 : -1) * k; return; } px += dx / d * k; py += dy / d * k; };
   for (const [, o] of others) if (!o.dead) push(o.x, o.y, R + (o.rd ? 4 : 0)); for (const n of NPCS) push(n.x, n.y, R); for (const v of VILLS) push(v.x, v.y, R); for (const a of allies) push(a.x, a.y, R);
@@ -2254,7 +2253,7 @@ function render() {
     if (FISH.bite && IMG.emo21) ctx.drawImage(IMG.emo21, Math.round(FISH.x - 7 - cam.x), Math.round(FISH.y - 28 - cam.y)); }
   if (CATCH) { const k = (NOW - CATCH.t) / .55; if (k > 1) CATCH = null; else { const im = CATCH.k === 'coin' ? IMG.coin : IMG.ic_fish; if (im) { const x = CATCH.x + (P.x - CATCH.x) * k, y = CATCH.y + (P.y - 14 - CATCH.y) * k - Math.sin(k * Math.PI) * 30, sc = CATCH.big ? 1.6 : 1.2; ctx.drawImage(im, Math.round(x - 6 * sc - cam.x), Math.round(y - 6 * sc - cam.y), Math.round(12 * sc), Math.round(12 * sc)); } } }
   // 이모트 (머리 위)
-  const emoAt = (em, x, y) => { if (!em || NOW > em.t) return; const im = IMG['emo' + EMO[em.i]]; if (!im) return; const b = Math.round(Math.sin(NOW * 10) * 1); ctx.drawImage(im, Math.round(x - 7 - cam.x), Math.round(y - 36 + b - cam.y)); };
+  const emoAt = (em, x, y) => { if (!em || NOW > em.t) return; const im = IMG['emo' + EMO[em.i]]; if (!im) return; const b = 0; ctx.drawImage(im, Math.round(x - 7 - cam.x), Math.round(y - 36 + b - cam.y)); };
   if (started) emoAt(P.emo, P.x, P.y); for (const [, o] of others) emoAt(o.emo, o.x, o.y); for (const v of VILLS) emoAt(v.emo, v.x, v.y);
   // 화면 좌표 텍스트
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = FONT(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
@@ -2298,7 +2297,7 @@ function drawMob(m) { { const f = mobFace(m); m.fdir = f; } if (m.t.s === 'a') {
     ctx.globalAlpha = .5 * alpha; ctx.drawImage(IMG.shadow, Math.round(m.x - 18 - cam.x), Math.round(m.y - 6 - cam.y), 36, 12); ctx.globalAlpha = alpha; ctx.save(); ctx.translate(Math.round(m.x - cam.x), Math.round(m.y - cam.y)); if (left) ctx.scale(-1, 1); ctx.drawImage(im, fr * 50, 0, 50, 50, -25, -48, 50, 50); ctx.restore(); ctx.globalAlpha = 1; return; }
   const fr = m.moving ? Math.floor(m.walk * 7) % 4 : 0;
   if (m.t.s === 'c') { drawChar(m.type, m.x, m.y, m.fdir, NOW < m.atk ? 4 : NOW < (m.cheer || 0) ? 6 : fr, fl, alpha); return; }
-  drawMon(m.type, m.x, m.y, m.fdir, NOW < m.atk ? 1 : m.t.fly ? Math.floor(NOW * 8 + m.x) % 4 : fr, fl, m.sc, alpha, m.t.fly ? 12 + Math.round(Math.sin(NOW * 5 + m.x) * 2) : 0); }
+  drawMon(m.type, m.x, m.y, m.fdir, NOW < m.atk ? 1 : m.t.fly ? Math.floor(NOW * 6) % 4 : fr, fl, m.sc, alpha, m.t.fly ? 12 : 0); }
 
 // ───── 메인 루프 ─────
 let last = performance.now(), titleT = 0, zoneName = '';
