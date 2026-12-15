@@ -7,6 +7,26 @@
 <meta name="claude:search" content="이름 없는 Survival RPG은(는) 픽셀아트 2D 탑다운 무한 오픈월드 액션 RPG입니다. 서쪽과 남쪽은 바다, 북쪽과 동쪽은 끝없이 이어지는 땅입니다. 백수로 시작해 기사·광전사·마법사·도적으로 변신하고, 나무와 돌을 캐서 텐트·모닥불·망루로 부족 기지를 세우고, 떠돌이 부족들과 협약을 맺거나 맞짱을 떠서 정복합니다. 플레이어가 빈 땅에 터를 잡아 부족을 세우고 건물을 지어 야영지·마을·도시·제국으로 계속 키우며, 모든 부족의 땅과 건물은 실시간으로 공유됩니다. 도전 과제 40여 개가 있고 PC 전용입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
+.srow{display:flex;align-items:center;gap:10px;height:42px;border-bottom:2px solid #7a351022}
+.srow:last-child{border-bottom:0}
+.srow .sl{flex:1;font-size:13px;font-weight:bold;color:#3a2412}
+.srow .sc{width:156px;flex:none;display:flex;justify-content:flex-end}
+.sr{display:flex;align-items:center;gap:8px;width:100%}
+.sr b{width:26px;text-align:right;font-size:12px;color:#5a2410}
+.sr input{-webkit-appearance:none;appearance:none;flex:1;height:12px;margin:0;background:linear-gradient(90deg,#e8642c var(--p,50%),#3a2a20 var(--p,50%));border:2px solid #2a1a10;outline:0;image-rendering:pixelated;cursor:pointer}
+.sr input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;border:0;background:url(assets/ui/wood/button_hover.png) center/100% 100%;image-rendering:pixelated;cursor:pointer}
+.sr input::-moz-range-thumb{width:14px;height:22px;border:0;border-radius:0;background:url(assets/ui/wood/button_hover.png) center/100% 100%;image-rendering:pixelated}
+.tg{all:unset;box-sizing:border-box;width:72px;height:30px;text-align:center;font-size:12px;font-weight:bold;cursor:pointer;border:6px solid transparent;border-image:url(assets/ui/wood/nine_path_bg_2.png) 4 fill / 6px / 0 stretch;image-rendering:pixelated;color:#bfae9a;line-height:18px}
+.tg.on{border-image:url(assets/ui/wood/button_normal.png) 3 fill / 6px / 0 stretch;color:#fff4dc;text-shadow:1px 1px 0 #4a1c08}
+.dd{position:relative;width:110px}
+.ddb{all:unset;box-sizing:border-box;width:100%;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;cursor:pointer;font-size:12px;font-weight:bold;color:#fff4dc;border:6px solid transparent;border-image:url(assets/ui/wood/nine_path_bg_2.png) 4 fill / 6px / 0 stretch;image-rendering:pixelated}
+.ddb i{font-style:normal;font-size:11px;color:#ffd66b;transition:transform .15s}
+.dd.open .ddb i{transform:rotate(180deg)}
+.ddl{position:absolute;right:0;top:32px;width:100%;z-index:60;padding:2px;border:6px solid transparent;border-image:url(assets/ui/wood/nine_path_panel_interior.png) 4 fill / 6px / 0 stretch;image-rendering:pixelated;box-shadow:0 6px 14px #0006}
+.ddl div{padding:5px 6px;font-size:12px;color:#fff4dc;cursor:pointer}
+.ddl div:hover{background:#ffffff22}
+.ddl div.on{color:#ffd66b;font-weight:bold}
+.ddl div.on::before{content:'› '}
 #title{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;overflow:auto;padding:10px 0 28px}
 #title .tdim{position:fixed;inset:0;background:rgba(20,12,6,.6);pointer-events:none}
 #title .box{position:relative;pointer-events:auto;width:min(1080px,96vw);padding:6px 10px 8px}
@@ -16,7 +36,7 @@
 #title .tcol{background:#00000014;border:2px solid #7a351033;padding:8px 10px;min-height:330px;display:flex;flex-direction:column;text-align:left}
 #title h3{font-size:14px;margin:2px 0 8px;padding-bottom:4px;border-bottom:2px solid #7a351044;color:#5a2410}
 #title h3:not(:first-child){margin-top:12px}
-#title input{display:block;width:100%;box-sizing:border-box;text-align:center;min-height:42px;font-size:15px;margin-bottom:6px}
+#title #nick{display:block;width:100%;box-sizing:border-box;text-align:center;min-height:42px;font-size:15px;margin-bottom:6px}
 #title .go{display:flex;align-items:center;justify-content:center;width:100%;margin:0;font-size:18px;min-height:50px}
 #gatemsg{white-space:pre-line;color:#b01a10;font-weight:bold;margin-top:6px;font-size:12px}
 #mobmsg{font-size:14px;margin:8px 0}
@@ -28,11 +48,6 @@
 #twho div{display:flex;justify-content:space-between;border-bottom:1px dashed #7a351033}
 #twho .me{font-weight:bold}
 #twho .none{opacity:.7;border:0}
-#tset .srow,#setl .srow{display:flex;align-items:center;gap:8px;height:38px;min-height:38px;padding:0;margin:0;box-sizing:border-box;border-bottom:1px dashed #7a351033;font-size:13px}
-#tset .srow>span{flex:1}
-#tset input[type=range],#setl input[type=range]{margin:0;width:110px;accent-color:#e8642c}
-#tset input[type=checkbox],#setl input[type=checkbox]{margin:0;width:18px;height:18px;accent-color:#e8642c}
-#tset select,#setl select{font:inherit;font-size:12px;background:#fff4dc;border:2px solid #7a3510;color:#3a2412}
 #title .cred{position:fixed;left:0;right:0;bottom:6px;font-size:11px;color:#fff4dc;text-align:center;pointer-events:none}
 @media (max-width:860px){#title .tgrid{grid-template-columns:1fr}#title .tcol{min-height:0}}
 :root{--ink:#fff4dc;--gold:#ffd66b;--hp:#e8484f;--mp:#3fa6ff;--xp:#9be04a}
@@ -116,13 +131,6 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 #gatemsg{white-space:pre-line;color:#b01a10;font-weight:bold;margin-top:6px;font-size:13px;text-align:center}
 #mobmsg{font-size:15px;margin:10px 0;text-align:center}
 #setw{z-index:45;width:min(460px,94vw)}
-#setl .srow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:2px dashed #b8743a55}
-#setl .srow>span{flex:1;font-size:14px;font-weight:bold}
-#setl .srow small{display:block;font-weight:normal;font-size:11px;opacity:.75}
-#setl input[type=range]{width:150px;accent-color:#e8642c}
-#setl .seg{display:flex;gap:4px}
-#setl .seg .btn{flex:0 0 auto;min-width:54px;min-height:32px;font-size:12px}
-#setl .seg .btn.on{filter:brightness(1.25);outline:2px solid #ffd66b}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
 #lcol{position:absolute;left:8px;top:8px;width:250px;display:flex;flex-direction:column;gap:2px}
 #stat{width:100%;padding:0 4px;display:flex;gap:8px;align-items:center}
