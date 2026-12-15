@@ -1411,7 +1411,7 @@ function updGI(dt) { for (let i = GI.length - 1; i >= 0; i--) { const g = GI[i];
 let pickAgg = {}, pickT = 0;
 function pickedUp(k, n, t) { bagAdd(k, n, t); pickAgg[k] = (pickAgg[k] || 0) + n; if (!pickT) pickT = NOW + .35; sfx('coin', .18, 1.6); }
 function flushPick() { if (!pickT || NOW < pickT) return; const s = Object.entries(pickAgg).map(([k, n]) => `+${n} ${IT[k].n}`); num(P.x, P.y - 26, s.join(' '), '#ffe08a'); pickAgg = {}; pickT = 0; }
-function drawGIone(k, x, y, z, t) { const im = IMG['ic_' + k]; if (!im) return; const b = Math.round(Math.sin(t * 3 + x) * 1.2), w = Math.min(14, im.width), h = Math.min(14, im.height), s = Math.min(w / im.width, h / im.height);
+function drawGIone(k, x, y, z, t) { const im = IMG['ic_' + k]; if (!im) return; const b = 0, w = Math.min(14, im.width), h = Math.min(14, im.height), s = Math.min(w / im.width, h / im.height);
   ctx.globalAlpha = .5; ctx.drawImage(IMG.shadow, Math.round(x - 5 - cam.x), Math.round(y - 3 - cam.y), 10, 5); ctx.globalAlpha = 1; ctx.drawImage(im, Math.round(x - im.width * s / 2 - cam.x), Math.round(y + z - im.height * s - 2 + (z ? 0 : b) - cam.y), Math.round(im.width * s), Math.round(im.height * s)); }
 function drawGI() { const v = (x, y) => Math.abs(x - P.x) < VWp && Math.abs(y - P.y) < VHp; for (const g of GI) if (v(g.x, g.y)) drawGIone(g.k, g.x, g.y, g.z, NOW);
   for (const [, g] of GD) if (v(g.x, g.y) && !!INTR === g.x < (IOX + 400) * TS) drawGIone(g.k, g.x, g.y, 0, NOW); }
@@ -2009,12 +2009,16 @@ function render() {
   for (const a of allies) L.push([a.y, 6, a]);
   if (!INTR) { for (const p of P.pets) if (p !== P.ride) L.push([p.y, 10, p]); for (const e of drawFarmDemo()) L.push(e); }
   if (started) L.push([P.y, 5, P]);
+  { const v = (x, y) => Math.abs(x - P.x) < VWp && Math.abs(y - P.y) < VHp; for (const g of GI) if (v(g.x, g.y)) L.push([g.y - .5, 12, g]); for (const [, g] of GD) if (v(g.x, g.y) && !!INTR === g.x < (IOX + 400) * TS) L.push([g.y - .5, 13, g]); for (const c of coins) L.push([c.y - .5, 14, c]); }
   L.sort((a, b) => a[0] - b[0]);
   for (const [, k, e] of L) {
     if (k === 0) { if (e.demo) drawCropAt(e.tx, e.ty, e.st, e.wet); else drawObj(e, e.looted ? .55 : 1); }
     else if (k === 10) drawPet(e);
     else if (k === 11) drawAnimalAt(e.sp, e.x, e.y, e.dir, e.mv, e.walk, e.hf, false, 1);
     else if (k === 8) drawDying(e);
+    else if (k === 12) drawGIone(e.k, e.x, e.y, e.z, NOW);
+    else if (k === 13) drawGIone(e.k, e.x, e.y, 0, NOW);
+    else if (k === 14) ctx.drawImage(IMG.coin, Math.round(e.x - 3 - cam.x), Math.round(e.y + e.z - 3 - cam.y));
     else if (k === 1) drawChest(e);
     else if (k === 2) drawChar(e.ch, e.x, e.y, e.dir, e.moving ? Math.floor(e.walk * 7) % 4 : 0);
     else if (k === 3) drawMob(e);
@@ -2024,8 +2028,7 @@ function render() {
     else drawPlayerLike(P, JOBS[P.job], P.moving, P.dead ? .4 : (NOW < P.ifr && Math.floor(NOW * 20) % 2 ? .5 : 1));
   }
   if (placing) { const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); drawObj(mkBuild(placing.k, tx, ty), why ? (Math.floor(NOW * 6) % 2 ? .2 : .4) : .75); }
-  drawGI(); drawProj(); drawParts();
-  for (const c of coins) ctx.drawImage(IMG.coin, Math.round(c.x - 3 - cam.x), Math.round(c.y + c.z - 3 - cam.y));
+  drawProj(); drawParts();
   drawFX(); if (started) drawQuestArrow();
   // 이모트 (머리 위)
   const emoAt = (em, x, y) => { if (!em || NOW > em.t) return; const im = IMG['emo' + EMO[em.i]]; if (!im) return; const b = Math.round(Math.sin(NOW * 10) * 1); ctx.drawImage(im, Math.round(x - 7 - cam.x), Math.round(y - 36 + b - cam.y)); };
@@ -2369,8 +2372,8 @@ function questTarget() { const q = questDef(), g = q.goal, npc = id => NPCS.find
 function updQuestGuide() { if (NOW < qtT) return; qtT = NOW + .4; QT = questTarget(); let h = $('qh'); if (!h) { h = document.createElement('div'); h.id = 'qh'; $('qd').after(h); }
   const t = (QT.n ? `→ ${QT.n} ${far(QT.x, QT.y)} · ` : '') + (QT.how || ''); if (h.textContent !== t) h.textContent = t; }
 function drawQuestArrow() { if (!QT || !QT.n || P.dead) return; const dx = QT.x - P.x, dy = QT.y - P.y, dd = Math.hypot(dx, dy);
-  const em = IMG.emo21; if (em && Math.abs(dx) < VWp && Math.abs(dy) < VHp) ctx.drawImage(em, Math.round(QT.x - 7 - cam.x), Math.round(QT.y - 40 + Math.sin(NOW * 6) * 2 - cam.y));
-  if (dd < 40) return; const a = Math.atan2(dy, dx), im = IMG.fx_arrow, r = 24 + Math.sin(NOW * 6) * 2; if (!im) return;
+  const em = IMG.emo21; if (em && Math.abs(dx) < VWp && Math.abs(dy) < VHp) ctx.drawImage(em, Math.round(QT.x - 7 - cam.x), Math.round(QT.y - 40 - cam.y));
+  if (dd < 40) return; const a = Math.atan2(dy, dx), im = IMG.fx_arrow, r = 34; if (!im) return;
   ctx.save(); ctx.globalAlpha = .95; ctx.translate(Math.round(P.x + Math.cos(a) * r - cam.x), Math.round(P.y - 8 + Math.sin(a) * r - cam.y)); ctx.rotate(a); ctx.scale(2, 2); ctx.drawImage(im, 0, 0, 13, 5, -6.5, -2.5, 13, 5); ctx.restore(); }
 window.__H = { mkPaid, save, P, parsePB, rebuildSets, setHome, toast, log, banner, openInv, bagAdd, GD, IT, getINTR: () => INTR, isStarted: () => started, myId: () => MYID };
 window.__dbg = () => ({ foundTribe, openMarket, makeGood, sellNPC, listItem, buyItem, myT, villT, inMarket, mkBuild, enterBuilding, openStash, openNote, stashOf, hint, IT, AN, bag, bagAdd, bagTake, openInv, openCraft, enterCave, makeCave, tameMob, toggleRide, burst, dropLocal, dropShared, GI, GD, parts, DYING, FARMER, FARM, PUBMINE, hitObj, consume, fireGun, eat, drink, cook, collectProd, prodReady, farmNear, cropStage, fetchWater, TOWN, canEnter, makeAlly, enterBuilding, exitBuilding, killMob, spawnMob, TER, FURN, removeFurn, TERR, getINTR: () => INTR, lootObj, updInvasion, autoWall, VILLS: () => VILLS, rebuildSets0, VD, setZ: z => { Z = z; VWp = cv.width / Z; VHp = cv.height / Z; }, mkBuild, openStore, startInvasion, getINV: () => INV, getSTORE: () => STORE, moveRes, openForge, oreDrop, WPN, TRB, WB, terrAt, tribeLv, rebuildSets, parsePB, foundTribe, joinTribe, openAch, checkAch, ACH, myLv, getDB: () => DB, W, H, ZONES, P, mobs, useSkill, setJob, NPCS, openDlg, others, syncOther, tchunk, vAt, solidAt, campOf, nearbyTribes, declareWar, conquer, makeAlly, summonMercs, allies, openBuild, openTribes, startPlace, confirmPlace, BUILD, ghostPos, canPlace, chop, TCH, openTribeDlg, interact, nearestInteract, emote, raid: () => raid, setRaid: t => { raidNext = t; }, cam, getPlacing: () => placing, MYID, PAL, startDuel, handleReq, coastW, coastS });
