@@ -1467,9 +1467,9 @@ const IT = {
   meat: { n: '구운 고기', ic: 'it/Meat', life: 25 * MIN, rot: 15 * MIN, food: [35, 0], heal: .15, d: '육즙 가득 · 육식 동물 먹이' },
   milk: { n: '우유', ic: 'it/MilkPot', life: 15 * MIN, rot: 10 * MIN, food: [15, 25], d: '길들인 젖소에서 짜요' },
   grass: { n: '꼴(풀)', ic: 'it/Grass', life: 20 * MIN, rot: 10 * MIN, d: '말·소·당나귀 먹이 · 저장고에 덮으면 음식이 오래가요 · 3개로 붕대 · 풀숲을 베면 나와요' },
-  rod: { n: '낚싯대', ic: 'i/w_Stick', d: '물가에서 C로 낚시 · 나무 3개로 만들어요' },
+  rod: { n: '낚싯대', ic: 'i/w_Stick', d: '옛날 낚싯대 (낚시는 없어졌어요) · 상인에게 팔 수 있어요' },
   ration: { n: '전투식량', ic: 'it/Onigiri', life: 120 * MIN, rot: 60 * MIN, food: [55, 10], heal: .1, d: '부엌 화덕에서 밥 1 + 구운 고기나 구운 생선 1 → 2개 · 오래가는 든든한 도시락 (전쟁 필수)' },
-  fish: { n: '생선', ic: 'it/Fish', life: 12 * MIN, rot: 8 * MIN, food: [8, 0], raw: 1, d: '낚시(물가에서 C)로 잡아요 · 모닥불에 구우면 구운 생선' },
+  fish: { n: '생선', ic: 'it/Fish', life: 12 * MIN, rot: 8 * MIN, food: [8, 0], raw: 1, d: '물고기를 사냥하면 나와요 · 모닥불에 구우면 구운 생선' },
   cfish: { n: '구운 생선', ic: 'it/Fish', life: 25 * MIN, rot: 15 * MIN, food: [32, 4], heal: .12, d: '노릇노릇 구운 생선 · 든든해요' },
   btea: { n: '보리차', ic: 'icon/GoldCup', life: 60 * MIN, rot: 30 * MIN, food: [5, 45], warm: 1, d: '양조간에서 곡식 2 + 물 1 → 2잔 · 목마름이 쭉 · 몸이 따뜻해져요' },
   htea: { n: '약초차', ic: 'i/LifePot', life: 60 * MIN, rot: 30 * MIN, food: [0, 20], heal: .25, cure: 1, d: '양조간에서 약초 2 + 물 1 · 체력 25% · 배탈이 나아요' },
@@ -1501,14 +1501,14 @@ const GET = { w: '나무 앞에서 J(공격)로 베기 · 큰 나무일수록 �
   gem: '폐광 바위를 깨면 가끔 · 깊을수록 잘 나와요', grain: '밭에서 수확 (씨앗 심기 → 물 주기 → 2분 뒤 F) · 상자·감자 할매에게서도', seed: '감자 할매(F) · 밭을 수확하면 같이 나와요 · 상자',
   water: '우물·물가에서 F로 뜨기 · 강물은 모닥불에 끓이면 깨끗한 물', rwater: '강·호수 물가에서 F', herb: '들판 풀숲의 약초를 F로 뽑기 · 부족 약초밭',
   rawmeat: '동물(닭·돼지·소·멧돼지…)을 사냥하면 떨어져요', meat: '날고기를 모닥불(F)에서 굽기', meal: '곡식 2개를 모닥불(F)에서 밥 짓기',
-  grass: '풀숲·덤불을 J로 베면 꼴(풀)이 나와요 · 밭 수확 때도', milk: '길들인 젖소에게 F → 우유 짜기', ice: '폐광 지하 2층부터 돌덩이를 깨면 나와요', rod: '나무 3개로 만들어요 (물가에서 C)', ration: '부엌 화덕: 밥 1 + 구운 고기나 생선 1', btea: '양조간: 곡식 2 + 물 1', htea: '양조간: 약초 2 + 물 1', sikhye: '양조간: 곡식 1 + 우유 1 + 물 1', fish: '물가에서 C로 낚시 · 물고기 사냥', cfish: '생선을 모닥불·화덕에서 굽기', band: '꼴(풀) 3개로 만들기 (가방 I → 꼴 → 붕대 만들기)',
+  grass: '풀숲·덤불을 J로 베면 꼴(풀)이 나와요 · 밭 수확 때도', milk: '길들인 젖소에게 F → 우유 짜기', ice: '폐광 지하 2층부터 돌덩이를 깨면 나와요', ration: '부엌 화덕: 밥 1 + 구운 고기나 생선 1', btea: '양조간: 곡식 2 + 물 1', htea: '양조간: 약초 2 + 물 1', sikhye: '양조간: 곡식 1 + 우유 1 + 물 1', fish: '물속 물고기를 잡으면 (J로 공격)', cfish: '생선을 모닥불·화덕에서 굽기', band: '꼴(풀) 3개로 만들기 (가방 I → 꼴 → 붕대 만들기)',
   arrow: '화로·모루에서 나무 2 + 돌 1 → 화살 10개', bullet: '화로·모루에서 구리 주괴 1 + 돌 2 → 탄환 12개', g: '몬스터 사냥 · 시장(M)에서 팔기 · 퀘스트' };
 // 모든 아이템의 쓰는 곳 (가방에서 보여줘요)
-const USE = { w: '건물·성벽 짓기 · 화살 · 주괴 굽는 땔감 · 낚싯대', s: '건물·성벽 · 참호·모래주머니 · 화살·탄환', o_cu: '화로에서 구리 주괴로', o_fe: '화로에서 철 주괴로', o_ag: '화로에서 은 주괴로', o_au: '화로에서 금 주괴로', o_mi: '화로에서 미스릴 주괴로',
+const USE = { w: '건물·성벽 짓기 · 화살 · 주괴 굽는 땔감', s: '건물·성벽 · 참호·모래주머니 · 화살·탄환', o_cu: '화로에서 구리 주괴로', o_fe: '화로에서 철 주괴로', o_ag: '화로에서 은 주괴로', o_au: '화로에서 금 주괴로', o_mi: '화로에서 미스릴 주괴로',
   cu: '활·탄환·총 · 대장간 · 무기 강화', fe: '칼·도끼·총 · 무기 강화', ag: '카타나·대검·엽총 · 무기 강화', au: '대검·연발총 · 금 술잔 · 무기 강화', mi: '최고 단계 무기 강화', gem: '수정탑 · 보석함 · 최고 강화',
   grain: '밥 짓기 · 보리차·식혜 · 말·소·돼지 먹이', seed: '밭에 심기 · 닭·앵무새·개구리 먹이', meal: '먹기 · 전투식량', water: '마시기 · 밭에 물 · 양조 · 동물 물', rwater: '끓여서 물로', herb: '약초차 · 물약 · 배탈 치료',
   rawmeat: '구워서 구운 고기 · 들개·사자 먹이', meat: '먹기 · 전투식량 · 육식 동물 먹이', milk: '마시기 · 식혜', grass: '붕대 · 말·소 먹이 · 저장고 덮개', ice: '저장고에 넣어 음식 오래 보관', band: '출혈 멈추기',
-  arrow: '활 쏘기', bullet: '총 쏘기', fish: '구워서 구운 생선', cfish: '먹기 · 전투식량', ration: '먹기 (전쟁 때 최고)', btea: '마시기 (몸이 따뜻)', htea: '마시기 (체력·배탈)', sikhye: '마시기 (배+물)', rod: '낚시 (물가에서 C)',
+  arrow: '활 쏘기', bullet: '총 쏘기', fish: '구워서 구운 생선', cfish: '먹기 · 전투식량', ration: '먹기 (전쟁 때 최고)', btea: '마시기 (몸이 따뜻)', htea: '마시기 (체력·배탈)', sikhye: '마시기 (배+물)',
   g_hoe: '밀 수확 +2 · 시장', g_pick: '광석 캐는 힘 +1 · 시장', g_sickle: '약초 +1 · 시장', g_hammer: '시장에서 비싸게', g_crate: '저장고 +5칸', g_can: '물 1개로 밭 8칸 (보통 4칸) · 시장', g_shovel: '참호 공짜로 파기 · 시장', g_chest: '시장에서 비싸게',
   g_yaki: '먹기 (아주 든든)', g_bento: '먹기 (밥+물)', g_cup: '시장에서 아주 비싸게', g_jbox: '시장에서 가장 비싸게' };
 const getTxt = k => GET[k] ? `${(IT[k] || {}).n || (k === 'g' ? '골드' : k)}: ${GET[k]}` : '';
@@ -1648,7 +1648,7 @@ const AN = {
   croc: { n: '악어', ms: 'Croc', food: ['fish', 'rawmeat'], spd: 40, hp: 3, tame: 3, atk: 1.4, ride: 1.5, swim: 1, neu: 1, weak: 1, meat: 2 },
   eagle: { n: '독수리', ms: 'Eagle', food: ['fish', 'rawmeat'], spd: 64, hp: 1.4, tame: 3, atk: 1.2, fly: 1, neu: 1, meat: 1 },
   parrot: { n: '앵무새', im: 'Parrot', food: ['seed', 'grain'], spd: 58, hp: .6, tame: 2, pass: 1, fly: 1, meat: 1 },
-  fish: { n: '물고기', im: 'Fish', food: ['seed'], spd: 40, hp: .5, tame: 1, pass: 1, swim: 1, aqua: 1, still: 1, notame: 1, drop: 'fish', meat: 1 },
+  fish: { n: '물고기', im: 'Fish', food: ['seed'], spd: 40, hp: .5, tame: 1, pass: 1, swim: 1, aqua: 1, still: 1, notame: 1, drop: 'fish', meat: 1 }, // 물가에서 J로 잡아요
   frog: { n: '개구리', im: 'Frog', food: ['seed'], spd: 36, hp: .6, tame: 1, pass: 1, swim: 1, meat: 1 },
 };
 for (const k in AN) { const a = AN[k]; if (a.ms) { a.im = a.ms; IMGS['m_' + a.ms] = 'm/' + a.ms; IMGS['anf_' + k] = 'm/' + a.ms + '_f'; } else { IMGS['an_' + a.im] = 'an/' + a.im; IMGS['anf_' + k] = 'an/' + a.im + '_f'; } if (a.side) IMGS['an_' + a.side] = 'an/' + a.side;
@@ -1995,7 +1995,6 @@ const keyOf = e => { const c = e.code || ''; if (c.startsWith('Key')) return c.s
 addEventListener('keydown', e => { if (!started) return;
   if (chatting) { if (e.key === 'Enter' && !e.isComposing) { sendChat($('cin').value); $('cin').value = ''; endChat(); e.preventDefault(); } else if (e.key === 'Escape') endChat(); return; }
   const k = keyOf(e); if (e.target && e.target.tagName === 'INPUT' && e.target.id !== 'cin') return;
-  if (k === 'c') { fishKey(); return; }
   if (k === 'x' && !placing) { askDemolish(); return; }
   if (k === 'enter') { chatting = true; $('cin').classList.remove('hidden'); $('cin').focus(); keys.clear(); e.preventDefault(); return; }
   if (k === 'escape') { if (placing) { placing = null; toast('건설 취소'); return; } closeDlg(); WINS.forEach(id => $(id).classList.add('hidden')); return; }
@@ -2275,7 +2274,7 @@ function render() {
     const [px, py] = SC(P.x, P.y - 18); if (chatMsg && Date.now() - chatAt < 7000) bubble(chatMsg, px, py - 16 * DPR);
     const pr = $('prompt');
     if (placing) { const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); pr.classList.remove('hidden'); st('prompt', `${placing.b.n}: ${why || 'F·클릭 = 설치'} · Esc 취소 · 나무 ${P.res.w} 돌 ${P.res.s}`); }
-    else { const ni = nearestInteract(); if (ni && !dlgOpen && !P.dead) { pr.classList.remove('hidden'); st('prompt', ni.npc ? `F  ${ni.npc.n}에게 말 걸기` : ni.chest ? `F  ${CT[ni.chest.tier].n} 열기` : ni.chief ? `F  ${ni.chief.tribe.name} 족장과 대화` : ni.herb ? 'F  꽃 뽑기 (약초)' : ni.water ? 'F  물 뜨기 · C 낚시' : ni.cookf ? `F  모닥불에 밥 짓기·고기 굽기 (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ni.gd ? `F  ${IT[ni.gd.k].n} ${ni.gd.n}개 줍기` : ni.pet ? `F  ${ni.pet.nm} 돌보기 (배부름 ${Math.round(ni.pet.hun)} · 수분 ${Math.round(ni.pet.thr)})${AN[ni.pet.sp].ride ? ' · V 타기' : ''}` : ni.tame ? `F  ${AN[ni.tame.t.sp].n} 길들이기 (먹이: ${AN[ni.tame.t.sp].food.map(k => IT[k].n).join('/')} ♥${ni.tame.tp || 0}/${AN[ni.tame.t.sp].tame})` : ni.cart ? `F  광석 수레 비우기 (${prodReady(INTR.b)}개 쌓임)` : ni.build ? `F  ${USEN[ni.f]}${PRODF[ni.f] ? ` (${prodReady(ni.build)}개 쌓임)` : ni.f === 'fire' || ni.f === 'bake' ? ` (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ''}` : ni.door ? `F  ${bName(ni.door)} 들어가기` : ni.ibed ? 'F  침대에서 푹 자기 (피로 완전 회복)' : ni.station ? (ni.station.station === 'forge' ? 'F  화로·모루 (원석 굽기 · 무기 만들기)' : ni.station.station === 'brew' ? 'F  양조 솥 (보리차·약초차·식혜)' : 'F  화덕 (밥·구운 고기·구운 생선)') : ni.iobj ? (ni.iobj.looted ? '이미 털린 곳' : canStash(ni.iobj) ? 'F  저장고 열기 (음식 보관 · 얼음/풀로 오래)' : INTR && INTR.mine && INTR.f === 'store' && ni.iobj.key === 'i_chest' ? 'F  부족 창고 열기' : 'F  뒤지기') : ni.exit ? (INTR && INTR.cave && INTR.dp > 1 ? `F  위층(지하 ${INTR.dp - 1}층)으로 올라가기` : 'F  밖으로 나가기') : ni.hole ? `F  더 깊이 내려가기 (지하 ${INTR.dp + 1}층 · 더 좋은 광석, 더 센 몬스터)` : ni.vill ? `F  ${ni.vill.name}와 수다` : `F  ${ni.player.tb}에게 말 걸기`); } else pr.classList.add('hidden'); }
+    else { const ni = nearestInteract(); if (ni && !dlgOpen && !P.dead) { pr.classList.remove('hidden'); st('prompt', ni.npc ? `F  ${ni.npc.n}에게 말 걸기` : ni.chest ? `F  ${CT[ni.chest.tier].n} 열기` : ni.chief ? `F  ${ni.chief.tribe.name} 족장과 대화` : ni.herb ? 'F  꽃 뽑기 (약초)' : ni.water ? 'F  물 뜨기' : ni.cookf ? `F  모닥불에 밥 짓기·고기 굽기 (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ni.gd ? `F  ${IT[ni.gd.k].n} ${ni.gd.n}개 줍기` : ni.pet ? `F  ${ni.pet.nm} 돌보기 (배부름 ${Math.round(ni.pet.hun)} · 수분 ${Math.round(ni.pet.thr)})${AN[ni.pet.sp].ride ? ' · V 타기' : ''}` : ni.tame ? `F  ${AN[ni.tame.t.sp].n} 길들이기 (먹이: ${AN[ni.tame.t.sp].food.map(k => IT[k].n).join('/')} ♥${ni.tame.tp || 0}/${AN[ni.tame.t.sp].tame})` : ni.cart ? `F  광석 수레 비우기 (${prodReady(INTR.b)}개 쌓임)` : ni.build ? `F  ${USEN[ni.f]}${PRODF[ni.f] ? ` (${prodReady(ni.build)}개 쌓임)` : ni.f === 'fire' || ni.f === 'bake' ? ` (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ''}` : ni.door ? `F  ${bName(ni.door)} 들어가기` : ni.ibed ? 'F  침대에서 푹 자기 (피로 완전 회복)' : ni.station ? (ni.station.station === 'forge' ? 'F  화로·모루 (원석 굽기 · 무기 만들기)' : ni.station.station === 'brew' ? 'F  양조 솥 (보리차·약초차·식혜)' : 'F  화덕 (밥·구운 고기·구운 생선)') : ni.iobj ? (ni.iobj.looted ? '이미 털린 곳' : canStash(ni.iobj) ? 'F  저장고 열기 (음식 보관 · 얼음/풀로 오래)' : INTR && INTR.mine && INTR.f === 'store' && ni.iobj.key === 'i_chest' ? 'F  부족 창고 열기' : 'F  뒤지기') : ni.exit ? (INTR && INTR.cave && INTR.dp > 1 ? `F  위층(지하 ${INTR.dp - 1}층)으로 올라가기` : 'F  밖으로 나가기') : ni.hole ? `F  더 깊이 내려가기 (지하 ${INTR.dp + 1}층 · 더 좋은 광석, 더 센 몬스터)` : ni.vill ? `F  ${ni.vill.name}와 수다` : `F  ${ni.player.tb}에게 말 걸기`); } else pr.classList.add('hidden'); }
   }
   for (const n of nums) { const [x, y] = SC(n.x, n.y - n.t * 18); ctx.globalAlpha = n.t > .7 ? (1 - n.t) / .3 : 1; ctx.font = `${(n.big ? 22 : 11) * Math.max(1, Math.round(DPR))}px Galmuri11`; text(n.s, x, y, n.c, 4); ctx.globalAlpha = 1; }
 }
@@ -2312,7 +2311,7 @@ function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - la
   if (started) { let moving = false;
     if (!P.dead && NOW > P.moveLock && NOW > P.roll && !chatting && !dlgOpen) { const v = moveVec(); if (v) { const l = Math.hypot(v[0], v[1]); const sp = 72 * (P.ride ? AN[P.ride.sp].ride * (P.ride.hun < 15 || P.ride.thr < 15 ? .55 : 1) : 1) * (P.buff.rage > NOW ? 1.25 : 1) * (P.job === 'rogue' ? 1.1 : 1) * Math.min(1, l) * (NOW < P.atk ? .4 : 1) * survSpd();
         if (NOW > P.atk) P.dir = dirOf(v[0], v[1]); let mx = v[0] / l * sp * dt, my = v[1] / l * sp * dt; [mx, my] = sepBlock(mx, my); moving = moveEnt(P, mx, my); } }
-    if (!P.dead) sepChars(dt); sepCrowd(dt); updFish();
+    if (!P.dead) sepChars(dt); sepCrowd(dt);
     P.moving = moving; if (moving) P.walk += dt;
     if (!P.dead && !INV) { const wk = warOn() ? 1.5 : 1; P.hun = Math.max(0, P.hun - dt / 20 * wk); P.thr = Math.max(0, P.thr - dt / 14 * wk); // 배고픔 약 33분, 목마름 약 23분
       for (const [v, k, m] of [[P.hun, 'h', '배가 고파요! H로 밥을 먹어요 (밥은 밭 수확 → 모닥불·화덕에서 짓기)'], [P.thr, 't', '목말라요! G로 물을 마셔요 (물가나 우물에서 F로 물 뜨기)']]) { if (v < 20 && !P['w' + k]) { P['w' + k] = 1; toast(m); sfx('alert', .4); } if (v > 30) P['w' + k] = 0; }
