@@ -2140,7 +2140,7 @@ function syncOther(p) { const s = p.presence || {}; if (typeof s.x !== 'number' 
   let o = others.get(p.peer); if (!o) { o = { x: s.x, y: s.y, dir: 0, job: s.j, walk: 0, atk: 0, atkLen: .3, jump: 0, cheer: 0, fxSeq: Array.isArray(s.fx) ? s.fx[0] : 0, emS: Array.isArray(s.em) ? s.em[0] : 0, blSig: '' }; o.c = { e: o, remote: true }; others.set(p.peer, o); log('다른 모험가가 나타났습니다', 'sys'); }
   o.job = s.j; o.wn = typeof s.wn === 'string' && WNAMES.has(s.wn) ? s.wn : null; o.rd = typeof s.rd === 'string' && AN[s.rd] ? s.rd : null;
   { const pt = Array.isArray(s.pt) ? s.pt.filter(a => Array.isArray(a) && AN[a[0]] && typeof a[1] === 'number' && typeof a[2] === 'number').slice(0, 3) : []; o.pc = o.pc || []; o.pc.length = pt.length;
-    pt.forEach((a, i) => { const q = o.pc[i] || (o.pc[i] = { x: a[1], y: a[2], walk: 0, hf: 1 }); if (q.sp !== a[0]) { q.x = a[1]; q.y = a[2]; } q.sp = a[0]; q.tx = a[1]; q.ty = a[2]; netSample(q, a[1], a[2]); q.dir = a[3] | 0; q.mv = !!a[4]; if (q.dir === 2) q.hf = -1; else if (q.dir === 3) q.hf = 1; }); } o.tx = s.x; o.ty = s.y; netSample(o, s.x, s.y); o.dir = s.d | 0; o.mv = !!s.m; o.name = '모험가'; o.lv = s.l | 0; o.hp = clamp(+s.h || 0, 0, 1); { const was = o.dead; o.dead = !!s.dd; if (!was && o.dead && (NOW - (o.myHitT || -99) < 5 || Object.values(o.pend || {}).some(t => NOW - t < 5))) pvpKO(o); }
+    pt.forEach((a, i) => { const q = o.pc[i] || (o.pc[i] = { x: a[1], y: a[2], walk: 0, hf: 1 }); if (q.sp !== a[0]) { q.x = a[1]; q.y = a[2]; } q.sp = a[0]; q.tx = a[1]; q.ty = a[2]; netSample(q, a[1], a[2], netTime(o, s.tm)); q.dir = a[3] | 0; q.mv = !!a[4]; if (q.dir === 2) q.hf = -1; else if (q.dir === 3) q.hf = 1; }); } o.tx = s.x; o.ty = s.y; const stt = netTime(o, s.tm); netSample(o, s.x, s.y, stt); o.dir = s.d | 0; o.mv = !!s.m; o.name = '모험가'; o.lv = s.l | 0; o.hp = clamp(+s.h || 0, 0, 1); { const was = o.dead; o.dead = !!s.dd; if (!was && o.dead && (NOW - (o.myHitT || -99) < 5 || Object.values(o.pend || {}).some(t => NOW - t < 5))) pvpKO(o); }
   o.id = typeof s.id === 'string' ? s.id.slice(0, 16) : p.peer; o.tb = typeof s.tb === 'string' && s.tb ? s.tb.slice(0, 20) : '떠돌이 부족';
   if (!(o.chatUntil > Date.now())) { o.chat = typeof s.c === 'string' && Date.now() - (+s.ct || 0) < 7000 ? (hasInfo(s.c) ? '(개인정보라 가려졌어요)' : censor(s.c.slice(0, 80))) : ''; if (o.chat && o.lastChat !== s.ct) { o.lastChat = s.ct; chatLine(`${o.tb} 모험가`, o.chat); } }
   if (Array.isArray(s.em) && s.em[0] !== o.emS) { o.emS = s.em[0]; const i = s.em[1] | 0; if (i >= 0 && i < EMO.length) o.emo = { i, t: NOW + 2.6 }; }
@@ -2154,14 +2154,19 @@ function pvpKO(o) { P.st.pk = (P.st.pk || 0) + 1; P.kos = (P.kos || 0) + 1; cons
   banner0(st >= 3 ? `${st}연속 처치!!` : st === 2 ? '더블 킬!' : '처치!', `${o.tb === "우리 부족" ? "떠돌이" : o.tb} 모험가(Lv.${o.lv})를 쓰러뜨렸다 · 누적 ${P.kos}명`); log(`⚔ ${o.tb === "우리 부족" ? "떠돌이" : o.tb} 모험가를 쓰러뜨렸다! (연속 ${st})`, 'k'); save(); }
 function dropOther(id) { const o = others.get(id); if (!o) return; others.delete(id); if (!DB && WB.delete(o.id)) rebuildSets(); if (P.duel && P.duel.id === o.id) { P.duel = null; toast('상대가 도망갔습니다. 맞짱 무효!'); } log('모험가 한 명이 떠났습니다', 'sys'); }
 // 다른 플레이어 위치: 그 사람 화면에서 실제로 지나간 점들을 순서대로 따라가요 (벽을 가로지르지 않음)
-const NDELAY = .16;
-function netSample(o, x, y) { const b = o.buf || (o.buf = []), l = b[b.length - 1];
-  if (l && Math.hypot(l.x - x, l.y - y) > 96) { b.length = 0; o.x = x; o.y = y; } // 순간이동(입장·부활)은 바로
-  if (l && NOW - l.t < .02) { l.x = x; l.y = y; return; } b.push({ t: NOW, x, y }); if (b.length > 24) b.shift(); } /* 같은 위치도 새 점으로 (시간축이 밀려서 뒤로 가는 떨림 방지) */
+const NDELAY = .11;
+// 다른 사람 위치: 보낸 쪽 시각(tm)을 내 시계로 맞춰 저장해요. 도착이 들쭉날쭉해도 움직임은 일정해요
+function netTime(o, tm) { if (typeof tm !== 'number' || !isFinite(tm)) return NOW; const d = NOW * 1000 - tm; if (o.toff == null || d < o.toff || Math.abs(d - o.toff) > 2000) o.toff = d; else o.toff += (d - o.toff) * .01; return (tm + o.toff) / 1000; }
+function netSample(o, x, y, t = NOW) { const b = o.buf || (o.buf = []), l = b[b.length - 1];
+  if (l && Math.hypot(l.x - x, l.y - y) > 96) { b.length = 0; o.x = x; o.y = y; o.sx = x; o.sy = y; } // 순간이동(입장·부활)은 바로
+  if (l && t <= l.t) { if (t > l.t - .001) { l.x = x; l.y = y; } return; } b.push({ t, x, y }); if (b.length > 40) b.shift(); }
+// 버퍼에서 (지금 - 지연) 시각의 위치. 다음 위치가 늦으면 같은 속도로 0.15초까지만 이어가요
+function netTarget(o) { const b = o.buf; if (!b || !b.length) return null; const rt = NOW - NDELAY; while (b.length > 2 && b[1].t <= rt) b.shift();
+  if (b.length >= 2 && rt <= b[b.length - 1].t) { let a = b[0], c = b[1]; for (let i = 0; i < b.length - 1; i++) if (b[i].t <= rt && b[i + 1].t >= rt) { a = b[i]; c = b[i + 1]; break; }
+    const k = c.t > a.t ? clamp((rt - a.t) / (c.t - a.t), 0, 1) : 1, dt0 = Math.max(.03, c.t - a.t); o.vx = (c.x - a.x) / dt0; o.vy = (c.y - a.y) / dt0; return [a.x + (c.x - a.x) * k, a.y + (c.y - a.y) * k]; }
+  const l = b[b.length - 1], late = Math.min(.15, Math.max(0, rt - l.t)); if (o.mv && o.vx != null && Math.hypot(o.vx, o.vy) < 260) return [l.x + o.vx * late, l.y + o.vy * late]; return [l.x, l.y]; }
 function netPlace(o, x, y) { if (!blocked(x, y)) { o.x = x; o.y = y; return; } if (!blocked(x, o.y)) { o.x = x; return; } if (!blocked(o.x, y)) o.y = y; }
-function netFollow(e, dt) { const b = e.buf; if (!b || !b.length) return; const rt = NOW - NDELAY; while (b.length > 2 && b[1].t <= rt) b.shift();
-  if (b.length >= 2 && rt <= b[b.length - 1].t) { const a = b[0], c = b[1], k = c.t > a.t ? clamp((rt - a.t) / (c.t - a.t), 0, 1) : 1; e.x = a.x + (c.x - a.x) * k; e.y = a.y + (c.y - a.y) * k; e.vx = (c.x - a.x) / Math.max(.05, c.t - a.t); e.vy = (c.y - a.y) / Math.max(.05, c.t - a.t); }
-  else { const l = b[b.length - 1]; e.x = lerp(e.x, l.x, Math.min(1, dt * 10)); e.y = lerp(e.y, l.y, Math.min(1, dt * 10)); } }
+function netFollow(e, dt) { const g = netTarget(e); if (!g) return; const d = Math.hypot(g[0] - e.x, g[1] - e.y), k = d > 48 ? 1 : Math.min(1, dt * 22); e.x += (g[0] - e.x) * k; e.y += (g[1] - e.y) * k; }
 // 캐릭터끼리 안 겹치게: 내 캐릭터를 가까운 사람·주민에게서 살짝 밀어내요 (상대도 자기 화면에서 똑같이 밀려나요)
 // 다른 캐릭터 쪽으로 파고드는 움직임은 빼고, 옆으로 비껴가는 건 그대로
 function sepBlock(mx, my) { const R = (P.ride ? 13 : 10); const near = []; for (const [, o] of others) if (!o.dead) near.push([o.x, o.y, R + (o.rd ? 4 : 0)]); for (const n of NPCS) near.push([n.x, n.y, R]); for (const v of VILLS) near.push([v.x, v.y, R]);
@@ -2177,17 +2182,12 @@ function sepChars(dt) { if (P.moving) return; const R = P.ride ? 13 : 10; let px
   const push = (x, y, r) => { const dx = P.x - x, dy = P.y - y, d = Math.hypot(dx, dy); if (d >= r - 1.5) return; const k = (r - d) / r; if (d < .01) { px += (MYID.charCodeAt(0) % 2 ? 1 : -1) * k; return; } px += dx / d * k; py += dy / d * k; };
   for (const [, o] of others) if (!o.dead) push(o.x, o.y, R + (o.rd ? 4 : 0)); for (const n of NPCS) push(n.x, n.y, R); for (const v of VILLS) push(v.x, v.y, R); for (const a of allies) push(a.x, a.y, R);
   if (px || py) moveEnt(P, clamp(px, -1.5, 1.5) * 90 * dt, clamp(py, -1.5, 1.5) * 90 * dt); }
-function updOthers(dt) { for (const [, o] of others) { { const b = o.buf || (o.buf = [{ t: NOW, x: o.tx, y: o.ty }]), rt = NOW - NDELAY;
-      while (b.length > 2 && b[1].t <= rt) b.shift();
-      if (b.length >= 2 && rt <= b[b.length - 1].t) { let a = b[0], c = b[1]; for (let i = 0; i < b.length - 1; i++) if (b[i].t <= rt && b[i + 1].t >= rt) { a = b[i]; c = b[i + 1]; break; }
-        const k = c.t > a.t ? clamp((rt - a.t) / (c.t - a.t), 0, 1) : 1, gx = a.x + (c.x - a.x) * k, gy = a.y + (c.y - a.y) * k; netPlace(o, gx, gy);
-        if (Math.hypot(o.x - gx, o.y - gy) > 20) { o.stuck = (o.stuck || 0) + dt; if (o.stuck > .6) { o.x = gx; o.y = gy; o.stuck = 0; } } else o.stuck = 0; o.vx = (c.x - a.x) / Math.max(.05, c.t - a.t); o.vy = (c.y - a.y) / Math.max(.05, c.t - a.t); }
-      else { const l = b[b.length - 1], late = rt - l.t, dx = l.x - o.x, dy = l.y - o.y, dd = Math.hypot(dx, dy);
-        if (dd > 64) { o.x = l.x; o.y = l.y; }
-        else if (dd > .3) { const st = Math.min(dd, Math.max(60, dd * 8) * dt); moveEnt(o, dx / dd * st, dy / dd * st); } } } if (o.mv) o.walk += dt; if (o.pc) for (const q of o.pc) { netFollow(q, dt); if (q.mv) q.walk += dt; } } }
-function pushPresence(moving) { if (!room || NOW - lastPres < .1) return; lastPres = NOW; if (!P.hs) P.hs = []; if (!P.ha) P.ha = []; if (P.hs.length && NOW - P.combat > 3) P.hs.length = 0; if (P.ha.length && NOW - (P.haT || 0) > 3) P.ha.length = 0;
+function updOthers(dt) { for (const [, o] of others) { { if (!o.buf) o.buf = [{ t: NOW, x: o.tx, y: o.ty }]; const g = netTarget(o);
+      if (g) { const d = Math.hypot(g[0] - o.x, g[1] - o.y); if (d > 64) { o.x = g[0]; o.y = g[1]; o.stuck = 0; } else { const k = Math.min(1, dt * 22), nx = o.x + (g[0] - o.x) * k, ny = o.y + (g[1] - o.y) * k; netPlace(o, nx, ny);
+          if (Math.hypot(o.x - g[0], o.y - g[1]) > 20) { o.stuck = (o.stuck || 0) + dt; if (o.stuck > .6) { o.x = g[0]; o.y = g[1]; o.stuck = 0; } } else o.stuck = 0; } } } if (o.mv) o.walk += dt; if (o.pc) for (const q of o.pc) { netFollow(q, dt); if (q.mv) q.walk += dt; } } }
+function pushPresence(moving) { if (!room || NOW - lastPres < (moving || P.moving || NOW - P.combat < 1 ? .05 : .25)) return; lastPres = NOW; if (!P.hs) P.hs = []; if (!P.ha) P.ha = []; if (P.hs.length && NOW - P.combat > 3) P.hs.length = 0; if (P.ha.length && NOW - (P.haT || 0) > 3) P.ha.length = 0;
   if (P.rq && NOW > P.rq.exp) { P.rq = null; toast('신청이 만료되었습니다'); } if (P.ak && NOW > P.ak.exp) P.ak = null; if (P.lost && NOW - P.lostT > 10) P.lost = null;
-  room.presence({ v: 4, pl: INTR ? (INTR.cave ? 'c:' + INTR.skey : 'b:' + INTR.b.tx + ',' + INTR.b.ty) : '', wn: eqSprite() || wpnOf(P.job, P.wt[P.job] || 0), rd: P.ride ? P.ride.sp : null, pt: INTR ? null : P.pets.filter(p => p !== P.ride).slice(0, 3).map(p => [p.sp, Math.round(p.x), Math.round(p.y), p.dir, p.moving ? 1 : 0]), id: MYID, n: '', tb: tribeName(), j: P.job, x: Math.round(P.x), y: Math.round(P.y), d: P.dir, m: moving ? 1 : 0, l: P.lv, h: +(P.hp / P.mhp).toFixed(2), dd: P.dead ? 1 : 0, c: window.__NET && window.__NET.chat ? null : chatMsg || null, ct: chatAt || null, fx: lastFx,
+  room.presence({ tm: Math.round(performance.now()), v: 4, pl: INTR ? (INTR.cave ? 'c:' + INTR.skey : 'b:' + INTR.b.tx + ',' + INTR.b.ty) : '', wn: eqSprite() || wpnOf(P.job, P.wt[P.job] || 0), rd: P.ride ? P.ride.sp : null, pt: INTR ? null : P.pets.filter(p => p !== P.ride).slice(0, 3).map(p => [p.sp, Math.round(p.x), Math.round(p.y), p.dir, p.moving ? 1 : 0]), id: MYID, n: '', tb: tribeName(), j: P.job, x: Math.round(P.x), y: Math.round(P.y), d: P.dir, m: moving ? 1 : 0, l: P.lv, h: +(P.hp / P.mhp).toFixed(2), dd: P.dead ? 1 : 0, c: window.__NET && window.__NET.chat ? null : chatMsg || null, ct: chatAt || null, fx: lastFx,
     em: P.emo ? [P.emo.s, P.emo.i] : null, b: DB ? null : P.builds.map(b => [b.k, b.tx, b.ty]), tbid: P.tribe || '', tr: !DB && myT() ? { n: myT().name, c: myT().col, l: '', x: myT().cx, y: myT().cy } : null, rq: P.rq ? { to: P.rq.to, k: P.rq.k, s: P.rq.s } : null, ak: P.ak ? { to: P.ak.to, k: P.ak.k, s: P.ak.s } : null,
     hs: P.hs.length ? P.hs : null, ht: P.duel ? P.duel.id : null, ha: P.ha.length ? P.ha : null, ls: P.lost }).catch(() => {}); }
 
