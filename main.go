@@ -50,6 +50,8 @@ type Client struct {
 	lastPres       time.Time
 	jumpAt         time.Time
 	razeAt, warAt  time.Time
+	wbAt           time.Time
+	wbN            int
 	lastChat       string
 	chatAt         time.Time
 	cleanC         any

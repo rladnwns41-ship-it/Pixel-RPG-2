@@ -95,6 +95,8 @@ function onMsg(m) {
     case 'ruins': if (window.__G && window.__G.ruins) window.__G.ruins(m.l || {}); else pendRuin = m.l; break;
     case 'ruin': if (window.__G && window.__G.ruin) window.__G.ruin(m.k, m.ms, m.by); break;
     case 'war': if (window.__G && window.__G.war) window.__G.war(m); break;
+    case 'wb': if (window.__G && window.__G.wb) window.__G.wb(m); else pendWB = m; break;
+    case 'wbend': if (window.__G && window.__G.wbend) window.__G.wbend(m); break;
     case 'chat': if (window.__G && window.__G.chat) window.__G.chat(m); break;
     case 'chatno': if (window.__G && window.__G.chatno) window.__G.chatno(); break;
     case 'warst': if (window.__G && window.__G.warst) window.__G.warst(m); break;
@@ -163,7 +165,7 @@ window.claude = { use: async k => k === 'db' ? DB : k === 'room' ? ROOM : null }
 
 // ───── 무한 갱도 (서버가 광맥을 관리) ─────
 let okCave = null, curCave = '', curPub = 0;
-let pendRuin = null;
+let pendRuin = null, pendWB = null;
 window.__NET = {
   on: () => !!(ws && ws.readyState === 1 && okCave && window.__H && (window.__H.getINTR() || {}).skey === okCave),
   cave(k, pub) { okCave = null; curCave = k; curPub = pub; send({ t: 'cave', k, pub }); },
@@ -171,6 +173,8 @@ window.__NET = {
   raze(tb, k, x, y) { send({ t: 'raze', id: tb, k, i: x, n: y }); },
   war(tb) { send({ t: 'war', id: tb }); },
   chat(s) { send({ t: 'chat', s }); },
+  wbhit(d) { send({ t: 'wbhit', n: d }); },
+  takeWB() { const m = pendWB; pendWB = null; return m; },
   wardie(killer) { send({ t: 'wardie', id: killer }); },
   takeRuins() { const l = pendRuin; pendRuin = null; return l; },
   req(o) { if (o.t === 'mk_sell' || o.t === 'mk_list' || o.t === 'mk_buy') saveNow(); return req(o); },

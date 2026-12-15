@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -109,6 +110,7 @@ type Hub struct {
 	dropVer  int
 	ruins    map[string]time.Time // 전쟁으로 부서진 건물 "x,y" → 다시 세워지는 시각
 	wars     map[string]*War      // 공격받는 부족 id → 전쟁
+	wb       WorldBoss
 }
 
 func NewHub(st Store, obsz map[string][3]int) *Hub {
@@ -139,6 +141,7 @@ func (h *Hub) Run() {
 			f()
 		case <-fast.C:
 			h.tickVis()
+			h.tickWB()
 		case <-slow.C:
 			h.tickSlow()
 		}
@@ -268,6 +271,9 @@ func (h *Hub) attach(c *Client, u *User) {
 	c.msg(h.lockMsg(c))
 	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save})
 	h.sendRuins(c)
+	if h.wb.On {
+		c.msg(h.wbMsg())
+	}
 	h.mkOnLogin(c)
 }
 
@@ -355,6 +361,8 @@ func (h *Hub) handle(c *Client, m *In) {
 		h.onRaze(c, m.ID, m.K, m.I, m.N)
 	case "war":
 		h.onWar(c, m.ID)
+	case "wbhit":
+		h.onWBHit(c, m.N)
 	case "chat":
 		h.onChat(c, m.S)
 	case "wardie":
@@ -1788,6 +1796,142 @@ func (h *Hub) onChat(c *Client, s string) {
 	for o := range h.clients {
 		if o.authed && (!room || o.pl == c.pl) {
 			o.out(out)
+		}
+	}
+}
+
+// ───────── 월드 보스: 매일 12:30 · 19:00 (한국 시간), 체력은 서버가 같이 관리 ─────────
+type WorldBoss struct {
+	On       bool
+	Hp, Max  float64
+	End      time.Time
+	Slot     string
+	Contrib  map[string]float64
+	dirty    bool
+	lastSend time.Time
+}
+
+var kst = time.FixedZone("KST", 9*3600)
+
+func (h *Hub) wbMsg() map[string]any {
+	return map[string]any{"t": "wb", "on": h.wb.On, "hp": math.Round(h.wb.Hp), "max": math.Round(h.wb.Max), "left": time.Until(h.wb.End).Milliseconds()}
+}
+
+func (h *Hub) wbBroadcast() {
+	b := mj(h.wbMsg())
+	for o := range h.clients {
+		if o.authed {
+			o.out(b)
+		}
+	}
+}
+
+func (h *Hub) tickWB() {
+	now := time.Now().In(kst)
+	if !h.wb.On {
+		mins := now.Hour()*60 + now.Minute()
+		for _, st := range []int{12*60 + 30, 19 * 60} {
+			slot := fmt.Sprintf("%s-%d", now.Format("2006-01-02"), st)
+			if (mins >= st && mins < st+15 && h.wb.Slot != slot) || (os.Getenv("WB_TEST") == "1" && h.wb.Slot == "") {
+				n := 0
+				for o := range h.clients {
+					if o.authed {
+						n++
+					}
+				}
+				h.wb = WorldBoss{On: true, Max: float64(30000 + 12000*n), End: time.Now().Add(15 * time.Minute), Slot: slot, Contrib: map[string]float64{}}
+				h.wb.Hp = h.wb.Max
+				if os.Getenv("WB_TEST") == "1" {
+					h.wb.Max, h.wb.Hp, h.wb.Slot = 6000, 6000, "test"
+				}
+				logf("월드 보스 등장 (%s, 체력 %.0f)", slot, h.wb.Max)
+				h.wbBroadcast()
+				return
+			}
+		}
+		return
+	}
+	if time.Now().After(h.wb.End) {
+		h.wb.On = false
+		h.wbBroadcast()
+		b := mj(map[string]any{"t": "wbend", "win": false})
+		for o := range h.clients {
+			if o.authed {
+				o.out(b)
+			}
+		}
+		return
+	}
+	if h.wb.dirty && time.Since(h.wb.lastSend) > 200*time.Millisecond {
+		h.wb.dirty, h.wb.lastSend = false, time.Now()
+		h.wbBroadcast()
+	}
+}
+
+func (h *Hub) onWBHit(c *Client, d int) {
+	if !h.wb.On || d <= 0 || c.pl != "" {
+		return
+	}
+	// 한 번에 최대 3000, 1초에 12번까지만 (부정 방지)
+	if time.Since(c.wbAt) > time.Second {
+		c.wbAt, c.wbN = time.Now(), 0
+	}
+	c.wbN++
+	if c.wbN > 12 {
+		return
+	}
+	if d > 3000 {
+		d = 3000
+	}
+	h.wb.Hp -= float64(d)
+	h.wb.Contrib[c.pid] += float64(d)
+	h.wb.dirty = true
+	if h.wb.Hp > 0 {
+		return
+	}
+	h.wb.On, h.wb.Hp = false, 0
+	h.wbBroadcast()
+	type kv struct {
+		pid string
+		d   float64
+	}
+	var top []kv
+	for pid, d := range h.wb.Contrib {
+		top = append(top, kv{pid, d})
+	}
+	sort.Slice(top, func(i, j int) bool { return top[i].d > top[j].d })
+	var names []string
+	for i, t := range top {
+		share := t.d / h.wb.Max
+		if share < .01 {
+			continue
+		}
+		g := 400 + int(share*6000)
+		if g > 4000 {
+			g = 4000
+		}
+		gem := 1
+		if i < 3 {
+			gem = 3 - i + 1
+		}
+		h.payTo(t.pid, g, []any{"gem", gem}, fmt.Sprintf("월드 보스 처치 보상 · %d위 (%.0f%%)", i+1, share*100))
+		if i < 3 {
+			nm := "떠돌이"
+			for o := range h.clients {
+				if o.pid == t.pid {
+					if n := h.tribeNameOf(o.user.pb.Tb); n != "" {
+						nm = n
+					}
+				}
+			}
+			names = append(names, nm+" 모험가")
+		}
+	}
+	logf("월드 보스 처치! 참여 %d명", len(top))
+	b := mj(map[string]any{"t": "wbend", "win": true, "top": names})
+	for o := range h.clients {
+		if o.authed {
+			o.out(b)
 		}
 	}
 }
