@@ -2058,6 +2058,14 @@ function netPlace(o, x, y) { if (!blocked(x, y)) { o.x = x; o.y = y; return; } i
 function netFollow(e, dt) { const b = e.buf; if (!b || !b.length) return; const rt = NOW - NDELAY; while (b.length > 2 && b[1].t <= rt) b.shift();
   if (b.length >= 2 && rt <= b[b.length - 1].t) { const a = b[0], c = b[1], k = c.t > a.t ? clamp((rt - a.t) / (c.t - a.t), 0, 1) : 1; e.x = a.x + (c.x - a.x) * k; e.y = a.y + (c.y - a.y) * k; e.vx = (c.x - a.x) / Math.max(.05, c.t - a.t); e.vy = (c.y - a.y) / Math.max(.05, c.t - a.t); }
   else { const l = b[b.length - 1], late = rt - l.t; if (e.mv && late < .25 && e.vx != null) { const nx = e.x + clamp(e.vx, -140, 140) * dt * .8, ny = e.y + clamp(e.vy, -140, 140) * dt * .8; if (!blocked(nx, ny)) { e.x = nx; e.y = ny; } } else { e.x = lerp(e.x, l.x, Math.min(1, dt * 10)); e.y = lerp(e.y, l.y, Math.min(1, dt * 10)); } } }
+// 캐릭터끼리 안 겹치게: 내 캐릭터를 가까운 사람·주민에게서 살짝 밀어내요 (상대도 자기 화면에서 똑같이 밀려나요)
+// 다른 캐릭터 쪽으로 파고드는 움직임은 빼고, 옆으로 비껴가는 건 그대로
+function sepBlock(mx, my) { const R = (P.ride ? 13 : 10); const near = []; for (const [, o] of others) if (!o.dead) near.push([o.x, o.y, R + (o.rd ? 4 : 0)]); for (const n of NPCS) near.push([n.x, n.y, R]); for (const v of VILLS) near.push([v.x, v.y, R]);
+  for (const [x, y, r] of near) { const dx = x - P.x, dy = y - P.y, d = Math.hypot(dx, dy); if (d >= r + 2 || d < .01) continue; const nx = dx / d, ny = dy / d, dot = mx * nx + my * ny; if (dot > 0) { mx -= nx * dot; my -= ny * dot; } } return [mx, my]; }
+function sepChars(dt) { const R = P.ride ? 13 : 10; let px = 0, py = 0;
+  const push = (x, y, r) => { const dx = P.x - x, dy = P.y - y, d = Math.hypot(dx, dy); if (d >= r) return; const k = (r - d) / r; if (d < .01) { px += (MYID.charCodeAt(0) % 2 ? 1 : -1) * k; return; } px += dx / d * k; py += dy / d * k; };
+  for (const [, o] of others) if (!o.dead) push(o.x, o.y, R + (o.rd ? 4 : 0)); for (const n of NPCS) push(n.x, n.y, R); for (const v of VILLS) push(v.x, v.y, R); for (const a of allies) push(a.x, a.y, R);
+  if (px || py) moveEnt(P, clamp(px, -1.5, 1.5) * 90 * dt, clamp(py, -1.5, 1.5) * 90 * dt); }
 function updOthers(dt) { for (const [, o] of others) { { const b = o.buf || (o.buf = [{ t: NOW, x: o.tx, y: o.ty }]), rt = NOW - NDELAY;
       while (b.length > 2 && b[1].t <= rt) b.shift();
       if (b.length >= 2 && rt <= b[b.length - 1].t) { let a = b[0], c = b[1]; for (let i = 0; i < b.length - 1; i++) if (b[i].t <= rt && b[i + 1].t >= rt) { a = b[i]; c = b[i + 1]; break; }
@@ -2184,7 +2192,8 @@ function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - la
   for (let i = timers.length - 1; i >= 0; i--) if (NOW >= timers[i].at) { const f = timers[i].fn; timers.splice(i, 1); try { f(); } catch (e) { console.error(e); } }
   if (started) { let moving = false;
     if (!P.dead && NOW > P.moveLock && NOW > P.roll && !chatting && !dlgOpen) { const v = moveVec(); if (v) { const l = Math.hypot(v[0], v[1]); const sp = 72 * (P.ride ? AN[P.ride.sp].ride * (P.ride.hun < 15 || P.ride.thr < 15 ? .55 : 1) : 1) * (P.buff.rage > NOW ? 1.25 : 1) * (P.job === 'rogue' ? 1.1 : 1) * Math.min(1, l) * (NOW < P.atk ? .4 : 1) * survSpd();
-        if (NOW > P.atk) P.dir = dirOf(v[0], v[1]); moving = moveEnt(P, v[0] / l * sp * dt, v[1] / l * sp * dt); } }
+        if (NOW > P.atk) P.dir = dirOf(v[0], v[1]); let mx = v[0] / l * sp * dt, my = v[1] / l * sp * dt; [mx, my] = sepBlock(mx, my); moving = moveEnt(P, mx, my); } }
+    if (!P.dead) sepChars(dt);
     P.moving = moving; if (moving) P.walk += dt;
     if (!P.dead && !INV) { P.hun = Math.max(0, P.hun - dt / 20); P.thr = Math.max(0, P.thr - dt / 14); // 배고픔 약 33분, 목마름 약 23분
       for (const [v, k, m] of [[P.hun, 'h', '배가 고파요! H로 밥을 먹어요 (밥은 밭 수확 → 모닥불·화덕에서 짓기)'], [P.thr, 't', '목말라요! G로 물을 마셔요 (물가나 우물에서 F로 물 뜨기)']]) { if (v < 20 && !P['w' + k]) { P['w' + k] = 1; toast(m); sfx('alert', .4); } if (v > 30) P['w' + k] = 0; }
