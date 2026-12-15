@@ -1578,6 +1578,10 @@ function drawAnimalAt(sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) 
 function drawRider(e, sp, chName, moving, walk, hf, flash, alpha) { const a = AN[sp]; if (!a) return; const side = !!a.side, sideDir = hf < 0 ? 2 : 3;
   const front = e.dir === 0 && side, bob = moving && Math.floor(walk * 9) % 2 ? 1 : 0, lift = sp === 'lion' ? 9 : sp === 'boar' ? 6 : 8;
   const cdir = front || e.dir === 0 ? 0 : e.dir === 1 ? 1 : sideDir, im = IMG['c_' + chName];
+  // 위로 달릴 때: 옆모습 대신 정면 말 위에 등 돌린 사람 (머리를 사람이 가려서 멀어지는 모습)
+  if (e.dir === 1 && side) { const hm = IMG['an_' + a.im]; if (hm) { const fw = hm.width / 2, fh = hm.height, cut = Math.round(fh * .55), fr = moving ? Math.floor(walk * 9) % 2 : 0, X = Math.round(e.x - fw / 2 - cam.x), Y = Math.round(e.y - fh + 1 - cam.y);
+      ctx.globalAlpha = alpha * .5; ctx.drawImage(IMG.shadow, Math.round(e.x - fw * .45 - cam.x), Math.round(e.y - 4 - cam.y), Math.round(fw * .9), 7); ctx.globalAlpha = alpha; ctx.drawImage(hm, fr * fw, cut, fw, fh - cut, X, Y + cut, fw, fh - cut); } // 말 머리는 빼고 몸통·다리만 (뒷모습처럼)
+    if (im) { ctx.globalAlpha = alpha; ctx.drawImage(im, 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 15 - Math.round(lift * .6) - bob - cam.y), 16, 16); } ctx.globalAlpha = 1; return; }
   if (im) { ctx.globalAlpha = alpha; ctx.drawImage(im, cdir * 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 15 - lift - (front ? 4 : 0) - bob - cam.y), 16, 16); ctx.globalAlpha = 1; }
   drawAnimalAt(sp, e.x, e.y, front ? 0 : 2, moving, walk, hf, flash, alpha, true); }
 function drawMobAnimal(m) { const fl = m.flash > NOW, alpha = m.dead ? Math.max(0, 1 - (NOW - m.deadAt) / .6) : 1; if (m.dir === 2) m.hf = -1; else if (m.dir === 3) m.hf = 1;
