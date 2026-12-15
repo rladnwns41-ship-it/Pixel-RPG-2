@@ -154,7 +154,7 @@ const DB = {
       if (c === 'ptribes') { send({ t: 'tribe', id, d }); return; }
       if (c === 'pb') { send({ t: 'pb', d }); return; }
       if (c === 'pstore') { saveNow(); const r = await req({ t: 'st_set', id, d }); if (!r.ok) { if (r.m && window.__H) window.__H.toast(r.m); if (r.d) DBS.store(id, r.d); throw new Error(r.m || 'rejected'); } return; }
-      if (c === 'drops') { saveNow(); const r = await req({ t: 'drop', id, d }); if (!r.ok) { const H = window.__H; if (H) { H.GD.delete(id); H.bagAdd(d.k, d.n, d.t); H.toast(r.m || '버리지 못했어요'); H.save(); } throw new Error('rejected'); } return; } },
+      if (c === 'drops') { saveNow(); const r = await req({ t: 'drop', id, d }); if (!r.ok) { const H = window.__H; if (H) { H.GD.delete(id); if (d.k === 'pack' && d.c) { for (const k in d.c) H.bagAdd(k, d.c[k]); H.P.pack = null; } else H.bagAdd(d.k, d.n, d.t); H.toast(r.m || '버리지 못했어요'); H.save(); } throw new Error('rejected'); } return; } },
     async get() {
       if (c === 'pstore') { const r = await req({ t: 'st_get', id }); if (!r.ok) throw new Error(r.m || 'fail'); return { exists: true, data: () => r.d || {} }; }
       if (c === 'drops') { const r = await req({ t: 'pick', id }); if (r.ok) setTimeout(flushSave, 300); return { exists: !!r.ok, data: () => ({}) }; }

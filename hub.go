@@ -27,14 +27,15 @@ type PB struct {
 }
 
 type Drop struct {
-	K  string  `json:"k"`
-	N  int     `json:"n"`
-	T  float64 `json:"t"`
-	X  float64 `json:"x"`
-	Y  float64 `json:"y"`
-	By string  `json:"by"`
-	At float64 `json:"at"`
-	pl string  // "" = 땅 위 (청크에 저장), 그 외 = 건물/갱도 안 (메모리만)
+	K  string         `json:"k"`
+	N  int            `json:"n"`
+	T  float64        `json:"t"`
+	X  float64        `json:"x"`
+	Y  float64        `json:"y"`
+	By string         `json:"by"`
+	At float64        `json:"at"`
+	C  map[string]int `json:"c,omitempty"` // 배낭(k="pack"): 죽을 때 가방에 있던 모든 물건
+	pl string         // "" = 땅 위 (청크에 저장), 그 외 = 건물/갱도 안 (메모리만)
 }
 
 type Chunk struct {
@@ -1019,18 +1020,38 @@ func (h *Hub) onDrop(c *Client, id string, raw json.RawMessage, rid any) {
 		c.reply(rid, false, nil)
 		return
 	}
-	if time.Since(c.jumpAt) < 2*time.Second {
+	if d.K == "pack" { // 죽어서 떨어진 배낭: 담긴 물건이 실제로 가방에서 빠졌는지 하나하나 확인
+		if len(d.C) < 1 || len(d.C) > 150 {
+			c.reply(rid, false, map[string]any{"m": "배낭이 비었어요"})
+			return
+		}
+		for k, n := range d.C {
+			if k == "" || len(k) > 24 || k == "pack" || n < 1 || n > 99999 || u.allow[k] < float64(n) {
+				c.reply(rid, false, map[string]any{"m": "가방에 없는 물건이 있어요"})
+				return
+			}
+		}
+		for k, n := range d.C {
+			u.allow[k] -= float64(n)
+		}
+		d.N = 1
+	} else {
+		d.C = nil
+	}
+	if d.K != "pack" && time.Since(c.jumpAt) < 2*time.Second {
 		c.reply(rid, false, map[string]any{"m": "잠시 뒤에 다시 해 주세요"})
 		return
 	}
-	if u.allow[d.K] < float64(d.N) {
+	if d.K != "pack" && u.allow[d.K] < float64(d.N) {
 		c.reply(rid, false, map[string]any{"m": "가방에 없는 물건이에요"})
 		return
 	}
 	if math.Hypot(d.X-c.x, d.Y-c.y) > 80 {
 		d.X, d.Y = c.x, c.y+4
 	}
-	u.allow[d.K] -= float64(d.N)
+	if d.K != "pack" {
+		u.allow[d.K] -= float64(d.N)
+	}
 	d.By, d.At, d.pl = c.pid, float64(time.Now().UnixMilli()), c.pl
 	if c.pl != "" {
 		if h.placeD[c.pl] == nil {
@@ -1058,6 +1079,14 @@ func (h *Hub) onPick(c *Client, id string, rid any) {
 		return
 	}
 	delete(m, id)
+	if d.K == "pack" { // 배낭 통째로 줍기 (주인이든 남이든)
+		for k, n := range d.C {
+			c.user.gain[k] += float64(n)
+		}
+		h.dropVer++
+		c.reply(rid, true, map[string]any{"c": d.C, "by": d.By})
+		return
+	}
 	c.user.gain[d.K] += float64(d.N)
 	h.dropVer++
 	c.reply(rid, true, nil)
@@ -1410,8 +1439,12 @@ func (h *Hub) tickSlow() {
 			}
 			continue
 		}
-		for id, d := range ch.D { // 40분 지난 바닥 아이템은 사라져요
-			if nowMs-d.At > 40*60000 {
+		for id, d := range ch.D { // 40분 지난 바닥 아이템은 사라져요 (배낭은 60분)
+			ttl := 40.0
+			if d.K == "pack" {
+				ttl = 60
+			}
+			if nowMs-d.At > ttl*60000 {
 				delete(ch.D, id)
 				ch.dirty = true
 				h.dropVer++
