@@ -333,9 +333,10 @@ function spawnChunk(c) { const x0 = c.cx * CH, y0 = c.cy * CH;
     const type = animalSpawn(tx, ty, hash2(tx, ty, 223), inCore(tx, ty), dv, fbm((tx - OX) * .09, (ty - OY) * .09, 31), fbm(tx * .015, ty * .015, 61)), lv = clamp(Math.round(3 + dv / 7) + Math.floor(hash2(tx, ty, 224) * 4), 1, 199);
     const n = /chicken|cow|pig|horse$|hyena/.test(type) && hash2(tx, ty, 225) < .6 ? 2 + Math.floor(hash2(tx, ty, 226) * 2) : 1; for (let j = 0; j < n; j++) c.spawns.push({ type, x: px + j * 12, y: py + (j % 2) * 9, lv, mob: null, respawn: 0 }); }
   for (let i = 0; i < 5; i++) { if (hash2(c.cx * 7 + i, c.cy, 230) > .65) continue; const lx = 2 + Math.floor(hash2(c.cx * 13 + i, c.cy, 231) * 28), ly = 2 + Math.floor(hash2(c.cx, c.cy * 17 + i, 232) * 28), k = ly * CH + lx, tx = x0 + lx, ty = y0 + ly;
-    if (c.wm[k] !== 15) continue; const dv = Math.hypot(tx - VX, ty - VY); if (dv < 10) continue; const px = tx * TS + 8, py = ty * TS + 8, r = hash2(tx, ty, 233);
-    const type = r < .4 ? 'A_fish' : r < .5 ? 'A_frog' : r < .62 ? 'A_croc' : pickH(['Octopus', 'FishMan', 'Axolot', 'Kappa'], hash2(tx, ty, 234)), lv = clamp(Math.round(4 + dv / 6) + Math.floor(hash2(tx, ty, 235) * 4), 1, 199);
+    if (c.wm[k] !== 15 || tx < IOX + 400) continue; const dv = Math.hypot(tx - VX, ty - VY); if (dv < 10) continue; const px = tx * TS + 8, py = ty * TS + 8, r = hash2(tx, ty, 233);
+    const nearLake = Math.hypot(tx - ZONES.lake.x, ty - ZONES.lake.y) < 30, type = r < (nearLake ? .25 : .4) ? 'A_fish' : r < (nearLake ? .32 : .5) ? 'A_frog' : r < (nearLake ? .78 : .62) ? 'A_croc' : pickH(['Octopus', 'FishMan', 'Axolot', 'Kappa'], hash2(tx, ty, 234)), lv = clamp(Math.round(4 + dv / 6) + Math.floor(hash2(tx, ty, 235) * 4), 1, 199);
     const n = type === 'A_fish' ? 2 + Math.floor(hash2(tx, ty, 236) * 2) : 1; for (let j = 0; j < n; j++) c.spawns.push({ type, x: px + j * 10, y: py + (j % 2) * 8, lv, mob: null, respawn: 0 }); }
+  { const L = ZONES.lake; let n = 0; for (let k = 0; k < CH * CH && n < 3; k += 23) { const tx = x0 + (k & 31), ty = y0 + (k >> 5); if (c.wm[k] !== 15 || Math.hypot(tx - L.x, ty - L.y) > 30 || hash2(tx, ty, 240) > .7) continue; c.spawns.push({ type: 'A_croc', x: tx * TS + 8, y: ty * TS + 8, lv: 8 + Math.floor(hash2(tx, ty, 241) * 6), mob: null, respawn: 0 }); n++; } } // 멀미 호수엔 악어가 꼭 살아요
   if (Math.floor(ZONES.grave.x / CH) === c.cx && Math.floor(ZONES.grave.y / CH) === c.cy) c.spawns.push({ type: 'Boss', x: ZONES.grave.x * TS + 8, y: ZONES.grave.y * TS + 8, lv: 30, mob: null, respawn: 0, boss: true });
   const T = campOf(Math.floor(x0 / RG), Math.floor(y0 / RG)); if (T && T.cx >= x0 && T.cx < x0 + CH && T.cy >= y0 && T.cy < y0 + CH) for (const s of T.mem) c.spawns.push(s); }
 
@@ -631,7 +632,7 @@ function killMob(m) { m.dead = true; m.deadAt = NOW; m.sp.respawn = NOW + (m.bos
 const coins = [];
 function updMobs(dt) {
   const pcx = Math.floor(P.x / TS / CH), pcy = Math.floor(P.y / TS / CH);
-  for (let cy = pcy - 1; cy <= pcy + 1; cy++) for (let cx = pcx - 1; cx <= pcx + 1; cx++) for (const sp of tchunk(cx, cy).spawns) {
+  if (!INTR) for (let cy = pcy - 1; cy <= pcy + 1; cy++) for (let cx = pcx - 1; cx <= pcx + 1; cx++) for (const sp of tchunk(cx, cy).spawns) { /* 건물·광산 안에서는 바깥 몬스터가 안 나와요 */
     if (sp.mob || NOW < sp.respawn) continue; const d = Math.hypot(sp.x - P.x, sp.y - P.y);
     if (d < (sp.boss ? 300 : 220) && (d > 140 || sp.boss || sp.tribe) && !(P.home && !sp.tribe && Math.hypot(sp.x - P.home.x, sp.y - P.home.y) < 140) && (sp.tribe || !terrAt(Math.floor(sp.x / TS), Math.floor(sp.y / TS)))) spawnMob(sp); }
   for (let i = mobs.length - 1; i >= 0; i--) { const m = mobs[i];
@@ -2395,7 +2396,7 @@ function updSurv(dt) { if (P.dead) return; const tg = tempTarget(), d = tg - P.t
   if (P.bleed > 0) { P.bleed = Math.max(0, P.bleed - dt); if (P.hp > 1) P.hp = Math.max(1, P.hp - P.mhp * .004 * dt);  if (P.bleed <= 0) toast('피가 멎었어요'); }
   if (P.tmp < 15 && !nearFire() && P.hp > P.mhp * .1) P.hp -= P.mhp * .003 * dt;
   if (P.slp <= 0 && NOW > nodT && P.moving) { nodT = NOW + 25; P.moveLock = NOW + 1; num(P.x, P.y - 24, '꾸벅…', '#c8c8ff'); toast('너무 졸려서 꾸벅 졸았어요! 침낭이나 집 침대에서 자요'); }
-  if (NOW > survT) { survT = NOW + 1; if (P.tmp < 40) { hint('cold'); hint('warm'); } if (nearFire()) hint('fire'); if (P.slp < 30) hint('sleep'); if (P.hun < 40) hint('hunger');
+  if (NOW > survT) { survT = NOW + 1; if (P.tmp < 40) { hint('cold'); hint('warm'); } if (nearFire()) hint('fire'); if (mobs.some(m => !m.dead && (m.type === 'A_croc' || m.type === 'A_eagle') && Math.hypot(m.x - P.x, m.y - P.y) < 160)) hint('croc'); if (P.slp < 30) hint('sleep'); if (P.hun < 40) hint('hunger');
     for (const e of P.inv) { const it = IT[e.k]; if (!it.life) continue; if (Date.now() - e.t > it.life) { hint(it.deg ? 'rust' : it.ammo ? 'ammo' : 'spoil'); } else if (it.deg) hint('weapon'); else if (it.food) { hint('fresh'); hint('mixed'); } }
     if (P.inv.length >= MAXSLOT - 2) hint('bagfull'); if (P.pets.length) hint('pet'); if (P.tribe) { hint('tribe'); hint('spec'); } if (inMarket()) hint('market'); }
   // 체온·피로 막대 + 상태
@@ -2481,6 +2482,7 @@ const NOTES = [
     ['pet', '동물도 먹고 마셔요', '길들인 동물도 배고프고 목말라요. 배고픈 동물은 느려져요. 꼴(풀)·곡식·날고기를 챙겨요.'],
     ['pvp', '플레이어끼리 싸우기', '야생에서는 다른 플레이어를 때릴 수 있어요. 환장리 광장·건물 안은 안전 지대, 동맹·레벨 10 이상 차이·Lv.5 미만 초보는 공격이 안 돼요. 상대가 맞았다고 확인해 주면 빨간 숫자(치명타는 노란 숫자), 피하면 「회피」가 떠요.'],
     ['tribeup', '부족 키우기', '부족 단계(터→야영지→마을→큰 마을→성읍→도시→왕국→제국)는 부족원 모두가 지은 건물 수로 올라가요. 단계가 오르면 새 건물이 열려요. T 창 「부족 키우는 법」에서 다음 단계까지 몇 개 남았는지 볼 수 있어요.'],
+    ['croc', '악어·독수리', '악어는 호수·강 같은 물가와 물속에 살아요 (환장리 남동쪽 멀미 호수에 많아요). 사나우니 먼저 때려서 체력을 35% 아래로 깎고, 생선이나 날고기를 3번 주면 길들여져요. 타면(V) 물 위로 다닐 수 있어요. 독수리는 숲·어두운 땅 하늘을 날아다녀요. 생선이나 날고기 3번이면 친구가 돼요.'],
     ['farm', '농사 순서', '① 감자 할매에게 F (씨앗·물·밭고랑) ② B → 밭고랑 → 「배치」 ③ 밭 앞 F = 심기 ④ 한 번 더 F = 물 주기 ⑤ 2분쯤 뒤 F = 수확. 물을 안 주면 4배 느려요.'],
     ['tribe', '부족', '부족 창고에 모아둔 자원은 침략당하면 털릴 수 있어요. 털린 뒤엔 30분 보호막이 생겨요.']]],
 ];
