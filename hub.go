@@ -141,7 +141,6 @@ func (h *Hub) Run() {
 			f()
 		case <-fast.C:
 			h.tickVis()
-			h.tickWB()
 		case <-slow.C:
 			h.tickSlow()
 		}

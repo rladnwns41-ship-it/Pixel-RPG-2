@@ -472,7 +472,7 @@ function playerDmg(mult) { const j = JOBS[P.job]; let d = survDmg() * (8 + P.lv 
 const hostile = m => !m.dead && !m.t.passive && !(m.t.neutral && !m.aggro) && (!m.tribe || m.tribe.st === 'war');
 let WBOSS = null, wbMob = null;
 const WBX = () => (VX + 34) * TS, WBY = () => (VY + 6) * TS;
-function wbSync() { if (WBOSS && WBOSS.on && !INTR) { if (!wbMob || wbMob.dead || !mobs.includes(wbMob)) { wbMob = spawnMob({ type: 'Boss', x: WBX(), y: WBY(), lv: Math.max(30, P.lv + 5), respawn: 9e9, boss: true }); wbMob.wb = true; wbMob.sc = 2.4; wbMob.leash = 260; }
+function wbSync() { WBOSS = null; if (wbMob) { const i = mobs.indexOf(wbMob); if (i >= 0) mobs.splice(i, 1); wbMob = null; } return; if (WBOSS && WBOSS.on && !INTR) { if (!wbMob || wbMob.dead || !mobs.includes(wbMob)) { wbMob = spawnMob({ type: 'Boss', x: WBX(), y: WBY(), lv: Math.max(30, P.lv + 5), respawn: 9e9, boss: true }); wbMob.wb = true; wbMob.sc = 2.4; wbMob.leash = 260; }
     wbMob.mhp = WBOSS.max; wbMob.hp = Math.max(1, WBOSS.hp); } else if (wbMob) { const i = mobs.indexOf(wbMob); if (i >= 0) mobs.splice(i, 1); wbMob = null; }
   const bar = $('wbbar'); if (bar) { bar.classList.toggle('hidden', !(WBOSS && WBOSS.on)); if (WBOSS && WBOSS.on) { bar.querySelector('i').style.width = Math.max(0, WBOSS.hp / WBOSS.max * 100) + '%'; bar.querySelector('span').textContent = `🐉 월드 보스 · ${Math.max(0, Math.round(WBOSS.hp)).toLocaleString()} / ${WBOSS.max.toLocaleString()} · 남은 시간 ${Math.max(0, Math.ceil((WBOSS.end - Date.now()) / 60000))}분`; } } }
 setInterval(() => { try { wbSync(); } catch (e) {} }, 500);
@@ -1879,8 +1879,8 @@ function chopCave(x, y, rr) { const r = INTR; if (!r || !r.cave) return; for (co
 window.__G = { ruins(l) { for (const k in l) { const [x, y] = k.split(',').map(Number); if (isFinite(x) && isFinite(y)) RUIN.set(K2(x, y), Date.now() + (+l[k] || 0)); } rebuildSets(); },
   ruin(k, ms, by) { const [x, y] = String(k).split(',').map(Number); if (!isFinite(x) || !isFinite(y) || RUIN.has(K2(x, y))) return; RUIN.set(K2(x, y), Date.now() + (+ms || 600000)); let hit = null, tb = ''; for (const b of P.builds) if (b.tx === x && b.ty === y) { hit = b; tb = P.tribe; } if (!hit) for (const [, w] of WB) for (const b of w.list) if (b.tx === x && b.ty === y) { hit = b; tb = w.tb; }
     rebuildSets(); if (!hit) return; if (Math.hypot((x + hit.w / 2) * TS - P.x, (y + hit.h) * TS - P.y) < 400) boomAt(hit, !isWallB(hit.k)); if (tb && tb === P.tribe && by !== MYID) { banner0(`우리 ${bName(hit)}이(가) 부서졌다!`, '10분 뒤 다시 세워져요 · 침략자를 쫓아내요!'); sfx('alert', .6); window.__underAttack = NOW + 240; } },
-  wb(m) { const was = WBOSS && WBOSS.on; WBOSS = { on: !!m.on, hp: +m.hp || 0, max: +m.max || 1, end: Date.now() + (+m.left || 0) }; if (WBOSS.on && !was) { const el = $('warban'); if (el) { el.querySelector('b').textContent = '🐉 월드 보스 출현!'; el.querySelector('span').textContent = '환장리 동쪽 들판으로 모두 모여요!'; el.querySelector('small').textContent = '다 같이 때려서 쓰러뜨리면 모두 보상 · 많이 때릴수록 더 많이'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 5200); } sfx('alert', .7, .6); later(.3, () => sfx('boom', .5, .5)); log('🐉 월드 보스가 환장리 동쪽 들판에 나타났어요!', 'k'); } wbSync(); },
-  wbend(m) { const win = !!m.win; if (WBOSS) WBOSS.on = false; wbSync(); if (win && P.wbHit) { P.st.wboss = (P.st.wboss || 0) + 1; P.wbHit = 0; save(); } banner(win ? '🐉 월드 보스 처치!' : '월드 보스가 사라졌어요…', win ? `일등 공신: ${(m.top || []).slice(0, 3).map(t => String(t).slice(0, 16)).join(', ') || '모두'} · 참여한 사람은 보상이 들어와요` : '다음엔 더 많이 모여서 잡아요 (매일 12:30 · 19:00)'); sfx(win ? 'bonus' : 'cancel', .7); },
+  wb(m) { return; const was = WBOSS && WBOSS.on; WBOSS = { on: !!m.on, hp: +m.hp || 0, max: +m.max || 1, end: Date.now() + (+m.left || 0) }; if (WBOSS.on && !was) { const el = $('warban'); if (el) { el.querySelector('b').textContent = '🐉 월드 보스 출현!'; el.querySelector('span').textContent = '환장리 동쪽 들판으로 모두 모여요!'; el.querySelector('small').textContent = '다 같이 때려서 쓰러뜨리면 모두 보상 · 많이 때릴수록 더 많이'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 5200); } sfx('alert', .7, .6); later(.3, () => sfx('boom', .5, .5)); log('🐉 월드 보스가 환장리 동쪽 들판에 나타났어요!', 'k'); } wbSync(); },
+  wbend(m) { return; const win = !!m.win; if (WBOSS) WBOSS.on = false; wbSync(); if (win && P.wbHit) { P.st.wboss = (P.st.wboss || 0) + 1; P.wbHit = 0; save(); } banner(win ? '🐉 월드 보스 처치!' : '월드 보스가 사라졌어요…', win ? `일등 공신: ${(m.top || []).slice(0, 3).map(t => String(t).slice(0, 16)).join(', ') || '모두'} · 참여한 사람은 보상이 들어와요` : '다음엔 더 많이 모여서 잡아요 (매일 12:30 · 19:00)'); sfx(win ? 'bonus' : 'cancel', .7); },
   chat(m) { if (!m || m.id === MYID || typeof m.s !== 'string') return; const t = hasInfo(m.s) ? '(개인정보라 가려졌어요)' : censor(m.s.slice(0, 80)); chatLine(`${m.room ? '[방] ' : ''}${String(m.tb || '떠돌이').slice(0, 16)} 모험가`, t, m.room ? 'room' : '');
     for (const [, o] of others) if (o.id === m.id) { o.chat = t; o.chatUntil = Date.now() + 7000; } },
   chatno() { toast('채팅은 1초에 한 번만 보낼 수 있어요'); },
@@ -2014,7 +2014,7 @@ Object.assign(NQ, {
   war: { id: 'n_war', t: '전쟁 영웅', goal: { k: 'st', s: 'warWin', n: 1, t: '전쟁에서 이기기' }, rew: { exp: 120000, gold: 12000, hp: 10 }, a: '부족끼리 전쟁에서 이겨 보게. 상대를 5번 쓰러뜨리거나 건물을 다 부수면 이긴다네.', p: '다른 부족 집 문에서 F → 침략 시작', d: '대족장이로구먼!' },
   deep20: { id: 'n_deep20', t: '끝없는 심연', goal: { k: 'st', s: 'deep', n: 20, abs: 1, t: '갱도 지하 20층 도착' }, rew: { exp: 150000, gold: 15000, hp: 15, mp: 15 }, a: '지하 20층… 거기까지 간 사람은 아무도 없다네. 전투식량과 붕대를 잔뜩 챙기게.', p: '지하 20층까지!', d: '전설이 되었구먼!' },
 });
-QUESTS.length = 0; QUESTS.push(OLDQ[0], OLDQ[1], NQ.tree, NQ.ore, NQ.smelt, NQ.craft, OLDQ[2], NQ.fire, NQ.nap, NQ.farm, NQ.cook, NQ.boil, NQ.herb, NQ.band, NQ.stash, OLDQ[3], NQ.tame, NQ.ride, NQ.deep3, OLDQ[4], NQ.hunt, NQ.ore30, OLDQ[5], NQ.gun, OLDQ[6], NQ.chest, OLDQ[7], NQ.goods, NQ.sold, OLDQ[8], OLDQ[9], NQ.deep10, NQ.night, NQ.kitchen, NQ.smithy, NQ.brew, NQ.croc, NQ.trench, NQ.dex, NQ.daily, NQ.wboss, NQ.war, NQ.deep20);
+QUESTS.length = 0; QUESTS.push(OLDQ[0], OLDQ[1], NQ.tree, NQ.ore, NQ.smelt, NQ.craft, OLDQ[2], NQ.fire, NQ.nap, NQ.farm, NQ.cook, NQ.boil, NQ.herb, NQ.band, NQ.stash, OLDQ[3], NQ.tame, NQ.ride, NQ.deep3, OLDQ[4], NQ.hunt, NQ.ore30, OLDQ[5], NQ.gun, OLDQ[6], NQ.chest, OLDQ[7], NQ.goods, NQ.sold, OLDQ[8], OLDQ[9], NQ.deep10, NQ.night, NQ.kitchen, NQ.smithy, NQ.brew, NQ.croc, NQ.trench, NQ.war, NQ.deep20);
 // 오늘의 의뢰: 날마다(한국 시간) 3개 · 다 받으면 연속 출석 상자
 const DPOOL = [['kills', 15, '몬스터 15마리 잡기'], ['tree', 12, '나무 12그루 베기'], ['rock', 10, '바위 10번 깨기'], ['ore', 15, '원석 15개 캐기'], ['farm', 3, '작물 3번 거두기'], ['cook', 4, '요리 4번 하기'], ['hunt', 4, '야생 동물 4마리 사냥'],
   ['herb', 3, '약초 3개 뽑기'], ['built', 3, '건물 3개 짓기'], ['brew', 2, '음료 2잔 빚기'], ['nkill', 5, '밤에 몬스터 5마리 잡기'], ['boil', 2, '강물 2번 끓이기'], ['chest', 1, '보물 상자 1개 열기'], ['smelt', 3, '주괴 3번 굽기']];
@@ -2032,9 +2032,9 @@ function openDaily() { $('dailyw').classList.remove('hidden'); const D = dailyGe
         save(); openDaily(); }); row.appendChild(bt); } L.appendChild(row); }
   const st = P.streak && (P.streak.d === dayKey() || P.streak.d === dayKey(1)) ? P.streak.n : 0; $('dailyh').textContent = `연속 출석 ${st}일 · 3개 다 받으면 출석 상자 (3일째 보석 · 7일째 미스릴) · 내일 새 의뢰`; }
 function dailyTick() { if (!started) return; const D = dailyGet(); const n = D.q.filter(q => !q.got && stOf(q.k) - q.b >= q.n).length; const el = $('dailybadge'); if (el) { el.textContent = n ? String(n) : ''; el.classList.toggle('hidden', !n); } if (n && !D.told) { D.told = 1; toast('오늘의 의뢰를 끝냈어요! O를 눌러 보상 받기'); sfx('coin', .3); } }
-setInterval(() => { try { dailyTick(); } catch (e) {} }, 1500);
+
 // 도감 (K): 몬스터·동물·아이템을 처음 만나면 한 칸
-function dexAdd(c, k) { if (!P.dex) P.dex = {}; const key = c + ':' + k; if (P.dex[key]) return; P.dex[key] = 1; P.st.dex = Object.keys(P.dex).length; if (started && P.st.dex > 3) { toast(`📖 도감 새 칸: ${c === 'm' ? (MT[k] || {}).n || k : c === 'a' ? (AN[k] || {}).n : (IT[k] || {}).n}`); dexMile(); } }
+function dexAdd(c, k) { return; if (!P.dex) P.dex = {}; const key = c + ':' + k; if (P.dex[key]) return; P.dex[key] = 1; P.st.dex = Object.keys(P.dex).length; if (started && P.st.dex > 3) { toast(`📖 도감 새 칸: ${c === 'm' ? (MT[k] || {}).n || k : c === 'a' ? (AN[k] || {}).n : (IT[k] || {}).n}`); dexMile(); } }
 const DEXALL = () => [...MONS.filter(m => MT[m]).map(m => ['m', m]), ...Object.keys(MT).filter(k => MT[k].s === 'c' && !MT[k].boss).map(k => ['m', k]), ...Object.keys(AN).map(k => ['a', k]), ...Object.keys(IT).map(k => ['i', k])];
 function dexMile() { const all = DEXALL().length, have = DEXALL().filter(([c, k]) => P.dex[c + ':' + k]).length, pc = have / all, got = P.dexM || 0, steps = [.1, .25, .5, .75, 1];
   for (let i = got; i < steps.length; i++) if (pc >= steps[i]) { P.dexM = i + 1; const g = [300, 1000, 3000, 8000, 20000][i]; P.gold += g; P.res.gem = (P.res.gem || 0) + i + 1; banner(`📖 도감 ${Math.round(steps[i] * 100)}% 달성!`, `+${g}G · 보석 ${i + 1}개${i === 4 ? ' · 칭호 「대륙 박사」' : ''}`); sfx('bonus', .7); save(); } }
@@ -2048,14 +2048,12 @@ function questTick() { const q = questDef(); if (P.qs === 1 && q.goal.k === 'st'
 
 // ───── 입력 ─────
 const keys = new Set(); const joy = { on: false, x: 0, y: 0 }; let started = false, chatting = false;
-const WINS = ['jobw', 'shopw', 'buildw', 'tribew', 'achw', 'forgew', 'storew', 'invw', 'craftw', 'stashw', 'notew', 'mktw', 'dailyw', 'dexw'], anyWin = () => WINS.some(id => !$(id).classList.contains('hidden'));
+const WINS = ['jobw', 'shopw', 'buildw', 'tribew', 'achw', 'forgew', 'storew', 'invw', 'craftw', 'stashw', 'notew', 'mktw'], anyWin = () => WINS.some(id => !$(id).classList.contains('hidden'));
 const keyOf = e => { const c = e.code || ''; if (c.startsWith('Key')) return c.slice(3).toLowerCase(); if (c.startsWith('Digit')) return c.slice(5); if (c === 'Space') return ' '; if (c.startsWith('Arrow')) return c.toLowerCase(); if (c === 'Enter' || c === 'NumpadEnter') return 'enter'; if (c === 'Escape') return 'escape'; if (c === 'Tab') return 'tab'; return (e.key || '').toLowerCase(); };
 addEventListener('keydown', e => { if (!started) return;
   if (chatting) { if (e.key === 'Enter' && !e.isComposing) { sendChat($('cin').value); $('cin').value = ''; endChat(); e.preventDefault(); } else if (e.key === 'Escape') endChat(); return; }
   const k = keyOf(e); if (e.target && e.target.tagName === 'INPUT' && e.target.id !== 'cin') return;
   if (k === 'x' && !placing) { askDemolish(); return; }
-  if (k === 'o') { toggleWin('dailyw', openDaily); return; }
-  if (k === 'k') { toggleWin('dexw', openDex); return; }
   if (k === 'enter') { chatting = true; $('cin').classList.remove('hidden'); $('cin').focus(); keys.clear(); e.preventDefault(); return; }
   if (k === 'escape') { if (placing) { placing = null; toast('건설 취소'); return; } closeDlg(); WINS.forEach(id => $(id).classList.add('hidden')); return; }
   if (k === 'b') { if (placing) { placing = null; return; } toggleWin('buildw', openBuild); return; }
