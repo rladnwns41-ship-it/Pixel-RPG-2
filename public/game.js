@@ -90,7 +90,7 @@ Object.assign(OB, { cabin: ['HO', 19, 19, 3, 3, 2, 0, 2], stilt: ['HO', 16, 3, 3
 Object.assign(OB, { // 마을·성벽·방어탑
   wall_h: ['HO', 11, 9, 2, 1, 1, 0, 1], wall_1: ['HO', 11, 9, 1, 1, 1, 0, 0], wall_post: ['HO', 11, 8, 1, 2, 1, 0, 0], wall_tower: ['HO', 8, 8, 2, 2, 2, 0, 1], palisade: ['HO', 10, 4, 1, 2, 1, 0, 0],
   tow_wood: ['HO', 16, 6, 3, 5, 3, 0, 2], tow_stone: ['TW', 18, 0, 2, 2, 1, 0, 1], tow_sand: ['TW', 12, 0, 2, 2, 1, 0, 1], tow_plant: ['TW', 12, 2, 2, 2, 1, 0, 1], tow_white: ['TW', 12, 4, 2, 2, 1, 0, 1], tow_fire: ['TW', 18, 2, 2, 2, 1, 0, 1], tow_crystal: ['TW', 18, 4, 2, 2, 1, 0, 1],
-  wheat: ['EL', 13, 4, 3, 3, 0, 0, 2], cart: ['EL', 0, 3, 2, 2, 1, 0, 1], cart2: ['EL', 2, 3, 2, 2, 1, 0, 1], board: ['EL', 11, 1, 3, 1, 1, 0, 2], laundry: ['EL', 14, 3, 2, 1, 0, 0, 1], watermill: ['WM', 0, 0, 2, 2, 1, 0, 1],
+  wheat: ['EL', 13, 4, 3, 3, 0, 0, 2], cart: ['EL', 0, 3, 2, 2, 1, 0, 1], cart2: ['EL', 2, 3, 2, 2, 1, 0, 1], board: ['EL', 11, 1, 3, 1, 1, 0, 2], laundry: ['EL', 14, 3, 2, 1, 0, 0, 1], watermill: ['WM', 0, 0, 2, 2, 1, 0, 1], smithy_b: ['HO', 23, 0, 3, 3, 2, 0, 2], brewery_b: ['HO', 26, 0, 3, 3, 2, 0, 2], kitchen_b: ['HO', 12, 0, 4, 3, 2, 0, 3],
 });
 // 애니메이션 오브젝트: 프레임 폭·높이·개수·fps
 const ANIM = { watermill: [34, 36, 3, 6] }; for (let i = 0; i < 7; i++) ANIM['fl' + i] = [16, 16, 4, 8];
@@ -539,10 +539,10 @@ function hitObj(c, o, ox, oy) { if (NOW < (o.hcd || 0)) return; o.hcd = NOW + .2
 const P = { name: '', job: 'none', lv: 1, exp: 0, gold: 80, enh: 0, pots: { hp: 3, mp: 2 }, q: 0, qs: 0, qc: 0, qb: 0, qdone: [], kills: 0, hp: 100, mp: 50, mhp: 100, mmp: 50, x: (57 + OX) * TS + 8, y: (48 + OY) * TS + 8, dir: 0, cds: {}, buff: {}, inv: 0, moveLock: 0, dead: false, combat: 0, walk: 0, moving: false, atk: 0, atkLen: .3, jump: 0, cheer: 0, roll: 0,
   res: { w: 0, s: 0, cu: 0, fe: 0, ag: 0, au: 0, mi: 0, gem: 0, o_cu: 0, o_fe: 0, o_ag: 0, o_au: 0, o_mi: 0 }, inv: [], pets: [], eq: 0, ride: null, farmGift: 0, kit: {}, clr: 0, prod: {}, crop: {}, hun: 100, thr: 100, tmp: 80, slp: 100, sick: 0, bleed: 0, hints: {}, stash: {}, wt: { none: 0, knight: 1, barb: 1, mage: 1, rogue: 1 }, builds: [], home: null, tribe: null, tribeInfo: null, ach: {}, st: { deep: 0, boil: 0, band: 0, stash: 0, goods: 0, sold: 0, built: 0, boss: 0, chest: 0, gchest: 0, mimic: 0, tree: 0, rock: 0, ore: 0, farm: 0, inv: 0, loot: 0, nap: 0, meat: 0, fire: 0, merc: 0, tax: 0, raid: 0, die: 0, emo: 0, north: 0, east: 0, far: 0, tame: 0, ride: 0, gun: 0, smelt: 0, craft: 0, herb: 0, cook: 0, hunt: 0 }, col: 0, conq: 0, wins: 0, emo: null, duel: null, rq: null, ak: null, lost: null, hs: [] };
 const PC = { e: P, remote: false };
-const need = lv => Math.floor(60 * Math.pow(lv, 1.55));
+const need = lv => Math.floor(80 * Math.pow(lv, 1.58));
 function recalc() { const j = JOBS[P.job]; P.mhp = Math.round((120 + P.lv * 28) * j.hpM); P.mmp = Math.round((60 + P.lv * 9) * j.mpM); P.hp = Math.min(P.hp, P.mhp); P.mp = Math.min(P.mp, P.mmp); }
 function setJob(job, show = true) { P.job = job; recalc(); buildBar(); drawFace(); if (show) { fx('circle', P.x, P.y - 8, { scale: 2.5, fps: 10 }); fx('pillar', P.x, P.y - 18, { add: false }); P.cheer = NOW + 1; sfx('levelup', .5); } sendFx('job'); }
-function gainExp(v) { if (P.lv >= 200) return; if (P.lv < 20) v = Math.round(v * 1.5); /* 초보 따라잡기: Lv.20까지 경험치 1.5배 */ P.exp += v; let up = false; while (P.exp >= need(P.lv) && P.lv < 200) { P.exp -= need(P.lv); P.lv++; up = true; }
+function gainExp(v) { if (P.lv >= 200) return; v = Math.max(1, Math.round(v * .85)); P.exp += v; let up = false; while (P.exp >= need(P.lv) && P.lv < 200) { P.exp -= need(P.lv); P.lv++; up = true; }
   if (up) { recalc(); P.hp = P.mhp; P.mp = P.mmp; banner('LEVEL UP!', `Lv.${P.lv} ${P.lv >= 200 ? '만렙… 환장하겠네' : '체력·마력 완전 회복'}`); sfx('levelup', .55); log(`레벨 업! Lv.${P.lv}`, 'sys'); fx('pillar', P.x, P.y - 18, { add: false }); fx('circle', P.x, P.y - 6, { scale: 2 }); save(); } }
 const homeLost = () => !!(myT() && myT().lost);
 const spawnPoint = () => P.home && !homeLost() ? [P.home.x, P.home.y] : [VX * TS + 8, (48 + OY) * TS];
@@ -617,7 +617,7 @@ function frontierKill(m) { if (!P.tribe || INTR || m.raider || INV) return; cons
   const r0 = TER(P.tribe); P.clr++; savePB(); const left = CLR_STEP - tribeClr(P.tribe) % CLR_STEP;
   if (TER(P.tribe) > r0) { rebuildSets(); banner('영토 확장!', `몬스터를 밀어내고 땅이 넓어졌어요 · 반경 ${TER(P.tribe)}m`); sfx('bonus', .5); } else num(m.x, m.y - m.h - 24, `개척 ${CLR_STEP - left}/${CLR_STEP}`, '#9fe0ff'); }
 function killMob(m) { m.dead = true; m.deadAt = NOW; m.sp.respawn = NOW + (m.boss ? 180 : m.chief ? 90 : m.tribe ? 40 : 45);
-  const exp = Math.round((8 + m.lv * 6) * (m.elite ? 3 : 1) * (m.boss ? 40 : 1) * (m.chief ? 6 : 1)), gold = Math.round((3 + m.lv * 2.2) * rnd(.7, 1.3) * (m.elite ? 3 : 1) * (m.boss ? 30 : 1) * (m.chief ? 5 : 1));
+  const exp = Math.round((8 + m.lv * 6) * (m.elite ? 3 : 1) * (m.boss ? 40 : 1) * (m.chief ? 6 : 1)), gold = Math.round((2.5 + m.lv * 1.9) * rnd(.7, 1.3) * (m.elite ? 3 : 1) * (m.boss ? 30 : 1) * (m.chief ? 5 : 1));
   const isA = m.t.s === 'a'; if (isA) { P.st.hunt++; const a = AN[m.t.sp]; for (let k = 0; k < (a.meat || 1); k++) dropLocal(a.drop || 'rawmeat', 1, m.x, m.y); if (m.t.sp === 'chicken' || Math.random() < .3) dropLocal('grass', 1, m.x, m.y); }
   P.gold += isA ? 0 : gold; P.kills++; frontierKill(m); if (m.boss) P.st.boss++; gainExp(exp); num(m.x, m.y - m.h - 10, `+${exp} EXP`, '#b6f05a'); log(isA ? `${m.name} 사냥! +${exp} EXP · 날고기` : `${m.name} 처치! +${exp} EXP, +${gold}G`, 'k');
   fx('smoke', m.x, m.y - 6, { scale: m.boss ? 3 : 1, add: false }); if (!isA) coins.push(...Array.from({ length: Math.min(6, 2 + (gold / 20 | 0)) }, () => ({ x: m.x, y: m.y - 4, vx: rnd(-40, 40), vy: rnd(-80, -40), z: 0, t: 0 }))); sfx('coin', .3);
@@ -742,7 +742,10 @@ const BUILD = [
   { k: 'herbg', n: '약초밭', w: 20, s: 10, f: 'herb', lv: 0, d: 'F: 자란 약초를 뽑고, 약초 3개로 체력 물약을 달여요' },
   { k: 'well', n: '우물', w: 10, s: 20, f: 'well', lv: 0, d: 'F: 물을 길어요 (물통 가득)' },
   { k: 'kiln', n: '미니 화로', w: 4, s: 12, f: 'mini', lv: 0, d: 'F: 원석 2 + 나무 1 → 주괴 1 (제련만)' },
-  { k: 'smelter', o: { cu: 1 }, n: '대장간 (화로·모루)', w: 30, s: 30, f: 'smelt', lv: 1, d: 'F: 원석 굽기 + 주괴로 칼·활·총 만들기' },
+  { k: 'smithy_b', o: { cu: 2 }, n: '대장간', w: 40, s: 50, f: 'smithy', lv: 1, d: '들어가면 화로·모루: 원석 굽기 + 칼·활·총 만들기 (F)' },
+  { k: 'brewery_b', n: '양조간', w: 45, s: 20, f: 'brew', lv: 1, d: '들어가면 큰 솥: 보리차·약초차·식혜 빚기 (F)' },
+  { k: 'kitchen_b', n: '부엌', w: 35, s: 25, f: 'kitchen', lv: 0, d: '들어가면 화덕: 밥·구운 고기·구운 생선 (F)' },
+  { k: 'smelter', o: { cu: 1 }, n: '야외 화로 (화로·모루)', w: 30, s: 30, f: 'smelt', lv: 1, d: 'F: 원석 굽기 + 주괴로 칼·활·총 만들기' },
   { k: 'wheat', n: '밀밭', w: 12, s: 0, f: 'farm', lv: 1, d: 'F: 수확하면 체력 물약 (2분마다)' },
   { k: 'cart', n: '짐수레', w: 10, s: 0, lv: 1, d: '마을 분위기 담당' }, { hide: 1, k: 'cart2', n: '과일 수레', w: 12, s: 0, lv: 1, d: '사과 한 개 슬쩍…' },
   { k: 'board', n: '부족 게시판', w: 10, s: 0, f: 'board', lv: 1, d: 'F: 부족 현황·약탈 기록 보기' }, { hide: 1, k: 'laundry', n: '빨래줄', w: 4, s: 0, lv: 1, d: '생활감 +100' },
@@ -844,7 +847,7 @@ function updVillagers(dt) { for (const v of VILLS) { if (Math.abs(v.x - P.x) > 5
     if (moveEnt(v, dx / d * 26 * dt, dy / d * 26 * dt)) { v.moving = true; v.walk += dt; v.dir = dirOf(dx, dy); } else { v.gx = null; v.wait = NOW + rnd(.5, 2); } } }
 // ───── 건물 실내 (먼 서쪽 바다 좌표에 방을 만들어 들어감) ─────
 const IOX = -60000; let INTR = null;
-const ENTERF = new Set(['home', 'store', 'shop', 'chief', 'mine']);
+const ENTERF = new Set(['home', 'store', 'shop', 'chief', 'mine', 'smithy', 'brew', 'kitchen']);
 const bk = b => b.k || b.key, bName = b => (bdef(bk(b)) || {}).n || ({ tent1: '천막', tent2: '천막', tent3: '천막', bigtent: '족장 대천막' })[bk(b)] || '건물';
 const ENTERX = new Set(['tower', 'tow_wood', 'watertower', 'moss_watch', 'tent1', 'tent2', 'tent3', 'bigtent']);
 const canEnter = b => !isWallB(bk(b)) && b.w >= 3 && (ENTERF.has((bdef(bk(b)) || {}).f) || ENTERX.has(bk(b)));
@@ -858,13 +861,17 @@ function makeRoom(b) { const f = roomKind(b), big = b.w >= 4 || f === 'store' ||
   const occ = new Uint8Array(W * H); const put = (k, x, y, loot) => { const d = OB[k]; if (!d) return false; for (let yy = y; yy < y + d[4]; yy++) for (let xx = x; xx < x + d[3]; xx++) if (xx < 1 || yy < 1 || xx > W - 2 || yy > H - 2 || occ[yy * W + xx] || (yy >= H - 3 && Math.abs(xx - dx - .5) < 2)) return false;
     for (let yy = y; yy < y + d[4]; yy++) for (let xx = x; xx < x + d[3]; xx++) occ[yy * W + xx] = 1; const o = mkObj(k, IOX + x, y); o.forced = false; o.loot = loot || 0; objs.push(o);
     for (let yy = y + d[4] - d[5]; yy < y + d[4]; yy++) for (let xx = x + d[6]; xx <= x + d[7]; xx++) setS(xx, yy); return true; };
+  const putS = (k, x, y, st) => { for (let t = 0; t < 6; t++) { if (put(k, x + (t % 2 ? t : -t), y + (t > 3 ? 1 : 0), 0)) { objs[objs.length - 1].station = st; return true; } } return false; };
   // 윗벽을 따라 가구, 한가운데 생활 공간, 구석에 항아리
-  const wallSet = f === 'tower' ? ['i_crate', 'i_barrel', 'i_chest', 'i_sack', 'i_crate'] : f === 'mill' ? ['i_sack', 'i_sack', 'i_crate', 'i_barrel', 'i_sack', 'i_jar'] : f === 'tent' ? ['i_sack', 'i_pot', 'i_crate', 'i_jar', 'i_barrel'] : f === 'store' ? ['i_chest', 'i_chest', 'i_crate', 'i_sack', 'i_barrel', 'i_chest', 'i_crate', 'i_chest', 'i_sack'] : f === 'shop' ? ['i_shelf', 'i_shelf2', 'i_bshelf', 'i_cab', 'i_shelf'] : ['i_shelf', 'i_cab', 'i_drawer', 'i_bshelf', 'i_plant', 'i_shelf2', 'i_drawer'];
+  const wallSet = f === 'smithy' ? ['rack', 'rack2', 'i_crate', 'i_barrel', 'rack'] : f === 'brew' ? ['i_barrel', 'i_jar', 'i_shelf', 'i_jar', 'i_barrel', 'i_pot'] : f === 'kitchen' ? ['i_shelf', 'i_cab', 'i_pot', 'i_jar', 'i_shelf2'] : f === 'tower' ? ['i_crate', 'i_barrel', 'i_chest', 'i_sack', 'i_crate'] : f === 'mill' ? ['i_sack', 'i_sack', 'i_crate', 'i_barrel', 'i_sack', 'i_jar'] : f === 'tent' ? ['i_sack', 'i_pot', 'i_crate', 'i_jar', 'i_barrel'] : f === 'store' ? ['i_chest', 'i_chest', 'i_crate', 'i_sack', 'i_barrel', 'i_chest', 'i_crate', 'i_chest', 'i_sack'] : f === 'shop' ? ['i_shelf', 'i_shelf2', 'i_bshelf', 'i_cab', 'i_shelf'] : ['i_shelf', 'i_cab', 'i_drawer', 'i_bshelf', 'i_plant', 'i_shelf2', 'i_drawer'];
   const LOOTK = new Set(['i_chest', 'i_cab', 'i_drawer', 'i_shelf', 'i_shelf2', 'i_bshelf', 'i_pot', 'i_jar', 'i_barrel', 'i_sack', 'i_crate']);
-  if (b.dec) { for (const [k, x2, y2] of b.dec) put(k, x2, y2, LOOTK.has(k) ? 1 : 0); } else {
+  if (b.dec) { for (const [k, x2, y2] of b.dec) put(k, x2, y2, LOOTK.has(k) ? 1 : 0); const c = Math.floor(W / 2); if (f === 'smithy') { putS('smelter', c - 3, 4, 'forge'); putS('kiln', c + 1, 4, 'forge'); } else if (f === 'brew') putS('i_stove', c - 1, 4, 'brew'); else if (f === 'kitchen') putS('i_stove', c - 1, 3, 'cook'); } else {
   let x = 1; if (f === 'home' || f === 'tent' || f === 'chief') { put('i_bed', 1, 1, 1); x = 3; } let i = 0;
   while (x < W - 2 && i < 30) { const k = wallSet[Math.floor(R(i) * wallSet.length)]; if (put(k, x, 1, LOOTK.has(k) ? 1 : 0)) x += OB[k][3]; else x++; i++; }
-  if (f === 'store') { for (let yy = 4; yy <= H - 4; yy += 2) for (let xx = 2; xx < W - 2; xx += 3) if (R(xx * 9 + yy) < .7) put(R(xx + yy * 3) < .6 ? 'i_chest' : 'i_barrel', xx, yy, 1); }
+  if (f === 'smithy') { const c = Math.floor(W / 2); putS('smelter', c - 3, 4, 'forge'); putS('kiln', c + 1, 4, 'forge'); put('i_table', 2, 5); put('i_barrel', W - 3, 5, 1); put('cbarrel', W - 3, 3); }
+  else if (f === 'brew') { const c = Math.floor(W / 2) - 1; putS('i_stove', c, 4, 'brew'); put('cbarrel', c + 2, 4); put('cbarrel', c - 2, 4); put('i_jar', c + 3, 5, 1); put('i_table', 2, 5); put('i_stool', 3, 6); }
+  else if (f === 'kitchen') { const c = Math.floor(W / 2) - 1; putS('i_stove', c, 3, 'cook'); put('i_counter', c - 1, 5); put('i_table', 2, 4); put('i_stool', 2, 5); put('i_pot', W - 3, 4, 1); }
+  else if (f === 'store') { for (let yy = 4; yy <= H - 4; yy += 2) for (let xx = 2; xx < W - 2; xx += 3) if (R(xx * 9 + yy) < .7) put(R(xx + yy * 3) < .6 ? 'i_chest' : 'i_barrel', xx, yy, 1); }
   else if (f === 'shop') { put('i_counter', Math.floor(W / 2) - 1, 4); put('i_stool', Math.floor(W / 2), 5); }
   else if (f === 'tower') { put('i_table', 3, 3); put('i_stool', 3, 4); put('i_stool', 5, 4); put('i_chest', W - 2, 3, 1); }
   else if (f === 'mill') { for (let yy = 4; yy <= H - 4; yy += 2) for (let xx = 2; xx < W - 2; xx += 2) if (R(xx * 7 + yy) < .55) put(R(xx + yy) < .6 ? 'i_sack' : 'i_crate', xx, yy, 1); }
@@ -873,7 +880,7 @@ function makeRoom(b) { const f = roomKind(b), big = b.w >= 4 || f === 'store' ||
   for (const [cx, cy] of [[1, H - 2], [W - 2, H - 2], [1, H - 3], [W - 2, H - 3]]) if (R(cx * 31 + cy) < .65) put(['i_pot', 'i_jar', 'i_barrel', 'i_sack'][Math.floor(R(cx + cy) * 4)], cx, cy - (cx === 1 && cy === H - 2 ? 0 : 0), 1); }
   // 바닥·벽 그림
   const cv2 = document.createElement('canvas'); cv2.width = W * TS; cv2.height = H * TS; const g = cv2.getContext('2d'); g.imageSmoothingEnabled = false;
-  const fl = f === 'store' || f === 'tower' ? [1, 13] : f === 'shop' || f === 'tent' ? [5, 2] : f === 'mill' ? [16, 1] : big ? [16, 1] : [13, 1];
+  const fl = f === 'smithy' ? [1, 13] : f === 'brew' || f === 'kitchen' ? [5, 2] : f === 'store' || f === 'tower' ? [1, 13] : f === 'shop' || f === 'tent' ? [5, 2] : f === 'mill' ? [16, 1] : big ? [16, 1] : [13, 1];
   for (let y = 0; y < H; y++) for (let x2 = 0; x2 < W; x2++) g.drawImage(IMG.FLR, fl[0] * TS, fl[1] * TS, TS, TS, x2 * TS, y * TS, TS, TS);
   const wt = (sx, sy, x2, y) => g.drawImage(IMG.WS, sx * TS, sy * TS, TS, TS, x2 * TS, y * TS, TS, TS);
   for (let x2 = 1; x2 < W - 1; x2++) { wt(3, 0, x2, 0); if (x2 === dx - 1) wt(1, 4, x2, H - 1); else if (x2 === dx + 2) wt(2, 4, x2, H - 1); else if (x2 !== dx && x2 !== dx + 1) wt(3, 4, x2, H - 1); }
@@ -1119,7 +1126,11 @@ function collectProd(b) { const f = (bdef(b.k) || {}).f, d = PRODF[f], n = prodR
   if (f === 'mine') { oreDrop(cx, cy + 30, n, .02, P.x, P.y + 10); burst('rock', P.x, P.y - 10, 6); } else { const r = f === 'lumber' ? 'w' : 's'; P.res[r] += n; num(cx, cy, `+${d[2]} ${n}`, '#ffe08a', true); }
   sfx('impact', .4, 1.1); shake(1); save(); }
 function eat() { if (P.hun >= 98) { toast('배불러요'); return; } const k = ['meal', 'meat', 'cfish', 'milk', 'grain', 'herb', 'rawmeat', 'fish'].find(k => bag(k) > 0); if (!k) { toast('먹을 게 없어요 · 밭 수확, 사냥(날고기 → 모닥불), 가방(I)을 확인하세요'); sfx('cancel', .3); return; } consume(k); }
-function drink() { if (P.thr >= 98) { toast('목마르지 않아요'); return; } const k = ['water', 'milk', 'rwater'].find(k => bag(k) > 0); if (!k) { toast('물이 없어요. 물가나 우물에서 F로 떠 오세요'); sfx('cancel', .3); return; } consume(k); }
+const BREW = [['btea', { grain: 2, water: 1 }, 2], ['htea', { herb: 2, water: 1 }, 1], ['sikhye', { grain: 1, milk: 1, water: 1 }, 2]];
+function openBrew() { const has = c => Object.keys(c).every(k => bag(k) >= c[k]), cost = c => Object.keys(c).map(k => `${IT[k].n} ${c[k]}`).join(' + ');
+  showDlg({ x: P.x, y: P.y, free: true }, '양조 솥', IMG.f_OldMan2, BREW.map(([k, c, n]) => `· ${IT[k].n} ×${n}: ${cost(c)}  ${has(c) ? '✔' : '(재료 부족)'}`).join('\n') + '\n\n물은 물가·우물(F), 곡식은 밭, 약초는 풀숲, 우유는 젖소에게서 얻어요.',
+    [...BREW.map(([k, c, n]) => [`${IT[k].n} 빚기`, () => { if (!has(c)) { toast(`재료가 모자라요: ${cost(c)}`); sfx('cancel', .3); return; } for (const x in c) bagTake(x, c[x]); bagAdd(k, n); P.st.brew = (P.st.brew || 0) + n; sfx('magic', .4, 1.3); fx('water', P.x, P.y - 10, { scale: .6 }); num(P.x, P.y - 26, `${IT[k].n} +${n}`, '#ffe08a', true); save(); openBrew(); }]), ['닫기', closeDlg]]); }
+function drink() { if (P.thr >= 98) { toast('목마르지 않아요'); return; } const k = ['btea', 'sikhye', 'water', 'htea', 'milk', 'rwater'].find(k => bag(k) > 0); if (!k) { toast('물이 없어요. 물가나 우물에서 F로 떠 오세요'); sfx('cancel', .3); return; } consume(k); }
 const WCAP = 10;
 function pickHerb([c, i, x, y]) { c.dec[i] = -1; c.cv = null; CUT.add('d' + x + ',' + y); const n = 1 + (Math.random() < .25 ? 1 : 0) + (bag('g_sickle') ? 1 : 0); bagAdd('herb', n); burst('grass', (x + .5) * TS, (y + .7) * TS, 3, { up0: 30, up1: 70 }); P.st.herb = (P.st.herb || 0) + n; sfx('move', .35, 1.7); fx('circle', (x + .5) * TS, (y + .5) * TS, { scale: .5 }); num((x + .5) * TS, y * TS, `약초 +${n}`, '#9fe08a'); save(); }
 function brew() { const n = Math.floor(bag('herb') / 3); if (!n) return 0; bagTake('herb', n * 3); P.pots.hp += n; return n; }
@@ -1447,6 +1458,9 @@ const IT = {
   grass: { n: '꼴(풀)', ic: 'it/Grass', life: 20 * MIN, rot: 10 * MIN, d: '말·소·당나귀 먹이 · 저장고에 덮으면 음식이 오래가요 · 3개로 붕대 · 풀숲을 베면 나와요' },
   fish: { n: '생선', ic: 'it/Fish', life: 12 * MIN, rot: 8 * MIN, food: [8, 0], raw: 1, d: '낚시(물가에서 C)로 잡아요 · 모닥불에 구우면 구운 생선' },
   cfish: { n: '구운 생선', ic: 'it/Fish', life: 25 * MIN, rot: 15 * MIN, food: [32, 4], heal: .12, d: '노릇노릇 구운 생선 · 든든해요' },
+  btea: { n: '보리차', ic: 'icon/GoldCup', life: 60 * MIN, rot: 30 * MIN, food: [5, 45], warm: 1, d: '양조간에서 곡식 2 + 물 1 → 2잔 · 목마름이 쭉 · 몸이 따뜻해져요' },
+  htea: { n: '약초차', ic: 'i/LifePot', life: 60 * MIN, rot: 30 * MIN, food: [0, 20], heal: .25, cure: 1, d: '양조간에서 약초 2 + 물 1 · 체력 25% · 배탈이 나아요' },
+  sikhye: { n: '식혜', ic: 'it/MilkPot', life: 45 * MIN, rot: 20 * MIN, food: [20, 35], d: '양조간에서 곡식 1 + 우유 1 + 물 1 → 2잔 · 배도 차고 목도 축여요' },
   rwater: { n: '강물', ic: 'i/WaterPot', life: 30 * MIN, rot: 10 * MIN, food: [0, 30], dirty: 1, d: '물가에서 뜬 날물 · 그냥 마시면 배탈 날 수 있어요 · 모닥불에 끓이면 깨끗한 물 (우물 물은 바로 마셔도 돼요)' },
   ice: { n: '얼음', ic: 'ach/Snow', life: 6 * MIN, rot: 4 * MIN, melt: 1, d: '집 저장고에 넣으면 음식이 아주 오래가요 · 가방에선 금방 녹아 물이 돼요 · 갱도 돌덩이에서 나와요' },
   g_hoe: { n: '철 괭이', ic: 'it/Hoe', good: 'smith', d: '제철 특산품 · 가방에 있으면 밀 수확 곡식 +2' }, g_pick: { n: '강철 곡괭이', ic: 'it/Pickaxe', good: 'smith', d: '제철 특산품 · 가방에 있으면 광석 캐는 힘 +1' },
@@ -1557,7 +1571,7 @@ function consume(k) { const d = IT[k]; if (!bag(k)) return; if (d.food) { const 
   const r = bagTake(k, 1), q = r.q; if (d.food) { P.hun = Math.min(100, P.hun + d.food[0] * q); P.thr = Math.min(100, P.thr + d.food[1] * q); }
   if (d.heal) heal(d.heal * q); let msg = `${d.n} ${d.food && d.food[1] && !d.food[0] ? '꿀꺽' : '냠냠'}${q < 1 ? ` (상해서 효과 ${Math.round(q * 100)}%)` : ''}`;
   { const ch = d.raw ? .4 : d.dirty ? .3 : q < .5 ? .5 : q < .85 && d.food ? .15 : 0; if (Math.random() < ch) { getSick(d.raw ? 50 : d.dirty ? 40 : 60); msg += ' · 배탈 났어요! (약초를 먹으면 나아요)'; } }
-  if (k === 'herb' && P.sick > 0) { P.sick = 0; msg += ' · 배탈이 나았어요'; } if (d.band) { const b = P.bleed > 0; P.bleed = 0; msg = b ? '붕대를 감았어요 · 피가 멎었어요' : '붕대를 감았어요'; } if (k === 'meal' || k === 'meat') { P.warmT = NOW + 150; P.tmp = Math.min(100, (P.tmp || 0) + 12); msg += ' · 몸이 따뜻해져요'; }
+  if ((k === 'herb' || IT[k].cure) && P.sick > 0) { P.sick = 0; msg += ' · 배탈이 나았어요'; } if (d.band) { const b = P.bleed > 0; P.bleed = 0; msg = b ? '붕대를 감았어요 · 피가 멎었어요' : '붕대를 감았어요'; } if (k === 'meal' || k === 'meat' || IT[k].warm) { P.warmT = NOW + 150; P.tmp = Math.min(100, (P.tmp || 0) + 12); msg += ' · 몸이 따뜻해져요'; }
   toast(msg); sfx('heal', .35, d.food && d.food[1] ? 1.5 : 1.2); num(P.x, P.y - 24, d.food && d.food[1] && !d.food[0] ? '수분 ↑' : '배부름 ↑', d.food && d.food[1] && !d.food[0] ? '#7ac8ff' : '#ffb766'); save(); }
 
 // ───── 제련 (원석 → 주괴) · 제작 (주괴 → 칼·총) ─────
@@ -1995,7 +2009,7 @@ function nearestInteract() { let best = null, bd = 22; const tr = (d, o) => { if
   for (const v of VILLS) tr(Math.hypot(v.x - P.x, v.y - P.y) + 3, { vill: v });
   for (const [, g] of GD) if (!!INTR === g.x < (IOX + 400) * TS) tr(Math.hypot(g.x - P.x, g.y - P.y) - 4, { gd: g });
   if (!INTR) { for (const p of P.pets) if (p !== P.ride) tr(Math.hypot(p.x - P.x, p.y - P.y) + 1, { pet: p }); for (const m of mobs) if (m.t.s === 'a' && !m.dead) if (!AN[m.t.sp].notame) tr(Math.hypot(m.x - P.x, m.y - P.y) - 2, { tame: m }); }
-  if (INTR) { best = null; bd = 22; for (const [, g] of GD) if (g.x < (IOX + 400) * TS) tr(Math.hypot(g.x - P.x, g.y - P.y) - 4, { gd: g }); for (const o of INTR.objs) { if (o.hole) tr(Math.hypot((o.tx + 1.5) * TS - P.x, (o.ty + 3) * TS + 2 - P.y) - 6, { hole: o }); if (o.key === 'i_bed' && INTR.mine) tr(Math.hypot((o.tx + o.w / 2) * TS - P.x, (o.ty + o.h) * TS + 4 - P.y), { ibed: o }); if (o.cart) tr(Math.hypot((o.tx + 1) * TS - P.x, (o.ty + 2) * TS + 4 - P.y), { cart: o }); } for (const o of INTR.objs) if (o.loot) tr(Math.hypot((o.tx + o.w / 2) * TS - P.x, (o.ty + o.h) * TS + 4 - P.y), { iobj: o }); for (const m of mobs) if (0) tr(0, {}); if (P.y > (INTR.H - 1.6) * TS) tr(1, { exit: 1 }); return best; }
+  if (INTR) { best = null; bd = 22; for (const [, g] of GD) if (g.x < (IOX + 400) * TS) tr(Math.hypot(g.x - P.x, g.y - P.y) - 4, { gd: g }); for (const o of INTR.objs) { if (o.hole) tr(Math.hypot((o.tx + 1.5) * TS - P.x, (o.ty + 3) * TS + 2 - P.y) - 6, { hole: o }); if (o.key === 'i_bed' && INTR.mine) tr(Math.hypot((o.tx + o.w / 2) * TS - P.x, (o.ty + o.h) * TS + 4 - P.y), { ibed: o }); if (o.cart) tr(Math.hypot((o.tx + 1) * TS - P.x, (o.ty + 2) * TS + 4 - P.y), { cart: o }); } for (const o of INTR.objs) if (o.loot) tr(Math.hypot((o.tx + o.w / 2) * TS - P.x, (o.ty + o.h) * TS + 4 - P.y), { iobj: o }); for (const o of INTR.objs) if (o.station) tr(Math.hypot((o.tx + o.w / 2) * TS - P.x, (o.ty + o.h) * TS + 4 - P.y) - 3, { station: o }); for (const m of mobs) if (0) tr(0, {}); if (P.y > (INTR.H - 1.6) * TS) tr(1, { exit: 1 }); return best; }
   if (!INTR) { const ptx = Math.floor(P.x / TS), pty = Math.floor(P.y / TS); let wt = false; for (let dy = -1; dy <= 1 && !wt; dy++) for (let dx = -1; dx <= 1; dx++) { const c = tAt(ptx + dx, pty + dy); if (c.wm[li(ptx + dx, pty + dy)]) { wt = true; break; } } if (wt && bag('water') + bag('rwater') < WCAP) tr(16, { water: 1 }); if ((bag('grain') >= 2 || bag('rawmeat') || bag('rwater') || bag('fish')) && nearFire()) tr(19, { cookf: 1 });
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = ptx + dx, y = pty + dy, c = tAt(x, y), i = li(x, y); if (c.dec[i] >= 0 && HERBD.has(c.dec[i])) tr(Math.hypot((x + .5) * TS - P.x, (y + .5) * TS - P.y) + 3, { herb: [c, i, x, y] }); } }
   const doorChk = b => { if (!canEnter(b) || RUIN.has(K2(b.tx, b.ty))) return; const [x, y] = doorOf(b); tr(Math.hypot(x - P.x, y - P.y) - 2, { door: b }); };
@@ -2006,7 +2020,7 @@ function nearestInteract() { let best = null, bd = 22; const tr = (d, o) => { if
 const USEN = { herb: '약초밭에서 약초 뽑기·물약 달이기', well: '우물에서 물 긷기', smelt: '대장간 (원석 굽기·칼·총 만들기)', mini: '미니 화로 (원석 굽기)', fire: '모닥불에 밥 짓기·고기 굽기', plot: '밭 돌보기 (심기·물 주기·수확)', mine: '광산에서 광석 꺼내기', lumber: '벌목장 나무 가져가기', quarry: '채석장 돌 가져가기', bake: '빵 굽기', stall: '장사 수입 받기', bed: '침낭에서 낮잠', meat: '고기 구워 먹기', rack: '무기 손질', shop: '부족 상점 열기', store: '부족 창고 열기', farm: '밀 수확하기', board: '부족 게시판 보기' };
 function interact() { if (placing) { confirmPlace(); return; } const n = nearestInteract(); if (!n) return;
   if (n.npc) { n.npc.dir = dirOf(P.x - n.npc.x, P.y - n.npc.y); openDlg(n.npc); } else if (n.chest) openChest(n.chest);
-  else if (n.chief) { n.chief.dir = dirOf(P.x - n.chief.x, P.y - n.chief.y); openTribeDlg(n.chief.tribe, n.chief); } else if (n.build) useBuild(n.build); else if (n.player) openPlayerDlg(n.player); else if (n.herb) pickHerb(n.herb); else if (n.water) fetchWater('물가'); else if (n.cookf) cook('모닥불'); else if (n.door) enterBuilding(n.door); else if (n.ibed) sleepBed(true); else if (n.iobj) lootObj(n.iobj); else if (n.exit) { if (INTR.cave && INTR.dp > 1) caveUp(); else exitBuilding(); } else if (n.hole) caveDown(); else if (n.gd) pickShared(n.gd); else if (n.pet) openPetDlg(n.pet); else if (n.tame) tameMob(n.tame); else if (n.cart) collectProd(INTR.b); else if (n.vill) { const v = n.vill; v.dir = dirOf(P.x - v.x, P.y - v.y); v.wait = NOW + 4; sfx('voice', .35); showDlg(v, v.name, IMG['f_' + v.ch], pick(VLINES), [['그렇구나', closeDlg]]); } }
+  else if (n.chief) { n.chief.dir = dirOf(P.x - n.chief.x, P.y - n.chief.y); openTribeDlg(n.chief.tribe, n.chief); } else if (n.build) useBuild(n.build); else if (n.player) openPlayerDlg(n.player); else if (n.herb) pickHerb(n.herb); else if (n.water) fetchWater('물가'); else if (n.cookf) cook('모닥불'); else if (n.door) enterBuilding(n.door); else if (n.ibed) sleepBed(true); else if (n.station) { const st = n.station.station; if (st === 'forge') openCraft('forge'); else if (st === 'brew') openBrew(); else cook('화덕'); } else if (n.iobj) lootObj(n.iobj); else if (n.exit) { if (INTR.cave && INTR.dp > 1) caveUp(); else exitBuilding(); } else if (n.hole) caveDown(); else if (n.gd) pickShared(n.gd); else if (n.pet) openPetDlg(n.pet); else if (n.tame) tameMob(n.tame); else if (n.cart) collectProd(INTR.b); else if (n.vill) { const v = n.vill; v.dir = dirOf(P.x - v.x, P.y - v.y); v.wait = NOW + 4; sfx('voice', .35); showDlg(v, v.name, IMG['f_' + v.ch], pick(VLINES), [['그렇구나', closeDlg]]); } }
 
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b) setTimeout(() => b.blur(), 0); }, true);
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).classList.add('hidden'); sfx('cancel', .3); }));
@@ -2219,7 +2233,7 @@ function render() {
   const SC = (x, y) => [Math.round((x - cam.x) * Z + sx * Z), Math.round((y - cam.y) * Z + sy * Z)];
   const text = (t, x, y, col, lw = 3) => { ctx.lineWidth = lw * DPR; ctx.strokeStyle = '#000'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
   if (started) {
-    for (const n of NPCS) { if (Math.abs(n.x - P.x) > VWp || Math.abs(n.y - P.y) > VHp) continue; const [x, y] = SC(n.x, n.y - 18); text(n.n, x, y, '#ffd66b');
+    for (const n of NPCS) { if (Math.abs(n.x - P.x) > VWp || Math.abs(n.y - P.y) > VHp) continue; const [x, y] = SC(n.x, n.y - 18); const qn = QT && QT.n && Math.hypot(n.x - QT.x, n.y - QT.y) < 3; text(qn ? '❗ ' + n.n : n.n, x, y, qn ? '#7dff6a' : '#ffd66b');
       if (n.act === 'quest' && P.qs !== 1) { ctx.drawImage(P.qs === 2 ? IMG.emo2 : IMG.emo, x - 7 * Z / 2, y - 24 * DPR - 13 * Z / 2 * 1.2, 14 * Z / 2 * 1.2, 13 * Z / 2 * 1.2); } }
     nearChunks(1, c => { for (const ch of c.chests) { if (ch.open > NOW || ch.tier < 1 || Math.abs(ch.x - P.x) > 110 || Math.abs(ch.y - P.y) > 90) continue; const [x, y] = SC(ch.x, ch.y - 18); text(CT[ch.tier].n, x, y, CT[ch.tier].col); } });
     for (const T of nearbyTribes(1)) { if (Math.abs(T.x - P.x) > VWp || Math.abs(T.y - P.y) > VHp + 100) continue; const [x, y] = SC(T.x, (T.cy - 11) * TS - 4); text(`${T.name} · Lv.${T.lv} · ${STN[T.st]}`, x, y, STC[T.st], 4); }
@@ -2233,7 +2247,7 @@ function render() {
     const [px, py] = SC(P.x, P.y - 18); if (chatMsg && Date.now() - chatAt < 7000) bubble(chatMsg, px, py - 16 * DPR);
     const pr = $('prompt');
     if (placing) { const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); pr.classList.remove('hidden'); st('prompt', `${placing.b.n}: ${why || 'F·클릭 = 설치'} · Esc 취소 · 나무 ${P.res.w} 돌 ${P.res.s}`); }
-    else { const ni = nearestInteract(); if (ni && !dlgOpen && !P.dead) { pr.classList.remove('hidden'); st('prompt', ni.npc ? `F  ${ni.npc.n}에게 말 걸기` : ni.chest ? `F  ${CT[ni.chest.tier].n} 열기` : ni.chief ? `F  ${ni.chief.tribe.name} 족장과 대화` : ni.herb ? 'F  꽃 뽑기 (약초)' : ni.water ? 'F  물 뜨기 · C 낚시' : ni.cookf ? `F  모닥불에 밥 짓기·고기 굽기 (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ni.gd ? `F  ${IT[ni.gd.k].n} ${ni.gd.n}개 줍기` : ni.pet ? `F  ${ni.pet.nm} 돌보기 (배부름 ${Math.round(ni.pet.hun)} · 수분 ${Math.round(ni.pet.thr)})${AN[ni.pet.sp].ride ? ' · V 타기' : ''}` : ni.tame ? `F  ${AN[ni.tame.t.sp].n} 길들이기 (먹이: ${AN[ni.tame.t.sp].food.map(k => IT[k].n).join('/')} ♥${ni.tame.tp || 0}/${AN[ni.tame.t.sp].tame})` : ni.cart ? `F  광석 수레 비우기 (${prodReady(INTR.b)}개 쌓임)` : ni.build ? `F  ${USEN[ni.f]}${PRODF[ni.f] ? ` (${prodReady(ni.build)}개 쌓임)` : ni.f === 'fire' || ni.f === 'bake' ? ` (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ''}` : ni.door ? `F  ${bName(ni.door)} 들어가기` : ni.ibed ? 'F  침대에서 푹 자기 (피로 완전 회복)' : ni.iobj ? (ni.iobj.looted ? '이미 털린 곳' : canStash(ni.iobj) ? 'F  저장고 열기 (음식 보관 · 얼음/풀로 오래)' : INTR && INTR.mine && INTR.f === 'store' && ni.iobj.key === 'i_chest' ? 'F  부족 창고 열기' : 'F  뒤지기') : ni.exit ? (INTR && INTR.cave && INTR.dp > 1 ? `F  위층(지하 ${INTR.dp - 1}층)으로 올라가기` : 'F  밖으로 나가기') : ni.hole ? `F  더 깊이 내려가기 (지하 ${INTR.dp + 1}층 · 더 좋은 광석, 더 센 몬스터)` : ni.vill ? `F  ${ni.vill.name}와 수다` : `F  ${ni.player.tb}에게 말 걸기`); } else pr.classList.add('hidden'); }
+    else { const ni = nearestInteract(); if (ni && !dlgOpen && !P.dead) { pr.classList.remove('hidden'); st('prompt', ni.npc ? `F  ${ni.npc.n}에게 말 걸기` : ni.chest ? `F  ${CT[ni.chest.tier].n} 열기` : ni.chief ? `F  ${ni.chief.tribe.name} 족장과 대화` : ni.herb ? 'F  꽃 뽑기 (약초)' : ni.water ? 'F  물 뜨기 · C 낚시' : ni.cookf ? `F  모닥불에 밥 짓기·고기 굽기 (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ni.gd ? `F  ${IT[ni.gd.k].n} ${ni.gd.n}개 줍기` : ni.pet ? `F  ${ni.pet.nm} 돌보기 (배부름 ${Math.round(ni.pet.hun)} · 수분 ${Math.round(ni.pet.thr)})${AN[ni.pet.sp].ride ? ' · V 타기' : ''}` : ni.tame ? `F  ${AN[ni.tame.t.sp].n} 길들이기 (먹이: ${AN[ni.tame.t.sp].food.map(k => IT[k].n).join('/')} ♥${ni.tame.tp || 0}/${AN[ni.tame.t.sp].tame})` : ni.cart ? `F  광석 수레 비우기 (${prodReady(INTR.b)}개 쌓임)` : ni.build ? `F  ${USEN[ni.f]}${PRODF[ni.f] ? ` (${prodReady(ni.build)}개 쌓임)` : ni.f === 'fire' || ni.f === 'bake' ? ` (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ''}` : ni.door ? `F  ${bName(ni.door)} 들어가기` : ni.ibed ? 'F  침대에서 푹 자기 (피로 완전 회복)' : ni.station ? (ni.station.station === 'forge' ? 'F  화로·모루 (원석 굽기 · 무기 만들기)' : ni.station.station === 'brew' ? 'F  양조 솥 (보리차·약초차·식혜)' : 'F  화덕 (밥·구운 고기·구운 생선)') : ni.iobj ? (ni.iobj.looted ? '이미 털린 곳' : canStash(ni.iobj) ? 'F  저장고 열기 (음식 보관 · 얼음/풀로 오래)' : INTR && INTR.mine && INTR.f === 'store' && ni.iobj.key === 'i_chest' ? 'F  부족 창고 열기' : 'F  뒤지기') : ni.exit ? (INTR && INTR.cave && INTR.dp > 1 ? `F  위층(지하 ${INTR.dp - 1}층)으로 올라가기` : 'F  밖으로 나가기') : ni.hole ? `F  더 깊이 내려가기 (지하 ${INTR.dp + 1}층 · 더 좋은 광석, 더 센 몬스터)` : ni.vill ? `F  ${ni.vill.name}와 수다` : `F  ${ni.player.tb}에게 말 걸기`); } else pr.classList.add('hidden'); }
   }
   for (const n of nums) { const [x, y] = SC(n.x, n.y - n.t * 18); ctx.globalAlpha = n.t > .7 ? (1 - n.t) / .3 : 1; ctx.font = `${(n.big ? 22 : 11) * Math.max(1, Math.round(DPR))}px Galmuri11`; text(n.s, x, y, n.c, 4); ctx.globalAlpha = 1; }
 }
@@ -2252,7 +2266,7 @@ function mobFace(m) { const vx = m.x - (m.lx == null ? m.x : m.lx), vy = m.y - (
   m.vdT = NOW; const ax = Math.abs(vx), ay = Math.abs(vy), cur = m.vd; let nd; if (cur === 2 || cur === 3) nd = ay > ax * 1.6 ? (vy < 0 ? 1 : 0) : (vx < 0 ? 2 : 3); else if (cur === 0 || cur === 1) nd = ax > ay * 1.6 ? (vx < 0 ? 2 : 3) : (vy < 0 ? 1 : 0); else nd = dirOf(vx, vy);
   m.vd = nd; return nd; }
 function drawMob(m) { { const f = mobFace(m); m.fdir = f; } if (m.t.s === 'a') { drawMobAnimal(m); return; } const fl = m.flash > NOW, alpha = m.dead ? Math.max(0, 1 - (NOW - m.deadAt) / .6) : 1;
-  if (m.t.s === 'b') { const walk = m.moving; const im = fl ? IMG.boss_hit : walk ? IMG.boss_walk : IMG.boss_idle; const n = fl ? 3 : walk ? 6 : 5; const fr = Math.floor(NOW * 8) % n; const left = P.x < m.x;
+  if (m.t.s === 'b') { const walk = m.moving; const im = fl ? IMG.boss_hit : walk ? IMG.boss_walk : IMG.boss_idle; const n = fl ? 3 : walk ? 6 : 5; const fr = Math.floor(NOW * 8) % n; const left = walk && (m.fdir === 2 || m.fdir === 3) ? m.fdir === 2 : P.x < m.x;
     ctx.globalAlpha = .5 * alpha; ctx.drawImage(IMG.shadow, Math.round(m.x - 18 - cam.x), Math.round(m.y - 6 - cam.y), 36, 12); ctx.globalAlpha = alpha; ctx.save(); ctx.translate(Math.round(m.x - cam.x), Math.round(m.y - cam.y)); if (left) ctx.scale(-1, 1); ctx.drawImage(im, fr * 50, 0, 50, 50, -25, -48, 50, 50); ctx.restore(); ctx.globalAlpha = 1; return; }
   const fr = m.moving ? Math.floor(m.walk * 7) % 4 : 0;
   if (m.t.s === 'c') { drawChar(m.type, m.x, m.y, m.fdir, NOW < m.atk ? 4 : NOW < (m.cheer || 0) ? 6 : fr, fl, alpha); return; }
@@ -2560,7 +2574,7 @@ function questTarget() { const q = questDef(), g = q.goal, npc = id => NPCS.find
 function updQuestGuide() { if (NOW < qtT) return; qtT = NOW + .4; QT = questTarget(); let h = $('qh'); if (!h) { h = document.createElement('div'); h.id = 'qh'; $('qd').after(h); }
   const t = (QT.n ? `→ ${QT.n} ${far(QT.x, QT.y)} · ` : '') + (QT.how || ''); if (h.textContent !== t) h.textContent = t; }
 function drawQuestArrow() { if (!QT || !QT.n || P.dead) return; const dx = QT.x - P.x, dy = QT.y - P.y, dd = Math.hypot(dx, dy);
-  const em = IMG.emo21; if (em && Math.abs(dx) < VWp && Math.abs(dy) < VHp) ctx.drawImage(em, Math.round(QT.x - 7 - cam.x), Math.round(QT.y - 40 - cam.y));
+  { const im2 = IMG.fx_arrow, isNpc = NPCS.some(n => Math.hypot(n.x - QT.x, n.y - QT.y) < 3); if (im2 && !isNpc && Math.abs(dx) < VWp && Math.abs(dy) < VHp) { ctx.save(); ctx.translate(Math.round(QT.x - cam.x), Math.round(QT.y - 22 - cam.y)); ctx.rotate(Math.PI / 2); ctx.scale(1.5, 1.5); ctx.drawImage(im2, 0, 0, 13, 5, -6.5, -2.5, 13, 5); ctx.restore(); } } // 목표 머리 위: 얼굴 말풍선 대신 작은 아래 화살표 (뒤 물체를 덜 가려요)
   if (dd < 40) return; const a = Math.atan2(dy, dx), im = IMG.fx_arrow, r = 34; if (!im) return;
   ctx.save(); ctx.globalAlpha = .95; ctx.translate(Math.round(P.x + Math.cos(a) * r - cam.x), Math.round(P.y - 8 + Math.sin(a) * r - cam.y)); ctx.rotate(a); ctx.scale(2, 2); ctx.drawImage(im, 0, 0, 13, 5, -6.5, -2.5, 13, 5); ctx.restore(); }
 window.__H = { mkPaid, save, P, parsePB, rebuildSets, setHome, toast, log, banner, openInv, bagAdd, GD, IT, getINTR: () => INTR, isStarted: () => started, myId: () => MYID };
