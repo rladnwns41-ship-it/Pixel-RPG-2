@@ -104,6 +104,7 @@ type Hub struct {
 	floors   map[string]*Floor
 	obsz     map[string][3]int
 	mk       *Market
+	lock     LockState
 	pbVer    int
 	dropVer  int
 }
@@ -122,6 +123,8 @@ func NewHub(st Store, obsz map[string][3]int) *Hub {
 		logf("부족 불러오기 실패: %v", err)
 	}
 	h.loadMarket()
+	h.lock = h.readLock()
+	go h.pollLock()
 	return h
 }
 
@@ -260,6 +263,7 @@ func (h *Hub) attach(c *Client, u *User) {
 	if u.hasSave {
 		save = u.saveRaw
 	}
+	c.msg(h.lockMsg(c))
 	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save})
 	h.mkOnLogin(c)
 }
@@ -312,6 +316,9 @@ func (h *Hub) handle(c *Client, m *In) {
 		return
 	}
 	if !c.authed {
+		return
+	}
+	if h.locked(c) && m.T != "ping" && m.T != "save" { // 잠겨 있으면 게임 진행 메시지는 무시 (저장만 받아요)
 		return
 	}
 	switch m.T {

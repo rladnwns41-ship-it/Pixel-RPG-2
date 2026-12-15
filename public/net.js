@@ -2,6 +2,8 @@
 // Firebase = 로그인(Auth)만. 게임 데이터 읽기/쓰기는 전부 Go 서버가 하고, 서버가 Firebase 에 모아서 저장해요.
 (() => {
 'use strict';
+// Claude 아티팩트로 열면: 로그인·Go 서버 없이 아티팩트 자체 실시간 저장소(db·room)로 바로 시작
+if (window.NSRPG_ARTIFACT) { const g = document.createElement('script'); g.src = 'game.js'; document.body.appendChild(g); return; }
 const FIREBASE = {
   apiKey: 'AIzaSyCQlqSws7DABt3N82SceCDdba8dKu9Oepo',
   authDomain: 'gugu-gta.firebaseapp.com',
@@ -92,6 +94,7 @@ function onMsg(m) {
     case 'caveNo': okCave = null; break;
     case 'oreB': if (window.__G) window.__G.oreBroken(m.k, m.i, m.loot, m.mine); break;
     case 'fixres': { const H = window.__H; if (!H) break; for (const k in m.res) H.P.res[k] = Math.floor(m.res[k]); if (typeof m.gold === 'number') H.P.gold = Math.floor(m.gold); H.toast(typeof m.gold === 'number' && !Object.keys(m.res).length ? '서버 확인: 출처를 알 수 없는 금화가 정리됐어요' : '서버 확인: 출처를 알 수 없는 광물이 정리됐어요'); H.save(); break; }
+    case 'lock': window.__LOCK = { on: !!m.on, msg: m.msg || '' }; if (window.__G && window.__G.setLock) window.__G.setLock(m.on, m.msg); break;
     case 'mk_paid': pendPaid.push(m); window.__NET.flushPaid(); break;
     case 'pbfix': { const H = window.__H; if (!H) break; const pb = H.parsePB(m.d); H.P.builds = pb.list.map(b => { b.mine = true; return b; }); H.rebuildSets(); H.setHome(); H.toast(m.m || '건물을 지을 수 없어요'); H.save(); break; }
   } }

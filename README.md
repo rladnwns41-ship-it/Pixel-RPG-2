@@ -30,6 +30,18 @@ Dockerfile, render.yaml   Render 배포 설정
 3. **Realtime Database → 규칙**에 `firebase/database.rules.json` 내용 붙여넣고 게시
 4. **프로젝트 설정 → 서비스 계정 → 새 비공개 키 생성** → 받은 JSON 파일 내용 전체를 복사 (깃허브에 올리지 마세요)
 
+## 게임 잠그기 (개발자)
+수업 시간 자동 잠금은 없어요. Firebase 콘솔 → Realtime Database → 데이터에서 직접 잠가요 (서버가 30초마다 확인):
+```
+config
+ └ lock
+    ├ on:    true                      ← 잠금 (false 로 바꾸면 열림)
+    ├ msg:   "점검 중이에요 · 5시에 열려요"   ← 플레이어에게 보여줄 말
+    └ allow
+       └ <내 Firebase 사용자 UID>: true    ← 잠겨 있어도 들어갈 수 있는 사람
+```
+UID 는 Firebase 콘솔 → Authentication → 사용자 목록에서 볼 수 있어요. 잠그면 접속 중인 사람도 바로 나가지고, 서버도 게임 진행 메시지를 받지 않아요.
+
 ## Render 배포
 1. 이 폴더를 GitHub 저장소로 올리기
 2. Render → New → Blueprint → 저장소 선택 (render.yaml 자동 인식)

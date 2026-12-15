@@ -1716,7 +1716,12 @@ function nickProblem(nm) { const s = String(nm || '').trim(); if (!s) return '';
   if (new RegExp(`^[${SURN}][가-힣]{1,2}$`).test(s.replace(/\s/g, ''))) return '실명처럼 보이는 닉네임은 안 돼요 (예: 김철수). 별명을 지어 주세요';
   if (/^(관리자|운영자|admin|gm)/i.test(s)) return '운영자처럼 보이는 닉네임은 안 돼요'; return ''; }
 const seoulNow = () => { const d = new Date(Date.now() + 9 * 3600000); return { day: d.getUTCDay(), h: d.getUTCHours() + d.getUTCMinutes() / 60 }; };
-const schoolLock = () => { const t = seoulNow(); return SCHOOL.days.includes(t.day) && t.h >= SCHOOL.from && t.h < SCHOOL.to; };
+// 수업 시간 자동 잠금은 없앴어요. 대신 개발자가 Firebase(config/lock)에서 켜고 끄는 잠금
+let LOCK = { on: false, msg: '' }, lockSub = false;
+const schoolLock = () => LOCK.on;
+window.__G = window.__G || {};
+window.__G.setLock = (on, msg) => { LOCK = { on: !!on, msg: String(msg || '').slice(0, 200) }; if (!LOCK.on) { const m = $('gatemsg'); if (m && /운영자/.test(m.textContent)) m.classList.add('hidden'); } };
+if (window.__LOCK) window.__G.setLock(window.__LOCK.on, window.__LOCK.msg);
 function banInfo() { try { const b = JSON.parse(localStorage.getItem(LS_BAN) || 'null'); if (b && b.until > Date.now()) return b; } catch (e) {} return null; }
 function banFor(min, why) { const b = { until: Date.now() + min * 60000, why }; try { localStorage.setItem(LS_BAN, JSON.stringify(b)); } catch (e) {} return b; }
 function strikes() { try { const a = JSON.parse(localStorage.getItem(LS_STRIKE) || '[]'); return Array.isArray(a) ? a.filter(t => Date.now() - t < 60 * MIN) : []; } catch (e) { return []; } }
@@ -1735,8 +1740,8 @@ addEventListener('keydown', markAct, true); addEventListener('pointerdown', mark
 function kickOut(title, msg, banMin) { if (kicked) return; kicked = true; if (banMin) banFor(banMin, msg); try { save(); savePB(); } catch (e) {} started = false; keys.clear();
   $('kickh').textContent = title; $('kickt').textContent = msg; $('hud').classList.add('hidden'); WINS.forEach(id => $(id).classList.add('hidden')); closeDlg(); $('kickw').classList.remove('hidden'); sfx('cancel', .5); }
 let ruleT = 0;
-function updRules() { if (!started || NOW < ruleT) return; ruleT = NOW + 1;
-  if (schoolLock()) { kickOut('수업 시간이에요', `평일 ${SCHOOL.from}시~${SCHOOL.to}시(수업 시간)에는 이름 없는 Survival RPG을 할 수 없어요. 수업 끝나고 다시 와요! (규칙을 어기고 몰래 하면 정지)`); return; }
+function updRules() { if (!lockSub && DB && window.NSRPG_ARTIFACT) { lockSub = true; try { DB.doc('cfg/lock').onSnapshot(sn => { const v = sn.exists ? sn.data() : {}; window.__G.setLock(v.on, v.msg); }, () => {}); } catch (e) {} } if (!started || NOW < ruleT) return; ruleT = NOW + 1;
+  if (schoolLock()) { kickOut('지금은 접속이 잠겨 있어요', LOCK.msg || '운영자가 게임을 잠갔어요. 잠금이 풀리면 다시 들어와요!'); return; }
   const idle = NOW - lastAct; if (idle > AFK_KICK) { kickOut('자리 비움 (AFK)', '5분 동안 아무것도 안 해서 접속이 끊겼어요. AFK는 금지예요.'); return; }
   if (idle > AFK_WARN && !afkWarned) { afkWarned = true; banner('자리 비움 경고', '1분 안에 움직이지 않으면 접속이 끊겨요'); sfx('alert', .5); } }
 // 필수 안내 (건너뛰기 없음 · 페이지마다 다 읽을 시간 · 마지막에 전부 동의)
@@ -1744,7 +1749,7 @@ const RPAGES = [
   ['이름 없는 Survival RPG에 온 걸 환영해요', 'ach/Ring', '시작하기 전에 꼭 지켜야 할 규칙이에요. 건너뛸 수 없어요.\n\n① 신상은 절대 공개하지 마세요\n실명·학교·학년/반·사는 곳·전화번호·SNS·얼굴 사진을 게임 안에서든 현실에서든 밝히지 마세요. 신상이 노출되면 게임에서 생긴 일로 현실에서 압박받을 수 있어요.\n그래서 이 게임에서는 서로 닉네임이 안 보여요. 채팅에 개인정보를 쓰면 자동으로 막히고 경고가 쌓여요.'],
   ['싸움은 게임 안에서만', 'ach/Helmet', '② 침략·약탈·놀리기는 이 게임의 재미예요. 마음껏 해도 돼요.\n하지만 하고 싶은 말은 게임 채팅으로만! 현실에서 따로 찾아가거나, 메신저·DM·단톡으로 따지면 안 돼요.\n\n③ 한쪽 팀으로 너무 몰리지 마세요\n한 부족에 사람이 몰리면 게임이 재미없어져요. 부족은 6명까지만 들어갈 수 있어요.\n\n④ 혼자 해도 괜찮아요\n부족 없이 혼자 자원을 모으고 집을 지어도 충분히 즐길 수 있어요.'],
   ['자원 모으는 법', 'ach/Harvest', '· 나무: 나무를 때리면(J·클릭) 쓰러지고 통나무가 떨어져요. 가까이 가면 저절로 주워요\n· 돌·원석: 바위를 때리거나, 환장리 서북쪽 「환장 폐광」 안에서 광맥을 캐요\n· 주괴: 원석은 바로 못 써요. 미니 화로·대장간(환장리 대장장이)에서 구워요 → 칼·활·총 제작\n· 꼴: 풀숲을 베면 나와요 (말·소 먹이)\n· 곡식: 농부 할매에게 씨앗 받기 → 밭고랑(B 건설)에 심기 → 물 주기 → 수확\n· 고기: 야생 동물 사냥 → 모닥불에 굽기 · 물: 물가·우물에서 F\n· 음식·무기는 오래 두면 상하거나 녹슬어요. 모은 건 가방(I)에서 확인!'],
-  ['하면 정지되는 것', 'ach/Downgrade', '⑤ 수업 시간처럼 하면 안 되는 시간엔 절대 하지 마세요\n평일 9시~16시는 접속이 막혀요. 몰래 하다 걸리면 정지.\n\n⑥ 친목질 금지 · AFK 금지\n끼리끼리 몰려다니며 다른 사람 따돌리기 금지. 5분 동안 아무것도 안 하면 자동으로 접속이 끊겨요.\n\n⑦ 양학·학살 금지\n레벨 차이가 많이 나는 사람과는 맞짱을 걸 수 없고, 훨씬 작은 부족은 침략할 수 없어요. 약한 사람만 골라 괴롭히면 정지.\n\n⑧ 채팅은 고운 말로\n욕은 자동으로 가려지고 경고가 쌓여요. 3번이면 채팅 금지 10분, 6번이면 접속 정지 1시간.'],
+  ['하면 정지되는 것', 'ach/Downgrade', '⑤ 수업 시간처럼 하면 안 되는 시간엔 하지 마세요\n운영자가 게임을 잠그면(점검·수업 시간 등) 접속이 막혀요.\n\n⑥ 친목질 금지 · AFK 금지\n끼리끼리 몰려다니며 다른 사람 따돌리기 금지. 5분 동안 아무것도 안 하면 자동으로 접속이 끊겨요.\n\n⑦ 양학·학살 금지\n레벨 차이가 많이 나는 사람과는 맞짱을 걸 수 없고, 훨씬 작은 부족은 침략할 수 없어요. 약한 사람만 골라 괴롭히면 정지.\n\n⑧ 채팅은 고운 말로\n욕은 자동으로 가려지고 경고가 쌓여요. 3번이면 채팅 금지 10분, 6번이면 접속 정지 1시간.'],
   ['닉네임 규칙 · 약속하기', 'ach/Scroll', '⑨ 닉네임에 실명·욕·전화번호·학교 이름은 쓸 수 없어요. 별명을 지어 주세요.\n\n아래 약속에 모두 체크해야 시작할 수 있어요.'],
 ];
 const RCHECK = ['내 신상(실명·학교·사는 곳·연락처)을 절대 밝히지 않을게요', '침략·놀리기 얘기는 게임 채팅으로만 하고 현실로 가져가지 않을게요', '수업 시간처럼 하면 안 되는 시간엔 하지 않을게요', '친목질·AFK·양학·학살을 하지 않을게요 (어기면 정지)', '채팅은 고운 말로 할게요'];
@@ -1759,7 +1764,7 @@ function renderRule() { const [h, ic, body] = RPAGES[rPage], last = rPage === RP
 function ruleNext() { if ($('ruleBtn').disabled) return; sfx('move', .3); if (rPage < RPAGES.length - 1) { rPage++; renderRule(); return; }
   try { localStorage.setItem(LS_RULES, String(RULESV)); } catch (e) {} $('rulew').classList.add('hidden'); const f = rDone; rDone = null; if (f) f(); else $('title').classList.remove('hidden'); }
 function titleGate() { const b = banInfo(), msg = $('gatemsg'); if (b) { msg.textContent = `접속 정지 중 · ${fmtMin(b.until - Date.now())} 남음\n${b.why}`; msg.classList.remove('hidden'); return false; }
-  if (schoolLock()) { msg.textContent = `지금은 수업 시간이에요 (평일 ${SCHOOL.from}시~${SCHOOL.to}시). 끝나고 와요!`; msg.classList.remove('hidden'); return false; }
+  if (schoolLock()) { msg.textContent = `운영자가 게임을 잠갔어요${LOCK.msg ? ' · ' + LOCK.msg : ''}`; msg.classList.remove('hidden'); return false; }
   const why = nickProblem($('nick').value); if (why) { msg.textContent = why; msg.classList.remove('hidden'); sfx('cancel', .3); return false; } msg.classList.add('hidden'); return true; }
 function tryStart() { if (started || MOBILE) return; if (!titleGate()) return; if (!rulesOK()) { showRules(() => { $('title').classList.remove('hidden'); if (titleGate()) start(); }); return; } start(); }
 // 공용 말풍선 (Ninja Adventure 말풍선 그림을 늘려서)
