@@ -83,7 +83,7 @@ async function connect() { if (kicked) return; let tok; try { tok = DEVID ? 'dev
 
 function onMsg(m) {
   switch (m.t) {
-    case 'hello': pid = m.pid; setSt(''); window.__ONLINE = m.on || 1; if (window.__onOnline) window.__onOnline(window.__ONLINE); window.__ONLINE = m.on || 1; if (window.__onOnline) window.__onOnline(window.__ONLINE); if (!everHello) { everHello = true; boot(m.save || ''); } else resub(); break;
+    case 'hello': pid = m.pid; setSt(''); window.__ONLINE = m.on || 1; if (window.__onOnline) window.__onOnline(window.__ONLINE); if (!everHello) { everHello = true; boot(m.save || ''); } else resub(); break;
     case 'err': say(m.m); setSt(m.m); break;
     case 'kick': kicked = true; setSt(''); try { const H = window.__H; if (H) H.banner('접속 종료', m.m); } catch (e) {} alert(m.m); break;
     case 're': { const f = waits.get(m.rid); if (f) { waits.delete(m.rid); f(m); } break; }
@@ -97,8 +97,7 @@ function onMsg(m) {
     case 'war': if (window.__G && window.__G.war) window.__G.war(m); break;
     case 'wb': if (window.__G && window.__G.wb) window.__G.wb(m); else pendWB = m; break;
     case 'wbend': if (window.__G && window.__G.wbend) window.__G.wbend(m); break;
-    case 'cnt': window.__ONLINE = m.n; if (window.__onOnline) window.__onOnline(m.n); break;
-    case 'cnt': window.__ONLINE = m.n; if (window.__onOnline) window.__onOnline(m.n); break;
+    case 'cnt': window.__ONLINE = m.n; window.__WHO = Array.isArray(m.who) ? m.who : []; if (window.__onOnline) window.__onOnline(m.n, window.__WHO); break;
     case 'chat': if (window.__G && window.__G.chat) window.__G.chat(m); break;
     case 'chatno': if (window.__G && window.__G.chatno) window.__G.chatno(); break;
     case 'warst': if (window.__G && window.__G.warst) window.__G.warst(m); break;

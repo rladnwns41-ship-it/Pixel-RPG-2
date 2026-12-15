@@ -2429,8 +2429,11 @@ async function main() {
   genCore(); buildChestImgs();
   $('load').classList.add('hidden'); $('title').classList.remove('hidden');
   if (sv) { $('nick').value = sv.name || ''; $('startBtn').textContent = `이어하기 (Lv.${sv.lv})`; }
-  $('nick').addEventListener('keydown', e => { if (e.key === 'Enter') tryStart(); }); $('startBtn').addEventListener('click', tryStart); $('keysBtn').addEventListener('click', () => $('keysTxt').classList.toggle('hidden')); $('setBtn').addEventListener('click', () => { if ($('setw').classList.contains('hidden')) openSet(); else $('setw').classList.add('hidden'); });
-  window.__onOnline = n => { const e = $('tonline'); if (!e) return; e.classList.toggle('off', !(n > 0)); e.textContent = n > 0 ? `지금 ${n}명 접속 중` : window.NSRPG_ARTIFACT ? '솔로 플레이 (서버 없음)' : '서버 연결 안 됨'; }; if (typeof window.__ONLINE === 'number') window.__onOnline(window.__ONLINE); else if (window.NSRPG_ARTIFACT) window.__onOnline(0); $('ruleBtn').addEventListener('click', ruleNext); $('rulesBtn').addEventListener('click', () => showRules(null)); $('kickBtn').addEventListener('click', () => location.reload());
+  $('nick').addEventListener('keydown', e => { if (e.key === 'Enter') tryStart(); }); $('startBtn').addEventListener('click', tryStart); renderSet($('tset'));
+  window.__onOnline = (n, who) => { const c = $('tcnt'), L = $('twho'); if (!L) return; c.textContent = n > 0 ? `${n}명` : ''; L.textContent = '';
+    if (!(n > 0)) { const d = document.createElement('div'); d.className = 'none'; d.textContent = window.NSRPG_ARTIFACT ? '이 버전은 혼자 하는 버전이에요' : '서버에 연결되지 않았어요'; L.appendChild(d); return; }
+    for (const [tb, k] of (who || window.__WHO || [])) { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = tb === '떠돌이' ? '떠돌이 모험가' : `${String(tb).slice(0, 16)} 부족`; b.textContent = `${k}명`; d.append(a, b); L.appendChild(d); } };
+  if (typeof window.__ONLINE === 'number') window.__onOnline(window.__ONLINE); else if (window.NSRPG_ARTIFACT) window.__onOnline(0); $('ruleBtn').addEventListener('click', ruleNext); $('rulesBtn').addEventListener('click', () => showRules(null)); $('kickBtn').addEventListener('click', () => location.reload());
   if (MOBILE) { $('nick').classList.add('hidden'); $('startBtn').classList.add('hidden'); $('mobmsg').classList.remove('hidden'); }
   requestAnimationFrame(t => { last = t; loop(t); }); initRoom(); initDB().then(initDrops); window.__ready = true; }
 let VTSEL = '';
@@ -2440,16 +2443,15 @@ function vtPicker(sv) { const L = $('vtl'); if (!L) return; const nm = ($('nick'
   $('vtd').textContent = VTSEL ? VT[VTSEL].d + (fixed ? ' (이어하는 마을)' : '') : '마을마다 잘하는 일이 하나씩 있어요. 전용 건물은 그 마을만 지을 수 있어요.'; }
 let SHD0 = null; const SHDX = document.createElement('canvas'); SHDX.width = SHDX.height = 1;
 function applySet() { try { localStorage.setItem(SETK, JSON.stringify(SET)); } catch (e) {} bgm.volume = SET.bgm / 100; if (!SHD0 && IMG.shadow && IMG.shadow !== SHDX) SHD0 = IMG.shadow; if (SHD0) IMG.shadow = SET.shadow ? SHD0 : SHDX; resize(); }
-function openSet() { $('setw').classList.remove('hidden'); const L = $('setl'); L.textContent = '';
-  const row = (t, sub, el) => { const r = document.createElement('div'); r.className = 'srow'; const sp = document.createElement('span'); sp.textContent = t; if (sub) { const sm = document.createElement('small'); sm.textContent = sub; sp.appendChild(sm); } r.append(sp, el); L.appendChild(r); };
-  const slider = k => { const w = document.createElement('div'); w.style.display = 'flex'; w.style.alignItems = 'center'; w.style.gap = '6px'; const i = document.createElement('input'); i.type = 'range'; i.min = 0; i.max = 100; i.value = SET[k]; const v = document.createElement('b'); v.style.width = '34px'; v.textContent = SET[k];
+function openSet() { $('setw').classList.remove('hidden'); renderSet($('setl')); }
+function renderSet(L) { if (!L) return; L.textContent = '';
+  const row = (t, el) => { const r = document.createElement('label'); r.className = 'srow'; const sp = document.createElement('span'); sp.textContent = t; r.append(sp, el); L.appendChild(r); };
+  const slider = k => { const w = document.createElement('span'); w.style.display = 'flex'; w.style.alignItems = 'center'; w.style.gap = '6px'; const i = document.createElement('input'); i.type = 'range'; i.min = 0; i.max = 100; i.value = SET[k]; const v = document.createElement('b'); v.style.width = '28px'; v.textContent = SET[k];
     i.addEventListener('input', () => { SET[k] = +i.value; v.textContent = i.value; applySet(); }); i.addEventListener('change', () => { if (k === 'sfx') sfx('coin', .5); }); w.append(i, v); return w; };
-  const seg = (k, opts) => { const w = document.createElement('div'); w.className = 'seg'; opts.forEach(([val, lb]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (SET[k] === val ? ' on' : ''); b.textContent = lb; b.addEventListener('click', () => { SET[k] = val; applySet(); sfx('move', .3); openSet(); }); w.appendChild(b); }); return w; };
-  const onoff = k => seg(k, [[1, '켜기'], [0, '끄기']]);
-  row('배경 음악', '', slider('bgm')); row('효과음', '', slider('sfx'));
-  row('그림자', '캐릭터·몬스터 발밑 그림자', onoff('shadow')); row('밤 조명 효과', '끄면 밤에도 밝게 보여요 (게임 속 밤은 그대로)', onoff('night'));
-  row('화면 크기', '세상이 얼마나 크게 보일지', seg('zoom', [[0, '작게'], [1, '보통'], [2, '크게']])); row('화질', '느리면 「가볍게」', seg('hq', [[1, '선명하게'], [0, '가볍게']]));
-  row('데미지 숫자', '때릴 때 뜨는 숫자', onoff('nums')); }
+  const chk = k => { const i = document.createElement('input'); i.type = 'checkbox'; i.checked = !!SET[k]; i.addEventListener('change', () => { SET[k] = i.checked ? 1 : 0; applySet(); }); return i; };
+  const sel = (k, opts) => { const e = document.createElement('select'); opts.forEach(([v, lb]) => { const o = document.createElement('option'); o.value = v; o.textContent = lb; if (SET[k] === v) o.selected = true; e.appendChild(o); }); e.addEventListener('change', () => { SET[k] = +e.value; applySet(); }); return e; };
+  row('배경 음악', slider('bgm')); row('효과음', slider('sfx')); row('그림자', chk('shadow')); row('밤 조명 효과', chk('night'));
+  row('화면 크기', sel('zoom', [[0, '작게'], [1, '보통'], [2, '크게']])); row('화질', sel('hq', [[1, '선명하게'], [0, '가볍게']])); row('데미지 숫자', chk('nums')); }
 const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches);
 function start() { if (started || MOBILE || kicked) return; const nm = ($('nick').value || '').trim().slice(0, 10) || '환장러' + Math.floor(Math.random() * 900 + 100);
   const sv = loadSave(); if (sv && sv.name === nm) { Object.assign(P, { lv: sv.lv, exp: sv.exp, gold: sv.gold, enh: sv.enh || 0, pots: sv.pots || P.pots, q: sv.q || 0, qs: sv.qs || 0, qc: sv.qc || 0, kills: sv.kills || 0, col: (sv.col | 0) % NBAN, conq: sv.conq | 0, wins: sv.wins | 0 });

@@ -143,7 +143,7 @@ func (h *Hub) Run() {
 			h.tickVis()
 		case <-slow.C:
 			h.tickSlow()
-			h.bcast(map[string]any{"t": "cnt", "n": len(h.clients)}) // 홈 화면 접속 인원
+			h.bcast(h.whoMsg()) // 홈 화면 접속자 목록
 		}
 	}
 }
@@ -270,6 +270,7 @@ func (h *Hub) attach(c *Client, u *User) {
 	}
 	c.msg(h.lockMsg(c))
 	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save, "on": len(h.clients)})
+	c.msg(h.whoMsg())
 	h.sendRuins(c)
 	if h.wb.On {
 		c.msg(h.wbMsg())
@@ -1942,4 +1943,33 @@ func (h *Hub) bcast(m map[string]any) {
 	for c := range h.clients {
 		c.out(b)
 	}
+}
+
+// 접속자 목록: 닉네임은 비공개라 채팅과 똑같이 「부족 이름」만 (부족 없으면 떠돌이)
+func (h *Hub) whoMsg() map[string]any {
+	cnt := map[string]int{}
+	for c := range h.clients {
+		if !c.authed || c.user == nil {
+			continue
+		}
+		tb := h.tribeNameOf(c.user.pb.Tb)
+		if tb == "" {
+			tb = "떠돌이"
+		}
+		cnt[tb]++
+	}
+	who := make([][2]any, 0, len(cnt))
+	for k, v := range cnt {
+		who = append(who, [2]any{k, v})
+	}
+	sort.Slice(who, func(i, j int) bool {
+		if who[i][1].(int) != who[j][1].(int) {
+			return who[i][1].(int) > who[j][1].(int)
+		}
+		return who[i][0].(string) < who[j][0].(string)
+	})
+	if len(who) > 40 {
+		who = who[:40]
+	}
+	return map[string]any{"t": "cnt", "n": len(h.clients), "who": who}
 }
