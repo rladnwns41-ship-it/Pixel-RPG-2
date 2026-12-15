@@ -355,6 +355,8 @@ func (h *Hub) handle(c *Client, m *In) {
 		h.onRaze(c, m.ID, m.K, m.I, m.N)
 	case "war":
 		h.onWar(c, m.ID)
+	case "chat":
+		h.onChat(c, m.S)
 	case "wardie":
 		h.onWarDie(c, m.ID)
 	case "ping":
@@ -1759,6 +1761,29 @@ func (h *Hub) endWar(w *War, win, winPid, lose, why string) {
 	}
 	logf("전쟁 끝: %s 승리, %s 패배 (%s)", wn, ln, why)
 	out := mj(map[string]any{"t": "warend", "w": wn, "wb": win, "wp": winPid, "l": ln, "lb": lose, "why": why})
+	for o := range h.clients {
+		if o.authed {
+			o.out(out)
+		}
+	}
+}
+
+// ───────── 전체 채팅 (멀리 있어도 다 보여요) ─────────
+func (h *Hub) onChat(c *Client, s string) {
+	if s == "" || len(s) > 400 {
+		return
+	}
+	if time.Since(c.chatAt) < time.Second {
+		c.msg(map[string]any{"t": "chatno"})
+		return
+	}
+	c.chatAt = time.Now()
+	cs := cleanChat(s)
+	if cs == "" {
+		return
+	}
+	tb := h.tribeNameOf(c.user.pb.Tb)
+	out := mj(map[string]any{"t": "chat", "id": c.pid, "tb": tb, "s": cs})
 	for o := range h.clients {
 		if o.authed {
 			o.out(out)

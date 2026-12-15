@@ -95,11 +95,13 @@ function onMsg(m) {
     case 'ruins': if (window.__G && window.__G.ruins) window.__G.ruins(m.l || {}); else pendRuin = m.l; break;
     case 'ruin': if (window.__G && window.__G.ruin) window.__G.ruin(m.k, m.ms, m.by); break;
     case 'war': if (window.__G && window.__G.war) window.__G.war(m); break;
+    case 'chat': if (window.__G && window.__G.chat) window.__G.chat(m); break;
+    case 'chatno': if (window.__G && window.__G.chatno) window.__G.chatno(); break;
     case 'warst': if (window.__G && window.__G.warst) window.__G.warst(m); break;
     case 'warend': if (window.__G && window.__G.warend) window.__G.warend(m); break;
     case 'oreB': if (window.__G) window.__G.oreBroken(m.k, m.i, m.loot, m.mine); break;
     case 'fixres': { const H = window.__H; if (!H) break; for (const k in m.res) H.P.res[k] = Math.floor(m.res[k]); if (typeof m.gold === 'number') H.P.gold = Math.floor(m.gold); H.toast(typeof m.gold === 'number' && !Object.keys(m.res).length ? '서버 확인: 출처를 알 수 없는 금화가 정리됐어요' : '서버 확인: 출처를 알 수 없는 광물이 정리됐어요'); H.save(); break; }
-    case 'lock': window.__LOCK = { on: !!m.on, msg: m.msg || '' }; if (window.__G && window.__G.setLock) window.__G.setLock(m.on, m.msg); break;
+    case 'lock': window.__LOCK = { on: !!m.on, msg: m.msg || '' }; { const el = document.getElementById('lockscr'); if (el) el.classList.toggle('hidden', !m.on); } if (window.__G && window.__G.setLock) window.__G.setLock(m.on, m.msg); break;
     case 'mk_paid': pendPaid.push(m); window.__NET.flushPaid(); break;
     case 'pbfix': { const H = window.__H; if (!H) break; const pb = H.parsePB(m.d); H.P.builds = pb.list.map(b => { b.mine = true; return b; }); H.rebuildSets(); H.setHome(); H.toast(m.m || '건물을 지을 수 없어요'); H.save(); break; }
   } }
@@ -168,6 +170,7 @@ window.__NET = {
   ore(k, i, pw) { send({ t: 'ore', k, i, pw }); },
   raze(tb, k, x, y) { send({ t: 'raze', id: tb, k, i: x, n: y }); },
   war(tb) { send({ t: 'war', id: tb }); },
+  chat(s) { send({ t: 'chat', s }); },
   wardie(killer) { send({ t: 'wardie', id: killer }); },
   takeRuins() { const l = pendRuin; pendRuin = null; return l; },
   req(o) { if (o.t === 'mk_sell' || o.t === 'mk_list' || o.t === 'mk_buy') saveNow(); return req(o); },
