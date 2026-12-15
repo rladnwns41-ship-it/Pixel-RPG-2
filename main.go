@@ -205,6 +205,7 @@ func main() {
 	}
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", func(w http.ResponseWriter, r *http.Request) { serveWS(h, w, r) })
+	mux.HandleFunc("/admin/lock", adminLockHandler(h))
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	if ms, ok := st.(*MemStore); ok {
 		mux.HandleFunc("/devstats", func(w http.ResponseWriter, r *http.Request) {
