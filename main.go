@@ -44,6 +44,11 @@ type Client struct {
 	sentDrops      map[string]bool
 	pbVer, dropVer int
 	lastCK, lastPl string
+	knownB         map[string]int // 건물을 보낸 청크 → 그때 버전 (멀어져도 기억해서 다시 안 보냄)
+	areaD          map[string]int // 바닥 아이템을 보낸 주변 청크 → 버전
+	ownSig         string
+	pbForce        bool
+	dropForce      bool
 	cave           string
 	lastOre        time.Time
 	storeSub       string
@@ -94,7 +99,7 @@ func serveWS(h *Hub, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	conn.SetReadLimit(1 << 20)
-	c := &Client{h: h, conn: conn, send: make(chan []byte, 512), subs: map[string]bool{}, seen: map[string]bool{}, sentPB: map[string]string{}, sentDrops: map[string]bool{}, pbVer: -1, dropVer: -1}
+	c := &Client{h: h, conn: conn, send: make(chan []byte, 512), subs: map[string]bool{}, seen: map[string]bool{}, sentPB: map[string]string{}, sentDrops: map[string]bool{}, pbVer: -1, dropVer: -1, knownB: map[string]int{}, areaD: map[string]int{}}
 	go writer(c)
 	go func() {
 		defer func() {

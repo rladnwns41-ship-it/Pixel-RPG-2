@@ -48,7 +48,14 @@ type Chunk struct {
 	dirty     bool
 	lastNeed  time.Time
 	lastFlush time.Time
+	vb, vd    int // 이 청크의 건물/바닥 아이템이 바뀔 때마다 +1 (바뀐 청크만 다시 보내요)
 }
+
+// 주변 몇 청크까지 불러올지: 반지름 2 → 5x5 = 25청크 (한 변 64칸)
+const areaR = 2
+
+// 한 번 불러온 청크는 아무도 안 와도 30분까지 메모리에 둬요 (Firebase 를 다시 읽지 않게)
+const chunkKeep = 30 * time.Minute
 
 type User struct {
 	uid, pid  string
@@ -467,23 +474,67 @@ func (h *Hub) tickVis() {
 				c.msg(map[string]any{"t": "peers", "add": add, "left": left})
 			}
 		}
-		// 2) 주변 청크 (3x3, 한 변 64칸) — 사람이 있을 때만 Firebase 에서 꺼내와요
+		// 2) 주변 청크 (5x5): 처음 한 번만 Firebase 에서 읽고, 바뀐 청크가 있을 때만 바뀐 것만 보내요
 		cx, cy := chunkOf(int(math.Floor(c.sx/TS)), int(math.Floor(c.sy/TS)))
 		ck := fmt.Sprintf("%d_%d", cx, cy)
-		for dy := -1; dy <= 1; dy++ {
-			for dx := -1; dx <= 1; dx++ {
+		chB, chD := false, false
+		area := make([]*Chunk, 0, (2*areaR+1)*(2*areaR+1))
+		for dy := -areaR; dy <= areaR; dy++ {
+			for dx := -areaR; dx <= areaR; dx++ {
 				ch := h.chunk(cx+dx, cy+dy)
 				ch.lastNeed = now
 				h.ensureChunk(ch, nil)
+				if !ch.loaded {
+					continue
+				}
+				area = append(area, ch)
+				if c.knownB[ch.key] != ch.vb {
+					c.knownB[ch.key] = ch.vb
+					chB = true
+				}
+				if c.areaD[ch.key] != ch.vd {
+					chD = true
+				}
 			}
 		}
-		if c.subs["pb"] && (c.pbVer != h.pbVer || c.lastCK != ck) {
-			c.pbVer = h.pbVer
-			h.sendPB(c, cx, cy)
+		if c.lastCK != ck {
+			chD = true
+			// 너무 많이 쌓이면 먼 청크부터 잊어요 (그 청크 건물은 다시 오면 보내요)
+			if len(c.knownB) > 121 {
+				for k := range c.knownB {
+					var kx, ky int
+					fmt.Sscanf(k, "%d_%d", &kx, &ky)
+					if abs(kx-cx) > 5 || abs(ky-cy) > 5 {
+						delete(c.knownB, k)
+						chB = true
+					}
+				}
+			}
 		}
-		if c.subs["drops"] && (c.dropVer != h.dropVer || c.lastCK != ck || c.lastPl != c.pl) {
+		if c.pbVer != h.pbVer { // 내 건물·부족 이름이 바뀌었을 수도
+			c.pbVer = h.pbVer
+			if sig := string(mj(c.user.pb)); sig != c.ownSig {
+				c.ownSig = sig
+				chB = true
+			}
+		}
+		if c.subs["pb"] && (chB || c.pbForce) {
+			c.pbForce = false
+			h.sendPB(c)
+		}
+		if c.pl != "" { // 건물·갱도 안은 메모리에만 있는 바닥 아이템
+			chD = c.dropVer != h.dropVer || c.lastPl != c.pl
+		} else if c.lastPl != "" {
+			chD = true
+		}
+		if c.subs["drops"] && (chD || c.dropForce) {
+			c.dropForce = false
 			c.dropVer = h.dropVer
-			h.sendDrops(c, cx, cy)
+			c.areaD = map[string]int{}
+			for _, ch := range area {
+				c.areaD[ch.key] = ch.vd
+			}
+			h.sendDrops(c, area)
 		}
 		c.lastCK, c.lastPl = ck, c.pl
 	}
@@ -504,6 +555,11 @@ func (h *Hub) onSub(c *Client, col string) {
 	case "pb", "drops":
 		c.subs[col] = true
 		c.pbVer, c.dropVer = -1, -1
+		if col == "pb" {
+			c.pbForce = true
+		} else {
+			c.dropForce = true
+		}
 	}
 }
 
@@ -591,6 +647,8 @@ func (h *Hub) ensureChunk(ch *Chunk, then func()) {
 				h.syncOwnerChunk(u, ch)
 			}
 			ch.loaded = true
+			ch.vb++
+			ch.vd++
 			h.pbVer++
 			h.dropVer++
 			w := ch.waiters
@@ -615,6 +673,7 @@ func (h *Hub) syncOwnerChunk(u *User, ch *Chunk) {
 		if old != nil {
 			delete(ch.B, u.pid)
 			ch.dirty = true
+			ch.vb++
 		}
 		return
 	}
@@ -622,14 +681,15 @@ func (h *Hub) syncOwnerChunk(u *User, ch *Chunk) {
 	if old == nil || string(mj(old)) != string(mj(nb)) {
 		ch.B[u.pid] = nb
 		ch.dirty = true
+		ch.vb++
 	}
 }
 
-func (h *Hub) sendPB(c *Client, cx, cy int) {
+func (h *Hub) sendPB(c *Client) {
 	docs := map[string]*PB{}
-	for dy := -1; dy <= 1; dy++ {
-		for dx := -1; dx <= 1; dx++ {
-			ch := h.chunks[fmt.Sprintf("%d_%d", cx+dx, cy+dy)]
+	for key := range c.knownB {
+		{
+			ch := h.chunks[key]
 			if ch == nil || !ch.loaded {
 				continue
 			}
@@ -1007,6 +1067,7 @@ func (h *Hub) dropFind(id string) (*Drop, map[string]*Drop) {
 	for _, ch := range h.chunks {
 		if d := ch.D[id]; d != nil {
 			ch.dirty = true
+			ch.vd++
 			return d, ch.D
 		}
 	}
@@ -1063,6 +1124,7 @@ func (h *Hub) onDrop(c *Client, id string, raw json.RawMessage, rid any) {
 		ch := h.chunk(cx, cy)
 		ch.D[id] = &d
 		ch.dirty = true
+		ch.vd++
 	}
 	h.dropVer++
 	c.reply(rid, true, nil)
@@ -1092,20 +1154,16 @@ func (h *Hub) onPick(c *Client, id string, rid any) {
 	c.reply(rid, true, nil)
 }
 
-func (h *Hub) sendDrops(c *Client, cx, cy int) {
+func (h *Hub) sendDrops(c *Client, area []*Chunk) {
 	vis := map[string]*Drop{}
 	if c.pl != "" {
 		for id, d := range h.placeD[c.pl] {
 			vis[id] = d
 		}
 	} else {
-		for dy := -1; dy <= 1; dy++ {
-			for dx := -1; dx <= 1; dx++ {
-				if ch := h.chunks[fmt.Sprintf("%d_%d", cx+dx, cy+dy)]; ch != nil && ch.loaded {
-					for id, d := range ch.D {
-						vis[id] = d
-					}
-				}
+		for _, ch := range area {
+			for id, d := range ch.D {
+				vis[id] = d
 			}
 		}
 	}
@@ -1447,6 +1505,7 @@ func (h *Hub) tickSlow() {
 			if nowMs-d.At > ttl*60000 {
 				delete(ch.D, id)
 				ch.dirty = true
+				ch.vd++
 				h.dropVer++
 			}
 		}
@@ -1454,10 +1513,10 @@ func (h *Hub) tickSlow() {
 		if ch.dirty && (idle || now.Sub(ch.lastFlush) > 20*time.Second) {
 			ch.dirty = false
 			ch.lastFlush = now
-			h.saveChunk(ch)
+			h.saveChunk(ch) // 바뀐 청크만 Firebase 에 써요
 		}
-		if idle && !ch.dirty {
-			delete(h.chunks, k) // 아무도 없으면 메모리에서 내려요
+		if !ch.dirty && now.Sub(ch.lastNeed) > chunkKeep {
+			delete(h.chunks, k) // 30분 동안 아무도 없으면 메모리에서 내려요
 		}
 	}
 	for pl, m := range h.placeD {
@@ -2005,4 +2064,11 @@ func (h *Hub) whoMsg() map[string]any {
 		who = who[:40]
 	}
 	return map[string]any{"t": "cnt", "n": len(h.clients), "who": who}
+}
+
+func abs(a int) int {
+	if a < 0 {
+		return -a
+	}
+	return a
 }
