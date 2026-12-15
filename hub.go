@@ -1055,7 +1055,7 @@ func (h *Hub) onStoreSet(c *Client, id string, raw json.RawMessage, rid any) {
 				c.reply(rid, false, map[string]any{"d": s.d, "m": "약탈 보호막 중이에요"})
 				return
 			}
-			nd["shield"] = now + 30*60000
+			nd["shield"] = now + 4*60000 // 약탈당한 뒤 보호막 4분
 		} else {
 			nd["shield"] = math.Max(num(s.d["shield"]), 0) // 부족원은 보호막을 늘릴 수 없어요
 		}
@@ -1719,6 +1719,21 @@ func (h *Hub) onRaze(c *Client, tb, k string, x, y int) {
 		}
 	}
 	h.removeBuild(owner, k, x, y) // 전쟁으로 부서진 건물은 다시 안 세워지고 완전히 없어져요
+	if isFlagK(k) {               // 부족 깃발이 부서지면 그 부족이 바로 져요
+		for _, w := range h.wars {
+			if time.Now().After(w.until) {
+				continue
+			}
+			if w.B == tb {
+				h.endWar(w, w.A, w.Ap, tb, "flag")
+				return
+			}
+			if w.A == tb {
+				h.endWar(w, w.B, "", tb, "flag")
+				return
+			}
+		}
+	}
 	if w := h.wars[tb]; w != nil && time.Now().Before(w.until) && h.allRazed(tb) {
 		h.endWar(w, w.A, w.Ap, tb, "razed")
 	}
@@ -2185,4 +2200,9 @@ func (h *Hub) dropRazed(u *User) {
 		u.builds = parseBuilds(l)
 		u.dirty = true
 	}
+}
+
+// 부족 깃발: tb0~tb6 (부족을 세울 때 하나 꽂혀요)
+func isFlagK(k string) bool {
+	return len(k) == 3 && strings.HasPrefix(k, "tb") && k[2] >= '0' && k[2] <= '9'
 }
