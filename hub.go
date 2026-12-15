@@ -1619,7 +1619,7 @@ func (h *Hub) onWar(c *Client, tb string) {
 // ───────── 전쟁 승패 ─────────
 // 전쟁 중 상대에게 5번 쓰러지거나, 공격받은 부족의 건물이 전부 부서지면 져요.
 // 이긴 부족이 진 부족 땅을 전부 가져가요 (진 부족 문서에 lost = 이긴 부족).
-const WarFor = 15 * time.Minute
+const WarFor = 2 * time.Hour // 오래 가는 전쟁 (참호 파고 식량 모으며)
 const WarDeaths = 5
 
 type War struct {
@@ -1652,7 +1652,7 @@ func (h *Hub) loadTribeArea(tb string) {
 	}
 }
 
-func isFlatK(k string) bool { return k == "road" || k == "plot" }
+func isFlatK(k string) bool { return k == "road" || k == "plot" || k == "trench" }
 
 // 불러온 청크에 있는 그 부족 건물(바닥 장식 빼고)이 하나 이상 있고, 전부 부서졌나?
 func (h *Hub) allRazed(tb string) bool {
