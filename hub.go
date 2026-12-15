@@ -108,11 +108,12 @@ type Hub struct {
 	pbVer    int
 	dropVer  int
 	ruins    map[string]time.Time // 전쟁으로 부서진 건물 "x,y" → 다시 세워지는 시각
+	wars     map[string]*War      // 공격받는 부족 id → 전쟁
 }
 
 func NewHub(st Store, obsz map[string][3]int) *Hub {
 	h := &Hub{st: st, ev: make(chan func(), 4096), clients: map[*Client]bool{}, users: map[string]*User{}, chunks: map[string]*Chunk{}, placeD: map[string]map[string]*Drop{},
-		tribes: map[string]json.RawMessage{}, tribeDty: map[string]bool{}, stores: map[string]*TStore{}, floors: map[string]*Floor{}, obsz: obsz, ruins: map[string]time.Time{}}
+		tribes: map[string]json.RawMessage{}, tribeDty: map[string]bool{}, stores: map[string]*TStore{}, floors: map[string]*Floor{}, obsz: obsz, ruins: map[string]time.Time{}, wars: map[string]*War{}}
 	if all, err := st.GetAll("tribes"); err == nil {
 		for k, v := range all {
 			if json.Valid([]byte(v)) {
@@ -354,6 +355,8 @@ func (h *Hub) handle(c *Client, m *In) {
 		h.onRaze(c, m.ID, m.K, m.I, m.N)
 	case "war":
 		h.onWar(c, m.ID)
+	case "wardie":
+		h.onWarDie(c, m.ID)
 	case "ping":
 		c.msg(map[string]any{"t": "pong", "rid": m.Rid})
 	}
@@ -820,6 +823,14 @@ func (h *Hub) onTribe(c *Client, id string, d json.RawMessage) {
 		return
 	}
 	t["leader"] = c.pid
+	delete(t, "lost")
+	delete(t, "lostAt")
+	var old map[string]any
+	if raw, ok := h.tribes[id]; ok && json.Unmarshal(raw, &old) == nil {
+		if v, ok := old["lost"]; ok {
+			t["lost"], t["lostAt"] = v, old["lostAt"]
+		}
+	}
 	if n, ok := t["name"].(string); ok {
 		t["name"] = cleanName(n, 16, "이름없는 부족")
 	}
@@ -1562,6 +1573,9 @@ func (h *Hub) onRaze(c *Client, tb, k string, x, y int) {
 			o.out(out)
 		}
 	}
+	if w := h.wars[tb]; w != nil && time.Now().Before(w.until) && h.allRazed(tb) {
+		h.endWar(w, w.A, w.Ap, tb, "razed")
+	}
 }
 
 func (h *Hub) tribeNameOf(id string) string {
@@ -1584,11 +1598,167 @@ func (h *Hub) onWar(c *Client, tb string) {
 		return
 	}
 	c.warAt = time.Now()
+	if w := h.wars[tb]; w == nil || time.Now().After(w.until) {
+		h.wars[tb] = &War{A: c.user.pb.Tb, Ap: c.pid, B: tb, until: time.Now().Add(WarFor), dieAt: map[string]time.Time{}}
+		h.loadTribeArea(tb)
+	}
 	an := h.tribeNameOf(c.user.pb.Tb)
 	if an == "" {
 		an = "떠돌이 무리"
 	}
 	out := mj(map[string]any{"t": "war", "a": an, "ab": c.user.pb.Tb, "b": tn, "bb": tb, "x": int(c.sx), "y": int(c.sy)})
+	for o := range h.clients {
+		if o.authed {
+			o.out(out)
+		}
+	}
+}
+
+// ───────── 전쟁 승패 ─────────
+// 전쟁 중 상대에게 5번 쓰러지거나, 공격받은 부족의 건물이 전부 부서지면 져요.
+// 이긴 부족이 진 부족 땅을 전부 가져가요 (진 부족 문서에 lost = 이긴 부족).
+const WarFor = 15 * time.Minute
+const WarDeaths = 5
+
+type War struct {
+	A, Ap, B string // 공격 부족(없으면 ""), 공격한 사람 pid, 공격받은 부족
+	dA, dB   int    // 공격 쪽·방어 쪽이 상대에게 쓰러진 횟수
+	until    time.Time
+	dieAt    map[string]time.Time
+}
+
+func (h *Hub) tribeDoc(id string) map[string]any {
+	var t map[string]any
+	if raw, ok := h.tribes[id]; ok && json.Unmarshal(raw, &t) == nil {
+		return t
+	}
+	return nil
+}
+
+func (h *Hub) loadTribeArea(tb string) {
+	t := h.tribeDoc(tb)
+	if t == nil {
+		return
+	}
+	cx, cy := chunkOf(int(num(t["cx"])), int(num(t["cy"])))
+	for y := cy - 2; y <= cy+2; y++ {
+		for x := cx - 2; x <= cx+2; x++ {
+			ch := h.chunk(x, y)
+			ch.lastNeed = time.Now()
+			h.ensureChunk(ch, nil)
+		}
+	}
+}
+
+func isFlatK(k string) bool { return k == "road" || k == "plot" }
+
+// 불러온 청크에 있는 그 부족 건물(바닥 장식 빼고)이 하나 이상 있고, 전부 부서졌나?
+func (h *Hub) allRazed(tb string) bool {
+	now := time.Now()
+	n := 0
+	for _, ch := range h.chunks {
+		for _, pb := range ch.B {
+			if pb.Tb != tb {
+				continue
+			}
+			for _, b := range parseBuilds(pb.L) {
+				if isFlatK(b.K) || strings.HasPrefix(b.K, "i_") {
+					continue
+				}
+				n++
+				if t, ok := h.ruins[fmt.Sprintf("%d,%d", b.X, b.Y)]; !ok || !t.After(now) {
+					return false
+				}
+			}
+		}
+	}
+	return n > 0
+}
+
+func (h *Hub) clientByPid(pid string) *Client {
+	for o := range h.clients {
+		if o.authed && o.pid == pid {
+			return o
+		}
+	}
+	return nil
+}
+
+// 쓰러진 사람이 「누구에게 쓰러졌다」고 알려요 (자기 손해만 되는 신고라 믿어도 돼요)
+func (h *Hub) onWarDie(c *Client, killer string) {
+	if killer == "" || killer == c.pid || time.Since(c.razeAt) < 0 {
+		return
+	}
+	k := h.clientByPid(killer)
+	if k == nil {
+		return
+	}
+	vt, kt := c.user.pb.Tb, k.user.pb.Tb
+	for _, w := range h.wars {
+		if time.Now().After(w.until) {
+			continue
+		}
+		side := 0
+		if vt != "" && vt == w.B && ((w.A != "" && kt == w.A) || killer == w.Ap) {
+			side = 2 // 방어 쪽이 쓰러짐
+		} else if (vt != "" && vt == w.A || c.pid == w.Ap) && kt == w.B {
+			side = 1 // 공격 쪽이 쓰러짐
+		}
+		if side == 0 || time.Since(w.dieAt[c.pid]) < 3*time.Second {
+			continue
+		}
+		w.dieAt[c.pid] = time.Now()
+		if side == 2 {
+			w.dB++
+		} else {
+			w.dA++
+		}
+		st := mj(map[string]any{"t": "warst", "a": h.tribeNameOf(w.A), "b": h.tribeNameOf(w.B), "ab": w.A, "bb": w.B, "da": w.dA, "db": w.dB, "need": WarDeaths})
+		for o := range h.clients {
+			if o.authed {
+				o.out(st)
+			}
+		}
+		if w.dB >= WarDeaths {
+			h.endWar(w, w.A, w.Ap, w.B, "kills")
+		} else if w.dA >= WarDeaths {
+			h.endWar(w, w.B, "", w.A, "defend")
+		}
+		return
+	}
+}
+
+func (h *Hub) setTribeField(id string, f func(t map[string]any)) {
+	t := h.tribeDoc(id)
+	if t == nil {
+		return
+	}
+	f(t)
+	nd := json.RawMessage(mj(t))
+	h.tribes[id] = nd
+	h.tribeDty[id] = true
+	b := mj(map[string]any{"t": "docs", "c": "ptribes", "ch": []map[string]any{{"id": id, "type": "modified", "d": nd}}})
+	for o := range h.clients {
+		if o.subs["ptribes"] {
+			o.out(b)
+		}
+	}
+}
+
+func (h *Hub) endWar(w *War, win, winPid, lose, why string) {
+	delete(h.wars, w.B)
+	wn, ln := h.tribeNameOf(win), h.tribeNameOf(lose)
+	if wn == "" {
+		wn = "떠돌이 무리"
+	}
+	if win != "" && lose != "" {
+		h.setTribeField(lose, func(t map[string]any) { t["lost"] = win; t["lostAt"] = time.Now().UnixMilli() })
+		if t := h.tribeDoc(win); t != nil && t["lost"] == lose { // 빼앗겼던 땅을 되찾음
+			h.setTribeField(win, func(t map[string]any) { delete(t, "lost"); delete(t, "lostAt") })
+		}
+	}
+	logf("전쟁 끝: %s 승리, %s 패배 (%s)", wn, ln, why)
+	out := mj(map[string]any{"t": "warend", "w": wn, "wb": win, "wp": winPid, "l": ln, "lb": lose, "why": why})
 	for o := range h.clients {
 		if o.authed {
 			o.out(out)
