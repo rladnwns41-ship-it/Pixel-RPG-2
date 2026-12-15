@@ -2070,7 +2070,7 @@ function updHUD() { st('pname', P.name); st('plv', `Lv.${P.lv} ${JOBS[P.job].n}`
   $('hpb').firstChild.style.width = (P.hp / P.mhp * 100) + '%'; $('hpb').lastChild.textContent = `${Math.ceil(P.hp)}/${P.mhp}`;
   $('mpb').firstChild.style.width = (P.mp / P.mmp * 100) + '%'; $('mpb').lastChild.textContent = `${Math.floor(P.mp)}/${P.mmp}`;
   $('hgb').firstChild.style.width = P.hun + '%'; $('hgb').lastChild.textContent = `배부름 ${Math.ceil(P.hun)}`; $('thb').firstChild.style.width = P.thr + '%'; $('thb').lastChild.textContent = `수분 ${Math.ceil(P.thr)}`;
-  st('bagt', `밥 ${bag('meal')} · 고기 ${bag('meat') + bag('rawmeat')} · 곡식 ${bag('grain')} · 물 ${bag('water')} · I 가방`); updPetHUD();
+  st('bagt', `밥 ${bag('meal')} · 고기 ${bag('meat') + bag('rawmeat')} · 곡식 ${bag('grain')} · 물 ${bag('water')}`); updPetHUD();
   { const d = eqD(), q = document.querySelector('#bar [data-k=atk] .q'); if (q) q.textContent = d && d.gun ? bag(d.gun) : ''; }
   $('xpb').firstChild.style.width = (P.lv >= 200 ? 100 : P.exp / need(P.lv) * 100) + '%'; st('pgold', `${P.gold.toLocaleString()} G · 무기 +${P.enh}`);
   const q = questDef(); st('qt', (P.q >= QUESTS.length ? '[반복] ' : `[${P.q + 1}/${QUESTS.length}] `) + q.t);
@@ -2401,7 +2401,7 @@ function updSurv(dt) { if (P.dead) return; const tg = tempTarget(), d = tg - P.t
   // 체온·피로 막대 + 상태
   const T = $('tpb'), S = $('slb'); if (T) { T.firstChild.style.width = P.tmp + '%'; T.firstChild.style.background = P.tmp < 15 ? '#6ab0ff' : P.tmp < 35 ? '#9fd0ff' : '#e8705a'; T.lastChild.textContent = `체온 ${(34 + P.tmp * .035).toFixed(1)}°`; }
   if (S) { S.firstChild.style.width = P.slp + '%'; S.lastChild.textContent = `피로 ${Math.ceil(P.slp)}`; }
-  const sts = $('sts'); if (sts) { const a = []; if (P.hun >= 70 && P.thr >= 70) a.push(['배부름: 공격 +15% · 회복 빠름', 'w']); else { if (P.hun < 25) a.push(['배고파요: 공격 -20%', 'p']); if (P.thr < 25) a.push(['목말라요: 공격·공속 느려짐', 'p']); } if (warOn()) a.push(['전쟁 중: 배고픔 1.5배', 'b']); if (inTrench()) a.push(['참호: 받는 피해 -40%', 'c']); if (P.tmp < 15) a.push(['꽁꽁 얼어요: 공격 -25% · 체력 줄어요', 'c']); else if (P.tmp < 35) a.push(['추워요: 느려지고 공속 -20%', 'c']); if (NOW < (P.warmT || 0)) a.push(['든든·따뜻', 'w']); if (P.slp <= 0) a.push(['쓰러질 듯 졸려요', 's']); else if (P.slp < 25) a.push(['졸려요', 's']);
+  const sts = $('sts'); if (sts) { const a = []; if (P.hun >= 70 && P.thr >= 70) a.push(['배부름 · 공격↑', 'w']); else { if (P.hun < 25) a.push(['배고픔 · 공격↓', 'p']); if (P.thr < 25) a.push(['목마름 · 공속↓', 'p']); } if (warOn()) a.push(['전쟁 · 배고픔↑', 'b']); if (inTrench()) a.push(['참호 · 피해↓', 'c']); if (P.tmp < 15) a.push(['꽁꽁 · 체력↓', 'c']); else if (P.tmp < 35) a.push(['추움 · 느려짐', 'c']); if (NOW < (P.warmT || 0)) a.push(['든든·따뜻', 'w']); if (P.slp <= 0) a.push(['쓰러질 듯 졸려요', 's']); else if (P.slp < 25) a.push(['졸려요', 's']);
     if (P.sick > 0) a.push([`배탈 ${Math.ceil(P.sick)}초`, 'p']); if (P.bleed > 0) a.push([`출혈 ${Math.ceil(P.bleed)}초`, 'b']); const key = a.map(x => x[0]).join('|'); if (sts.dataset.k !== key) { sts.dataset.k = key; sts.textContent = ''; for (const [t, c] of a) { const e = document.createElement('span'); e.className = 'st ' + c; e.textContent = t; sts.appendChild(e); } } } }
 
 // ───── 집 저장고: 내가 지은 텐트·집 안의 상자·항아리·자루·술통 ─────
