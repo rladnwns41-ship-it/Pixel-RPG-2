@@ -93,11 +93,11 @@ func secHeaders(w http.ResponseWriter) {
 	h.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 	h.Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 	h.Set("Content-Security-Policy", "default-src 'self'; "+
-		"script-src 'self' https://www.gstatic.com; "+
+		"script-src 'self' https://www.gstatic.com https://ad47.onrender.com; "+ // ad47: 광고 스크립트
 		"style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "+
 		"font-src 'self' https://cdn.jsdelivr.net data:; "+
-		"img-src 'self' data: blob:; media-src 'self' blob:; "+
-		"connect-src 'self' wss: https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com; "+
+		"img-src 'self' data: blob: https:; media-src 'self' blob: https:; "+ // 광고 이미지·영상 (https 어디든)
+		"connect-src 'self' wss: https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com https://firestore.googleapis.com; "+ // firestore: 광고 목록·노출 기록
 		"frame-src https://*.firebaseapp.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
 }
 
