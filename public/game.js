@@ -1077,7 +1077,10 @@ function openStore() { subStore(); const box = $('storel'); box.textContent = ''
   $('storew').classList.remove('hidden'); }
 let INV = null;
 function canInvade(t) { if (!DB) return '공유 저장소에 연결되어야 침략할 수 있어요'; if (t.id === P.tribe) return '우리 부족이에요'; if (INV) return '이미 침략 중이에요';
-  if (!INTR && terrAt(Math.floor(P.x / TS), Math.floor(P.y / TS)) !== t.id) return `${t.name} 땅 안으로 들어가야 시작할 수 있어요`; return ''; }
+  if (!INTR && !nearTribe(t, 40)) return `${t.name}의 건물이나 깃발 가까이(40칸 안)로 가야 시작할 수 있어요`; return ''; }
+/* 상대 부족 가까이 있나: 땅 칸이 아니라 그 부족 중심·건물과의 거리로 봐요 (영토가 작거나 건물이 영토 밖에 있어도 OK) */
+function nearTribe(t, r) { const px = P.x / TS, py = P.y / TS; if (Math.hypot(px - t.cx, py - t.cy) < TER(t.id) + r) return true;
+  for (const [, w] of WB) if (w.tb === t.id) for (const b of w.list) if (Math.hypot(px - (b.tx + b.w / 2), py - (b.ty + b.h)) < r) return true; return false; }
 async function startInvasion(t) { const why = canInvade(t); if (why) { toast(why); sfx('cancel', .3); return; }
   let st; try { const sn = await DB.doc('pstore/' + t.id).get(); st = parseStore(sn.exists ? sn.data() : {}); } catch (e) { toast('상대 창고를 읽지 못했어요'); return; }
   if (st.shield > Date.now()) { toast(`${t.name}은(는) 약탈 보호막 중 (${Math.ceil((st.shield - Date.now()) / 60000)}분)`); return; }
@@ -1090,7 +1093,7 @@ async function startInvasion(t) { const why = canInvade(t); if (why) { toast(why
   if (INTR) INTR.enemy = true; INV.razed = 0; warAnnounce(tribeName(), t.name, true, false); if (window.__NET && window.__NET.war) window.__NET.war(t.id); sfx('alert', .7); shake(4); log(`${t.name} 침략 시작!`, 'k'); }
 async function updInvasion() { if (!INV) return; const alive = INV.mobs.filter(m => !m.dead && mobs.includes(m));
   if (!INV.cleared && !alive.length) { INV.cleared = 1; const g = 150 + INV.lv * 20; INV.bonus += g; banner('수비대 전멸!', `+${g}G 전리품 · 이제 집에 들어가 마음껏 털고 빠져나가세요`); sfx('bonus', .5); }
-  const outside = !INTR && terrAt(Math.floor(P.x / TS), Math.floor(P.y / TS)) !== INV.T.id;
+  const outside = !INTR && !nearTribe(INV.T, 45); /* 상대 부족에서 충분히 멀어지면 끝 */
   if (P.dead) { for (const m of alive) { mobs.splice(mobs.indexOf(m), 1); } banner('침략 실패…', '붙잡혀서 훔친 걸 전부 빼앗겼습니다'); sfx('cancel', .5); INV = null; return; }
   const any = Object.values(INV.taken).some(v => v > 0) || INV.bonus > 0;
   if (!(outside && any && NOW > INV.start + 3) && NOW <= INV.until) return;
