@@ -583,7 +583,7 @@ function packTick() { const k = P.pack; if (!k) return; if (Date.now() - k.at > 
   if (near && !P.dead && !GD.has(k.id)) { P.packNear = (P.packNear || 0) + .4; if (P.packNear > 3) { P.pack = null; log('누군가 내 배낭을 먼저 털어갔어요…', 'sys'); sfx('cancel', .4); save(); } } else P.packNear = 0; }
 function freeNear(x, y, ok) { for (let r = 4; r <= 80; r += 4) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, nx = x + Math.cos(a) * r, ny = y + Math.sin(a) * r; if (ok(nx, ny)) return [nx, ny]; } return null; }
 const isWaterT = (tx, ty) => { const c = tAt(tx, ty), i = li(tx, ty); return c.wm[i] === 15 || (c.wm[i] > 0 && c.solid[i] === 1); };
-function mvBlk(md, x, y) { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < IOX + 400) return solidAt(tx, ty); if (md === 1) return false; if (md === 3) return !isWaterT(tx, ty); return solidAt(tx, ty) && !isWaterT(tx, ty); }
+function mvBlk(md, x, y) { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < IOX + 400) return solidAt(tx, ty); if (md === 1) return BO.has(K2(tx, ty)) || WALLS.has(K2(tx, ty)); /* 나는 동물: 땅·나무·물은 넘고 건물·성벽은 못 넘어요 */ if (md === 3) return !isWaterT(tx, ty); return solidAt(tx, ty) && !isWaterT(tx, ty); }
 function moveEnt(e, dx, dy) { const r = 4, t = e === P ? (P.ride ? AN[P.ride.sp] : null) : e.t || (typeof e.sp === 'string' && AN[e.sp]) || null, md = t ? (t.fly ? 1 : t.aqua ? 3 : t.swim ? 2 : 0) : 0, bl = md ? (x, y) => mvBlk(md, x, y) : blocked;
   const ok = (x, y) => !bl(x - r, y) && !bl(x + r, y) && !bl(x - r, y - 4) && !bl(x + r, y - 4);
   if (!ok(e.x, e.y)) { const f = freeNear(e.x, e.y, ok); if (f) { e.x = f[0]; e.y = f[1]; return true; } return false; } // 끼었으면(물·벽 속) 가장 가까운 빈 땅으로 — 물을 그냥 건너가지 않게
@@ -985,6 +985,7 @@ function boomAt(b, big) { const cx = (b.tx + b.w / 2) * TS, cy = (b.ty + b.h - 1
 function razeB(b, tb, mine) { const k = K2(b.tx, b.ty); if (RUIN.has(k)) return; RUIN.set(k, Date.now() + 10 * 60000); b.hp = null; rebuildSets(); boomAt(b, !isWallB(b.k));
   if (!mine || !INV) return; INV.razed = (INV.razed || 0) + 1; const big = !isWallB(b.k);
   if (window.__NET && window.__NET.raze) window.__NET.raze(tb, b.k, b.tx, b.ty);
+  if (!INV.won && (isFlagB(b.k) || !warTargets().some(x => !isFlat(x.k)))) { INV.won = 1; const T = INV.T; later(.6, () => { banner(isFlagB(b.k) ? '🏆 깃발 함락! 승리!' : '🏆 승리!', isFlagB(b.k) ? `${T.name}의 부족 깃발을 부쉈어요 — 우리가 이겼어요!` : `${T.name}의 건물을 전부 부쉈어요!`); sfx('levelup', .6); shake(5); }); }
   if (big) { const pool = INV.st.r, take = INV.taken, got = []; for (const [rk, n] of SRES) { const left = Math.floor(pool[rk] * .5) - (take[rk] || 0); if (left <= 0) continue; const v = Math.min(left, Math.floor(pool[rk] * .05 * rnd(.6, 1.4))); if (v <= 0) continue; take[rk] = (take[rk] || 0) + v; got.push(`${n} ${v.toLocaleString()}`); }
     const g = Math.round((40 + INV.lv * 5) * rnd(.7, 1.3)); INV.bonus += g; got.push(`${g}G`); banner0(`${bName(b)} 박살!`, `전리품 ${got.join(' · ')} · 부순 건물 ${INV.razed}채`); log(`${bName(b)}을(를) 부쉈다! ${got.join(', ')}`, 'k'); }
   else num((b.tx + .5) * TS, b.ty * TS, '성벽 붕괴!', '#ff7a5a', true); }
@@ -1235,12 +1236,12 @@ function pickFlag(f) { if (warMe > Date.now() || INV) { toast('전쟁 중에는 
   P.builds.splice(P.builds.indexOf(f), 1); P.flagCarry = 1; rebuildSets(); savePB(); save(); sfx('accept', .5); banner('깃발을 뽑았어요!', '원하는 곳에 가서 X를 누르면 꽂혀요 · 거기가 새 부족 중심'); }
 function plantFlag() { const t = myT(); if (!t) { P.flagCarry = 0; return; } const k = 'tb' + (t.col | 0), bx = Math.floor(P.x / TS), by = Math.floor(P.y / TS);
   for (let r = 0; r <= 3; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const tx = bx + dx, ty = by + dy - 2; if (canPlace(k, tx, ty)) continue;
-    const nb = mkBuild(k, tx, ty); P.builds.push(nb); P.flagCarry = 0; centerToFlag(nb); rebuildSets(); savePB(); save(); fx('smoke', (tx + .5) * TS, (ty + 2) * TS - 6, { add: false }); sfx('bonus', .5); shake(1);
+    const nb = mkBuild(k, tx, ty); P.builds.push(nb); P.flagCarry = 0; P.flagDone = 1; centerToFlag(nb); rebuildSets(); savePB(); save(); fx('smoke', (tx + .5) * TS, (ty + 2) * TS - 6, { add: false }); sfx('bonus', .5); shake(1);
     banner('부족을 옮겼어요!', `${t.name}의 새 중심 · 영토 반경 ${TER(t.id)}m 그대로`); return; }
   toast(`여기엔 깃발을 꽂을 수 없어요 · ${canPlace(k, bx, by - 2) || '빈 땅에서 다시 해 보세요'}`); sfx('cancel', .3); }
-function ensureFlag() { if (NOW < flagT) return; flagT = NOW + 6; const t = myT(); if (!t || t.leader !== MYID || INTR || P.dead || INV || P.flagCarry) return; { const f = myFlag(); if (f) { centerToFlag(f); return; } } if (!P.home) return;
+function ensureFlag() { if (NOW < flagT) return; flagT = NOW + 6; const t = myT(); if (!t || t.leader !== MYID || INTR || P.dead || INV || P.flagCarry) return; { const f = myFlag(); if (f) { P.flagDone = 1; centerToFlag(f); return; } } if (P.flagDone || !P.home) return;
   const hb = P.home.b, k = 'tb' + (t.col | 0); for (let r = 1; r <= 6; r++) for (const [dx, dy] of [[-r, hb.h - 2], [hb.w + r - 1, hb.h - 2], [-r, hb.h], [hb.w + r - 1, hb.h], [0, hb.h + r - 1], [hb.w - 1, hb.h + r - 1]]) {
-    const tx = hb.tx + dx, ty = hb.ty + dy; if (canPlace(k, tx, ty)) continue; const nb = mkBuild(k, tx, ty); P.builds.push(nb); rebuildSets(); savePB(); save();
+    const tx = hb.tx + dx, ty = hb.ty + dy; if (canPlace(k, tx, ty)) continue; const nb = mkBuild(k, tx, ty); P.builds.push(nb); P.flagDone = 1; rebuildSets(); savePB(); save();
     log('🚩 기지 옆에 부족 깃발을 꽂았어요 · 전쟁 때 이 깃발이 부서지면 바로 져요!', 'sys'); return; } }
 function updRaid() { ensureFlag(); if (!P.home || P.dead) return; const lit = baseLit(), rk = lit ? 1.8 : .55; if (!raidNext) raidNext = NOW + rnd(150, 240) * rk;
   if (raid) { const alive = raid.mobs.filter(m => !m.dead && mobs.includes(m));
@@ -1408,6 +1409,8 @@ function openTribes() { const box = $('tribel'); box.textContent = '';
         unlock.length ? `다음 단계에서 열리는 건물: ${unlock.join(', ')}` : ''].filter(Boolean)) { const p = document.createElement('div'); p.textContent = t; g.appendChild(p); }
       box.appendChild(g); hint('tribeup');
     }
+    if (mt && mt.leader === MYID && !myFlag() && !P.flagCarry) { const nf = document.createElement('button'); nf.type = 'button'; nf.className = 'btn'; nf.textContent = '🚩 새 부족 깃발 만들기 (나무 20)'; nf.style.marginTop = '6px';
+      nf.addEventListener('click', () => { if ((P.res.w || 0) < 20) { toast('나무 20개가 필요해요'); return; } P.res.w -= 20; P.flagCarry = 1; P.flagDone = 1; save(); $('tribew').classList.add('hidden'); banner('새 깃발!', '원하는 곳에서 X를 누르면 꽂혀요'); }); box.appendChild(nf); }
     if (mt && mt.leader === MYID) { const row = document.createElement('div'); row.className = 'opts2'; const inp = document.createElement('input'); inp.maxLength = 12; inp.value = mt.name; inp.className = 'inp'; inp.style.flex = '1';
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '이름 바꾸기'; b.addEventListener('click', () => { const v = inp.value.trim().slice(0, 12); if (!v) return; if (hasBad(v) || hasInfo(v)) { toast('욕·개인정보가 들어간 이름은 쓸 수 없어요'); sfx('cancel', .3); return; } mt.name = /부족$/.test(v) ? v : v + ' 부족'; P.tribeInfo = mt; saveTribeDoc(mt); save(); toast(`부족 이름: ${mt.name}`); openTribes(); });
       inp.addEventListener('keydown', e => e.stopPropagation()); row.append(inp, b); box.appendChild(row); }
@@ -1723,7 +1726,7 @@ const AN = {
   hyena: { n: '하이에나', im: 'Hyena', food: ['rawmeat', 'meat'], spd: 54, hp: 1.5, tame: 3, atk: 1.1, meat: 1 },
   lion: { n: '사자', im: 'Lion', side: 'Lion_s', food: ['meat', 'rawmeat'], spd: 50, hp: 3.6, tame: 4, atk: 2, ride: 2.1, weak: 1, meat: 2 },
   croc: { n: '악어', ms: 'Croc', food: ['fish', 'rawmeat'], spd: 40, hp: 3, tame: 3, atk: 1.4, ride: 1.5, swim: 1, neu: 1, weak: 1, meat: 2 },
-  eagle: { n: '독수리', ms: 'Eagle', food: ['fish', 'rawmeat'], spd: 64, hp: 1.4, tame: 3, atk: 1.2, fly: 1, neu: 1, meat: 1 },
+  eagle: { n: '독수리', ms: 'Eagle', food: ['fish', 'rawmeat'], spd: 64, hp: 1.4, tame: 3, atk: 1.2, fly: 1, ride: 1.6, neu: 1, meat: 1 },
   parrot: { n: '앵무새', im: 'Parrot', food: ['seed', 'grain'], spd: 46, hp: .6, tame: 2, pass: 1, meat: 1 },
   fish: { n: '물고기', im: 'Fish', food: ['seed'], spd: 40, hp: .5, tame: 1, pass: 1, swim: 1, aqua: 1, still: 1, notame: 1, drop: 'fish', meat: 1 }, // 물가에서 J로 잡아요
   frog: { n: '개구리', im: 'Frog', food: ['seed'], spd: 36, hp: .6, tame: 1, pass: 1, swim: 1, meat: 1 },
@@ -1746,7 +1749,7 @@ function drawAnimalAt(sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) 
   dr(); if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; dr(); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = 1; return { fw, fh, X, Y, hop }; }
 // 말 탄 사람: 사람 → 말 순서로 그려서 다리가 말 몸통에 가려지게 (앉은 모습)
 function drawRider(e, sp, chName, moving, walk, hf, flash, alpha) { const a = AN[sp]; if (!a) return;
-  if (a.ms) { drawAnimalAt(sp, e.x, e.y, e.dir, moving, walk, hf, flash, alpha, true); const im0 = IMG['c_' + chName], bob = moving ? Math.round(Math.abs(Math.sin(walk * Math.PI * 7)) * 2) : 0; if (im0) { ctx.globalAlpha = alpha; ctx.drawImage(im0, e.dir * 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 24 - bob - cam.y), 16, 16); ctx.globalAlpha = 1; } return; } const side = !!a.side, sideDir = hf < 0 ? 2 : 3;
+  if (a.ms) { drawAnimalAt(sp, e.x, e.y, e.dir, moving, walk, hf, flash, alpha, true); const im0 = IMG['c_' + chName], bob = moving ? Math.round(Math.abs(Math.sin(walk * Math.PI * 7)) * 2) : 0; if (im0) { ctx.globalAlpha = alpha; ctx.drawImage(im0, e.dir * 16, 0, 16, 16, Math.round(e.x - 8 - cam.x), Math.round(e.y - 24 - (a.fly ? 12 : 0) - bob - cam.y), 16, 16); ctx.globalAlpha = 1; } return; } const side = !!a.side, sideDir = hf < 0 ? 2 : 3;
   const front = e.dir === 0 && side, bob = moving ? Math.round(Math.abs(Math.sin(walk * Math.PI * 10)) * 2) : 0, lift = sp === 'lion' ? 9 : sp === 'boar' ? 6 : 8;
   const cdir = front || e.dir === 0 ? 0 : e.dir === 1 ? 1 : sideDir, im = IMG['c_' + chName];
   // 위로 달릴 때: 옆모습 대신 정면 말 위에 등 돌린 사람 (머리를 사람이 가려서 멀어지는 모습)
@@ -1786,7 +1789,7 @@ function openPetDlg(p) { const a = AN[p.sp], st = p.hun < 1 || p.thr < 1 ? `\n�
 function toggleRide(p) { if (P.ride) { const r = P.ride; P.ride = null; r.x = P.x + 10; r.y = P.y + 2; if (blocked(r.x, r.y)) { r.x = P.x; } P.x -= 6; sfx('jump', .3); toast(`${r.nm}에서 내렸어요`); sendFx('ride'); return; }
   if (!p) { let bd = 30; for (const q of P.pets) { const d = Math.hypot(q.x - P.x, q.y - P.y); if (AN[q.sp].ride && d < bd) { bd = d; p = q; } } if (!p) { toast('가까이에 탈 수 있는 동물이 없어요'); return; } }
   if (!AN[p.sp].ride) { toast('이 동물은 탈 수 없어요'); return; } if (INTR) { toast('안에서는 탈 수 없어요'); return; } if (p.hun < 5 || p.thr < 5) { toast(`${p.nm}가 너무 지쳤어요. 먹이와 물부터!`); return; }
-  P.ride = p; p.stay = 0; P.x = p.x; P.y = p.y; P.st.ride = (P.st.ride || 0) + 1; sfx('jump', .4, .8); later(.1, () => sfx('voice2', .3, .6)); toast(`${p.nm} 타기! (V로 내리기)`); sendFx('ride'); }
+  P.ride = p; p.stay = 0; P.x = p.x; P.y = p.y; P.st.ride = (P.st.ride || 0) + 1; sfx('jump', .4, .8); later(.1, () => sfx('voice2', .3, .6)); toast(AN[p.sp].fly ? `${p.nm} 타고 하늘로! 나무·강·바다 위로 날아가요 (건물·성벽은 못 넘어요 · V로 내리기)` : `${p.nm} 타기! (V로 내리기)`); sendFx('ride'); }
 function updPets(dt) { if (!P.trail) P.trail = []; if (!INTR && (!P.trail.length || Math.hypot(P.x - P.trail[P.trail.length - 1][0], P.y - P.trail[P.trail.length - 1][1]) > 4)) { P.trail.push([P.x, P.y]); if (P.trail.length > 80) P.trail.shift(); }
   let fi = 0; for (let i = P.pets.length - 1; i >= 0; i--) { const p = P.pets[i], a = AN[p.sp], riding = P.ride === p;
     const k = riding && P.moving ? 1.6 : 1; p.hun = Math.max(0, p.hun - dt / 15 * k); p.thr = Math.max(0, p.thr - dt / 11 * k);
@@ -1942,8 +1945,13 @@ function breakOre(o, loot, mine) { const r = INTR; if (!r || o.gone) return; o.g
   for (const [k, n] of loot) { if (!IT[k] || n <= 0) continue; dropLocal(k, n, ox, oy); if (k !== 's') P.st.ore += n; } }
 function chopCave(x, y, rr) { const r = INTR; if (!r || !r.cave) return; for (const o of r.objs.slice()) { if (!o.ore) continue; const ox = (o.tx + o.w / 2) * TS, oy = (o.ty + o.h) * TS - 6; if (Math.hypot(ox - x, oy - y) < rr + o.w * 5) hitOre(o); } }
 // 서버 → 게임: 광맥 상태
-window.__G = { lostB(k, x, y) { const i = P.builds.findIndex(b => b.k === k && b.tx === x && b.ty === y); if (i < 0) return; const b = P.builds[i]; P.builds.splice(i, 1); rebuildSets(); setHome(); save();
-    log(`💥 내 ${bName(b)}이(가) 전쟁에서 부서져 완전히 사라졌어요${P.builds.some(baseB) ? '' : ' · 이제 건물이 없어서 환장리에서 부활해요'}`, 'k'); },
+let LOSTB_Q = [];
+function applyLost(list, quiet) { let n = 0, flag = false; for (const [k, x, y] of list) { const i = P.builds.findIndex(b => b.k === k && b.tx === x && b.ty === y); if (i < 0) continue; if (isFlagB(k)) flag = true; P.builds.splice(i, 1); n++; }
+  if (!n) return; rebuildSets(); setHome(); save(); savePB();
+  if (flag && myT() && myT().leader === MYID) log('🚩 부족 깃발을 빼앗겼어요… T(부족) 창에서 새 깃발을 만들 수 있어요', 'k');
+  log(quiet ? `💥 자리를 비운 사이 전쟁으로 내 건물 ${n}채가 부서져 사라졌어요` : `💥 내 건물이 전쟁에서 부서져 완전히 사라졌어요${P.builds.some(baseB) ? '' : ' · 이제 건물이 없어서 환장리에서 부활해요'}`, 'k'); }
+window.__G = { lostB(k, x, y) { if (!started) { LOSTB_Q.push([k, x, y]); return; } applyLost([[k, x, y]]); },
+  lostBs(l) { const list = (Array.isArray(l) ? l : []).filter(e => Array.isArray(e)).map(e => [String(e[0]), e[1] | 0, e[2] | 0]); if (!started) { LOSTB_Q.push(...list); return; } applyLost(list, true); },
   ruins(l) { for (const k in l) { const [x, y] = k.split(',').map(Number); if (isFinite(x) && isFinite(y)) RUIN.set(K2(x, y), Date.now() + (+l[k] || 0)); } rebuildSets(); },
   ruin(k, ms, by) { const [x, y] = String(k).split(',').map(Number); if (!isFinite(x) || !isFinite(y) || RUIN.has(K2(x, y))) return; RUIN.set(K2(x, y), Date.now() + (+ms || 600000)); let hit = null, tb = ''; for (const b of P.builds) if (b.tx === x && b.ty === y) { hit = b; tb = P.tribe; } if (!hit) for (const [, w] of WB) for (const b of w.list) if (b.tx === x && b.ty === y) { hit = b; tb = w.tb; }
     rebuildSets(); if (!hit) return; if (Math.hypot((x + hit.w / 2) * TS - P.x, (y + hit.h) * TS - P.y) < 400) boomAt(hit, !isWallB(hit.k)); if (tb && tb === P.tribe && by !== MYID) { banner0(`우리 ${bName(hit)}이(가) 부서졌다!`, '10분 뒤 다시 세워져요 · 침략자를 쫓아내요!'); sfx('alert', .6); window.__underAttack = NOW + 240; } },
@@ -2322,7 +2330,7 @@ function pushPresence(moving) { if (!room || NOW - lastPres < (moving || P.movin
 // ───── 저장 ─────
 const SAVE = 'hwanjang2d_v2';
 function save() { try { localStorage.setItem(SAVE, JSON.stringify({ name: P.name, job: P.job, lv: P.lv, exp: P.exp, gold: P.gold, enh: P.enh, pots: P.pots, q: P.q, qid: questDef().id || '', qs: P.qs, qc: P.qc, qb: P.qb, qdone: P.qdone.slice(0, 80), qv: 2, kills: P.kills,
-  cut: [...CUT].slice(-6000), res: P.res, kit: P.kit, clr: P.clr, prod: P.prod, crop: P.crop, hun: P.hun, thr: P.thr, vt: P.vt, pack: P.pack, flagCarry: P.flagCarry ? 1 : 0, daily: P.daily, streak: P.streak, dex: P.dex, dexM: P.dexM, tmp: Math.round(P.tmp), slp: Math.round(P.slp), sick: Math.round(P.sick), bleed: Math.round(P.bleed), hints: P.hints, stash: P.stash, inv: P.inv.slice(0, MAXSLOT).map(e => [e.k, e.n, e.t, e.u || 0]), eq: P.eq, pets: P.pets.map(p => [p.sp, Math.round(p.hun), Math.round(p.thr), p.stay ? 1 : 0]), farmGift: P.farmGift || 0, builds: P.builds.map(b => b.dec ? [b.k, b.tx, b.ty, b.dec] : [b.k, b.tx, b.ty]), col: P.col, conq: P.conq, wins: P.wins, tribes: SAVED_T, pal: [...PAL].slice(0, 50), tribe: P.tribe, tribeInfo: P.tribeInfo || (myT() && myT().leader === MYID ? myT() : null), ach: P.ach, st: P.st, wt: P.wt, lstore: P.lstore || null, seenRaid: P.seenRaid || 0 })); } catch (e) {} }
+  cut: [...CUT].slice(-6000), res: P.res, kit: P.kit, clr: P.clr, prod: P.prod, crop: P.crop, hun: P.hun, thr: P.thr, vt: P.vt, pack: P.pack, flagCarry: P.flagCarry ? 1 : 0, flagDone: P.flagDone ? 1 : 0, daily: P.daily, streak: P.streak, dex: P.dex, dexM: P.dexM, tmp: Math.round(P.tmp), slp: Math.round(P.slp), sick: Math.round(P.sick), bleed: Math.round(P.bleed), hints: P.hints, stash: P.stash, inv: P.inv.slice(0, MAXSLOT).map(e => [e.k, e.n, e.t, e.u || 0]), eq: P.eq, pets: P.pets.map(p => [p.sp, Math.round(p.hun), Math.round(p.thr), p.stay ? 1 : 0]), farmGift: P.farmGift || 0, builds: P.builds.map(b => b.dec ? [b.k, b.tx, b.ty, b.dec] : [b.k, b.tx, b.ty]), col: P.col, conq: P.conq, wins: P.wins, tribes: SAVED_T, pal: [...PAL].slice(0, 50), tribe: P.tribe, tribeInfo: P.tribeInfo || (myT() && myT().leader === MYID ? myT() : null), ach: P.ach, st: P.st, wt: P.wt, lstore: P.lstore || null, seenRaid: P.seenRaid || 0 })); } catch (e) {} }
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (s && typeof s.lv === 'number') return s;
   const o = JSON.parse(localStorage.getItem('hwanjang2d_v1') || 'null'); if (o && typeof o.lv === 'number') { o.q = (o.q || 0) >= 2 ? o.q + 1 : o.q || 0; return o; } } catch (e) {} return null; }
 
@@ -2533,7 +2541,7 @@ function start() { if (started || MOBILE || kicked) return; const nm = ($('nick'
     if (sv.crop && typeof sv.crop === 'object') for (const k in sv.crop) { const c = sv.crop[k]; if (typeof c === 'number') P.crop[k] = c; else if (c && typeof c === 'object') P.crop[k] = { g: +c.g || 0, lu: +c.lu || Date.now(), w: +c.w || 0 }; }
     if (Array.isArray(sv.builds)) for (const e of sv.builds) { if (!Array.isArray(e) || !OB[e[0]] || !bdef(e[0])) continue; const b = mkBuild(e[0], e[1] | 0, e[2] | 0); const dc = parseDec(e[3]); if (dc) b.dec = dc; P.builds.push(b); } }
   else { SAVED_T = {}; for (const [, T] of campCache) if (T) { T.st = 'neutral'; T.rel = 20; } bagAdd('meal', 3); bagAdd('water', 3); bagAdd('seed', 4); }
-  P.name = nm; { let mig = 0; for (const b of P.builds) if (b.k === 'fire1' && b.fu == null) { b.fu = Date.now() + 3 * FUEL_PER; mig = 1; } if (mig) setTimeout(savePB, 3000); } rebuildSets(); setHome(); if (P.builds.length && !P.tribe) { const b = P.builds[0]; foundTribe(b.tx, b.ty + b.h - 1, true); rebuildSets(); }
+  P.name = nm; if (Array.isArray(window.__LOSTB_PEND)) { LOSTB_Q.push(...window.__LOSTB_PEND.filter(e => Array.isArray(e)).map(e => [String(e[0]), e[1] | 0, e[2] | 0])); window.__LOSTB_PEND = null; } if (LOSTB_Q.length) { const q = LOSTB_Q; LOSTB_Q = []; setTimeout(() => applyLost(q, true), 0); } { let mig = 0; for (const b of P.builds) if (b.k === 'fire1' && b.fu == null) { b.fu = Date.now() + 3 * FUEL_PER; mig = 1; } if (mig) setTimeout(savePB, 3000); } rebuildSets(); setHome(); if (P.builds.length && !P.tribe) { const b = P.builds[0]; foundTribe(b.tx, b.ty + b.h - 1, true); rebuildSets(); }
   setJob(sv && sv.name === nm && JOBS[sv.job] ? sv.job : 'none', false); P.hp = P.mhp; P.mp = P.mmp;
   if (P.home) { P.x = P.home.x; P.y = P.home.y; } for (const p of P.pets) { p.x = P.x + rnd(-16, 16); p.y = P.y + rnd(4, 14); }
   $('title').classList.add('hidden'); $('hud').classList.remove('hidden'); if (matchMedia('(pointer:coarse)').matches) $('touch').classList.remove('hidden');
@@ -2543,7 +2551,7 @@ function start() { if (started || MOBILE || kicked) return; const nm = ($('nick'
 setInterval(() => { if (started) save(); }, 15000);
 
 // ═════ 생존 확장: 체온 · 피로 · 배탈 · 출혈 · 집 저장고(얼음/풀) · 생존 수첩 · 첫 경험 안내 ═════
-function loadSurv(sv) { const n = (v, d) => typeof v === 'number' && isFinite(v) ? v : d; if (VT[sv.vt]) P.vt = sv.vt; P.flagCarry = sv.flagCarry ? 1 : 0; if (sv.pack && typeof sv.pack.id === 'string' && typeof sv.pack.x === 'number' && typeof sv.pack.y === 'number' && Date.now() - (+sv.pack.at || 0) < PACK_TTL) P.pack = { id: sv.pack.id, x: sv.pack.x, y: sv.pack.y, in: sv.pack.in ? 1 : 0, at: +sv.pack.at }; if (sv.daily && typeof sv.daily === 'object' && Array.isArray(sv.daily.q)) P.daily = sv.daily; if (sv.streak && typeof sv.streak === 'object') P.streak = { n: n(sv.streak.n, 0) | 0, d: String(sv.streak.d || '') }; if (sv.dex && typeof sv.dex === 'object') { P.dex = {}; for (const k in sv.dex) if (typeof k === 'string' && k.length < 40) P.dex[k] = 1; P.st.dex = Object.keys(P.dex).length; } P.dexM = n(sv.dexM, 0) | 0; P.tmp = clamp(n(sv.tmp, 80), 0, 100); P.slp = clamp(n(sv.slp, 100), 0, 100); P.sick = clamp(n(sv.sick, 0), 0, 600); P.bleed = clamp(n(sv.bleed, 0), 0, 600);
+function loadSurv(sv) { const n = (v, d) => typeof v === 'number' && isFinite(v) ? v : d; if (VT[sv.vt]) P.vt = sv.vt; P.flagCarry = sv.flagCarry ? 1 : 0; P.flagDone = sv.flagDone ? 1 : 0; if (sv.pack && typeof sv.pack.id === 'string' && typeof sv.pack.x === 'number' && typeof sv.pack.y === 'number' && Date.now() - (+sv.pack.at || 0) < PACK_TTL) P.pack = { id: sv.pack.id, x: sv.pack.x, y: sv.pack.y, in: sv.pack.in ? 1 : 0, at: +sv.pack.at }; if (sv.daily && typeof sv.daily === 'object' && Array.isArray(sv.daily.q)) P.daily = sv.daily; if (sv.streak && typeof sv.streak === 'object') P.streak = { n: n(sv.streak.n, 0) | 0, d: String(sv.streak.d || '') }; if (sv.dex && typeof sv.dex === 'object') { P.dex = {}; for (const k in sv.dex) if (typeof k === 'string' && k.length < 40) P.dex[k] = 1; P.st.dex = Object.keys(P.dex).length; } P.dexM = n(sv.dexM, 0) | 0; P.tmp = clamp(n(sv.tmp, 80), 0, 100); P.slp = clamp(n(sv.slp, 100), 0, 100); P.sick = clamp(n(sv.sick, 0), 0, 600); P.bleed = clamp(n(sv.bleed, 0), 0, 600);
   P.hints = sv.hints && typeof sv.hints === 'object' ? sv.hints : {}; P.stash = {};
   if (sv.stash && typeof sv.stash === 'object') for (const key in sv.stash) { const x = sv.stash[key]; if (!x || !Array.isArray(x.it) || !/^-?\d+,-?\d+$/.test(key)) continue;
     P.stash[key] = { it: x.it.filter(e => Array.isArray(e) && IT[e[0]] && !isRes(e[0])).slice(0, STASH_MAX + 40).map(e => [e[0], clamp(e[1] | 0, 1, 9999), +e[2] || Date.now()]), at: +x.at || Date.now(), ice: +x.ice || 0, grass: +x.grass || 0, cap: clamp(x.cap | 0, 0, 40) }; } }

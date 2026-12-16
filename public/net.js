@@ -97,7 +97,8 @@ function onMsg(m) {
     case 'war': if (window.__G && window.__G.war) window.__G.war(m); break;
     case 'wb': if (window.__G && window.__G.wb) window.__G.wb(m); else pendWB = m; break;
     case 'wbend': if (window.__G && window.__G.wbend) window.__G.wbend(m); break;
-    case 'lostB': if (window.__G && window.__G.lostB) window.__G.lostB(String(m.k), m.x | 0, m.y | 0); break;
+    case 'lostBs': if (window.__G && window.__G.lostBs) window.__G.lostBs(m.l); else window.__LOSTB_PEND = (window.__LOSTB_PEND || []).concat(Array.isArray(m.l) ? m.l : []); break; /* 게임 불러오기 전에 오면 모아 둬요 */
+    case 'lostB': if (window.__G && window.__G.lostB) window.__G.lostB(String(m.k), m.x | 0, m.y | 0); else window.__LOSTB_PEND = (window.__LOSTB_PEND || []).concat([[m.k, m.x, m.y]]); break;
     case 'cnt': window.__ONLINE = m.n; window.__WHO = Array.isArray(m.who) ? m.who : []; if (window.__onOnline) window.__onOnline(m.n, window.__WHO); break;
     case 'chat': if (window.__G && window.__G.chat) window.__G.chat(m); break;
     case 'chatno': if (window.__G && window.__G.chatno) window.__G.chatno(); break;

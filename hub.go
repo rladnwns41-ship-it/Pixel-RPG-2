@@ -288,6 +288,20 @@ func (h *Hub) attach(c *Client, u *User) {
 	c.msg(h.lockMsg(c))
 	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save, "on": len(h.clients)})
 	c.msg(h.whoMsg())
+	if rz := h.razedB[u.pid]; len(rz) > 0 { // 자리를 비운 사이 전쟁으로 부서진 내 건물 → 내 화면에서도 지우기
+		l := make([][3]any, 0, len(rz))
+		for k := range rz {
+			var bk string
+			var x, y int
+			if p := strings.Split(k, "|"); len(p) == 3 {
+				bk = p[0]
+				fmt.Sscanf(p[1], "%d", &x)
+				fmt.Sscanf(p[2], "%d", &y)
+				l = append(l, [3]any{bk, x, y})
+			}
+		}
+		c.msg(map[string]any{"t": "lostBs", "l": l})
+	}
 	h.sendRuins(c)
 	if h.wb.On {
 		c.msg(h.wbMsg())
