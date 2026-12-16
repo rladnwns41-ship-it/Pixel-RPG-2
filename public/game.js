@@ -393,7 +393,7 @@ const CROPS = [['N', 2, 11], ['N', 3, 10], ['N', 7, 11], ['EL', 14, 5]], GROW = 
 const pkey = b => b.tx + ',' + b.ty;
 function drawWall(o, alpha) { const K = o.key, OW = WOWN.get(K2(o.tx, o.ty)), same = (x, y) => WALLS.get(K2(x, y)) === K && WOWN.get(K2(x, y)) === OW, n = same(o.tx, o.ty - 1), sN = same(o.tx, o.ty + 1), e = same(o.tx + 1, o.ty), w = same(o.tx - 1, o.ty);
   const X = o.tx * TS - cam.x; if (alpha !== 1) ctx.globalAlpha = alpha;
-  if (K === 'rail') { let t; if (e && w) t = [11, 7]; else if (sN && e) t = [8, 6]; else if (sN && w) t = [9, 6]; else if (n && e) t = [8, 7]; else if (n && w) t = [9, 7]; else if (n || sN) t = [11, 6]; else if (e) t = [11, 7]; else if (w) t = [12, 7]; else t = [14, 6];
+  if (K === 'rail') { let t; if (e && w) t = [11, 7]; else if (sN && e) t = [8, 6]; else if (sN && w) t = [9, 6]; else if (n && e) t = [8, 7]; else if (n && w) t = [9, 7]; else if (n || sN) t = [11, 6]; else if (e) t = [11, 7]; else if (w) t = [11, 7]; else t = [14, 6];
     ctx.drawImage(IMG.HO, t[0] * TS, t[1] * TS, TS, TS, X, o.ty * TS - cam.y, TS, TS); ctx.globalAlpha = 1; return; }
   const R = K === 'bwall' ? 4 : 0, Y = (o.ty - 1) * TS - cam.y; // 판자(4~5행) / 벽돌(8~9행): 2칸 높이
   const tall = (sx, sy, x) => { const go = (a, b, c, d) => ctx.drawImage(IMG.HO, sx, sy + a, TS, b, x, Y + c, TS, d); go(0, 15, 0, 15); go(6, 9, 15, 9); go(8, 8, 24, 8); };
@@ -1011,17 +1011,7 @@ function lootObj(o) { const r = INTR; if (!r) return; if (o.looted) { toast('이
   const bonus = Math.round((20 + INV.lv * 3) * rnd(.5, 1.5)); INV.bonus += bonus; got.push(`비상금 ${bonus}G`);
   const ox = (o.tx + o.w / 2) * TS, oy = o.ty * TS; num(ox, oy - 6, got[0] || '빈 서랍', '#ffd66b', true); fx('circle', ox, oy + 8, { scale: 1 }); log('털었다: ' + got.join(', '), 'k');
   coins.push(...Array.from({ length: 5 }, () => ({ x: ox, y: oy + 6, vx: rnd(-50, 50), vy: rnd(-90, -50), z: 0, t: 0 }))); }
-// 마을 성벽 자동으로 두르기
-// 성벽 설치창: 종류를 고르면 바로 설치 모드 (한 칸씩 누르거나 누른 채 끌기)
-function openWalls() { const box = $('buildl'); box.textContent = ''; $('buildh').textContent = '성벽 설치'; $('demoBtn').style.display = $('colBtn').style.display = $('wallBtn').style.display = 'none';
-  $('buildg').textContent = `종류를 고르고 「설치」 → 클릭·F로 한 칸씩, 누른 채 끌면 이어서 · Esc 끝내기 · 나무 ${P.res.w} · 돌 ${P.res.s}`;
-  for (const k in WALLK) { const b = bdef(k), lock = (b.lv || 0) > myLv(), ok = kitN(k) || afford(b);
-    const row = document.createElement('div'); row.className = 'row'; const t = document.createElement('div'); t.textContent = b.n; const sm = document.createElement('small'); sm.textContent = lock ? `🔒 ${TLV[b.lv][1]} 단계부터` : `한 칸에 ${costTxt(b)}${kitN(k) ? ` · 보관함 ${kitN(k)}칸` : ''}`; t.appendChild(sm);
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.textContent = lock ? '잠김' : ok ? '설치' : '재료 부족'; if (lock || !ok) btn.style.opacity = .6;
-    btn.addEventListener('click', () => { if (lock) { toast(`부족이 ${TLV[b.lv][1]} 단계가 되면 열려요`); sfx('cancel', .3); return; } startPlace(b); });
-    row.append(previewCanvas(bkey(b)), t, btn); box.appendChild(row); }
-  const back = document.createElement('button'); back.type = 'button'; back.className = 'btn'; back.textContent = '← 건설 목록'; back.addEventListener('click', openBuild); box.appendChild(back);
-  $('buildw').classList.remove('hidden'); }
+
 const terrAt = (tx, ty) => TERR.get(K2(Math.floor(tx / 4), Math.floor(ty / 4))) || null;
 function parsePB(v) { v = v || {}; v.n = '모험가'; const list = [];
   for (const e of Array.isArray(v.l) ? v.l.slice(0, MAXB) : []) { if (!Array.isArray(e) || typeof e[0] !== 'string' || !Object.prototype.hasOwnProperty.call(OB, e[0]) || !bdef(e[0])) continue; const b = mkBuild(e[0], clamp(e[1] | 0, -30000, 30000), clamp(e[2] | 0, -30000, 30000)); b.mine = false; const dc = parseDec(e[3]); if (dc) b.dec = dc; if (e[0] === 'fire1' && +e[4] > 0) b.fu = Math.min(+e[4] * 60000, Date.now() + FUEL_MAX); list.push(b); }
@@ -1260,7 +1250,7 @@ const QUESTS = [
   { t: '도둑맞은 내 틀니', goal: { k: 'kill', m: ['NinjaRed', 'NinjaGray', 'Caveman'], n: 10 }, rew: { exp: 1800, gold: 500, mp: 4 }, a: '큰일났네! 북쪽 빨간맛 산적단이 내 틀니를 훔쳐갔어!\n덕분에 사흘째 죽만 먹고 있다네. 산적 10명 혼쭐을 내주게.', p: '죽… 죽은 이제 싫다네… 산적 10명!', d: '틀니다! (딸깍딸깍) 이제 고기를 씹을 수 있겠어!' },
   { t: '해골들의 헬스장', goal: { k: 'kill', m: ['Skeleton', 'SkeletonDemon', 'Spirit', 'Skull', 'Eye'], n: 12 }, rew: { exp: 3500, gold: 900, hp: 5 }, a: '서쪽 공동묘지 해골들이 밤마다 헬스장 소리를 낸다네. 쇠질 소리 때문에 잠을 못 자!\n뼈밖에 없는 놈들이 근손실 걱정을 왜 하는지… 묘지 괴물 12마리 잡아오게.', p: '3대 몇 치냐고 물어보면 그냥 패게. 묘지 괴물 12마리.', d: '조용해졌군! 오늘 밤은 꿀잠 확정이네.' },
   { t: '대마왕 김뼈다귀', goal: { k: 'kill', m: ['Boss'], n: 1, boss: true }, rew: { exp: 9000, gold: 3000, hp: 8, mp: 8 }, a: '모든 괴물의 우두머리, 대마왕 김뼈다귀가 공동묘지 한가운데서 깨어났네.\n바닥에 빛나는 원이 보이면 무조건 피하게! 부하도 불러낸다네.', p: '김뼈다귀는 공동묘지 한가운데 있다네. 물약 넉넉히 챙기게.', d: '자네가 진짜 해냈어! 오늘부터 환장리의 영웅일세!\n…근데 3분 뒤에 또 살아난다는 소문이 있더군.' },
-  { t: '성벽 두르기', goal: { k: 'ally' }, rew: { exp: 12000, gold: 2000, hp: 5 }, a: '이제 다른 모험가들이 쳐들어올 걸세. 기지에 성벽을 둘러 지키게.\nB → 판자 성벽을 고르거나, 「성벽 설치」 버튼에서 종류를 고르게.', p: 'B → 판자 성벽 → 「배치」, 또는 B 창의 「성벽 설치」.', d: '튼튼하구먼! 이제 쉽게 털리진 않겠어.' },
+  { t: '성벽 두르기', goal: { k: 'ally' }, rew: { exp: 12000, gold: 2000, hp: 5 }, a: '이제 다른 모험가들이 쳐들어올 걸세. 기지에 성벽을 둘러 지키게.\nB에서 판자 성벽을 골라 직접 세우게.', p: 'B → 판자 성벽 → 「배치」.', d: '튼튼하구먼! 이제 쉽게 털리진 않겠어.' },
   { t: '첫 전투', goal: { k: 'conquer' }, rew: { exp: 20000, gold: 5000, hp: 10, mp: 10 }, a: '진짜 사람끼리 붙어볼 차례일세. 다른 모험가와 맞짱을 뜨거나, 다른 부족 집에 쳐들어가게.\n이기든 지든 한 번 싸워 보면 된다네.', p: '모험가에게 F → 「맞짱」, 또는 다른 부족 집 문 앞에서 F → 「침략 시작」.', d: '피 끓는 싸움이었군! 이제 진짜 모험가일세!' },
   { t: '터에서 마을로', goal: { k: 'village' }, rew: { exp: 30000, gold: 8000, hp: 10, mp: 10 }, a: '자네 부족 말일세, 아직 텐트 몇 개뿐이지? 건물을 계속 지어서 마을로 키워보게.\n다른 모험가들도 자네 부족에 들어올 수 있다네. 같이 지으면 훨씬 빠르지!', p: '부족 건물이 12개가 되면 마을이라네. (부족원 건물도 합산)', d: '진짜 마을이 됐군! 언젠가 환장리보다 커지겠어. 허허… 허…' },
 ];
@@ -1325,12 +1315,19 @@ function openJobs() { const box = $('jobs'); box.textContent = '';
       questEvent('job'); save(); }); box.appendChild(b); }
   $('jobw').classList.remove('hidden'); }
 const ENH = [100, 95, 90, 85, 75, 65, 55, 45, 35, 30, 22, 15, 10, 6, 4, 3, 2, 1]; const enhCost = () => Math.round(40 * Math.pow(P.enh + 1, 1.7));
+// 바가지 상인 무기 목록: [아이템, 개수, 가격]
+const SHOPW = [['c_sword', 1, 600], ['c_axe', 1, 900], ['c_katana', 1, 2500], ['c_big', 1, 5000], ['c_bow', 1, 800], ['arrow', 20, 150], ['c_pistol', 1, 4000], ['c_rifle', 1, 12000], ['c_smg', 1, 15000], ['bullet', 20, 400]];
 function openShop() { const box = $('shop'); box.textContent = ''; $('shopg').textContent = `보유 ${P.gold.toLocaleString()}G · 나무 ${P.res.w} · 돌 ${P.res.s} · 무기 +${P.enh}`;
   const items = [
     ['목재 묶음 10개', '직접 패는 게 공짜인데…', 90, () => P.res.w += 10], ['돌 더미 10개', '박씨가 강가에서 주워옴', 130, () => P.res.s += 10],
     [`무기 강화 +${P.enh} → +${P.enh + 1}`, `성공 ${ENH[Math.min(P.enh, ENH.length - 1)]}% · 성공 시 공격력 +8% · +5부터 실패하면 -1`, enhCost(), () => enhance()]];
   for (const [n, d, cost, fn] of items) { const row = document.createElement('div'); row.className = 'row'; const t = document.createElement('div'); t.textContent = n; const s = document.createElement('small'); s.textContent = d; t.appendChild(s);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = cost + 'G'; b.addEventListener('click', () => { if (P.gold < cost) { toast('골드 부족. 박씨가 비웃습니다.'); sfx('cancel', .3); return; } P.gold -= cost; fn(); if (!n.startsWith('무기')) sfx('coin', .4); save(); openShop(); }); row.append(t, b); box.appendChild(row); }
+  const sub = document.createElement('b'); sub.className = 'sub'; sub.textContent = '무기 · 탄약 (산 무기는 I 가방에서 장착)'; box.appendChild(sub);
+  for (const [k, n, cost] of SHOPW) { const it = IT[k], row = document.createElement('div'); row.className = 'row'; const t = document.createElement('div'); t.textContent = n > 1 ? `${it.n} ${n}개` : it.n; const sm = document.createElement('small'); sm.textContent = it.d; t.appendChild(sm);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = cost + 'G';
+    b.addEventListener('click', () => { if (P.gold < cost) { toast('골드 부족. 박씨가 비웃습니다.'); sfx('cancel', .3); return; } if (P.inv.length >= MAXSLOT) { toast('가방이 꽉 찼어요'); sfx('cancel', .3); return; } P.gold -= cost; bagAdd(k, n); sfx('coin', .4); toast(`${it.n} 구입`); save(); openShop(); });
+    row.append(icoImg(`assets/${it.ic}.png`, 'rico'), t, b); box.appendChild(row); }
   const fr = document.createElement('div'); fr.className = 'opts2'; const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'btn'; fb.textContent = '대장간 열기 (무기 업그레이드)'; fb.addEventListener('click', () => { $('shopw').classList.add('hidden'); openForge(); }); fr.appendChild(fb); box.appendChild(fr);
   $('shopw').classList.remove('hidden'); }
 function enhance() { const rate = ENH[Math.min(P.enh, ENH.length - 1)];
@@ -1360,10 +1357,13 @@ function openForge() { const box = $('forgel'); box.textContent = ''; const job 
   const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = enhCost().toLocaleString() + 'G'; b.addEventListener('click', () => { const c = enhCost(); if (P.gold < c) { toast('골드 부족'); sfx('cancel', .3); return; } P.gold -= c; enhance(); save(); openForge(); }); row.append(t2, b); box.appendChild(row);
   $('forgew').classList.remove('hidden'); }
 // 건설 창
-function previewCanvas(k) { const d = OB[k], c = document.createElement('canvas'), s = Math.max(d[3], d[4]) * 16; c.width = c.height = s; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+function previewCanvas(k) { if (k === 'rail') { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; // 가로 난간을 꽉 차게
+    g.drawImage(IMG.HO, 11 * TS, 7 * TS + 4, TS, 8, 0, 4, TS, 8); return c; } if (k === 'post') { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; // 아이콘은 설치했을 때 모습 그대로 (2칸)
+    for (const x of [0, 16]) for (const [a, h, y] of [[0, 15, 0], [6, 9, 15], [8, 8, 24]]) g.drawImage(IMG.HO, 11 * TS, 5 * TS + a, TS, h, x, y, TS, h);
+    g.fillStyle = '#1b1416'; g.fillRect(0, 3, 1, 29); g.fillRect(31, 3, 1, 29); return c; } const d = OB[k], c = document.createElement('canvas'), s = Math.max(d[3], d[4]) * 16; c.width = c.height = s; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   g.drawImage(IMG[d[0]], d[1] * 16, d[2] * 16, d[3] * 16, d[4] * 16, (s - d[3] * 16) / 2, s - d[4] * 16, d[3] * 16, d[4] * 16); return c; }
-function openBuild() { const box = $('buildl'); box.textContent = ''; const dm = decoMode(); $('demoBtn').style.display = '';
-  $('buildh').textContent = dm ? '집 꾸미기' : '부족 건설'; $('demoBtn').textContent = dm ? '가까운 가구 치우기' : '가까운 내 건물 뜯기'; $('colBtn').style.display = $('wallBtn').style.display = dm ? 'none' : '';
+function openBuild() { const box = $('buildl'); box.textContent = ''; const dm = decoMode();
+  $('buildh').textContent = dm ? '집 꾸미기' : '부족 건설'; $('demoBtn').textContent = dm ? '가까운 가구 치우기' : '가까운 내 건물 뜯기'; $('colBtn').style.display = dm ? 'none' : '';
   if (dm) { $('buildg').textContent = `${bName(INTR.b)} 안 · 나무 ${P.res.w} · 돌 ${P.res.s} · 가구 ${INTR.objs.length}/60 · 침략자는 상자·서랍을 털어가요`;
     for (const b of FURN) { const row = document.createElement('div'); row.className = 'row'; const t = document.createElement('div'); t.textContent = b.n; const sm = document.createElement('small'); sm.textContent = costTxt(b); t.appendChild(sm);
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; btn.textContent = afford(b) ? '놓기' : '재료 부족'; if (!afford(b)) btn.style.opacity = .6; btn.addEventListener('click', () => startPlace(b));
@@ -2178,7 +2178,7 @@ function interact() { if (placing) { confirmPlace(); return; } const n = nearest
 
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b) setTimeout(() => b.blur(), 0); }, true);
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { $(b.dataset.close).classList.add('hidden'); sfx('cancel', .3); }));
-$('demoBtn').addEventListener('click', () => decoMode() ? removeFurn() : demolish()); $('wallBtn').addEventListener('click', openWalls);
+$('demoBtn').addEventListener('click', () => decoMode() ? removeFurn() : demolish());
 $('colBtn').addEventListener('click', () => { const mt = myT(); if (mt && mt.leader !== MYID) { toast('깃발 색은 족장만 바꿀 수 있어요'); return; } P.col = ((mt ? mt.col : P.col) + 1) % NBAN; if (mt) { mt.col = P.col; P.tribeInfo = mt; saveTribeDoc(mt); } for (const b of P.builds) if (/^(tb|fl)\d$/.test(b.k)) { b.k = b.key = b.k.slice(0, 2) + P.col; b.d = OB[b.k]; } rebuildSets(); savePB(); save(); openBuild(); sfx('move', .3); });
 if (matchMedia('(pointer:coarse)').matches) { const J = $('joy'), K = J.querySelector('i');
   const jm = e => { const r = J.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; K.style.transform = `translate(${x * 34}px,${y * 34}px)`; };
@@ -2789,7 +2789,7 @@ function questTarget() { const q = questDef(), g = q.goal, npc = id => NPCS.find
     if (s2 === 'tame' || s2 === 'hunt') { for (const m of mobs) if (!m.dead && m.t.s === 'a' && !m.tamed) near(m.x, m.y, '야생 동물'); return { ...(best || { x: 0, y: 0, n: null }), how: s2 === 'tame' ? '먹이(꼴·곡식·날고기)를 들고 동물에게 다가가 F' : '야생 동물을 J로 공격해요' }; }
     if (s2 === 'ride') return { x: 0, y: 0, n: null, how: '길들인 동물 옆에서 V를 눌러 올라타요' };
     if (s2 === 'chest') { nearChunks(3, c => { for (const ch of c.chests) if (ch.open <= NOW) near(ch.x, ch.y, '보물 상자'); }); return { ...(best || { x: 0, y: 0, n: null }), how: '상자 앞에서 F로 열어요 (가끔 물어요!)' }; } }
-  if (g.k === 'ally') return { ...(P.home ? { x: P.home.x, y: P.home.y, n: '우리 기지' } : { x: 0, y: 0, n: null }), how: 'B → 판자 성벽 → 「배치」, 또는 B 창 「성벽 설치」' };
+  if (g.k === 'ally') return { ...(P.home ? { x: P.home.x, y: P.home.y, n: '우리 기지' } : { x: 0, y: 0, n: null }), how: 'B → 판자 성벽 → 「배치」' };
   if (g.k === 'conquer') { let o = null, bd = 1e9; for (const [, q] of others) { const d = Math.hypot(q.x - P.x, q.y - P.y); if (d < bd) { bd = d; o = q; } } return { ...(o ? { x: o.x, y: o.y, n: '다른 모험가' } : { x: 0, y: 0, n: null }), how: '모험가에게 F → 「맞짱」, 또는 다른 부족 집 문에서 F → 「침략 시작」' }; }
   if (g.k === 'village') { const t = myT(), nb = t ? tribeBuilds(t.id) : 0; return { ...(P.home ? { x: P.home.x, y: P.home.y, n: '우리 기지' } : { x: 0, y: 0, n: null }), how: `B로 건물을 계속 지어요 · 부족 건물 ${nb}/12 (밭고랑·울타리 같은 바닥은 안 세요 · T에서 확인)` }; }
   return { x: 0, y: 0, n: null, how: '' }; }
@@ -2799,7 +2799,7 @@ function drawQuestArrow() { if (!QT || !QT.n || P.dead || INTR) return; const dx
   if (dd < 40) return; const a = Math.atan2(dy, dx), im = IMG.qarrow, r = 36; if (!im) return;
   ctx.save(); ctx.translate(Math.round(P.x + Math.cos(a) * r - cam.x), Math.round(P.y - 8 + Math.sin(a) * r - cam.y)); ctx.rotate(a); ctx.drawImage(im, 0, 0, 16, 16, -8, -8, 16, 16); ctx.restore(); }
 window.__H = { mkPaid, save, P, parsePB, rebuildSets, setHome, toast, log, banner, openInv, bagAdd, GD, IT, getINTR: () => INTR, isStarted: () => started, myId: () => MYID };
-window.__dbg = () => ({ savePB, foundTribe, openMarket, makeGood, sellNPC, listItem, buyItem, myT, villT, inMarket, mkBuild, enterBuilding, openStash, openNote, stashOf, hint, IT, AN, bag, bagAdd, bagTake, openInv, openCraft, enterCave, makeCave, tameMob, toggleRide, burst, dropLocal, dropShared, GI, GD, parts, DYING, FARMER, FARM, PUBMINE, hitObj, consume, fireGun, eat, drink, cook, collectProd, prodReady, farmNear, cropStage, fetchWater, TOWN, canEnter, makeAlly, enterBuilding, exitBuilding, killMob, spawnMob, TER, FURN, removeFurn, TERR, getINTR: () => INTR, lootObj, updInvasion, openWalls, VILLS: () => VILLS, rebuildSets0, VD, setZ: z => { Z = z; VWp = cv.width / Z; VHp = cv.height / Z; }, mkBuild, openStore, startInvasion, getINV: () => INV, getSTORE: () => STORE, moveRes, openForge, oreDrop, WPN, TRB, WB, terrAt, tribeLv, rebuildSets, parsePB, foundTribe, joinTribe, openAch, checkAch, ACH, myLv, getDB: () => DB, W, H, ZONES, P, mobs, useSkill, setJob, NPCS, openDlg, others, syncOther, tchunk, vAt, solidAt, campOf, nearbyTribes, declareWar, conquer, makeAlly, summonMercs, allies, openBuild, openTribes, startPlace, confirmPlace, BUILD, ghostPos, canPlace, chop, TCH, openTribeDlg, interact, nearestInteract, emote, raid: () => raid, setRaid: t => { raidNext = t; }, cam, getPlacing: () => placing, MYID, PAL, startDuel, handleReq, coastW, coastS });
+window.__dbg = () => ({ savePB, foundTribe, openMarket, makeGood, sellNPC, listItem, buyItem, myT, villT, inMarket, mkBuild, enterBuilding, openStash, openNote, stashOf, hint, IT, AN, bag, bagAdd, bagTake, openInv, openCraft, enterCave, makeCave, tameMob, toggleRide, burst, dropLocal, dropShared, GI, GD, parts, DYING, FARMER, FARM, PUBMINE, hitObj, consume, fireGun, eat, drink, cook, collectProd, prodReady, farmNear, cropStage, fetchWater, TOWN, canEnter, makeAlly, enterBuilding, exitBuilding, killMob, spawnMob, TER, FURN, removeFurn, TERR, getINTR: () => INTR, lootObj, updInvasion, VILLS: () => VILLS, rebuildSets0, VD, setZ: z => { Z = z; VWp = cv.width / Z; VHp = cv.height / Z; }, mkBuild, openStore, startInvasion, getINV: () => INV, getSTORE: () => STORE, moveRes, openForge, oreDrop, WPN, TRB, WB, terrAt, tribeLv, rebuildSets, parsePB, foundTribe, joinTribe, openAch, checkAch, ACH, myLv, getDB: () => DB, W, H, ZONES, P, mobs, useSkill, setJob, NPCS, openDlg, others, syncOther, tchunk, vAt, solidAt, campOf, nearbyTribes, declareWar, conquer, makeAlly, summonMercs, allies, openBuild, openTribes, startPlace, confirmPlace, BUILD, ghostPos, canPlace, chop, TCH, openTribeDlg, interact, nearestInteract, emote, raid: () => raid, setRaid: t => { raidNext = t; }, cam, getPlacing: () => placing, MYID, PAL, startDuel, handleReq, coastW, coastS });
 // 창이 열리면 다른 창·팁·대화는 닫아서 겹치지 않게
 { const obs = new MutationObserver(ms => { for (const m of ms) { const el = m.target; if (el.classList.contains('hidden')) continue;
     if (WINS.includes(el.id)) { WINS.forEach(id => { if (id !== el.id) $(id).classList.add('hidden'); }); $('tipw').classList.add('hidden'); if (!$('dlg').classList.contains('hidden')) closeDlg(); }
