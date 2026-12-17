@@ -1171,7 +1171,7 @@ function confirmPlace(quiet) { if (!placing) return; const b = placing.b; const 
   if (b.furn) { if (why) { toast(why); sfx('cancel', .3); return; } if (!afford(b)) { toast(`재료가 모자라요: ${missTxt(b)}`); placing = null; return; } payCost(b); if (!placeFurn(b, tx, ty)) { P.res.w += b.w; P.res.s += b.s; placing = null; return; } if (!afford(b)) placing = null; return; }
   if (why) { toast(why); sfx('cancel', .3); return; } if (kitN(b.k)) P.kit[b.k]--; else if (isPaint(b.k) && afford(b)) payCost(b); else { toast('보관함에 남은 게 없어요'); placing = null; return; }
   const nb = mkBuild(placing.k, tx, ty); if (nb.k === 'fire1') nb.fu = Date.now() + FUEL_PER; P.builds.push(nb); P.st.built++; P.st['b_' + nb.k] = (P.st['b_' + nb.k] || 0) + 1; if (PRODF[b.f]) P.prod[pkey(nb)] = Date.now();
-  const founded = !P.tribe; if (founded) foundTribe(Math.floor(tx + nb.w / 2), ty + nb.h - 1);
+  const founded = !P.tribe || (homeLost() && myT().leader === MYID && P.builds.filter(x => !isFlagB(x.k)).length === 1); if (founded) { P.clr = 0; P.flagDone = 0; P.flagCarry = 0; P.builds = P.builds.filter(x => !isFlagB(x.k)); } /* 예전 깃발은 버려요 */ if (founded) foundTribe(Math.floor(tx + nb.w / 2), ty + nb.h - 1);
   if (quiet && !founded) { markBuild(nb, true); if (isWallB(nb.k)) { WALLS.set(K2(tx, ty), nb.k); WOWN.set(K2(tx, ty), myWallOwner()); } P.st.built--; rebuildSoon(); sfx('move', .12, 1.6); if (!kitN(b.k) && !(isPaint(b.k) && afford(b))) { placing = null; painting = false; toast('재료가 떨어졌어요'); } return; }
   rebuildSets(); savePB();
   fx('smoke', (tx + nb.w / 2) * TS, (ty + nb.h) * TS - 8, { scale: 1 + nb.w * .3, add: false }); sfx('impact', .4, 1.2); shake(1);
