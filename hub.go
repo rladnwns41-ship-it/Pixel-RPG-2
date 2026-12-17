@@ -971,12 +971,15 @@ func (h *Hub) onTribe(c *Client, id string, d json.RawMessage) {
 	delete(t, "lostAt")
 	var old map[string]any
 	if raw, ok := h.tribes[id]; ok && json.Unmarshal(raw, &old) == nil {
-		if v, ok := old["lost"]; ok {
+		if v, ok := old["lost"]; ok && num(old["t"]) == num(t["t"]) { // 새로 세운 부족(t 가 다름)은 빼앗김 기록을 안 물려받아요
 			t["lost"], t["lostAt"] = v, old["lostAt"]
 		}
 	}
 	if n, ok := t["name"].(string); ok {
 		t["name"] = cleanName(n, 16, "이름없는 부족")
+	}
+	if old != nil && num(old["t"]) != num(t["t"]) {
+		delete(h.wars, id) // 예전 부족이 치르던 전쟁도 끝
 	}
 	nd := json.RawMessage(mj(t))
 	typ := "modified"
