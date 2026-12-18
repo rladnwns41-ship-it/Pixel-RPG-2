@@ -714,6 +714,11 @@ function conquer(T) { T.st = 'conquered'; T.rel = 100; T.tt = NOW - 180; saveTri
   for (const s of T.mem) if (s.chief) s.respawn = NOW + 6;
   questEvent('conquer'); save(); }
 function makeAlly(T) { T.st = 'ally'; T.rel = Math.max(T.rel, 60); saveTribe(T); banner('협약 체결!', `${T.name}과(와) 동맹이 되었습니다`); sfx('bonus', .55); log(`${T.name}과(와) 협약을 맺었습니다`, 'sys'); fx('circle', P.x, P.y - 8, { scale: 2 }); questEvent('ally'); save(); }
+/* 협약 끊기: 맞짱 없이 조용히 중립으로 돌아가요 (호감도는 20으로 깎여서 다시 맺으려면 선물·뇌물이 필요) */
+function breakAlly(T) { if (T.st !== 'ally') return; T.st = 'neutral'; T.rel = Math.min(T.rel, 20); T.mt = Math.max(T.mt || 0, NOW + 60); saveTribe(T);
+  banner('협약을 끊었어요', `${T.name}과(와)의 동맹이 끝났어요 · 이제 중립이에요`); sfx('cancel', .5); log(`${T.name}과(와)의 협약을 끊었습니다`, 'k'); save(); }
+function askBreakAlly(T, who, face) { showDlg(who, `${T.name} 족장`, face, `${T.name}과(와)의 협약을 끊을까요?\n전쟁은 아니고 중립으로 돌아가요. 용병은 못 빌리고, 다시 맺으려면 선물이나 뇌물이 필요해요.`,
+  [['협약 끊기', () => { closeDlg(); breakAlly(T); }], ['취소', closeDlg]]); }
 function saveTribe(T) { SAVED_T[T.id] = { st: T.st, rel: Math.round(T.rel) }; }
 // 동맹 용병
 const allies = [];
@@ -1103,6 +1108,8 @@ function canInvade(t) { if (!DB) return '공유 저장소에 연결되어야 침
 function nearTribe(t, r) { const px = P.x / TS, py = P.y / TS; if (Math.hypot(px - t.cx, py - t.cy) < TER(t.id) + r) return true;
   for (const [, w] of WB) if (w.tb === t.id) for (const b of w.list) if (Math.hypot(px - (b.tx + b.w / 2), py - (b.ty + b.h)) < r) return true; return false; }
 async function startInvasion(t) { const why = canInvade(t); if (why) { toast(why); sfx('cancel', .3); return; }
+  if (window.__NET && window.__NET.warq && !(await window.__NET.warq(t.id))) { toast(`${t.name}의 부족원이 아무도 접속해 있지 않아요 · 누가 들어와 있을 때만 전쟁을 걸 수 있어요`); sfx('cancel', .3); return; }
+  { const why2 = canInvade(t); if (why2) { toast(why2); return; } }
   let st; try { const sn = await DB.doc('pstore/' + t.id).get(); st = parseStore(sn.exists ? sn.data() : {}); } catch (e) { toast('상대 창고를 읽지 못했어요'); return; }
   if (st.shield > Date.now()) { toast(`${t.name}은(는) 약탈 보호막 중 (${Math.ceil((st.shield - Date.now()) / 60000)}분)`); return; }
   const lv = tribeLv(t.id), n = Math.min(24, 6 + lv * 3), dl = Math.max(5, Math.round(P.lv * (.75 + lv * .07))), list = [];
@@ -1334,7 +1341,7 @@ function openTribeDlg(T, m) { sfx('voice2', .4); const opts = [], gift = T.lv * 
     opts.push(['교역', () => openTrade(T, m)], ['맞짱 뜨자!', () => { closeDlg(); declareWar(T); }], ['그냥 갈게', closeDlg]); }
   else if (T.st === 'ally') { txt += pick([`오, 우리 ${tribeName()} 친구! 필요한 거 있나?`, `동맹이여, 적을 패러 가는가? 우리 전사를 빌려주지.`]);
     const left = Math.ceil(T.mt - NOW); opts.push([left > 0 ? `용병 (${left}초 후)` : '용병 2명 빌리기', () => { if (NOW < T.mt) { toast('용병들이 아직 쉬는 중'); return; } T.mt = NOW + 150; closeDlg(); summonMercs(T, 2); }]);
-    opts.push(['교역 (동맹 우대)', () => openTrade(T, m)], ['협약 파기하고 맞짱!', () => { closeDlg(); declareWar(T); }], ['잘 있어', closeDlg]); }
+    opts.push(['교역 (동맹 우대)', () => openTrade(T, m)], ['협약 끊기 (평화롭게)', () => askBreakAlly(T, m, IMG['f_' + T.ty.chief])], ['협약 파기하고 맞짱!', () => { closeDlg(); declareWar(T); }], ['잘 있어', closeDlg]); }
   else { txt += pick([`대족장님 오셨습니까… 공물 준비해뒀습니다…`, `(덜덜) 이번 달 공물입니다… 살살 해주세요…`]);
     const tl = Math.ceil((T.tt + 180) - NOW); opts.push([tl > 0 ? `공물 (${tl}초 후)` : '공물 걷기', () => { if (NOW < T.tt + 180) { toast('공물은 3분마다 걷을 수 있습니다'); return; } T.tt = NOW; P.st.tax++; const g = T.lv * 25; P.gold += g; P.res.w += 6; P.res.s += 4; const ot = oreDrop(T.x, T.y, 3, .15); toast(`공물: ${g}G · 나무 6 · 돌 4${ot.length ? ' · ' + ot.join(' · ') : ''}`); sfx('coin', .5); save(); openTribeDlg(T, m); }]);
     const left = Math.ceil(T.mt - NOW); opts.push([left > 0 ? `용병 (${left}초 후)` : '용병 3명 차출', () => { if (NOW < T.mt) { toast('용병들이 아직 쉬는 중'); return; } T.mt = NOW + 150; closeDlg(); summonMercs(T, 3); }]);
@@ -1459,16 +1466,19 @@ function openTribes() { const box = $('tribel'); box.textContent = '';
   if (P.tribe && STORE && STORE.log.some(e => e.raid)) { head('약탈 당한 기록'); for (const e of STORE.log.filter(e => e.raid).reverse().slice(0, 5)) { const d = document.createElement('div'); d.className = 'logline raid'; d.textContent = `${new Date(e.t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })} ${e.m}`; box.appendChild(d); } }
   head('근처 떠돌이 부족 (가서 족장에게 F)');
   for (const T of nearbyTribes(4).slice(0, 10)) { const row = document.createElement('div'); row.className = 'row'; row.append(previewCanvas('tb' + T.bn));
-    const t = document.createElement('div'); t.textContent = `${T.name} (${T.ty.n})`; const s = document.createElement('small'); s.textContent = `Lv.${T.lv} · ${STN[T.st]} · 호감도 ${Math.round(T.rel)} · ${far(T.x, T.y)}`; t.appendChild(s); row.appendChild(t); box.appendChild(row); }
+    const t = document.createElement('div'); t.textContent = `${T.name} (${T.ty.n})`; const s = document.createElement('small'); s.textContent = `Lv.${T.lv} · ${STN[T.st]} · 호감도 ${Math.round(T.rel)} · ${far(T.x, T.y)}`; t.appendChild(s); row.appendChild(t);
+  if (T.st === 'ally') { const bb = document.createElement('button'); bb.type = 'button'; bb.className = 'btn red'; bb.textContent = '협약 끊기'; bb.addEventListener('click', () => { $('tribew').classList.add('hidden'); askBreakAlly(T, { x: P.x, y: P.y, free: true }, IMG['f_' + T.ty.chief]); }); row.appendChild(bb); }
+  box.appendChild(row); }
   head('접속 중인 다른 부족 (실제 플레이어)');
   if (!others.size) { const d = document.createElement('div'); d.textContent = room ? '아직 아무도 없어요. 친구한테 링크를 보내보세요!' : '솔로 플레이 중 (실시간 연결은 Claude 아티팩트에서만)'; d.style.fontSize = '12px'; box.appendChild(d); }
   for (const [, o] of others) { const row = document.createElement('div'); row.className = 'row'; const t = document.createElement('div'); t.textContent = `${o.tb} (Lv.${o.lv})`;
     const s = document.createElement('small'); s.textContent = `${PAL.has(o.id) ? '동맹' : '중립'}${P.duel && P.duel.id === o.id ? ' · 맞짱 중' : ''} · ${far(o.x, o.y)}`; t.appendChild(s); row.appendChild(t);
     if (!PAL.has(o.id)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '협약 제안'; b.addEventListener('click', () => sendReq(o, 'ally')); row.appendChild(b); }
+    else { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn red'; b.textContent = '협약 끊기'; b.addEventListener('click', () => { $('tribew').classList.add('hidden'); askBreakPal(o); }); row.appendChild(b); }
     const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn'; b2.textContent = '맞짱 신청'; b2.addEventListener('click', () => sendReq(o, 'duel')); row.appendChild(b2); box.appendChild(row); }
   $('tribew').classList.remove('hidden'); }
 function openPlayerDlg(o) { showDlg(o, o.tb, IMG['f_' + (JOBS[o.job] || JOBS.none).ch], `Lv.${o.lv} ${(JOBS[o.job] || JOBS.none).n} 모험가 (이름은 서로 안 보여요)\n${PAL.has(o.id) ? '우리와 동맹인 부족입니다. 같이 다니면 공격력 +10%' : '다른 플레이어의 부족입니다.'}`, [
-  ...(PAL.has(o.id) ? [] : [['협약 제안', () => { sendReq(o, 'ally'); closeDlg(); }]]), ['맞짱 신청', () => { sendReq(o, 'duel'); closeDlg(); }],
+  ...(PAL.has(o.id) ? [['협약 끊기', () => { closeDlg(); askBreakPal(o); }]] : [['협약 제안', () => { sendReq(o, 'ally'); closeDlg(); }]]), ['맞짱 신청', () => { sendReq(o, 'duel'); closeDlg(); }],
   ['인사 이모트', () => { emote(6); closeDlg(); }], ['그냥 갈게', closeDlg]]); }
 
 // ───── 도전 과제 ─────
@@ -1603,6 +1613,11 @@ const IT = {
   c_pistol: { n: '화승 권총', ic: 'it/Pistol', gun: 'bullet', wp: 'Pistol', pow: 2.4, cd: .6, spd: 330, proj: 'bullet', bang: 1, d: '탕! 탄환 1발' },
   c_rifle: { n: '엽총', ic: 'it/Rifle', gun: 'bullet', wp: 'Rifle', pow: 3.8, cd: 1.1, spd: 400, proj: 'bullet', pierce: 1, bang: 1, d: '관통하는 묵직한 한 발' },
   c_smg: { n: '연발총', ic: 'it/Smg', gun: 'bullet', wp: 'Smg', pow: 1.25, cd: .16, spd: 360, proj: 'bullet', bang: 1, d: '드르륵 연사' },
+  c_bow2: { n: '장궁', ic: 'it/Bow2', gun: 'arrow', wp: 'Bow2', pow: 1.9, cd: .7, spd: 290, proj: 'arrow', pierce: 1, range: 1.1, d: '멀리 날아가 적을 꿰뚫는 큰 활' },
+  c_revolver: { n: '리볼버', ic: 'it/Pistol', gun: 'bullet', wp: 'Revolver', pow: 3.2, cd: .8, spd: 360, proj: 'bullet', bang: 1, d: '권총보다 묵직한 한 발' },
+  c_shotgun: { n: '산탄총', ic: 'it/Rifle', gun: 'bullet', wp: 'Shotgun', pow: 1.1, cd: 1.3, spd: 330, proj: 'bullet', bang: 1, pellets: 5, spread: .13, cost: 2, range: .3, d: '탄환 2발로 5개 알갱이가 퍼져 나가요 · 가까이서 최강' },
+  c_sniper: { n: '저격총', ic: 'it/Rifle', gun: 'bullet', wp: 'Sniper', pow: 7, cd: 2, spd: 600, proj: 'bullet', pierce: 1, bang: 1, range: 1.3, d: '느리지만 아주 멀리, 아주 세게 관통' },
+  c_auto: { n: '자동소총', ic: 'it/Smg', gun: 'bullet', wp: 'Auto', pow: 1.9, cd: .2, spd: 380, proj: 'bullet', bang: 1, d: '빠르고 센 연사 · 미스릴이 들어가요' },
 };
 for (const k in IT) { const it = IT[k]; if (/^c_/.test(k)) { it.life = 30 * MIN; it.rot = 60 * MIN; it.deg = 1; } }
 // 재료 얻는 법 (길들이기·제작·건설·가방에서 보여줘요)
@@ -1624,8 +1639,8 @@ const USE = { w: '건물·성벽 짓기 · 화살 · 주괴 굽는 땔감', s: '
   g_yaki: '먹기 (아주 든든)', g_bento: '먹기 (밥+물)', g_cup: '시장에서 아주 비싸게', g_jbox: '시장에서 가장 비싸게' };
 const getTxt = k => GET[k] ? `${(IT[k] || {}).n || (k === 'g' ? '골드' : k)}: ${GET[k]}` : '';
 const RESK = Object.keys(IT).filter(k => IT[k].res), isRes = k => !!(IT[k] && IT[k].res);
-const GUNS = new Set(['Pistol', 'Rifle', 'Smg', 'Bow']);
-for (const [g, p] of [['Pistol', 'it/Pistol'], ['Rifle', 'it/Rifle'], ['Smg', 'it/Smg'], ['Bow', 'it/Bow']]) { IMGS['w_' + g] = p; WNAMES.add(g); }
+const GUNS = new Set(['Pistol', 'Rifle', 'Smg', 'Bow', 'Bow2', 'Revolver', 'Shotgun', 'Sniper', 'Auto']);
+for (const [g, p] of [['Pistol', 'it/Pistol'], ['Rifle', 'it/Rifle'], ['Smg', 'it/Smg'], ['Bow', 'it/Bow'], ['Bow2', 'it/Bow2'], ['Revolver', 'it/Pistol'], ['Shotgun', 'it/Rifle'], ['Sniper', 'it/Rifle'], ['Auto', 'it/Smg']]) { IMGS['w_' + g] = p; WNAMES.add(g); }
 for (const k in IT) IMGS['ic_' + k] = IT[k].ic;
 const itQ = e => { const d = IT[e.k]; if (!d || !d.life) return 1; const age = Date.now() - e.t; return age < d.life ? 1 : Math.max(0, 1 - (age - d.life) / d.rot); };
 const MAXSLOT = 40;
@@ -1711,7 +1726,8 @@ function consume(k) { const d = IT[k]; if (!bag(k)) return; if (d.food) { const 
 // ───── 제련 (원석 → 주괴) · 제작 (주괴 → 칼·총) ─────
 const SMELT = ['cu', 'fe', 'ag', 'au', 'mi'];
 const RECIPES = [['c_sword', { fe: 3, w: 2 }, 1], ['c_axe', { fe: 3, w: 3 }, 1], ['c_katana', { fe: 4, ag: 1 }, 1], ['c_big', { fe: 6, ag: 2, au: 1 }, 1],
-  ['c_bow', { w: 6, cu: 1 }, 1], ['arrow', { w: 2, s: 1 }, 10], ['c_pistol', { fe: 4, cu: 3, w: 2 }, 1], ['c_rifle', { fe: 7, cu: 3, w: 4, ag: 1 }, 1], ['c_smg', { fe: 8, ag: 3, au: 1 }, 1], ['bullet', { cu: 1, s: 2 }, 12]];
+  ['c_bow', { w: 6, cu: 1 }, 1], ['arrow', { w: 2, s: 1 }, 10], ['c_pistol', { fe: 4, cu: 3, w: 2 }, 1], ['c_rifle', { fe: 7, cu: 3, w: 4, ag: 1 }, 1], ['c_smg', { fe: 8, ag: 3, au: 1 }, 1], ['bullet', { cu: 1, s: 2 }, 12],
+  ['c_bow2', { w: 8, fe: 2, ag: 1 }, 1], ['c_revolver', { fe: 5, cu: 3, ag: 2, w: 2 }, 1], ['c_shotgun', { fe: 8, cu: 4, w: 5 }, 1], ['c_sniper', { fe: 10, cu: 3, ag: 3, au: 2, w: 4 }, 1], ['c_auto', { fe: 10, ag: 4, au: 2, mi: 1 }, 1]];
 let craftMode = 'forge';
 function smeltOre(id, max) { const o = 'o_' + id, n = Math.min(max, Math.floor((P.res[o] || 0) / 2), P.res.w || 0); if (!n) { toast(`${IT[o].n} 2개 + 나무 1개가 필요해요`); sfx('cancel', .3); return; }
   P.res[o] -= n * 2; P.res.w -= n; const smul = myVT() === 'smith' ? 2 : 1; P.res[id] += n * smul; P.st.smelt = (P.st.smelt || 0) + n; sfx('fire', .5, .8); shake(1); fx('flam', P.x + rnd(-6, 6), P.y - 14, { scale: .7 }); burst('spark', P.x, P.y - 10, 6, { up0: 60, up1: 120 });
@@ -1736,14 +1752,14 @@ function openCraft(mode) { craftMode = mode; const box = $('craftl'); box.textCo
 
 // ───── 원거리 무기 (활·총) ─────
 function fireGun() { const d = eqD(); if (!d || !d.gun) return false; if (P.dead || NOW < (P.cds.atk || 0) || NOW < P.moveLock) return true;
-  if (!bag(d.gun)) { if (NOW > (P.cds.noammo || 0)) { P.cds.noammo = NOW + 1.5; toast(`${IT[d.gun].n}이(가) 없어요 · 대장간에서 만들어요`); sfx('cancel', .3); } return true; }
+  const cost = d.cost || 1; if (bag(d.gun) < cost) { if (NOW > (P.cds.noammo || 0)) { P.cds.noammo = NOW + 1.5; toast(`${IT[d.gun].n}이(가) 없어요 · 대장간에서 만들어요`); sfx('cancel', .3); } return true; }
   let best = null, bd = 160; for (const m of mobs) { if (!hostile(m)) continue; const dd = Math.hypot(m.x - P.x, m.y - P.y); if (dd < bd) { bd = dd; best = m; } } if (best && !moveVec() && NOW - (P.aimT || -9) > .05) P.dir = dirOf(best.x - P.x, best.y - P.y);
-  bagTake(d.gun, 1); P.cds.atk = NOW + d.cd; P.combat = NOW; P.gunKick = NOW + .1; gunShot(PC, d, eqQ()); sendFx('gun'); return true; }
-function gunShot(c, d, q) { const [dx, dy] = DV[c.e.dir]; proj(c, d.proj, d.spd, d.pow * q, { pierce: !!d.pierce, life: .8 });
+  bagTake(d.gun, cost); P.cds.atk = NOW + d.cd; P.combat = NOW; P.gunKick = NOW + .1; gunShot(PC, d, eqQ()); sendFx('gun'); return true; }
+function gunShot(c, d, q) { const [dx, dy] = DV[c.e.dir]; const n = d.pellets || 1; for (let i = 0; i < n; i++) proj(c, d.proj, d.spd, d.pow * q, { pierce: !!d.pierce, life: d.range || .8, spread: (i - (n - 1) / 2) * (d.spread || 0) });
   if (d.bang) { fx('sparkp', c.e.x + dx * 14, c.e.y - 8 + dy * 8, { fps: 40 }); fx('smoke', c.e.x + dx * 16, c.e.y - 8 + dy * 8, { scale: .35, add: false, alpha: .6 }); sfx('impact', .45, 2.1); sfx('launch', .3, .7); if (!c.remote) shake(1); } else sfx('launch', .35, 1.3); }
 function drawGun(name, x, y, dir, kick) { const im = IMG['w_' + name]; if (!im) return; const [dx, dy] = DV[dir]; ctx.save(); ctx.translate(Math.round(x + dx * 5 - cam.x), Math.round(y - 7 + dy * 3 - cam.y));
   if (dir === 2) ctx.scale(-1, 1); else if (dir === 0) ctx.rotate(Math.PI / 2); else if (dir === 1) ctx.rotate(-Math.PI / 2);
-  if (name === 'Bow') ctx.rotate(Math.PI / 2); ctx.drawImage(im, Math.round(-3 - kick * 3), Math.round(-im.height / 2)); ctx.restore(); }
+  if (name === 'Bow' || name === 'Bow2') ctx.rotate(Math.PI / 2); ctx.drawImage(im, Math.round(-3 - kick * 3), Math.round(-im.height / 2)); ctx.restore(); }
 
 // ───── 동물: 야생 · 길들이기 · 타기 · 같이 싸우기 ─────
 const AN = {
@@ -2270,6 +2286,10 @@ const allyPlayerNear = () => { for (const [, o] of others) if (PAL.has(o.id) && 
 function sendFx(k) { fxSeq++; lastFx = [fxSeq, k, Math.round(P.x), Math.round(P.y), P.dir]; }
 function sendChat(t) { t = (t || '').trim().slice(0, 80); if (!t) return; t = chatFilter(t); if (!t) return; chatLine(INTR && !INTR.cave ? '[방] 나' : '나', t, 'me'); chatMsg = t; chatAt = Date.now(); if (window.__NET && window.__NET.chat) window.__NET.chat(t); }
 function chatLine(who, t, cls = '') { const d = document.createElement('div'); d.className = 'ch ' + cls; const b = document.createElement('b'); b.textContent = who; d.append(b, document.createTextNode(t)); const L = $('log'); L.appendChild(d); while (L.children.length > 60) L.firstChild.remove(); L.scrollTop = L.scrollHeight; }
+/* 플레이어와의 협약 끊기: 내 쪽에서 지우고, 상대에게도 알려요 (상대가 멀리 있거나 접속 중이 아니면 상대 쪽엔 늦게 반영돼요) */
+function breakPal(o) { if (!PAL.has(o.id)) return; PAL.delete(o.id); save(); toast(`${o.tb}과(와)의 협약을 끊었어요`); sfx('cancel', .4); log(`${o.tb}과(와) 협약을 끊었습니다`, 'k');
+  if (room) { rqSeq++; P.rq = { to: o.id, k: 'break', s: rqSeq * 1000 + Math.floor(Math.random() * 999), exp: NOW + 8 }; } }
+function askBreakPal(o) { showDlg({ x: P.x, y: P.y, free: true }, o.tb, IMG['f_' + (JOBS[o.job] || JOBS.none).ch], `${o.tb}과(와)의 협약을 끊을까요?\n끊으면 서로 공격할 수 있게 되고, 같이 다녀도 공격력 보너스가 없어요.`, [['협약 끊기', () => { closeDlg(); breakPal(o); }], ['취소', closeDlg]]); }
 function sendReq(o, k) { if (!room) { toast('실시간 연결이 없습니다'); return; } if (k === 'duel' && P.duel) { toast('이미 맞짱 중입니다'); return; } 
   rqSeq++; P.rq = { to: o.id, k, s: rqSeq * 1000 + Math.floor(Math.random() * 999), exp: NOW + 20 }; toast(`${o.tb}에게 ${k === 'ally' ? '협약' : '맞짱'}을 신청했습니다`); sfx('accept', .3); $('tribew').classList.add('hidden'); }
 function startDuel(o, key) { P.duel = { id: o.id, key, until: NOW + 120 }; P.hs = []; o.hsSeen = o.lastHs || 0; P.hp = P.mhp; banner('맞짱 시작!', `${o.tb} 모험가와 1:1! 체력이 바닥나면 패배`); sfx('alert', .6); shake(3); log('맞짱 시작 (2분)', 'k'); }
@@ -2286,6 +2306,7 @@ function pvpHit(x, y, r, mult) { if (!P.hs) P.hs = []; for (const [, o] of other
     o.pend = o.pend || {}; o.pend[hSeq] = NOW; o.flash = NOW + .15; burst('spark', o.x, o.y - 8, 3); sfx('hit', .25, 1.2); } }
 function handleReq(o, s) {
   if (!P.ha) P.ha = []; if (!P.hs) P.hs = [];
+  if (s.rq && s.rq.to === MYID && s.rq.k === 'break' && s.rq.s !== o.rqSeen) { o.rqSeen = s.rq.s; if (PAL.delete(o.id)) { save(); banner('협약이 끊겼어요', `${o.tb}이(가) 협약을 끊었습니다`); sfx('cancel', .4); log(`${o.tb}이(가) 협약을 끊었습니다`, 'k'); } }
   if (s.rq && s.rq.to === MYID && s.rq.s !== o.rqSeen) { o.rqSeen = s.rq.s; const k = s.rq.k === 'duel' ? 'duel' : 'ally', key = o.id + ':' + s.rq.s; sfx('alert', .4);
     showDlg({ x: P.x, y: P.y, free: true }, o.tb, IMG['f_' + (JOBS[o.job] || JOBS.none).ch], `어느 모험가(Lv.${o.lv})가 ${k === 'ally' ? '협약을 제안했습니다! 동맹끼리 붙어 다니면 공격력 +10%' : '맞짱을 신청했습니다! 2분 동안 1:1 대결 (지면 체력 30%로 끝)'}`, [
       ['수락', () => { P.ak = { to: o.id, k, s: s.rq.s, exp: NOW + 15 }; if (k === 'ally') { PAL.add(o.id); banner('협약 체결!', `${o.tb}과(와) 동맹`); save(); } else startDuel(o, key); closeDlg(); }],
@@ -2355,7 +2376,7 @@ function updOthers(dt) { for (const [, o] of others) { { if (!o.buf) o.buf = [{ 
       if (g) { const d = Math.hypot(g[0] - o.x, g[1] - o.y); if (d > 64) { o.x = g[0]; o.y = g[1]; o.stuck = 0; } else { const k = Math.min(1, dt * 22), nx = o.x + (g[0] - o.x) * k, ny = o.y + (g[1] - o.y) * k; netPlace(o, nx, ny);
           if (Math.hypot(o.x - g[0], o.y - g[1]) > 20) { o.stuck = (o.stuck || 0) + dt; if (o.stuck > .6) { o.x = g[0]; o.y = g[1]; o.stuck = 0; } } else o.stuck = 0; } } } if (o.mv) o.walk += dt; if (o.pc) for (const q of o.pc) { netFollow(q, dt); if (q.mv) q.walk += dt; } } }
 function pushPresence(moving) { if (!room || NOW - lastPres < (moving || P.moving || NOW - P.combat < 1 ? .05 : .25)) return; lastPres = NOW; if (!P.hs) P.hs = []; if (!P.ha) P.ha = []; if (P.hs.length && NOW - P.combat > 3) P.hs.length = 0; if (P.ha.length && NOW - (P.haT || 0) > 3) P.ha.length = 0;
-  if (P.rq && NOW > P.rq.exp) { P.rq = null; toast('신청이 만료되었습니다'); } if (P.ak && NOW > P.ak.exp) P.ak = null; if (P.lost && NOW - P.lostT > 10) P.lost = null;
+  if (P.rq && NOW > P.rq.exp) { if (P.rq.k !== 'break') toast('신청이 만료되었습니다'); P.rq = null; } if (P.ak && NOW > P.ak.exp) P.ak = null; if (P.lost && NOW - P.lostT > 10) P.lost = null;
   room.presence({ tm: Math.round(performance.now()), v: 4, pl: INTR ? (INTR.cave ? 'c:' + INTR.skey : 'b:' + INTR.b.tx + ',' + INTR.b.ty) : '', wn: eqSprite() || wpnOf(P.job, P.wt[P.job] || 0), rd: P.ride ? P.ride.sp : null, pt: INTR ? null : P.pets.filter(p => p !== P.ride).slice(0, 3).map(p => [p.sp, Math.round(p.x), Math.round(p.y), p.dir, p.moving ? 1 : 0]), id: MYID, n: '', tb: tribeName(), j: P.job, x: Math.round(P.x), y: Math.round(P.y), d: P.dir, m: moving ? 1 : 0, l: P.lv, h: +(P.hp / P.mhp).toFixed(2), dd: P.dead ? 1 : 0, c: window.__NET && window.__NET.chat ? null : chatMsg || null, ct: chatAt || null, fx: lastFx,
     em: P.emo ? [P.emo.s, P.emo.i] : null, b: DB ? null : P.builds.map(b => [b.k, b.tx, b.ty]), tbid: P.tribe || '', tr: !DB && myT() ? { n: myT().name, c: myT().col, l: '', x: myT().cx, y: myT().cy } : null, rq: P.rq ? { to: P.rq.to, k: P.rq.k, s: P.rq.s } : null, ak: P.ak ? { to: P.ak.to, k: P.ak.k, s: P.ak.s } : null,
     hs: P.hs.length ? P.hs : null, ht: P.duel ? P.duel.id : null, ha: P.ha.length ? P.ha : null, ls: P.lost }).catch(() => {}); }
