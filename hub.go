@@ -121,11 +121,16 @@ type Hub struct {
 	razedDty bool
 	wars     map[string]*War // 공격받는 부족 id → 전쟁
 	wb       WorldBoss
+	trades   map[string]*TradeSess
+	tradeOf  map[string]string
+	tradeReq map[string]tradeInvite
+	tradeSeq int
 }
 
 func NewHub(st Store, obsz map[string][3]int) *Hub {
 	h := &Hub{st: st, ev: make(chan func(), 4096), clients: map[*Client]bool{}, users: map[string]*User{}, chunks: map[string]*Chunk{}, placeD: map[string]map[string]*Drop{},
-		tribes: map[string]json.RawMessage{}, tribeDty: map[string]bool{}, stores: map[string]*TStore{}, floors: map[string]*Floor{}, obsz: obsz, ruins: map[string]time.Time{}, wars: map[string]*War{}, razedB: map[string]map[string]bool{}}
+		tribes: map[string]json.RawMessage{}, tribeDty: map[string]bool{}, stores: map[string]*TStore{}, floors: map[string]*Floor{}, obsz: obsz, ruins: map[string]time.Time{}, wars: map[string]*War{}, razedB: map[string]map[string]bool{},
+		trades: map[string]*TradeSess{}, tradeOf: map[string]string{}, tradeReq: map[string]tradeInvite{}}
 	if all, err := st.GetAll("tribes"); err == nil {
 		for k, v := range all {
 			if json.Valid([]byte(v)) {
@@ -314,6 +319,7 @@ func (h *Hub) leave(c *Client) {
 		return
 	}
 	delete(h.clients, c)
+	h.onTradeLeave(c)
 	for o := range h.clients {
 		if o.seen[c.pid] {
 			delete(o.seen, c.pid)
@@ -343,6 +349,7 @@ type In struct {
 	N   int             `json:"n"`
 	Pr  int             `json:"pr"`
 	Tt  float64         `json:"tt"`
+	Ok  bool            `json:"ok"`
 }
 
 func (h *Hub) handle(c *Client, m *In) {
@@ -389,6 +396,8 @@ func (h *Hub) handle(c *Client, m *In) {
 		h.onOre(c, m.K, m.I, m.Pw)
 	case "mk_open", "mk_sell", "mk_list", "mk_buy", "mk_cancel", "mk_tsell", "mk_tbuy":
 		h.onMarket(c, m)
+	case "tr_req", "tr_ans", "tr_offer", "tr_ok", "tr_cancel":
+		h.onTrade(c, m)
 	case "raze":
 		h.onRaze(c, m.ID, m.K, m.I, m.N)
 	case "warq":
@@ -1637,6 +1646,7 @@ func (h *Hub) tickSlow() {
 		}
 	}
 	h.mkTick(now)
+	h.tradeTick(now)
 	for k, f := range h.floors {
 		used := false
 		for c := range h.clients {
