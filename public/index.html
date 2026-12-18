@@ -257,6 +257,7 @@ b.sub{display:block;margin:10px 0 4px;color:#7a2a10;font-size:14px}
 <div id="invw" class="win pn hidden"><button class="x" data-close="invw" type="button" aria-label="닫기">✕</button><h2><img src="assets/it/Bag.png" alt="">가방</h2><div id="invg" class="head"></div><div id="invd"></div><div id="invl" class="igrid"></div></div>
 <div id="craftw" class="win pn hidden"><button class="x" data-close="craftw" type="button" aria-label="닫기">✕</button><h2><img src="assets/it/Anvil.png" alt=""><span id="crafth">화로 · 모루</span></h2><div id="craftg" class="head"></div><div id="craftl"></div></div>
 <div id="tribew" class="win pn hidden"><button class="x" data-close="tribew" type="button" aria-label="닫기">✕</button><h2><img src="assets/ach/Amulet.png" alt="">부족 현황</h2><div id="tribeg" class="head"></div><div id="tribel"></div></div>
+<div id="tradew" class="win pn hidden"><button class="x" data-close="tradew" type="button" aria-label="닫기">✕</button><h2><img src="assets/ach/Interact.png" alt="">1:1 거래 <span id="trPeer"></span></h2><div id="trg" class="head"></div><div id="trBody"><div class="trgrid"><section class="trcol" id="trMeBox"><div class="trh"><b>내 제안</b><span id="trMeSt" class="trst">준비 중</span></div><div class="trgold"><img src="assets/i/GoldCoin.png" alt=""><input id="trGold" class="inp" type="number" min="0" value="0" aria-label="내 금화"><span>G</span><button id="trGoldSet" class="btn" type="button">적용</button></div><div id="trMeList" class="igrid trslots"></div><small class="trhint">올린 칸을 누르면 뺍니다</small></section><section class="trcol" id="trYouBox"><div class="trh"><b id="trYouName">상대 제안</b><span id="trYouSt" class="trst">준비 중</span></div><div class="trgold"><img src="assets/i/GoldCoin.png" alt=""><b id="trYouGold">0 G</b></div><div id="trYouList" class="igrid trslots"></div><small class="trhint">칸을 누르면 물건 정보를 볼 수 있어요</small></section></div><div id="trBtns"><button id="trOkBtn" class="btn" type="button">거래 수락</button><button id="trCancelBtn" class="btn red" type="button">거래 취소</button></div><div id="trDet"></div><h3 class="sth">내 가방 (눌러서 거래에 올리기)</h3><div id="trBag" class="igrid"></div></div></div>
 
 <style>
 #rulew,#kickw{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:#1d1a2acc}
@@ -289,6 +290,23 @@ body .sv .gb{height:14px;overflow:hidden;margin-top:2px;border-width:1px}body .s
 body #hpb,body #mpb{height:14px;border-width:1px}body #hpb em,body #mpb em{font-size:10px;line-height:12px}
 #qh{margin-top:3px;font-size:11px;line-height:1.45;color:#7a2a10;font-weight:bold}
 .tguide{margin:6px 0 8px;padding:6px 8px;background:#0000001a;border-radius:4px;font-size:12px;line-height:1.55}.tguide b{display:block;color:#7a2a10;margin-bottom:3px}.tguide .tgb{height:14px;margin:4px 0}.tguide .tgb em{font-size:10px;line-height:12px}
+#trPeer{font-size:12px;color:#5a2410;font-weight:normal;margin-left:auto;padding-right:34px}
+.trgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.trcol{background:#00000014;border:2px solid #7a351033;padding:8px;display:flex;flex-direction:column;gap:6px;border-radius:4px}
+.trcol.ok{border-color:#3a8a2a;background:#4a9a2a18}
+.trh{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:4px;border-bottom:2px solid #7a351033;font-size:13px;color:#5a2410}
+.trst{font-size:11px;padding:1px 6px;border-radius:3px;background:#0000001a;color:#5a2410;font-weight:bold;white-space:nowrap}
+.trcol.ok .trst{background:#3a8a2a;color:#fff4dc}
+.trgold{display:flex;align-items:center;gap:5px;font-size:13px;color:#5a2410;min-height:34px}
+.trgold img{width:16px;height:16px;image-rendering:pixelated;flex:none}
+#trGold{width:104px;min-height:32px;font-size:13px;text-align:right;padding:2px 6px!important}
+#trGoldSet{min-height:32px;font-size:12px;padding:0 10px}
+.trslots{min-height:64px;align-content:start}
+.trhint{font-size:11px;opacity:.75;color:#5a2410}
+#trBtns{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;justify-content:flex-end}
+#trBtns .btn.on{filter:brightness(1.2);outline:3px solid #ffd66b}
+#trDet .row{margin:4px 0 8px}
+@media (max-width:620px){.trgrid{grid-template-columns:1fr}}
 </style>
 <div id="touch" class="hidden"><div id="joy"><i></i></div><div id="tbtn"><button data-k="q" type="button">Q</button><button data-k="e" type="button">E</button><button data-k="r" type="button">R</button><button data-k=" " type="button">구르기</button><button data-k="f" type="button">대화</button><button data-k="atk" class="atk" type="button">공격</button><button data-k="b" type="button">건설</button><button data-k="t" type="button">부족</button><button data-k="emo" type="button">이모트</button></div></div>
 
