@@ -391,6 +391,8 @@ func (h *Hub) handle(c *Client, m *In) {
 		h.onMarket(c, m)
 	case "raze":
 		h.onRaze(c, m.ID, m.K, m.I, m.N)
+	case "warq":
+		c.msg(map[string]any{"t": "warq", "id": m.ID, "ok": h.canWarOn(m.ID)})
 	case "war":
 		h.onWar(c, m.ID)
 	case "wbhit":
@@ -1723,7 +1725,7 @@ func (h *Hub) onRaze(c *Client, tb, k string, x, y int) {
 		return
 	}
 	c.razeAt = time.Now()
-	if c.user.pb.Tb == tb || c.pl != "" {
+	if c.user.pb.Tb == tb || c.pl != "" || !h.canWarOn(tb) {
 		return
 	}
 	if math.Hypot(float64(x*TS)-c.sx, float64(y*TS)-c.sy) > 14*TS || time.Since(c.jumpAt) < 2*time.Second {
@@ -1791,8 +1793,39 @@ func (h *Hub) tribeNameOf(id string) string {
 }
 
 // 전쟁 선포: 서버 전체에 알려요 (1분에 한 번)
+// 그 부족 사람이 한 명이라도 접속해 있나
+func (h *Hub) tribeOnline(tb string) bool {
+	if tb == "" {
+		return false
+	}
+	for o := range h.clients {
+		if o.authed && !o.closed && o.user != nil && o.user.pb.Tb == tb {
+			return true
+		}
+	}
+	return false
+}
+
+// 이미 전쟁 중인 부족인가 (전쟁하다가 나간 사람은 접속 확인에서 빼요 → 접속을 끊어도 전쟁은 계속)
+func (h *Hub) warActive(tb string) bool {
+	now := time.Now()
+	for _, w := range h.wars {
+		if now.Before(w.until) && (w.A == tb || w.B == tb) {
+			return true
+		}
+	}
+	return false
+}
+
+// 전쟁을 걸 수 있나: 그 부족 사람이 접속해 있거나, 이미 전쟁이 시작된 상태
+func (h *Hub) canWarOn(tb string) bool { return h.tribeOnline(tb) || h.warActive(tb) }
+
 func (h *Hub) onWar(c *Client, tb string) {
 	if time.Since(c.warAt) < time.Minute || tb == c.user.pb.Tb {
+		return
+	}
+	if !h.canWarOn(tb) {
+		c.msg(map[string]any{"t": "warq", "id": tb, "ok": false})
 		return
 	}
 	tn := h.tribeNameOf(tb)
