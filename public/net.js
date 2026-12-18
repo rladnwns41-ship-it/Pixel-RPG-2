@@ -95,6 +95,7 @@ function onMsg(m) {
     case 'ruins': if (window.__G && window.__G.ruins) window.__G.ruins(m.l || {}); else pendRuin = m.l; break;
     case 'ruin': if (window.__G && window.__G.ruin) window.__G.ruin(m.k, m.ms, m.by); break;
     case 'war': if (window.__G && window.__G.war) window.__G.war(m); break;
+    case 'warq': { const f = window.__NET && window.__NET._wq && window.__NET._wq[m.id]; if (f) f(!!m.ok); break; }
     case 'wb': if (window.__G && window.__G.wb) window.__G.wb(m); else pendWB = m; break;
     case 'wbend': if (window.__G && window.__G.wbend) window.__G.wbend(m); break;
     case 'lostBs': if (window.__G && window.__G.lostBs) window.__G.lostBs(m.l); else window.__LOSTB_PEND = (window.__LOSTB_PEND || []).concat(Array.isArray(m.l) ? m.l : []); break; /* 게임 불러오기 전에 오면 모아 둬요 */
@@ -175,6 +176,7 @@ window.__NET = {
   ore(k, i, pw) { send({ t: 'ore', k, i, pw }); },
   raze(tb, k, x, y) { send({ t: 'raze', id: tb, k, i: x, n: y }); },
   war(tb) { send({ t: 'war', id: tb }); },
+  warq(tb) { return new Promise(res => { const q = this._wq = this._wq || {}; const to = setTimeout(() => { delete q[tb]; res(true); }, 4000); q[tb] = ok => { clearTimeout(to); delete q[tb]; res(ok); }; send({ t: 'warq', id: tb }); }); }, // 상대 부족원이 접속 중인지 서버에 물어요 (답이 없으면 통과, 서버가 한 번 더 막아요)
   chat(s) { send({ t: 'chat', s }); },
   wbhit(d) { send({ t: 'wbhit', n: d }); },
   takeWB() { const m = pendWB; pendWB = null; return m; },
