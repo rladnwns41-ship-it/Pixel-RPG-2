@@ -2854,12 +2854,12 @@ function tradeSlotEl(k, n, t, fn, title, sel, eq) { const d = IT[k], b = documen
   if (d.life) { const q = itQ({ k, t }), fr = document.createElement('span'); fr.className = 'fr'; const i = document.createElement('i'), age = Date.now() - t;
     i.style.width = (age < d.life ? 100 : q * 100) + '%'; i.style.background = age < d.life ? '#7dd34a' : q > .5 ? '#e8c23a' : '#e8483a'; fr.appendChild(i); b.appendChild(fr); }
   b.addEventListener('click', fn); return b; }
-async function pushTradeOffer(gold, items) { if (!TRADE || TRADE.busy) return; TRADE.busy = true;
+async function pushTradeOffer(gold, items) { if (!TRADE || TRADE.busy) return; const tradeId = TRADE.id; TRADE.busy = true;
   const merged = []; for (const it of items) { if (!IT[it.k] || it.n <= 0) continue;
     const m = !IT[it.k].deg && merged.find(x => x.k === it.k && (isRes(it.k) || Math.abs(x.t - it.t) <= 1500));
     if (m) m.n += it.n; else merged.push({ k: it.k, n: it.n, t: isRes(it.k) ? 0 : Math.round(it.t) }); }
   if (merged.length > 20) { TRADE.busy = false; toast('한 번에 20칸까지만 올릴 수 있어요'); return; }
-  const r = await mkReq({ t: 'tr_offer', n: Math.max(0, Math.floor(gold)), d: merged }); TRADE.busy = false;
+  const r = await mkReq({ t: 'tr_offer', n: Math.max(0, Math.floor(gold)), d: merged }); if (!TRADE || TRADE.id !== tradeId) return; TRADE.busy = false;
   if (!r.ok) { toast(r.m || '제안을 바꾸지 못했어요'); sfx('cancel', .3); } }
 function addTradeSlot(s, n) { if (!TRADE) return; n = Math.min(n, s.n); if (n <= 0) return;
   const cur = (TRADE.me.offer.it || []).map(x => ({ ...x })); cur.push({ k: s.k, n, t: s.e ? s.e.t : (s.t || 0) });
@@ -2870,7 +2870,7 @@ function bindTradeUI() { if (trBound) return; trBound = true;
   $('trOkBtn').addEventListener('click', async () => { if (!TRADE || TRADE.busy) return;
     if (!TRADE.me.ok) { if ((TRADE.me.offer.g || 0) > P.gold) { toast('금화가 모자라요'); return; }
       if (tradeSlotsNeed(TRADE.me.offer.it, TRADE.you.offer.it) > MAXSLOT) { toast('가방 빈 칸이 부족해요 · 가방을 비워주세요'); sfx('cancel', .3); return; } }
-    TRADE.busy = true; const r = await mkReq({ t: 'tr_ok', ok: !TRADE.me.ok }); TRADE.busy = false;
+    const tradeId = TRADE.id; TRADE.busy = true; const r = await mkReq({ t: 'tr_ok', ok: !TRADE.me.ok }); if (!TRADE || TRADE.id !== tradeId) return; TRADE.busy = false;
     if (!r.ok) { toast(r.m || '처리하지 못했어요'); sfx('cancel', .3); } else sfx('move', .3, TRADE.me.ok ? .9 : 1.3); });
   $('trCancelBtn').addEventListener('click', () => cancelTrade()); }
 function renderTrade() { if (!TRADE) return; bindTradeUI(); invClean();
