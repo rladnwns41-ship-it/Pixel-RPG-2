@@ -573,7 +573,7 @@ let lastHurt = 0; function hurtPlayer(d, pvp = false) { lastHurt = 0; hurtPlayer
 function hurtPlayer0(d, pvp = false) { if (P.dead) return; if (NOW < P.ifr) { num(P.x, P.y - 22, '회피', '#aef'); return; }
   d = Math.round(d * (1 - (JOBS[P.job].def || 0)) * (P.buff.bread > NOW ? .85 : 1) * (inTrench() ? .6 : 1) * (pvp ? 1 : rnd(.9, 1.1))); P.hp -= d; lastHurt = d; P.combat = NOW; P.flash = NOW + .15; num(P.x, P.y - 22, '-' + d, '#ff6060'); if (!pvp && d > P.mhp * .08 && Math.random() < .25 && !P.duel) startBleed(); shake(1.5); sfx('hit2', .4, .8);
   if (P.hp <= 0 && P.duel) { const o = otherById(P.duel.id); P.lost = P.duel.key; P.lostT = NOW; P.duel = null; P.hp = Math.round(P.mhp * .3); P.ifr = NOW + 2; banner('맞짱 패배…', `${o ? o.tb : '상대 부족'}에게 졌습니다. 다음엔 이긴다!`); sfx('cancel', .5); log('맞짱에서 졌습니다', 'k'); return; }
-  if (P.hp <= 0) { if (P.ride) toggleRide(); P.hp = 0; P.dead = true; P.st.die++; dropPack(); if (pvp && P.lastPvpBy && NOW - (P.lastPvpT || -99) < 1 && window.__NET && window.__NET.wardie) window.__NET.wardie(P.lastPvpBy); $('dead').classList.remove('hidden'); sfx('cancel', .5);
+  if (P.hp <= 0) { if (P.ride) toggleRide(); P.hp = 0; P.dead = true; P.st.die++; if (TRADE) cancelTrade(); dropPack(); if (pvp && P.lastPvpBy && NOW - (P.lastPvpT || -99) < 1 && window.__NET && window.__NET.wardie) window.__NET.wardie(P.lastPvpBy); $('dead').classList.remove('hidden'); sfx('cancel', .5);
     setTimeout(() => { P.dead = false; P.hp = P.mhp; P.mp = P.mmp; const lost = Math.floor(P.gold * .1); P.gold -= lost; [P.x, P.y] = spawnPoint(); $('dead').classList.add('hidden'); log(`${P.home && !homeLost() ? '기지에서' : '환장리에서'} 부활! 치료비 ${lost}G를 뜯겼습니다.`, 'sys'); }, 3000); } }
 /* 죽으면 가방·재료를 모두 배낭에 담아 그 자리에 떨어뜨림. 화살표가 배낭을 먼저 가리키고, 다른 사람도 털 수 있어요 */
 const PACK_TTL = 60 * 60000;
@@ -1475,10 +1475,11 @@ function openTribes() { const box = $('tribel'); box.textContent = '';
     const s = document.createElement('small'); s.textContent = `${PAL.has(o.id) ? '동맹' : '중립'}${P.duel && P.duel.id === o.id ? ' · 맞짱 중' : ''} · ${far(o.x, o.y)}`; t.appendChild(s); row.appendChild(t);
     if (!PAL.has(o.id)) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '협약 제안'; b.addEventListener('click', () => sendReq(o, 'ally')); row.appendChild(b); }
     else { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn red'; b.textContent = '협약 끊기'; b.addEventListener('click', () => { $('tribew').classList.add('hidden'); askBreakPal(o); }); row.appendChild(b); }
-    const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn'; b2.textContent = '맞짱 신청'; b2.addEventListener('click', () => sendReq(o, 'duel')); row.appendChild(b2); box.appendChild(row); }
+    const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'btn'; b2.textContent = '맞짱 신청'; b2.addEventListener('click', () => sendReq(o, 'duel')); row.appendChild(b2);
+    const b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'btn'; b3.textContent = '1:1 거래'; b3.addEventListener('click', () => sendTradeReq(o)); row.appendChild(b3); box.appendChild(row); }
   $('tribew').classList.remove('hidden'); }
 function openPlayerDlg(o) { showDlg(o, o.tb, IMG['f_' + (JOBS[o.job] || JOBS.none).ch], `Lv.${o.lv} ${(JOBS[o.job] || JOBS.none).n} 모험가 (이름은 서로 안 보여요)\n${PAL.has(o.id) ? '우리와 동맹인 부족입니다. 같이 다니면 공격력 +10%' : '다른 플레이어의 부족입니다.'}`, [
-  ...(PAL.has(o.id) ? [['협약 끊기', () => { closeDlg(); askBreakPal(o); }]] : [['협약 제안', () => { sendReq(o, 'ally'); closeDlg(); }]]), ['맞짱 신청', () => { sendReq(o, 'duel'); closeDlg(); }],
+  ...(PAL.has(o.id) ? [['협약 끊기', () => { closeDlg(); askBreakPal(o); }]] : [['협약 제안', () => { sendReq(o, 'ally'); closeDlg(); }]]), ['맞짱 신청', () => { sendReq(o, 'duel'); closeDlg(); }], ['1:1 거래', () => { sendTradeReq(o); closeDlg(); }],
   ['인사 이모트', () => { emote(6); closeDlg(); }], ['그냥 갈게', closeDlg]]); }
 
 // ───── 도전 과제 ─────
@@ -1952,7 +1953,7 @@ function makeCave(b, dp = 1) { const W = Math.min(110, 72 + dp * 2), H = Math.mi
   const faceRow = (x, y) => !at(x, y) ? -1 : !at(x, y + 1) ? 7 : at(x, y + 1) && !at(x, y + 2) ? 6 : at(x, y + 1) && at(x, y + 2) && !at(x, y + 3) ? 5 : -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = faceRow(x, y); if (r < 0) continue; const L = faceRow(x - 1, y) === r, Rr = faceRow(x + 1, y) === r;
     if (L && Rr) tile(IMG.RL, 5, r, x, y); else if (Rr) tile(IMG.RL, 4, r, x, y); else if (L) tile(IMG.RL, 6, r, x, y); else { gc.drawImage(IMG.RL, 4 * TS, r * TS, 8, TS, x * TS, y * TS, 8, TS); gc.drawImage(IMG.RL, 6 * TS + 8, r * TS, 8, TS, x * TS + 8, y * TS, 8, TS); } }
-  for (const x of [dx, dx + 1]) tile(IMG.EL, 8, 12, x, H - 1);
+  if (IMG.RD) { const sx = 5 * TS, sy = 3 * TS, y0 = (H - 1) * TS; gc.drawImage(IMG.RD, sx, sy, 4, TS, dx * TS, y0, 4, TS); gc.drawImage(IMG.RD, sx + 4, sy, 8, TS, dx * TS + 4, y0, 24, TS); gc.drawImage(IMG.RD, sx + 12, sy, 4, TS, dx * TS + 28, y0, 4, TS); }
   // 광맥·장식·등불
   const objs = [], occ = new Uint8Array(W * H), top = caveTier(b, dp);
   const free = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (at(i, j) || occ[j * W + i] || (Math.abs(i - dx - .5) < 3 && j > H - 9)) return false; return true; };
@@ -2022,7 +2023,12 @@ window.__G = { lostB(k, x, y) { if (!started) { LOSTB_Q.push([k, x, y]); return;
     if (victim || (P.tribe && P.tribe === m.ab)) log('🚩 부족 깃발이 부서지면 바로 져요! 깃발을 지키세요', 'k'); if (mine) log('🚩 상대 부족 깃발을 부수면 바로 이겨요!', 'k'); },
   oreBroken(skey, i, loot, mine) { const r = INTR; if (!r || !r.cave || r.skey !== skey) return; const o = r.objs.find(x => x.oi === i && x.ore && !x.gone); if (o) breakOre(o, loot || [], !!mine); },
   caveState(skey, broken) { const r = INTR; if (!r || !r.cave || r.skey !== skey) return; const s = new Set(broken); for (const o of r.objs.slice()) if (o.ore && s.has(o.oi)) breakOre(o, [], null); },
-  oreFail(skey, i, why) { const r = INTR; if (why) toast(why); if (!r || r.skey !== skey) return; const o = r.objs.find(x => x.oi === i && !x.gone); if (o) o.hp = Math.max(1, o.hp); } };
+  oreFail(skey, i, why) { const r = INTR; if (why) toast(why); if (!r || r.skey !== skey) return; const o = r.objs.find(x => x.oi === i && !x.gone); if (o) o.hp = Math.max(1, o.hp); },
+  tradeAsk(m) { onTradeAsk(m); },
+  tradeState(m) { onTradeState(m); },
+  tradeDone(m) { onTradeDone(m); },
+  tradeEnd(m) { onTradeEnd(m); },
+  tradeMsg(m) { if (m && m.m) { toast(m.m); sfx(m.bad ? 'cancel' : 'move', .3); } } };
 NPCS.push(FARMER);
 if (window.__NET && window.__NET.takeRuins) { const l = window.__NET.takeRuins(); if (l) window.__G.ruins(l); const w = window.__NET.takeWB && window.__NET.takeWB(); if (w) setTimeout(() => window.__G.wb(w), 0); }
 
@@ -2175,7 +2181,7 @@ function questTick() { if (qBlocked(QUESTS[P.q])) { P.q++; questSkip(); P.qs = 0
 
 // ───── 입력 ─────
 const keys = new Set(); const joy = { on: false, x: 0, y: 0 }; let started = false, chatting = false;
-const WINS = ['setw', 'jobw', 'shopw', 'buildw', 'tribew', 'achw', 'forgew', 'storew', 'invw', 'craftw', 'stashw', 'notew', 'mktw'], anyWin = () => WINS.some(id => !$(id).classList.contains('hidden'));
+const WINS = ['setw', 'jobw', 'shopw', 'buildw', 'tribew', 'achw', 'forgew', 'storew', 'invw', 'craftw', 'stashw', 'notew', 'mktw', 'tradew'], anyWin = () => WINS.some(id => !$(id).classList.contains('hidden'));
 const keyOf = e => { const c = e.code || ''; if (c.startsWith('Key')) return c.slice(3).toLowerCase(); if (c.startsWith('Digit')) return c.slice(5); if (c === 'Space') return ' '; if (c.startsWith('Arrow')) return c.toLowerCase(); if (c === 'Enter' || c === 'NumpadEnter') return 'enter'; if (c === 'Escape') return 'escape'; if (c === 'Tab') return 'tab'; return (e.key || '').toLowerCase(); };
 addEventListener('keydown', e => { if (!started) return;
   if (chatting) { if (e.key === 'Enter' && !e.isComposing) { sendChat($('cin').value); $('cin').value = ''; endChat(); e.preventDefault(); } else if (e.key === 'Escape') endChat(); return; }
@@ -2810,6 +2816,112 @@ async function openMarket(tab) { if (tab) mkTab = tab; const box = $('mktl'); bo
     const d = document.createElement('div'); d.style.fontSize = '12px'; d.style.marginTop = '6px'; d.textContent = '마을마다 전용 건물이 있어요. 다른 마을 특산은 무역소나 사람 장터에서 사 오고, 우리 특산은 팔아서 돈을 벌어요.'; box.appendChild(d); }
   hint('market'); $('mktw').classList.remove('hidden'); }
 
+// ═════ 1:1 거래 (플레이어 간 아이템·금화 안전 교환) ═════
+let TRADE = null, trBound = false;
+async function sendTradeReq(o) { if (!o || !o.id) return; if (P.dead) { toast('쓰러진 상태에서는 거래할 수 없어요'); return; }
+  const r = await mkReq({ t: 'tr_req', id: o.id }); if (!r.ok) { toast(r.m || '거래를 신청하지 못했어요'); sfx('cancel', .3); return; }
+  $('tribew').classList.add('hidden'); toast(`${o.tb}에게 1:1 거래를 신청했어요`); sfx('accept', .3); }
+function onTradeAsk(m) { if (!m || !m.id) return; if (P.dead) { mkReq({ t: 'tr_ans', id: m.id, ok: false }); return; }
+  const o = otherById(m.id), ch = o ? (JOBS[o.job] || JOBS.none).ch : JOBS.none.ch, tb = m.tb || (o && o.tb) || '모험가'; sfx('alert', .4);
+  showDlg({ x: P.x, y: P.y, free: true }, tb, IMG['f_' + ch], `${tb} (Lv.${m.lv || 1}) 모험가가 1:1 거래를 신청했습니다!\n수락하면 아이템과 금화를 직접 교환할 수 있어요.`, [
+    ['수락', async () => { closeDlg(); const r = await mkReq({ t: 'tr_ans', id: m.id, ok: true }); if (!r.ok) { toast(r.m || '거래를 시작하지 못했어요'); sfx('cancel', .3); } }],
+    ['거절', () => { closeDlg(); mkReq({ t: 'tr_ans', id: m.id, ok: false }); }]]); }
+function takeTradeItem(k, n, t) { if (isRes(k)) { bagTake(k, n); return; }
+  let rem = n; const list = P.inv.filter(e => e.k === k && Math.abs(e.t - t) <= 1500);
+  for (const e of list) { if (rem <= 0) break; const v = Math.min(rem, e.n); e.n -= v; rem -= v; }
+  P.inv = P.inv.filter(e => e.n > 0); if (rem > 0) bagTake(k, rem);
+  if (P.eq && !P.inv.some(e => e.u === P.eq)) { P.eq = 0; buildBar(); } }
+function tradeSlotsNeed(give, take) { const sim = P.inv.map(e => ({ k: e.k, n: e.n, t: e.t }));
+  for (const it of give || []) { if (isRes(it.k)) continue; let rem = it.n;
+    for (const e of sim) { if (e.k === it.k && Math.abs(e.t - it.t) <= 1500 && e.n > 0) { const v = Math.min(rem, e.n); e.n -= v; rem -= v; if (rem <= 0) break; } }
+    for (const e of sim) { if (rem <= 0) break; if (e.k === it.k && e.n > 0) { const v = Math.min(rem, e.n); e.n -= v; rem -= v; } } }
+  const left = sim.filter(e => e.n > 0);
+  for (const it of take || []) { if (isRes(it.k) || !IT[it.k]) continue;
+    if (IT[it.k].deg) { for (let i = 0; i < it.n; i++) left.push({ k: it.k, n: 1, t: it.t }); }
+    else { const m = left.find(e => e.k === it.k && Math.abs(e.t - it.t) < 3 * MIN); if (m) m.n += it.n; else left.push({ k: it.k, n: it.n, t: it.t }); } }
+  return left.length; }
+function tradeAvailSlots() { const off = (TRADE && TRADE.me && TRADE.me.offer && TRADE.me.offer.it) || [];
+  const usedRes = {}, usedInv = []; for (const it of off) { if (isRes(it.k)) usedRes[it.k] = (usedRes[it.k] || 0) + it.n; else usedInv.push({ k: it.k, n: it.n, t: it.t }); }
+  const out = []; for (const s of invSlots()) { let n = s.n;
+    if (s.res) { const u = Math.min(n, usedRes[s.k] || 0); usedRes[s.k] = (usedRes[s.k] || 0) - u; n -= u; }
+    else { for (const u of usedInv) { if (u.n > 0 && u.k === s.k && Math.abs(u.t - s.e.t) <= 1500) { const d = Math.min(n, u.n); u.n -= d; n -= d; } }
+      for (const u of usedInv) { if (u.n > 0 && u.k === s.k && n > 0) { const d = Math.min(n, u.n); u.n -= d; n -= d; } } }
+    if (n > 0) out.push({ ...s, n }); }
+  return out; }
+function tradeSlotEl(k, n, t, fn, title, sel, eq) { const d = IT[k], b = document.createElement('button'); b.type = 'button';
+  b.className = 'islot' + (sel ? ' sel' : '') + (eq ? ' eq' : ''); b.title = title; b.append(icoImg('assets/' + d.ic + '.png', ''));
+  const sp = document.createElement('span'); sp.className = 'n'; sp.textContent = n > 1 || isRes(k) ? n : ''; b.appendChild(sp);
+  if (d.life) { const q = itQ({ k, t }), fr = document.createElement('span'); fr.className = 'fr'; const i = document.createElement('i'), age = Date.now() - t;
+    i.style.width = (age < d.life ? 100 : q * 100) + '%'; i.style.background = age < d.life ? '#7dd34a' : q > .5 ? '#e8c23a' : '#e8483a'; fr.appendChild(i); b.appendChild(fr); }
+  b.addEventListener('click', fn); return b; }
+async function pushTradeOffer(gold, items) { if (!TRADE || TRADE.busy) return; TRADE.busy = true;
+  const merged = []; for (const it of items) { if (!IT[it.k] || it.n <= 0) continue;
+    const m = !IT[it.k].deg && merged.find(x => x.k === it.k && (isRes(it.k) || Math.abs(x.t - it.t) <= 1500));
+    if (m) m.n += it.n; else merged.push({ k: it.k, n: it.n, t: isRes(it.k) ? 0 : Math.round(it.t) }); }
+  if (merged.length > 20) { TRADE.busy = false; toast('한 번에 20칸까지만 올릴 수 있어요'); return; }
+  const r = await mkReq({ t: 'tr_offer', n: Math.max(0, Math.floor(gold)), d: merged }); TRADE.busy = false;
+  if (!r.ok) { toast(r.m || '제안을 바꾸지 못했어요'); sfx('cancel', .3); } }
+function addTradeSlot(s, n) { if (!TRADE) return; n = Math.min(n, s.n); if (n <= 0) return;
+  const cur = (TRADE.me.offer.it || []).map(x => ({ ...x })); cur.push({ k: s.k, n, t: s.e ? s.e.t : (s.t || 0) });
+  TRADE.sel = null; sfx('move', .25, 1.2); pushTradeOffer(TRADE.me.offer.g || 0, cur); }
+function bindTradeUI() { if (trBound) return; trBound = true;
+  const gi = $('trGold'); gi.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); $('trGoldSet').click(); } });
+  $('trGoldSet').addEventListener('click', () => { if (!TRADE) return; const v = clamp(Math.floor(+gi.value || 0), 0, Math.floor(P.gold)); gi.value = v; sfx('move', .25); pushTradeOffer(v, TRADE.me.offer.it || []); });
+  $('trOkBtn').addEventListener('click', async () => { if (!TRADE || TRADE.busy) return;
+    if (!TRADE.me.ok) { if ((TRADE.me.offer.g || 0) > P.gold) { toast('금화가 모자라요'); return; }
+      if (tradeSlotsNeed(TRADE.me.offer.it, TRADE.you.offer.it) > MAXSLOT) { toast('가방 빈 칸이 부족해요 · 가방을 비워주세요'); sfx('cancel', .3); return; } }
+    TRADE.busy = true; const r = await mkReq({ t: 'tr_ok', ok: !TRADE.me.ok }); TRADE.busy = false;
+    if (!r.ok) { toast(r.m || '처리하지 못했어요'); sfx('cancel', .3); } else sfx('move', .3, TRADE.me.ok ? .9 : 1.3); });
+  $('trCancelBtn').addEventListener('click', () => cancelTrade()); }
+function renderTrade() { if (!TRADE) return; bindTradeUI(); invClean();
+  const me = TRADE.me, you = TRADE.you, meOff = me.offer || { g: 0, it: [] }, youOff = you.offer || { g: 0, it: [] };
+  $('trPeer').textContent = `${you.tb || '모험가'} (Lv.${you.lv || 1})`;
+  $('trg').textContent = `보유 ${P.gold.toLocaleString()}G · 제안이 바뀌면 수락이 초기화돼요 · 양쪽 다 「거래 수락」을 누르면 완료`;
+  $('trMeBox').classList.toggle('ok', !!me.ok); $('trYouBox').classList.toggle('ok', !!you.ok);
+  $('trMeSt').textContent = me.ok ? '✓ 수락함' : '준비 중'; $('trYouSt').textContent = you.ok ? '✓ 수락함' : '준비 중';
+  $('trYouName').textContent = `${you.tb || '상대'} 제안`; $('trYouGold').textContent = `${(youOff.g || 0).toLocaleString()} G`;
+  if (document.activeElement !== $('trGold')) $('trGold').value = meOff.g || 0;
+  const okBtn = $('trOkBtn'); okBtn.textContent = me.ok ? '수락 취소' : '거래 수락'; okBtn.classList.toggle('on', !!me.ok);
+  const ml = $('trMeList'), yl = $('trYouList'), det = $('trDet'), bagl = $('trBag');
+  ml.textContent = ''; yl.textContent = ''; det.textContent = ''; bagl.textContent = '';
+  for (let i = 0; i < (meOff.it || []).length; i++) { const it = meOff.it[i], d = IT[it.k]; if (!d) continue;
+    ml.appendChild(tradeSlotEl(it.k, it.n, it.t, () => { const nx = meOff.it.filter((_, idx) => idx !== i); sfx('move', .2, .9); pushTradeOffer(meOff.g || 0, nx); }, `${d.n} ×${it.n} · 눌러서 빼기`)); }
+  if (!(meOff.it || []).length) { const d = document.createElement('div'); d.style.fontSize = '11px'; d.style.opacity = '.65'; d.style.gridColumn = '1/-1'; d.textContent = '올린 물건 없음'; ml.appendChild(d); }
+  for (const it of youOff.it || []) { const d = IT[it.k]; if (!d) continue;
+    const sel = TRADE.sel && TRADE.sel.you === it;
+    yl.appendChild(tradeSlotEl(it.k, it.n, it.t, () => { TRADE.sel = sel ? null : { you: it }; sfx('move', .2); renderTrade(); }, `${d.n} ×${it.n}${d.life ? ' · ' + freshTxt({ k: it.k, t: it.t }) : ''}`, sel)); }
+  if (!(youOff.it || []).length) { const d = document.createElement('div'); d.style.fontSize = '11px'; d.style.opacity = '.65'; d.style.gridColumn = '1/-1'; d.textContent = '올린 물건 없음'; yl.appendChild(d); }
+  const avail = tradeAvailSlots();
+  if (TRADE.sel && TRADE.sel.bagKey) { const f = avail.find(s => TRADE.sel.bagE ? s.e === TRADE.sel.bagE : s.res && s.k === TRADE.sel.bagKey); if (!f) TRADE.sel = null; else TRADE.sel.bag = f; }
+  if (TRADE.sel) { const it = TRADE.sel.you || TRADE.sel.bag, d = IT[it.k], row = document.createElement('div'); row.className = 'row';
+    row.append(icoImg('assets/' + d.ic + '.png', 'rico'));
+    const tx = document.createElement('div'); tx.textContent = `${d.n} ×${it.n}${TRADE.sel.you ? ' (상대 제안)' : ''}`;
+    const sm = document.createElement('small'); sm.textContent = [d.d, !isRes(it.k) ? freshTxt({ k: it.k, t: it.t }) : '썩지 않아요', d.pow ? `공격력 ×${(d.pow * (it.t ? .4 + .6 * itQ({ k: it.k, t: it.t }) : 1)).toFixed(2)}` : ''].filter(Boolean).join(' · ');
+    tx.appendChild(sm); row.appendChild(tx);
+    if (TRADE.sel.bag) { const s = TRADE.sel.bag, btn = (l, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = l; b.addEventListener('click', fn); row.appendChild(b); };
+      btn('1개 올리기', () => addTradeSlot(s, 1)); if (s.n >= 10) btn('10개 올리기', () => addTradeSlot(s, 10)); if (s.n > 1) btn(`전부 (${s.n})`, () => addTradeSlot(s, s.n)); }
+    det.appendChild(row); }
+  for (const s of avail) { const d = IT[s.k], sel = !!(TRADE.sel && TRADE.sel.bag && (s.e ? TRADE.sel.bagE === s.e : TRADE.sel.bagKey === s.k));
+    bagl.appendChild(tradeSlotEl(s.k, s.n, s.e ? s.e.t : 0, () => { if (s.n === 1) { addTradeSlot(s, 1); return; }
+      TRADE.sel = sel ? null : { bag: { k: s.k, n: s.n, t: s.e ? s.e.t : 0 }, bagKey: s.k, bagE: s.e || null }; sfx('move', .2); renderTrade(); }, `${d.n} ×${s.n} · 눌러서 올리기`, sel, s.e && s.e.u && s.e.u === P.eq)); }
+  if (!avail.length) { const d = document.createElement('div'); d.style.fontSize = '12px'; d.style.opacity = '.7'; d.textContent = '올릴 수 있는 물건이 없어요'; bagl.appendChild(d); }
+  WINS.forEach(id => { if (id !== 'tradew') $(id).classList.add('hidden'); }); $('tradew').classList.remove('hidden'); }
+function onTradeState(m) { if (!m || !m.me || !m.you) return;
+  const keepSel = TRADE && TRADE.id === m.id ? TRADE.sel : null;
+  TRADE = { id: m.id, me: m.me, you: m.you, sel: keepSel, busy: false, finishing: false };
+  renderTrade(); }
+function onTradeDone(m) { if (!m) return; if (TRADE) TRADE.finishing = true; TRADE = null; $('tradew').classList.add('hidden');
+  const gOut = (m.give && m.give.g) | 0, gIn = (m.take && m.take.g) | 0;
+  P.gold = Math.max(0, P.gold - gOut) + gIn;
+  for (const it of (m.give && m.give.it) || []) takeTradeItem(it.k, it.n | 0, +it.t || 0);
+  for (const it of (m.take && m.take.it) || []) if (IT[it.k]) bagAdd(it.k, it.n | 0, +it.t || Date.now());
+  save(); if (window.__NET && window.__NET.flushSave) window.__NET.flushSave();
+  sfx('bonus', .5); num(P.x, P.y - 26, '1:1 거래 완료!', '#7dff8a', true); toast(`${m.peer || '상대'}와(과) 1:1 거래를 마쳤어요`); }
+function onTradeEnd(m) { if (!TRADE) return; TRADE.finishing = true; TRADE = null; $('tradew').classList.add('hidden');
+  sfx('cancel', .3); toast((m && m.m) || '거래가 취소됐어요'); }
+function cancelTrade() { if (!TRADE) return; const fin = TRADE.finishing; TRADE.finishing = true; TRADE = null; $('tradew').classList.add('hidden');
+  if (!fin) { mkReq({ t: 'tr_cancel' }); sfx('cancel', .3); toast('거래를 취소했어요'); } }
+
 // ═════ 퀘스트 길잡이: 목표 위치 찾기 · 플레이어 주변 화살표 · 「어떻게」 안내 ═════
 const QZONE = { Bamboo: 'bamboo', Snake: 'bamboo', Racoon: 'bamboo', NinjaRed: 'bandit', NinjaGray: 'bandit', Caveman: 'bandit', Skeleton: 'grave', SkeletonDemon: 'grave', Spirit: 'grave', Skull: 'grave', Eye: 'grave', Boss: 'grave' };
 let QT = null, qtT = 0;
@@ -2864,7 +2976,8 @@ window.__dbg = () => ({ savePB, foundTribe, openMarket, makeGood, sellNPC, listI
 // 창이 열리면 다른 창·팁·대화는 닫아서 겹치지 않게
 { const obs = new MutationObserver(ms => { for (const m of ms) { const el = m.target; if (el.classList.contains('hidden')) continue;
     if (WINS.includes(el.id)) { WINS.forEach(id => { if (id !== el.id) $(id).classList.add('hidden'); }); $('tipw').classList.add('hidden'); if (!$('dlg').classList.contains('hidden')) closeDlg(); }
-    else if (el.id === 'dlg') $('tipw').classList.add('hidden'); } });
+    else if (el.id === 'dlg') $('tipw').classList.add('hidden'); }
+  if (TRADE && !TRADE.finishing && $('tradew').classList.contains('hidden')) cancelTrade(); });
   for (const id of [...WINS, 'dlg']) { const el = $(id); if (el) obs.observe(el, { attributes: true, attributeFilter: ['class'] }); } }
 main();
 })();
