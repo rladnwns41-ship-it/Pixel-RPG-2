@@ -19,6 +19,7 @@ const SAVE = 'hwanjang2d_v2', OWNER = 'nsrpg_owner';
 const $ = id => document.getElementById(id);
 const rawSet = Storage.prototype.setItem;
 let auth = null, fbAuth = null, ws = null, pid = '', uid = '', gameLoaded = false, kicked = false, retry = 0, everHello = false;
+let tradeRevision = 0;
 let rid = 0; const waits = new Map(), pendPaid = [];
 
 // ───── 화면 ─────
@@ -71,7 +72,8 @@ if (DEVID) { uid = 'dev:' + DEVID; say('서버에 접속 중… (개발 모드)'
 
 // ───── 서버 연결 ─────
 function send(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } return false; }
-function req(o) { return new Promise(res => { const r = ++rid; o.rid = r; waits.set(r, res); if (!send(o)) { waits.delete(r); res({ ok: false, m: '서버와 연결이 끊겼어요' }); return; } setTimeout(() => { if (waits.has(r)) { waits.delete(r); res({ ok: false, m: '서버 응답이 늦어요' }); } }, 8000); }); }
+function req(o) { if (o.t === 'tr_req' || o.t === 'tr_ans' || o.t === 'tr_offer' || o.t === 'tr_ok') saveNow();
+  return new Promise(res => { const r = ++rid; o.rid = r; waits.set(r, res); if (!send(o)) { waits.delete(r); res({ ok: false, m: '서버와 연결이 끊겼어요' }); return; } setTimeout(() => { if (waits.has(r)) { waits.delete(r); res({ ok: false, m: '서버 응답이 늦어요' }); } }, 8000); }); }
 
 async function connect() { if (kicked) return; let tok; try { tok = DEVID ? 'dev:' + DEVID : await auth.currentUser.getIdToken(); } catch (e) { setSt('로그인 확인 실패 · 다시 시도 중'); setTimeout(connect, 3000); return; }
   const w = new WebSocket(SERVER); ws = w;
@@ -83,7 +85,8 @@ async function connect() { if (kicked) return; let tok; try { tok = DEVID ? 'dev
 
 function onMsg(m) {
   switch (m.t) {
-    case 'hello': pid = m.pid; setSt(''); window.__ONLINE = m.on || 1; if (window.__onOnline) window.__onOnline(window.__ONLINE); if (!everHello) { everHello = true; boot(m.save || ''); } else resub(); break;
+    case 'hello': if (everHello && tradeRevision !== (m.trRev || 0)) { kicked = true; pendSave = null; clearTimeout(saveT); ws.close(); location.reload(); return; }
+      pid = m.pid; tradeRevision = m.trRev || 0; setSt(''); window.__ONLINE = m.on || 1; if (window.__onOnline) window.__onOnline(window.__ONLINE); if (!everHello) { everHello = true; boot(m.save || ''); } else resub(); break;
     case 'err': say(m.m); setSt(m.m); break;
     case 'kick': kicked = true; setSt(''); try { const H = window.__H; if (H) H.banner('접속 종료', m.m); } catch (e) {} alert(m.m); break;
     case 're': { const f = waits.get(m.rid); if (f) { waits.delete(m.rid); f(m); } break; }
@@ -111,7 +114,7 @@ function onMsg(m) {
     case 'mk_paid': pendPaid.push(m); window.__NET.flushPaid(); break;
     case 'tr_ask': if (window.__G && window.__G.tradeAsk) window.__G.tradeAsk(m); break;
     case 'tr_state': if (window.__G && window.__G.tradeState) window.__G.tradeState(m); break;
-    case 'tr_done': if (window.__G && window.__G.tradeDone) window.__G.tradeDone(m); break;
+    case 'tr_done': tradeRevision = m.rev || 0; if (window.__G && window.__G.tradeDone) window.__G.tradeDone(m); break;
     case 'tr_end': if (window.__G && window.__G.tradeEnd) window.__G.tradeEnd(m); break;
     case 'tr_msg': if (window.__G && window.__G.tradeMsg) window.__G.tradeMsg(m); break;
     case 'pbfix': { const H = window.__H; if (!H) break; const pb = H.parsePB(m.d); H.P.builds = pb.list.map(b => { b.mine = true; return b; }); H.rebuildSets(); H.setHome(); H.toast(m.m || '건물을 지을 수 없어요'); H.save(); break; }
@@ -120,7 +123,7 @@ function onMsg(m) {
 // ───── 저장 동기화 (localStorage 저장을 가로채서 서버로) ─────
 let pendSave = null, saveT = 0;
 Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && k === SAVE && gameLoaded) { pendSave = v; if (!saveT) saveT = setTimeout(flushSave, 4000); } };
-function flushSave() { clearTimeout(saveT); saveT = 0; if (pendSave && send({ t: 'save', s: pendSave })) pendSave = null; }
+function flushSave() { clearTimeout(saveT); saveT = 0; if (pendSave && send({ t: 'save', s: pendSave, n: tradeRevision })) pendSave = null; }
 function saveNow() { try { window.__H.save(); } catch (e) {} flushSave(); }
 addEventListener('pagehide', flushSave); addEventListener('beforeunload', flushSave);
 
