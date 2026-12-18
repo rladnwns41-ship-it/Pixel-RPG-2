@@ -76,6 +76,7 @@ type User struct {
 	dirty     bool
 	client    *Client
 	lastFlush time.Time
+	tradeRev  int // 거래 전 전송된 저장이 거래 결과를 덮어쓰지 않게 구분
 }
 
 type Floor struct {
@@ -245,11 +246,13 @@ func (h *Hub) loadUser(c *Client, uid string) {
 			u := &User{uid: uid, pid: pidOf(uid), counts: map[string]float64{}, allow: map[string]float64{}, gain: map[string]float64{}, budT: time.Now(), budRaw: 60, budGem: 3, budBar: 10, budGold: 3000}
 			if ok {
 				var rec struct {
-					Save string             `json:"save"`
-					PB   string             `json:"pb"`
-					Gain map[string]float64 `json:"gain"`
+					Save     string             `json:"save"`
+					PB       string             `json:"pb"`
+					Gain     map[string]float64 `json:"gain"`
+					TradeRev int                `json:"tradeRev"`
 				}
 				if json.Unmarshal([]byte(raw), &rec) == nil {
+					u.tradeRev = rec.TradeRev
 					if rec.Save != "" {
 						var m map[string]any
 						if json.Unmarshal([]byte(rec.Save), &m) == nil {
@@ -291,7 +294,7 @@ func (h *Hub) attach(c *Client, u *User) {
 		save = u.saveRaw
 	}
 	c.msg(h.lockMsg(c))
-	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save, "on": len(h.clients)})
+	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save, "on": len(h.clients), "trRev": u.tradeRev})
 	c.msg(h.whoMsg())
 	if rz := h.razedB[u.pid]; len(rz) > 0 { // 자리를 비운 사이 전쟁으로 부서진 내 건물 → 내 화면에서도 지우기
 		l := make([][3]any, 0, len(rz))
@@ -375,7 +378,9 @@ func (h *Hub) handle(c *Client, m *In) {
 	case "sub":
 		h.onSub(c, m.C)
 	case "save":
-		h.onSave(c, m.S)
+		if m.N == c.user.tradeRev {
+			h.onSave(c, m.S)
+		}
 	case "pb":
 		h.onPB(c, m.D)
 	case "tribe":
@@ -1551,7 +1556,7 @@ func (h *Hub) flushUser(u *User, drop bool) {
 		if pb.L == nil {
 			pb.L = []json.RawMessage{}
 		}
-		rec := string(mj(map[string]any{"save": u.saveRaw, "pb": string(mj(pb)), "gain": u.gain, "at": time.Now().UnixMilli()}))
+		rec := string(mj(map[string]any{"save": u.saveRaw, "pb": string(mj(pb)), "gain": u.gain, "tradeRev": u.tradeRev, "at": time.Now().UnixMilli()}))
 		uid := u.uid
 		go func() {
 			if err := h.st.Set("users/"+uid, rec); err != nil {
