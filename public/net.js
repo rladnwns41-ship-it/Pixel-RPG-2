@@ -77,7 +77,7 @@ async function connect() { if (kicked) return; let tok; try { tok = DEVID ? 'dev
   const w = new WebSocket(SERVER); ws = w;
   w.onopen = () => { retry = 0; w.send(JSON.stringify({ t: 'auth', tok })); };
   w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
-  w.onclose = () => { if (ws !== w) return; ws = null; for (const [r, f] of waits) f({ ok: false, m: '서버와 연결이 끊겼어요' }); waits.clear(); ROOM.dropAll(); DBS.resetDocs(); okCave = null;
+  w.onclose = () => { if (ws !== w) return; ws = null; for (const [r, f] of waits) f({ ok: false, m: '서버와 연결이 끊겼어요' }); waits.clear(); ROOM.dropAll(); DBS.resetDocs(); okCave = null; if (window.__G && window.__G.tradeEnd) window.__G.tradeEnd({ m: '서버와 연결이 끊겨 거래가 취소됐어요' });
     if (kicked) return; if (!gameLoaded) { say('서버에 연결하지 못했어요. 다시 시도 중… (무료 서버는 깨어나는 데 30초쯤 걸려요)'); }
     setSt('서버 재연결 중…'); setTimeout(connect, Math.min(8000, 500 * 2 ** retry++)); }; }
 
@@ -109,6 +109,11 @@ function onMsg(m) {
     case 'fixres': { const H = window.__H; if (!H) break; for (const k in m.res) H.P.res[k] = Math.floor(m.res[k]); if (typeof m.gold === 'number') H.P.gold = Math.floor(m.gold); H.toast(typeof m.gold === 'number' && !Object.keys(m.res).length ? '서버 확인: 출처를 알 수 없는 금화가 정리됐어요' : '서버 확인: 출처를 알 수 없는 광물이 정리됐어요'); H.save(); break; }
     case 'lock': window.__LOCK = { on: !!m.on, msg: m.msg || '' }; { const el = document.getElementById('lockscr'); if (el) el.classList.toggle('hidden', !m.on); } if (window.__G && window.__G.setLock) window.__G.setLock(m.on, m.msg); break;
     case 'mk_paid': pendPaid.push(m); window.__NET.flushPaid(); break;
+    case 'tr_ask': if (window.__G && window.__G.tradeAsk) window.__G.tradeAsk(m); break;
+    case 'tr_state': if (window.__G && window.__G.tradeState) window.__G.tradeState(m); break;
+    case 'tr_done': if (window.__G && window.__G.tradeDone) window.__G.tradeDone(m); break;
+    case 'tr_end': if (window.__G && window.__G.tradeEnd) window.__G.tradeEnd(m); break;
+    case 'tr_msg': if (window.__G && window.__G.tradeMsg) window.__G.tradeMsg(m); break;
     case 'pbfix': { const H = window.__H; if (!H) break; const pb = H.parsePB(m.d); H.P.builds = pb.list.map(b => { b.mine = true; return b; }); H.rebuildSets(); H.setHome(); H.toast(m.m || '건물을 지을 수 없어요'); H.save(); break; }
   } }
 
@@ -182,6 +187,7 @@ window.__NET = {
   takeWB() { const m = pendWB; pendWB = null; return m; },
   wardie(killer) { send({ t: 'wardie', id: killer }); },
   takeRuins() { const l = pendRuin; pendRuin = null; return l; },
-  req(o) { if (o.t === 'mk_sell' || o.t === 'mk_list' || o.t === 'mk_buy' || o.t === 'mk_tsell' || o.t === 'mk_tbuy') saveNow(); return req(o); },
+  req(o) { if (o.t === 'mk_sell' || o.t === 'mk_list' || o.t === 'mk_buy' || o.t === 'mk_tsell' || o.t === 'mk_tbuy' || o.t === 'tr_offer' || o.t === 'tr_ok') saveNow(); return req(o); },
+  flushSave,
   flushPaid() { const H = window.__H; if (!H || !H.isStarted()) { if (pendPaid.length) setTimeout(() => window.__NET.flushPaid(), 2000); return; } while (pendPaid.length) H.mkPaid(pendPaid.shift()); } };
 })();
