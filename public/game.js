@@ -2100,10 +2100,11 @@ function titleGate() { const b = banInfo(), msg = $('gatemsg'); if (b) { msg.tex
   const why = nickProblem($('nick').value); if (why) { msg.textContent = why; msg.classList.remove('hidden'); sfx('cancel', .3); return false; } msg.classList.add('hidden'); return true; }
 function tryStart() { if (started || MOBILE) return; if (!titleGate()) return; if (!rulesOK()) { showRules(() => { $('title').classList.remove('hidden'); if (titleGate()) start(); }); return; } start(); }
 // 공용 말풍선 (Ninja Adventure 말풍선 그림을 늘려서)
-function bubble(t, x, y) { ctx.font = FONT(); const im = IMG.bub; const tw = ctx.measureText(t).width, k = Math.max(2, Math.round(Z * .75));
+function bubble(t, x, y, icon) { ctx.font = FONT(); const im = IMG.bub; const k = Math.max(2, Math.round(Z * .75)), tw = icon ? 9 * k : ctx.measureText(t).width;
   if (!im) return; const aw = Math.max(19, Math.ceil(tw / k) + 9), s = aw - 17, sl = Math.floor(s / 2), sr = s - sl, X = Math.round(x - aw * k / 2), Y = Math.round(y - 16 * k);
   ctx.imageSmoothingEnabled = false; const seg = [[0, 5, 5], [5, 1, sl], [6, 7, 7], [13, 1, sr], [14, 5, 5]]; let cx = X;
   for (const [sx, sw, dw] of seg) { if (dw > 0) ctx.drawImage(im, sx, 0, sw, 16, cx, Y, dw * k, 16 * k); cx += dw * k; }
+  if (icon) { const bw = 9 * k, sc = Math.min(bw / icon.width, bw / icon.height), w = Math.round(icon.width * sc), h = Math.round(icon.height * sc); ctx.drawImage(icon, Math.round(x - w / 2), Math.round(Y + 6.5 * k - h / 2), w, h); return; }
   ctx.fillStyle = '#3a2412'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, Y + 6.5 * k); ctx.textBaseline = 'alphabetic'; }
 // ───── 퀘스트 추가 (자원·제련·제작·농사·요리·동물·사냥·보물) ─────
 const OLDQ = QUESTS.slice(); OLDQ.forEach((q, i) => { q.id = 'o' + i; });
@@ -2495,7 +2496,7 @@ function heldName(e) {
   if (!WKO) { WKO = {}; for (const j in WPN) for (const [w, n] of WPN[j]) WKO[w] = n; for (const k in IT) { const d = IT[k]; if (d && d.wp && d.n) WKO[d.wp] = d.n; } }
   return e.wn && WNAMES.has(e.wn) ? (WKO[e.wn] || e.wn) : '맨손'; }
 // 머리 위에 계속 떠 있는 "들고 있는 아이템" 말풍선. 채팅 말풍선이 있으면 그 아래에 붙어요
-function heldBubble(e, x, y) { bubble(heldName(e), x, y); }
+function heldBubble(e, x, y) { const sp = e === P ? (eqSprite() || wpnOf(P.job, P.wt[P.job] || 0)) : (e.wn && WNAMES.has(e.wn) ? e.wn : null), im = sp ? IMG['w_' + sp] : null; if (im) bubble('', x, y, im); }
 const bubbleH = () => 16 * Math.max(2, Math.round(Z * .75));
 // 몹이 실제로 움직인 방향으로 얼굴·걸음 맞추기 (옆으로 가면 옆모습). 대각선은 흔들리지 않게 여유를 둬요
 /* 몹·동물·펫이 바라보는 방향: 프레임마다 생기는 아주 작은 흔들림(밀어내기·추격 떨림)으로 좌우가 번쩍번쩍 바뀌지 않게
