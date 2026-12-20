@@ -143,10 +143,10 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 #setw{z-index:45;width:min(460px,94vw)}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
 #lcol{position:absolute;left:8px;top:8px;width:250px;display:flex;flex-direction:column;gap:2px}
-#stat{position:relative;width:100%;padding:0 4px;display:flex;gap:8px;align-items:center}
+#stat{width:100%;padding:0 4px;display:flex;gap:8px;align-items:center}
 #face{width:48px;height:48px;flex:none;background:url(assets/ui/FacesetBox.png) 0 0/48px 48px;image-rendering:pixelated;display:grid;place-items:center}
 #face canvas{width:38px;height:38px;image-rendering:pixelated}
-#stat .r{flex:1;padding-right:20px}
+#stat .r{flex:1}
 #stat .nm{display:flex;justify-content:space-between;gap:6px;font-size:13px}
 #stat .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gb{position:relative;height:12px;background:#2a1a10;margin-top:3px;border:2px solid #2a1a10}
@@ -166,11 +166,6 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 #online{font-size:11px;opacity:.85}
 #hbtn{display:flex;gap:3px;justify-content:flex-end;margin-top:4px;pointer-events:auto}
 #hbtn .btn{min-height:34px;font-size:12px;padding:0 3px;border-width:9px;color:#3a2412;font-weight:bold;white-space:nowrap}
-.hud-x{position:absolute!important;top:2px;right:2px;z-index:5;width:22px!important;height:22px!important;min-height:22px!important;padding:0!important;border:2px solid #603217!important;border-radius:4px;background:#e9b473;color:#401e0b;font: bold 16px/18px Galmuri11,sans-serif;display:grid;place-items:center;pointer-events:auto;cursor:pointer}
-#stat.hud-collapsed{width:46px!important;height:34px!important;min-height:34px;padding:0!important;flex:0 0 46px;border-width:8px!important;overflow:hidden}
-#stat.hud-collapsed>*:not(.hud-x){display:none!important}
-#rcol.hud-collapsed #mapw{width:46px!important;min-width:46px!important;max-width:46px!important;height:34px!important;min-height:34px!important;padding:0!important;border-width:8px!important;overflow:hidden}
-#rcol.hud-collapsed #mapw>:not(.hud-x),#rcol.hud-collapsed #sts{display:none!important}
 #bar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;pointer-events:auto;padding:0}
 .sk{position:relative;width:52px;height:52px;background:url(assets/ui/inventory_cell.png) 0 0/52px 52px;image-rendering:pixelated;display:grid;place-items:center}
 .sk img{width:36px;height:36px;image-rendering:pixelated}
@@ -186,24 +181,19 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 #banner{position:absolute;left:0;right:0;top:20%;text-align:center;font:clamp(30px,7vw,56px)/1.1 Galmuri11,sans-serif;color:var(--gold);opacity:0;transform:scale(.7);transition:opacity .25s,transform .3s steps(4)}
 #banner.on{opacity:1;transform:none}
 #banner small{display:block;font-size:15px;color:#fff;margin-top:6px}
-#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;align-items:center;z-index:16;pointer-events:none}
-#toast>div{font-size:12px;padding:0 6px;animation:tin 3s steps(6) forwards}
-#toast>.effect-toast{box-sizing:border-box;width:min(390px,calc(100vw - 24px));min-height:68px;padding:8px 12px;display:flex;align-items:center;gap:12px;border:4px solid #57301b;background:linear-gradient(180deg,#92563a,#673b28);box-shadow:0 3px 0 #29180f,0 0 0 2px #d39a55;color:#fff2d3;text-shadow:1px 1px 0 #2e1b11;animation:tin 4.6s steps(6) forwards}
-#toast>.effect-toast img{width:42px;height:42px;object-fit:contain;image-rendering:pixelated;flex:none;filter:drop-shadow(1px 2px 0 #321d12)}
-#toast .effect-copy{display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;padding:0}
-#toast .effect-copy b{font-size:14px;color:#ffe0a0;line-height:1.25}
-#toast .effect-copy small{font-size:11px;color:#fff4df;line-height:1.35}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;align-items:center}
+#toast div{font-size:12px;padding:0 6px;animation:tin 3s steps(6) forwards}
 @keyframes tin{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
 #dead{position:absolute;inset:0;display:grid;place-items:center;background:rgba(80,0,0,.45);font:40px Galmuri11,sans-serif;color:#fff;text-align:center}
 #dead small{display:block;font-size:14px}
 </style>
 <div id="hud" class="hidden">
-  <div id="lcol"><div id="stat" class="pn"><button class="hud-x" type="button" data-pane-toggle="stat" aria-label="체력창 닫기" aria-expanded="true">×</button><div id="face"><canvas id="facec" width="38" height="38"></canvas></div><div class="r">
+  <div id="lcol"><div id="stat" class="pn"><div id="face"><canvas id="facec" width="38" height="38"></canvas></div><div class="r">
     <div class="nm"><b id="pname">-</b><span id="plv">Lv.1 백수</span></div>
-    <div class="gb" id="hpb"><i></i><em></em></div><div class="gb" id="mpb"><i></i><em></em></div><div class="sv"><div class="gb" id="hgb"><i></i><em></em></div><div class="gb" id="thb"><i></i><em></em></div></div><div class="sv"><div class="gb" id="tpb"><i></i><em></em></div><div class="gb" id="slb"><i></i><em></em></div></div><div class="gb" id="xpb"><i></i><em></em></div>
+    <div class="gb" id="hpb"><i></i><em></em></div><div class="gb" id="mpb"><i></i><em></em></div><div class="sv"><div class="gb" id="hgb"><i></i><em></em></div><div class="gb" id="thb"><i></i><em></em></div></div><div class="sv"><div class="gb" id="tpb"><i></i><em></em></div><div class="gb" id="slb"><i></i><em></em></div></div><div id="sts"></div><div class="gb" id="xpb"><i></i><em></em></div>
     <div id="gold"><img src="assets/i/GoldCoin.png" alt=""><span id="pgold">0</span></div><div id="bagt"></div></div></div>
   <div id="quest" class="pn"><b id="qt">-</b><span id="qd">-</span></div><div id="petp" class="pn hidden"></div></div>
-  <div id="rcol"><div id="mapw" class="pn"><button class="hud-x" type="button" data-pane-toggle="rcol" aria-label="버튼창 닫기" aria-expanded="true">×</button><div id="zone">환장리</div><div id="resrow"></div><div id="comp"></div><div id="online">솔로 플레이</div><div id="hbtn"><button class="btn" type="button" data-o="i"><b>I</b>가방</button><button class="btn" type="button" data-o="b"><b>B</b>건설</button><button class="btn" type="button" data-o="t"><b>T</b>부족</button><button class="btn" type="button" data-o="y"><b>Y</b>도전</button><button class="btn" type="button" data-o="o"><b>O</b>설정</button></div></div><div id="sts" aria-label="상태 효과"></div></div>
+  <div id="mapw" class="pn"><div id="zone">환장리</div><div id="resrow"></div><div id="comp"></div><div id="online">솔로 플레이</div><div id="hbtn"><button class="btn" type="button" data-o="i"><b>I</b>가방</button><button class="btn" type="button" data-o="b"><b>B</b>건설</button><button class="btn" type="button" data-o="t"><b>T</b>부족</button><button class="btn" type="button" data-o="y"><b>Y</b>도전</button><button class="btn" type="button" data-o="o"><b>O</b>설정</button></div></div>
   <div id="chat"><div id="log" class="out"></div><input id="cin" class="hidden inp" maxlength="80" placeholder="메시지 입력 후 Enter"></div>
   <div id="skname" class="out"></div>
   <div id="bar"></div>
@@ -227,7 +217,7 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 #dlg{animation:winpop2 .2s cubic-bezier(.2,.9,.3,1.1) both}@keyframes winpop2{from{transform:translate(-50%,12px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 .btn.red{border-image-source:url(assets/ui/wood/button_pressed.png)}.logline{font-size:12px;padding:3px 8px;color:#3a2412}.logline.raid{color:#b01a10;font-weight:bold}
 .win h2{margin:0 0 4px;font-size:20px;color:#9a2a10}
-.win .x{position:absolute;right:4px;top:2px;width:44px;height:44px;font-size:18px;color:#3a2412;z-index:2}
+
 .jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
 .job{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px;min-height:44px;color:#3a2412}
 .job canvas{width:64px;height:64px;image-rendering:pixelated}
@@ -263,21 +253,21 @@ b.sub{display:block;margin:10px 0 4px;color:#7a2a10;font-size:14px}
 </style>
 <div id="bleedvig"></div><div id="lockscr" class="hidden">LOCK</div><div id="warvig"></div><div id="warban"><b></b><span></span><small></small></div>
 <div id="dlg" class="pn hidden"><div class="fb"><canvas id="dface" width="38" height="38"></canvas></div><div style="flex:1"><h2 id="dn">-</h2><div class="tx" id="dt"></div><div class="opts" id="do"></div></div></div>
-<div id="jobw" class="win pn hidden"><button class="x" data-close="jobw" type="button" aria-label="닫기">✕</button><h2><img src="assets/ach/Permutation.png" alt="">변신의 신전</h2><div class="head">Lv.3부터 원하는 직업으로 언제든 변신. 레벨·강화는 유지됩니다.</div><div class="jobs" id="jobs"></div></div>
-<div id="shopw" class="win pn hidden"><button class="x" data-close="shopw" type="button" aria-label="닫기">✕</button><h2><img src="assets/icon/MoneyBag.png" alt="">바가지 상점</h2><div id="shopg" class="head"></div><div id="shop"></div></div>
-<div id="buildw" class="win pn hidden"><button class="x" data-close="buildw" type="button" aria-label="닫기">✕</button><h2><img src="assets/icon/ToolHammer.png" alt=""><span id="buildh">부족 건설</span></h2><div id="buildg" class="head"></div><div class="opts2"><button id="demoBtn" class="btn" type="button">🔨 가까운 내 건물 철거 (X)</button><button id="colBtn" class="btn" type="button">깃발 색 바꾸기</button></div><div id="buildl"></div></div>
-<div id="forgew" class="win pn hidden"><button class="x" data-close="forgew" type="button" aria-label="닫기">✕</button><h2><img src="assets/icon/Anvil.png" alt="">쇠똥 영감의 대장간</h2><div id="forgeg" class="head"></div><div id="forgel"></div></div>
-<div id="storew" class="win pn hidden"><button class="x" data-close="storew" type="button" aria-label="닫기">✕</button><h2><img src="assets/ach/Money.png" alt="">부족 창고</h2><div id="storeg" class="head"></div><div id="storel"></div></div>
-<div id="achw" class="win pn hidden"><button class="x" data-close="achw" type="button" aria-label="닫기">✕</button><h2><img src="assets/icon/GoldCup.png" alt="">도전 과제</h2><div id="achg" class="head"></div><div id="achl"></div></div>
-<div id="stashw" class="win pn hidden"><button class="x" data-close="stashw" type="button" aria-label="닫기">✕</button><h2><img src="assets/it/CrateEmpty.png" alt="">집 저장고</h2><div id="stg" class="head"></div><div id="std"></div><div id="stl" class="igrid"></div><h3 class="sth">가방 (눌러서 넣기)</h3><div id="stb" class="igrid"></div></div>
-<div id="setw" class="win pn hidden"><button class="x" data-close="setw" type="button" aria-label="닫기">✕</button><h2><img src="assets/icon/ToolHammer.png" alt="">설정</h2><div id="setl" class="list"></div></div>
-<div id="mktw" class="win pn hidden"><button class="x" data-close="mktw" type="button" aria-label="닫기">✕</button><h2><img src="assets/icon/MoneyBag.png" alt="">시장 · 공방</h2><div id="mktg" class="head"></div><div id="mktl" class="list"></div></div>
-<div id="notew" class="win pn hidden"><button class="x" data-close="notew" type="button" aria-label="닫기">✕</button><h2><img src="assets/ach/Scroll.png" alt="">생존 수첩</h2><div id="noteg" class="head"></div><div id="notel"></div></div>
+<div id="jobw" class="win pn hidden"><h2><img src="assets/ach/Permutation.png" alt="">변신의 신전</h2><div class="head">Lv.3부터 원하는 직업으로 언제든 변신. 레벨·강화는 유지됩니다.</div><div class="jobs" id="jobs"></div></div>
+<div id="shopw" class="win pn hidden"><h2><img src="assets/icon/MoneyBag.png" alt="">바가지 상점</h2><div id="shopg" class="head"></div><div id="shop"></div></div>
+<div id="buildw" class="win pn hidden"><h2><img src="assets/icon/ToolHammer.png" alt=""><span id="buildh">부족 건설</span></h2><div id="buildg" class="head"></div><div class="opts2"><button id="demoBtn" class="btn" type="button">🔨 가까운 내 건물 철거 (X)</button><button id="colBtn" class="btn" type="button">깃발 색 바꾸기</button></div><div id="buildl"></div></div>
+<div id="forgew" class="win pn hidden"><h2><img src="assets/icon/Anvil.png" alt="">쇠똥 영감의 대장간</h2><div id="forgeg" class="head"></div><div id="forgel"></div></div>
+<div id="storew" class="win pn hidden"><h2><img src="assets/ach/Money.png" alt="">부족 창고</h2><div id="storeg" class="head"></div><div id="storel"></div></div>
+<div id="achw" class="win pn hidden"><h2><img src="assets/icon/GoldCup.png" alt="">도전 과제</h2><div id="achg" class="head"></div><div id="achl"></div></div>
+<div id="stashw" class="win pn hidden"><h2><img src="assets/it/CrateEmpty.png" alt="">집 저장고</h2><div id="stg" class="head"></div><div id="std"></div><div id="stl" class="igrid"></div><h3 class="sth">가방 (눌러서 넣기)</h3><div id="stb" class="igrid"></div></div>
+<div id="setw" class="win pn hidden"><h2><img src="assets/icon/ToolHammer.png" alt="">설정</h2><div id="setl" class="list"></div></div>
+<div id="mktw" class="win pn hidden"><h2><img src="assets/icon/MoneyBag.png" alt="">시장 · 공방</h2><div id="mktg" class="head"></div><div id="mktl" class="list"></div></div>
+<div id="notew" class="win pn hidden"><h2><img src="assets/ach/Scroll.png" alt="">생존 수첩</h2><div id="noteg" class="head"></div><div id="notel"></div></div>
 <div id="tipw" class="pn hidden" role="status"><b id="tipt"></b><div id="tipd"></div><small>눌러서 닫기 · N 생존 수첩</small></div>
-<div id="invw" class="win pn hidden"><button class="x" data-close="invw" type="button" aria-label="닫기">✕</button><h2><img src="assets/it/Bag.png" alt="">가방</h2><div id="invg" class="head"></div><div id="invd"></div><div id="invl" class="igrid"></div></div>
-<div id="craftw" class="win pn hidden"><button class="x" data-close="craftw" type="button" aria-label="닫기">✕</button><h2><img src="assets/it/Anvil.png" alt=""><span id="crafth">화로 · 모루</span></h2><div id="craftg" class="head"></div><div id="craftl"></div></div>
-<div id="tribew" class="win pn hidden"><button class="x" data-close="tribew" type="button" aria-label="닫기">✕</button><h2><img src="assets/ach/Amulet.png" alt="">부족 현황</h2><div id="tribeg" class="head"></div><div id="tribel"></div></div>
-<div id="tradew" class="win pn hidden"><button class="x" data-close="tradew" type="button" aria-label="닫기">✕</button><h2><img src="assets/ach/Interact.png" alt="">1:1 거래 <span id="trPeer"></span></h2><div id="trg" class="head"></div><div id="trBody"><div class="trgrid"><section class="trcol" id="trMeBox"><div class="trh"><b>내 제안</b><span id="trMeSt" class="trst">준비 중</span></div><div class="trgold"><img src="assets/i/GoldCoin.png" alt=""><input id="trGold" class="inp" type="number" min="0" value="0" aria-label="내 금화"><span>G</span><button id="trGoldSet" class="btn" type="button">적용</button></div><div id="trMeList" class="igrid trslots"></div><small class="trhint">올린 칸을 누르면 뺍니다</small></section><section class="trcol" id="trYouBox"><div class="trh"><b id="trYouName">상대 제안</b><span id="trYouSt" class="trst">준비 중</span></div><div class="trgold"><img src="assets/i/GoldCoin.png" alt=""><b id="trYouGold">0 G</b></div><div id="trYouList" class="igrid trslots"></div><small class="trhint">칸을 누르면 물건 정보를 볼 수 있어요</small></section></div><div id="trBtns"><button id="trOkBtn" class="btn" type="button">거래 수락</button><button id="trCancelBtn" class="btn red" type="button">거래 취소</button></div><div id="trDet"></div><h3 class="sth">내 가방 (눌러서 거래에 올리기)</h3><div id="trBag" class="igrid"></div></div></div>
+<div id="invw" class="win pn hidden"><h2><img src="assets/it/Bag.png" alt="">가방</h2><div id="invg" class="head"></div><div id="invd"></div><div id="invl" class="igrid"></div></div>
+<div id="craftw" class="win pn hidden"><h2><img src="assets/it/Anvil.png" alt=""><span id="crafth">화로 · 모루</span></h2><div id="craftg" class="head"></div><div id="craftl"></div></div>
+<div id="tribew" class="win pn hidden"><h2><img src="assets/ach/Amulet.png" alt="">부족 현황</h2><div id="tribeg" class="head"></div><div id="tribel"></div></div>
+<div id="tradew" class="win pn hidden"><h2><img src="assets/ach/Interact.png" alt="">1:1 거래 <span id="trPeer"></span></h2><div id="trg" class="head"></div><div id="trBody"><div class="trgrid"><section class="trcol" id="trMeBox"><div class="trh"><b>내 제안</b><span id="trMeSt" class="trst">준비 중</span></div><div class="trgold"><img src="assets/i/GoldCoin.png" alt=""><input id="trGold" class="inp" type="number" min="0" value="0" aria-label="내 금화"><span>G</span><button id="trGoldSet" class="btn" type="button">적용</button></div><div id="trMeList" class="igrid trslots"></div><small class="trhint">올린 칸을 누르면 뺍니다</small></section><section class="trcol" id="trYouBox"><div class="trh"><b id="trYouName">상대 제안</b><span id="trYouSt" class="trst">준비 중</span></div><div class="trgold"><img src="assets/i/GoldCoin.png" alt=""><b id="trYouGold">0 G</b></div><div id="trYouList" class="igrid trslots"></div><small class="trhint">칸을 누르면 물건 정보를 볼 수 있어요</small></section></div><div id="trBtns"><button id="trOkBtn" class="btn" type="button">거래 수락</button><button id="trCancelBtn" class="btn red" type="button">거래 취소</button></div><div id="trDet"></div><h3 class="sth">내 가방 (눌러서 거래에 올리기)</h3><div id="trBag" class="igrid"></div></div></div>
 
 <style>
 #rulew,#kickw{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:#1d1a2acc}
@@ -308,18 +298,6 @@ body #hbtn{display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));
 #chat{width:min(330px,calc(50vw - 190px));min-width:170px}@media (max-width:900px){#chat{bottom:72px;width:min(300px,46vw)}}
 body .sv .gb{height:14px;overflow:hidden;margin-top:2px;border-width:1px}body .sv .gb em{font-size:9px;line-height:12px;white-space:nowrap;letter-spacing:-.2px}body .gb{overflow:hidden}
 body #hpb,body #mpb{height:14px;border-width:1px}body #hpb em,body #mpb em{font-size:10px;line-height:12px}
-#rcol{position:absolute;right:8px;top:8px;width:260px;display:flex;flex-direction:column;align-items:stretch;gap:4px;pointer-events:none}
-body #mapw{position:relative;right:auto;top:auto;width:100%;min-width:0;max-width:none;height:322px;flex:0 0 322px;display:flex;flex-direction:column;align-items:stretch;overflow:hidden;padding-bottom:5px}
-#zone{height:18px;min-height:18px;flex:0 0 18px;line-height:18px}
-#resrow{height:22px;min-height:22px;flex:0 0 22px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;white-space:nowrap;gap:4px;margin:3px 0;pointer-events:auto}
-#resrow::-webkit-scrollbar{display:none}#resrow span{flex:none}
-#comp{height:48px;min-height:48px;flex:0 0 48px;overflow:hidden;line-height:16px;overflow-wrap:anywhere}
-#online{height:16px;min-height:16px;flex:0 0 16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-body #hbtn{height:162px;min-height:162px;flex:0 0 162px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,30px);grid-auto-rows:30px;gap:3px;margin-top:5px;justify-content:stretch}
-body #hbtn .btn{width:100%;height:30px;min-width:0;min-height:30px;flex:0 0 30px;overflow:hidden;font-size:11px}
-#sts{position:static;width:100%;max-width:none;max-height:96px;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:flex-end;gap:3px;margin:0;pointer-events:none}
-#sts .st{flex:0 0 auto;max-width:100%;font-size:10px;line-height:14px;padding:1px 6px}
-@media(max-width:760px){#rcol{width:170px}body #mapw{height:318px;flex-basis:318px;padding-bottom:2px}#comp{height:45px;min-height:45px;flex-basis:45px}body #hbtn .btn{font-size:10px}}
 #qh{margin-top:3px;font-size:11px;line-height:1.45;color:#7a2a10;font-weight:bold}
 .tguide{margin:6px 0 8px;padding:6px 8px;background:#0000001a;border-radius:4px;font-size:12px;line-height:1.55}.tguide b{display:block;color:#7a2a10;margin-bottom:3px}.tguide .tgb{height:14px;margin:4px 0}.tguide .tgb em{font-size:10px;line-height:12px}
 #trPeer{font-size:12px;color:#5a2410;font-weight:normal;margin-left:auto;padding-right:34px}
