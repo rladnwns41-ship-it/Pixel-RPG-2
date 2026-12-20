@@ -70,30 +70,30 @@ const OB = {
   house_orange: ['HO', 0, 0, 4, 3, 2, 0, 3], house_beige: ['HO', 4, 0, 4, 3, 2, 0, 3], house_orange2: ['HO', 8, 0, 4, 3, 2, 0, 3], house_red: ['HO', 12, 0, 4, 3, 2, 0, 3], shop: ['HO', 16, 0, 3, 3, 2, 0, 2], house_dark: ['HO', 19, 0, 4, 3, 2, 0, 3], house_stone: ['HO', 23, 0, 3, 3, 2, 0, 2], house_wood: ['HO', 26, 0, 3, 3, 2, 0, 2],
   torii: ['HO', 0, 5, 3, 2, 1, 0, 0], tent_brown: ['HO', 0, 7, 3, 3, 2, 0, 2], hut: ['HO', 3, 8, 3, 2, 1, 0, 2], statue_eye: ['HO', 1, 15, 2, 3, 2, 0, 1], buddha: ['HO', 3, 15, 2, 2, 1, 0, 1], buddha2: ['HO', 5, 15, 2, 2, 1, 0, 1],
   banner_r: ['HO', 23, 20, 1, 2, 1, 0, 0], banner_g: ['HO', 25, 20, 1, 2, 1, 0, 0], banner_p: ['HO', 27, 20, 1, 2, 1, 0, 0], arch: ['HO', 29, 20, 3, 2, 1, 0, 0],
-  tent1: ['CA', 4, 0, 3, 3, 2, 0, 2], tent2: ['CA', 7, 0, 3, 3, 2, 0, 2], tent3: ['CA', 10, 0, 3, 3, 2, 0, 2], fire1: ['CA', 10, 3, 2, 2, 1, 0, 1], fire2: ['CA', 12, 3, 2, 2, 1, 0, 1], barrel: ['CA', 4, 5, 2, 2, 1, 0, 1], logs: ['CA', 0, 3, 2, 2, 1, 0, 1], table: ['CA', 1, 5, 2, 2, 1, 0, 1],
+  tent1: ['CA', 4, 0, 3, 3, 2, 0, 2], tent2: ['CA', 7, 0, 3, 3, 2, 0, 2], tent3: ['CA', 10, 0, 3, 3, 2, 0, 2], fire1: ['CA', 10, 3, 2, 2, 1, 0, 1], fire2: ['CA', 12, 3, 2, 2, 1, 0, 1], barrel: ['CA', 4, 6, 2, 2, 1, 0, 1], logs: ['CA', 0, 3, 2, 2, 1, 0, 1], table: ['CA', 1, 5, 2, 2, 1, 0, 1],
   ruin: ['AB', 0, 0, 4, 3, 2, 0, 3], ruin2: ['AB', 4, 0, 4, 3, 2, 0, 3], graves: ['AB', 8, 0, 3, 3, 1, 0, 2], moss_house: ['AB', 11, 0, 3, 3, 2, 0, 2], moss_tree: ['AB', 0, 6, 4, 3, 1, 0, 3], moss_tree2: ['AB', 4, 6, 2, 2, 1, 0, 1], moss_statue: ['AB', 9, 5, 2, 2, 1, 0, 1], moss_pillar: ['AB', 2, 3, 1, 3, 1, 0, 0],
   // 기지·부족용 추가 에셋
   igloo: ['HO', 0, 11, 3, 3, 2, 0, 2], igloo2: ['HO', 3, 11, 3, 3, 2, 0, 2], igloo3: ['HO', 6, 11, 3, 3, 2, 0, 2], tower: ['HO', 16, 6, 3, 5, 3, 0, 2], rack: ['HO', 14, 10, 2, 2, 1, 0, 1], rack2: ['HO', 14, 12, 2, 2, 1, 0, 1],
-  fence: ['HO', 11, 5, 2, 1, 1, 0, 1], sack: ['HO', 16, 11, 2, 2, 1, 0, 1], fishb: ['HO', 16, 13, 1, 1, 1, 0, 0], cabbage: ['HO', 17, 13, 1, 1, 1, 0, 0], apples: ['HO', 18, 13, 1, 1, 1, 0, 0], crate2: ['HO', 19, 14, 1, 1, 1, 0, 0],
+  sack: ['HO', 16, 11, 2, 2, 1, 0, 1], fishb: ['HO', 16, 13, 1, 1, 1, 0, 0], cabbage: ['HO', 17, 13, 1, 1, 1, 0, 0], apples: ['HO', 18, 13, 1, 1, 1, 0, 0], crate2: ['HO', 19, 14, 1, 1, 1, 0, 0],
   spit: ['CA', 8, 3, 2, 2, 1, 0, 1], bedroll: ['EL', 13, 4, 3, 3, 0, 0, 2], lantern: ['CA', 6, 5, 1, 2, 1, 0, 0], signpost: ['CA', 7, 5, 1, 2, 1, 0, 0], bigtent: ['CA', 14, 0, 9, 9, 6, 1, 7], cbarrel: ['CA', 4, 5, 1, 1, 1, 0, 0], crate: ['CA', 3, 7, 1, 1, 1, 0, 0],
 };
 const NBAN = 7; for (let i = 0; i < NBAN; i++) { OB['tb' + i] = ['HO', 22 + i, 20, 1, 2, 1, 0, 0]; OB['fl' + i] = ['FL' + FLAGC[i], 0, 0, 1, 1, 1, 0, 0]; } // 부족 깃발 7색 + 펄럭이는 깃발
 Object.assign(OB, { house_big: ['HO', 25, 7, 4, 5, 3, 0, 3], house_gable: ['HO', 25, 14, 4, 5, 3, 0, 3], watertower: ['HO', 19, 3, 3, 6, 4, 0, 2], oven: ['HO', 29, 4, 3, 4, 3, 0, 2], kiln: ['HO', 29, 11, 2, 2, 1, 0, 1], stall1: ['HO', 16, 16, 3, 2, 1, 0, 2], stall2: ['HO', 19, 16, 3, 2, 1, 0, 2],
   // 실내 가구
-  i_shelf: ['EL', 8, 7, 2, 2, 1, 0, 1], i_shelf2: ['EL', 10, 7, 2, 2, 1, 0, 1], i_cab: ['EL', 6, 7, 2, 2, 1, 0, 1], i_drawer: ['EL', 1, 7, 1, 2, 1, 0, 0], i_bshelf: ['EL', 3, 7, 1, 2, 1, 0, 0], i_table: ['EL', 2, 10, 3, 1, 1, 0, 2], i_stool: ['EL', 5, 10, 1, 1, 0, 0, 0],
-  i_chair: ['EL', 0, 9, 1, 1, 0, 0, 0], i_stove: ['EL', 0, 10, 1, 1, 1, 0, 0], i_plant: ['EL', 0, 7, 1, 2, 1, 0, 0], i_curtain: ['EL', 8, 9, 3, 1, 0, 0, 2], i_counter: ['EL', 2, 11, 3, 1, 1, 0, 2], i_chest: ['EL', 3, 1, 1, 1, 1, 0, 0], i_pot: ['HO', 21, 13, 1, 1, 1, 0, 0],
-  i_barrel: ['HO', 16, 15, 1, 1, 1, 0, 0], i_jar: ['HO', 18, 15, 1, 1, 1, 0, 0], i_bed: ['BD', 0, 0, 2, 2, 1, 0, 1], i_sack: ['EL', 10, 1, 1, 1, 1, 0, 0], i_crate: ['EL', 0, 0, 1, 1, 1, 0, 0] });
+  i_shelf: ['EL', 8, 7, 2, 2, 1, 0, 1], i_shelf2: ['EL', 10, 7, 2, 2, 1, 0, 1], i_cab: ['EL', 6, 7, 2, 2, 1, 0, 1], i_drawer: ['EL', 1, 7, 1, 2, 1, 0, 0], i_bshelf: ['EL', 3, 7, 1, 2, 1, 0, 0],
+  i_stove: ['EL', 0, 10, 1, 1, 1, 0, 0], i_plant: ['EL', 0, 7, 1, 2, 1, 0, 0], i_curtain: ['EL', 8, 9, 3, 1, 0, 0, 2], i_chest: ['EL', 3, 1, 1, 1, 1, 0, 0], i_pot: ['HO', 21, 13, 1, 1, 1, 0, 0],
+  i_barrel: ['HO', 18, 11, 1, 1, 1, 0, 0], i_jar: ['HO', 18, 12, 1, 1, 1, 0, 0], i_bed: ['BD', 0, 0, 2, 3, 2, 0, 1], i_sack: ['EL', 10, 1, 1, 1, 1, 0, 0], i_crate: ['EL', 0, 0, 1, 1, 1, 0, 0] });
 OB.post = ['EL', 2, 0, 1, 1, 1, 0, 0]; // 나무 기둥 성벽 (예제 맵과 같은 모양)
 const PROPS = [[0, 0], [6, 0], [8, 0], [0, 2], [1, 0], [4, 0], [4, 1], [0, 1], [1, 1], [10, 1], [2, 1], [6, 1], [8, 1], [9, 1]]; PROPS.forEach(([x, y], i) => { OB['pr' + i] = ['EL', x, y, 1, 1, 0, 0, 0]; });
 Object.assign(OB, { herbg: ['FI', 0, 3, 3, 3, 1, 0, 2] });
-Object.assign(OB, { well: ['CA', 10, 3, 2, 2, 1, 0, 1], smelter: ['HO', 29, 13, 2, 2, 1, 0, 1] });
+Object.assign(OB, { well: ['DS', 0, 3, 2, 2, 1, 0, 1], smelter: ['HO', 29, 13, 2, 2, 1, 0, 1] });
 Object.assign(OB, { road: ['F', 1, 8, 1, 1, 0, 0, 0], plot: ['EL', 14, 5, 1, 1, 0, 0, 0], mine: ['RD', 3, 7, 3, 3, 2, 0, 2], lumber: ['N', 0, 8, 2, 2, 1, 0, 1], quarry: ['N', 16, 5, 4, 3, 2, 0, 3] });
-Object.assign(OB, { bwall: ['HO', 11, 9, 1, 1, 1, 0, 0], rail: ['HO', 11, 7, 1, 1, 1, 0, 0], moss_cabin: ['AB', 11, 0, 3, 3, 2, 0, 2], moss_house2: ['AB', 11, 3, 3, 3, 2, 0, 2], moss_watch: ['AB', 14, 0, 3, 5, 3, 0, 2], moss_big: ['AB', 12, 6, 4, 5, 3, 0, 3], moss_dome: ['AB', 16, 5, 4, 5, 3, 0, 3] });
+Object.assign(OB, { bwall: ['HO', 11, 9, 1, 1, 1, 0, 0], moss_cabin: ['AB', 11, 0, 3, 3, 2, 0, 2], moss_house2: ['AB', 11, 3, 3, 3, 2, 0, 2], moss_watch: ['AB', 14, 0, 3, 5, 3, 0, 2], moss_big: ['AB', 12, 6, 4, 5, 3, 0, 3], moss_dome: ['AB', 16, 5, 4, 5, 3, 0, 3] });
 Object.assign(OB, { cabin: ['HO', 19, 19, 3, 3, 2, 0, 2], stilt: ['HO', 16, 3, 3, 3, 1, 0, 2], silo: ['HO', 19, 9, 2, 5, 3, 0, 1], igloo2: ['HO', 3, 11, 3, 3, 2, 0, 2], igloo3: ['HO', 6, 11, 3, 3, 2, 0, 2], arch: ['HO', 29, 20, 3, 3, 0, 0, 0] });
 Object.assign(OB, { // 마을·성벽·방어탑
-  wall_h: ['HO', 11, 9, 2, 1, 1, 0, 1], wall_1: ['HO', 11, 9, 1, 1, 1, 0, 0], wall_post: ['HO', 11, 8, 1, 2, 1, 0, 0], wall_tower: ['HO', 8, 8, 2, 2, 2, 0, 1], palisade: ['HO', 10, 4, 1, 2, 1, 0, 0],
+  wall_h: ['HO', 11, 9, 2, 1, 1, 0, 1], wall_1: ['HO', 11, 9, 1, 1, 1, 0, 0], wall_post: ['HO', 11, 8, 1, 2, 1, 0, 0], wall_tower: ['HO', 8, 8, 2, 2, 2, 0, 1], 
   tow_wood: ['HO', 16, 6, 3, 5, 3, 0, 2], tow_stone: ['TW', 18, 0, 2, 2, 1, 0, 1], tow_sand: ['TW', 12, 0, 2, 2, 1, 0, 1], tow_plant: ['TW', 12, 2, 2, 2, 1, 0, 1], tow_white: ['TW', 12, 4, 2, 2, 1, 0, 1], tow_fire: ['TW', 18, 2, 2, 2, 1, 0, 1], tow_crystal: ['TW', 18, 4, 2, 2, 1, 0, 1],
-  wheat: ['EL', 13, 4, 3, 3, 0, 0, 2], cart: ['EL', 0, 3, 2, 2, 1, 0, 1], cart2: ['EL', 2, 3, 2, 2, 1, 0, 1], board: ['EL', 11, 1, 3, 1, 1, 0, 2], laundry: ['EL', 14, 3, 2, 1, 0, 0, 1], watermill: ['WM', 0, 0, 2, 2, 1, 0, 1], trench: ['RD', 1, 5, 1, 1, 0, 0, 0], sandbag: ['HO', 16, 11, 2, 2, 1, 0, 1], smithy_b: ['HO', 23, 0, 3, 3, 2, 0, 2], brewery_b: ['HO', 26, 0, 3, 3, 2, 0, 2], kitchen_b: ['HO', 12, 0, 4, 3, 2, 0, 3],
+  wheat: ['EL', 13, 4, 3, 3, 0, 0, 2], cart: ['EL', 0, 3, 2, 2, 1, 0, 1], cart2: ['EL', 2, 3, 2, 2, 1, 0, 1], board: ['EL', 11, 1, 3, 1, 1, 0, 2], laundry: ['EL', 14, 3, 2, 1, 0, 0, 1], watermill: ['WM', 0, 0, 2, 2, 1, 0, 1], sandbag: ['HO', 16, 11, 2, 2, 1, 0, 1], smithy_b: ['HO', 23, 0, 3, 3, 2, 0, 2], brewery_b: ['HO', 26, 0, 3, 3, 2, 0, 2], kitchen_b: ['HO', 12, 0, 4, 3, 2, 0, 3],
 });
 // 애니메이션 오브젝트: 프레임 폭·높이·개수·fps
 const ANIM = { watermill: [34, 36, 3, 6] }; for (let i = 0; i < 7; i++) ANIM['fl' + i] = [16, 16, 4, 8];
@@ -129,7 +129,7 @@ const hwX = y => 90 + fbm(3.3, y * .012, 5) * 50;    // 북쪽으로 끝없이 �
 const hwY = x => 64 + fbm(x * .012, 7.7, 6) * 50;    // 동쪽으로 끝없이 이어지는 큰길
 const HWN = Math.round(hwX(0)), HWE = Math.round(hwY(W));
 function baseV(x, y) { // 0 풀 1 흙 2 물 (꼭짓점 단위)
-  if (x < coastW(y) || y > coastS(x)) return 2;
+  if (x < coastW(y) || y > coastS(x)) return isleAt(x, y) ? 0 : 2;
   const vd = Math.hypot(x - VX, y - VY);
   if (vd > 18 && fbm((x - OX) * .09 + 40, (y - OY) * .09, 21) > .42) return 2;
   if (vd > 60 && fbm(x * .03, y * .03, 88) > .37) return 2;
@@ -203,7 +203,7 @@ function placeTown() {
   // 환장리
   ao('house_orange', 49, 37); ao('shop', 54, 37); ao('house_red', 63, 37); ao('house_beige', 67, 37);
   ao('house_wood', 47, 41); ao('house_stone', 70, 40); ao('house_dark', 51, 51); ao('house_orange2', 65, 51);
-  ao('buddha', 59, 44); ao('banner_r', 57, 40); ao('banner_g', 62, 40); ao('barrel', 50, 48); ao('table', 69, 48);
+  ao('buddha', 59, 44); ao('banner_r', 57, 40); ao('banner_g', 62, 40); ao('barrel', 50, 48); 
   ao('brewery_b', PUBBREW[0], PUBBREW[1]); // 공용 양조간: 누구나 들어가서 물약을 만들어요
   // 산적단
   ao('tent1', 53, 5); ao('tent2', 58, 4); ao('tent3', 64, 5); ao('fire1', 59, 11); ao('barrel', 54, 13); ao('logs', 65, 13); ao('banner_r', 62, 9); ao('banner_r', 56, 9);
@@ -282,11 +282,11 @@ function tchunk(cx, cy) {
     for (let y = o.ty; y < o.ty + h; y++) for (let x = o.tx; x < o.tx + w; x++) { if (x < x0 || y < y0 || x >= x0 + CH || y >= y0 + CH) continue; const i = (y - y0) * CH + (x - x0); c.occ[i] = 1; if (y >= o.ty + h - fr && x >= o.tx + c0 && x <= o.tx + c1) c.solid[i] = 1; }
     if (o.tx >= x0 && o.tx < x0 + CH && o.ty >= y0 && o.ty < y0 + CH) c.objs.push(o); }
   natureChunk(c);
-  for (let i = 0; i < N; i++) { if (c.occ[i] || c.solid[i] || c.wm[i] || c.dm[i]) continue; const tx = x0 + (i & 31), ty = y0 + (i >> 5); if (hash2(tx, ty, 55) < .07) c.dec[i] = Math.floor(hash2(tx, ty, 56) * DECOR.length); }
+  for (let i = 0; i < N; i++) { if (c.occ[i] || c.solid[i] || c.wm[i] || c.dm[i]) continue; const tx = x0 + (i & 31), ty = y0 + (i >> 5); { const d = decorFix(c, i, tx, ty, hash2(tx, ty, 55) < .07 ? Math.floor(hash2(tx, ty, 56) * 19) : -1); if (d >= 0 && (d !== SHERB || hash2(tx, ty, 616) < .12)) c.dec[i] = d; } }
   spawnChunk(c); clearNat(c);
   return c; }
 const tAt = (tx, ty) => tchunk(tx >> 5, ty >> 5), li = (tx, ty) => ((ty & 31) << 5) | (tx & 31);
-function natureKey(x, y, h, h2) {
+function natureKey0(x, y, h, h2) {
   if (Math.hypot(x - VX, y - VY) < 13 || campNear(x, y, 18)) return null;
   if (inCore(x, y)) {
     const bz = Math.hypot(x - ZONES.bamboo.x, y - ZONES.bamboo.y); if (bz < 17 && bz > 6) return h < .85 ? 'BAMBOO' : null;
@@ -325,7 +325,7 @@ function spawnChunk(c) { const x0 = c.cx * CH, y0 = c.cy * CH;
       else { type = pickH(['Cyclope', 'Racoon', 'Mole', 'Slime2', 'Owl'], r1); lv = 8 + Math.floor(dv / 6); } }
     else { const B = fbm(tx * .015, ty * .015, 61), m = fbm((tx - OX) * .09, (ty - OY) * .09, 31);
       type = B < -.28 ? pickH(['Skeleton', 'Spirit', 'Skull', 'Eye', 'SkeletonDemon', 'Bat', 'Flam', 'Spider', dv > 90 ? 'Dragon' : 'Bat'], r1) : m > .05 ? pickH(['Snake', 'Racoon', 'Owl', 'Mushroom', 'Beast', 'Bamboo', 'Bear', 'Panda', 'Spider', 'Bat2'], r1) : pickH(['Slime2', 'Mole', 'Cyclope', 'Lizard', 'Butterfly', 'Slime', 'Mouse', 'Larva', 'Snail', dv > 120 ? 'TRex' : 'Reptile'], r1);
-      lv = clamp(Math.round(6 + dv / 6) + Math.floor(r2 * 5) - 2, 1, 199); }
+      lv = clamp(Math.round(6 + dv / 6) + Math.floor(r2 * 5) - 2, 1, 199); } type = bioMon(tx, ty, type, r2);
     const n = hash2(tx, ty, 215) < .12 ? 2 : 1, elite = hash2(tx, ty, 41) < .04;
     for (let j = 0; j < n; j++) c.spawns.push({ type, x: px + j * 10, y: py + j * 6, lv, mob: null, respawn: 0, elite }); }
   for (let i = 0; i < 5; i++) { if (hash2(c.cx * 3 + i, c.cy, 220) > .55) continue; const lx = 2 + Math.floor(hash2(c.cx * 19 + i, c.cy, 221) * 28), ly = 2 + Math.floor(hash2(c.cx, c.cy * 23 + i, 222) * 28), k = ly * CH + lx, tx = x0 + lx, ty = y0 + ly;
@@ -338,7 +338,7 @@ function spawnChunk(c) { const x0 = c.cx * CH, y0 = c.cy * CH;
     const n = type === 'A_fish' ? 2 + Math.floor(hash2(tx, ty, 236) * 2) : 1; for (let j = 0; j < n; j++) c.spawns.push({ type, x: px + j * 10, y: py + (j % 2) * 8, lv, mob: null, respawn: 0 }); }
   { const L = ZONES.lake; let n = 0; for (let k = 0; k < CH * CH && n < 3; k += 23) { const tx = x0 + (k & 31), ty = y0 + (k >> 5); if (c.wm[k] !== 15 || Math.hypot(tx - L.x, ty - L.y) > 30 || hash2(tx, ty, 240) > .7) continue; c.spawns.push({ type: 'A_croc', x: tx * TS + 8, y: ty * TS + 8, lv: 8 + Math.floor(hash2(tx, ty, 241) * 6), mob: null, respawn: 0 }); n++; } } // 멀미 호수엔 악어가 꼭 살아요
   if (Math.floor(ZONES.grave.x / CH) === c.cx && Math.floor(ZONES.grave.y / CH) === c.cy) c.spawns.push({ type: 'Boss', x: ZONES.grave.x * TS + 8, y: ZONES.grave.y * TS + 8, lv: 30, mob: null, respawn: 0, boss: true });
-  const T = campOf(Math.floor(x0 / RG), Math.floor(y0 / RG)); if (T && T.cx >= x0 && T.cx < x0 + CH && T.cy >= y0 && T.cy < y0 + CH) for (const s of T.mem) c.spawns.push(s); }
+  seaSpawns(c, x0, y0); const T = campOf(Math.floor(x0 / RG), Math.floor(y0 / RG)); if (T && T.cx >= x0 && T.cx < x0 + CH && T.cy >= y0 && T.cy < y0 + CH) for (const s of T.mem) c.spawns.push(s); }
 
 // 충돌: 지형·오브젝트 + 내 건물(동적)
 const DS = new Set(), BO = new Set();
@@ -348,15 +348,13 @@ const blocked = (px, py) => solidAt(Math.floor(px / TS), Math.floor(py / TS));
 // 바닥 청크 그림
 function chunkCanvas(c) { if (c.cv) return c.cv; const cv = document.createElement('canvas'); cv.width = cv.height = CH * TS; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
   for (let y = 0; y < CH; y++) for (let x = 0; x < CH; x++) { const i = y * CH + x, px = x * TS, py = y * TS, wm = c.wm[i], dm = c.dm[i];
-    if (wm) { const t = WATER[wm]; g.drawImage(IMG.WA, t[0] * TS, t[1] * TS, TS, TS, px, py, TS, TS); continue; }
-    const gr = GRASS[c.gr[i]]; g.drawImage(IMG.F, gr[0] * TS, gr[1] * TS, TS, TS, px, py, TS, TS);
-    if (dm) { const t = DIRT[dm]; g.drawImage(IMG.F, t[0] * TS, t[1] * TS, TS, TS, px, py, TS, TS); }
+    paintGround(g, c, x, y, px, py); if (wm) continue;
     const d = dm ? -1 : c.dec[i]; if (d >= 0) { const [sh, sx, sy] = DECOR[d]; g.drawImage(IMG[sh], sx * TS, sy * TS, TS, TS, px, py, TS, TS); } }
   c.cv = cv; return cv; }
 
 // ───── 캔버스 / 카메라 ─────
-const cv = $('cv'), ctx = cv.getContext('2d'); let Z = 3, DPR = 1, VWp = 0, VHp = 0;
-function resize() { DPR = SET.hq ? Math.min(devicePixelRatio || 1, 2) : 1; cv.width = Math.floor(innerWidth * DPR); cv.height = Math.floor(innerHeight * DPR); Z = clamp(Math.round(cv.height / (230 * [1.3, 1, .78][SET.zoom])), 2, 9); VWp = cv.width / Z; VHp = cv.height / Z; ctx.imageSmoothingEnabled = false; }
+const cv = $('cv'), ctx = cv.getContext('2d'); let BZ = 1, Z = 3, DPR = 1, VWp = 0, VHp = 0;
+function resize() { DPR = SET.hq ? Math.min(devicePixelRatio || 1, 2) : 1; cv.width = Math.floor(innerWidth * DPR); cv.height = Math.floor(innerHeight * DPR); Z = clamp(Math.round(cv.height / (230 * [1.3, 1, .78][SET.zoom] * BZ)), 2, 9); VWp = cv.width / Z; VHp = cv.height / Z; ctx.imageSmoothingEnabled = false; }
 addEventListener('resize', resize); resize();
 const cam = { x: VX * TS, y: VY * TS };
 
@@ -379,7 +377,7 @@ function drawWeapon(name, x, y, dir, t) { const im = IMG['w_' + name]; if (!im) 
 const WALLS = new Map(); // 모든 부족의 성벽 위치 → 종류
 const WOWN = new Map(); // 성벽 위치 → 주인(부족 또는 사람) · 주인이 다르면 서로 안 이어져요
 const myWallOwner = () => P.tribe || 'u:' + MYID;
-const WALLK = { post: '판자 성벽', bwall: '벽돌 성벽', rail: '나무 난간' }, isWallB = k => Object.prototype.hasOwnProperty.call(WALLK, k);
+const WALLK = { post: '판자 성벽', bwall: '벽돌 성벽' }, isWallB = k => Object.prototype.hasOwnProperty.call(WALLK, k);
 const WCOST = { post: { w: 2, s: 0 }, bwall: { w: 0, s: 3 }, rail: { w: 1, s: 0 } };
 function wallTile(x, y) { const n = WALLS.has(K2(x, y - 1)), sN = WALLS.has(K2(x, y + 1)), e = WALLS.has(K2(x + 1, y)), w = WALLS.has(K2(x - 1, y));
   if (sN && e && !n && !w) return [8, 4]; if (sN && w && !n && !e) return [9, 4]; if (n && e && !sN && !w) return [8, 5]; if (n && w && !sN && !e) return [9, 5];
@@ -391,8 +389,6 @@ function sheetImg(name, st) { if (!st) return IMG[name]; const key = name + st; 
   c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.filter = ROTF[st]; g.drawImage(im, 0, 0); ROTC.set(key, c); return c; }
 function drawWall(o, alpha) { const RS = rotStage(o); const K = o.key, OW = WOWN.get(K2(o.tx, o.ty)), same = (x, y) => WALLS.get(K2(x, y)) === K && WOWN.get(K2(x, y)) === OW, n = same(o.tx, o.ty - 1), sN = same(o.tx, o.ty + 1), e = same(o.tx + 1, o.ty), w = same(o.tx - 1, o.ty);
   const X = o.tx * TS - cam.x; if (alpha !== 1) ctx.globalAlpha = alpha;
-  if (K === 'rail') { let t; if (e && w) t = [11, 7]; else if (sN && e) t = [8, 6]; else if (sN && w) t = [9, 6]; else if (n && e) t = [8, 7]; else if (n && w) t = [9, 7]; else if (n || sN) t = [11, 6]; else if (e) t = [11, 7]; else if (w) t = [11, 7]; else t = [14, 6];
-    ctx.drawImage(sheetImg('HO', RS), t[0] * TS, t[1] * TS, TS, TS, X, o.ty * TS - cam.y, TS, TS); ctx.globalAlpha = 1; return; }
   const R = K === 'bwall' ? 4 : 0, Y = (o.ty - 1) * TS - cam.y; // 판자(4~5행) / 벽돌(8~9행): 2칸 높이
   const tall = (sx, sy, x) => { const go = (a, b, c, d) => ctx.drawImage(sheetImg('HO', RS), sx, sy + a, TS, b, x, Y + c, TS, d); go(0, 15, 0, 15); go(6, 9, 15, 9); go(8, 8, 24, 8); };
   // 세로·대각선으로 이어져도 판자를 빈틈없이 (기둥 두 개만 그리던 것 대신)
@@ -409,14 +405,14 @@ function drawObj(o, alpha = 1) { if (RUIN.size && o.k && !o.ruinDraw) { const ru
   if (o.key === 'plot') { if (alpha !== 1) { drawCropAt(o.tx, o.ty, 3, false, alpha); return; } const st = cropStage(o); if (st < 0) return; drawCropAt(o.tx, o.ty, st, isWet(o)); if (st === 3 && Math.random() < .02) burst('spark', (o.tx + .5) * TS, o.ty * TS, 1, { up0: 5, up1: 20, z0: 0 }); return; }
   const an = ANIM[o.key]; if (an) { const im = sheetImg(sh, rs); if (!im) return; const fr = Math.floor(NOW * an[3] + o.tx * .7) % an[2]; if (alpha !== 1) ctx.globalAlpha = alpha;
     ctx.drawImage(im, fr * an[0], 0, an[0], an[1], Math.round((o.tx + w / 2) * TS - an[0] / 2 - cam.x), Math.round((o.ty + h) * TS - an[1] - cam.y), an[0], an[1]); ctx.globalAlpha = 1; return; }
-  if (alpha !== 1) ctx.globalAlpha = alpha; ctx.drawImage(sheetImg(sh, rs), sx * TS, sy * TS, w * TS, h * TS, o.tx * TS - cam.x + ox, o.ty * TS - cam.y, w * TS, h * TS); ctx.globalAlpha = 1;
+  if (alpha !== 1) ctx.globalAlpha = alpha; if (OBX[o.key]) { const im = obxImg(o.key, rs); ctx.drawImage(im, Math.round((o.tx + w / 2) * TS - im.width / 2 - cam.x + ox), (o.ty + h) * TS - im.height - cam.y); } else ctx.drawImage(sheetImg(sh, rs), sx * TS, sy * TS, w * TS, h * TS, o.tx * TS - cam.x + ox, o.ty * TS - cam.y, w * TS, h * TS); ctx.globalAlpha = 1;
   if (o.key === 'fire1' && fireLit(o)) { const im = IMG.fx_flam; if (im) { const fr = Math.floor(NOW * 12 + o.tx) % 8; ctx.drawImage(im, fr * 25, 0, 25, 30, Math.round((o.tx + 1) * TS - 12 - cam.x), Math.round((o.ty + 1) * TS - 21 - cam.y), 25, 30); } } }
 
 // ───── 이펙트 ─────
 const fxs = [];
-function fx(name, x, y, o = {}) { const d = FXD[name]; if (!d) return; fxs.push({ name, x, y, t: 0, fps: o.fps || 16, d, rot: o.rot || 0, scale: o.scale || 1, follow: o.follow || null, ox: o.follow ? x - o.follow.x : 0, oy: o.follow ? y - o.follow.y : 0, loop: o.loop || 0, add: !!o.add, alpha: o.alpha ?? 1 }); }
+function fx(name, x, y, o = {}) { const d = FXD[name]; if (!d) return; fxs.push({ name, x, y, t: 0, fps: o.fps || 16, d, rot: o.rot || 0, scale: o.scale || 1, follow: o.follow || null, ox: o.follow ? x - o.follow.x : 0, oy: o.follow ? y - o.follow.y : 0, loop: o.loop || 0, add: !!o.add, alpha: o.alpha ?? 1, under: o.under ? 1 : 0 }); if (fxs.length > 320) fxs.shift(); }
 function updFX(dt) { for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; f.t += dt; if (f.follow) { f.x = f.follow.x + f.ox; f.y = f.follow.y + f.oy; } const fr = Math.floor(f.t * f.fps); if (f.loop ? f.t > f.loop : fr >= f.d[2]) fxs.splice(i, 1); } }
-function drawFX() { for (const f of fxs) { const [fw, fh, n] = f.d; const fr = Math.floor(f.t * f.fps) % n; const im = IMG['fx_' + f.name]; if (!im) continue; ctx.save(); ctx.translate(Math.round(f.x - cam.x), Math.round(f.y - cam.y)); if (f.rot) ctx.rotate(f.rot); ctx.scale(f.scale, f.scale); ctx.globalAlpha = f.alpha;
+function drawFX(under = 0) { for (const f of fxs) { if (f.under !== under) continue; const [fw, fh, n] = f.d; const fr = Math.floor(f.t * f.fps) % n; const im = IMG['fx_' + f.name]; if (!im) continue; ctx.save(); ctx.translate(Math.round(f.x - cam.x), Math.round(f.y - cam.y)); if (f.rot) ctx.rotate(f.rot); ctx.scale(f.scale, f.scale); ctx.globalAlpha = f.alpha;
   if (f.add) ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, fr * fw, 0, fw, fh, -fw / 2, -fh / 2, fw, fh); ctx.restore(); } }
 const nums = [];
 function num(x, y, t, c = '#fff', big = false) { if (!SET.nums && typeof t === 'number') return; nums.push({ x: x + rnd(-4, 4), y, t: 0, s: String(t), c, big }); }
@@ -472,18 +468,12 @@ function ahead(c, d) { const [dx, dy] = DV[c.e.dir]; return [c.e.x + dx * d, c.e
 function swing(c, t) { c.e.atk = NOW + t; c.e.atkLen = t; }
 const survDmg = () => (P.hun >= 70 && P.thr >= 70 ? 1.15 : 1) * (P.hun < 25 ? .8 : 1) * (P.thr < 25 ? .85 : 1) * (P.tmp < 15 ? .75 : 1) * (NOW < (P.warmT || 0) ? 1.08 : 1);
 const survCd = () => (P.tmp < 35 ? 1.25 : 1) * (P.thr < 25 ? 1.15 : 1) * (P.slp < 25 ? 1.15 : 1);
-function playerDmg(mult) { const j = JOBS[P.job]; let d = survDmg() * (8 + P.lv * 3.2) * (1 + P.enh * .08) * WT[P.wt[P.job] || 0].m * eqMelee() * j.dmgM * mult * (P.buff.rage > NOW ? 1.8 : 1) * (P.buff.meat > NOW ? 1.2 : 1) * (allyPlayerNear() ? 1.1 : 1) * rnd(.9, 1.1);
+function playerDmg(mult) { const j = JOBS[P.job]; let d = survDmg() * (8 + P.lv * 3.2) * enhMul(P.enh) * dmg3() * WT[P.wt[P.job] || 0].m * eqMelee() * j.dmgM * mult * (P.buff.rage > NOW ? 1.8 : 1) * (P.buff.meat > NOW ? 1.2 : 1) * (allyPlayerNear() ? 1.1 : 1) * rnd(.9, 1.1);
   const crit = Math.random() < .1 + (j.crit || 0) + WT[P.wt[P.job] || 0].c + (P.buff.rack > NOW ? .15 : 0) + ((eqD() || {}).crit || 0); if (crit) d *= 1.9; return [Math.round(d), crit]; }
 const hostile = m => !m.dead && !m.t.passive && !(m.t.neutral && !m.aggro) && (!m.tribe || m.tribe.st === 'war');
-let WBOSS = null, wbMob = null;
-const WBX = () => (VX + 34) * TS, WBY = () => (VY + 6) * TS;
-function wbSync() { WBOSS = null; if (wbMob) { const i = mobs.indexOf(wbMob); if (i >= 0) mobs.splice(i, 1); wbMob = null; } return; if (WBOSS && WBOSS.on && !INTR) { if (!wbMob || wbMob.dead || !mobs.includes(wbMob)) { wbMob = spawnMob({ type: 'Boss', x: WBX(), y: WBY(), lv: Math.max(30, P.lv + 5), respawn: 9e9, boss: true }); wbMob.wb = true; wbMob.sc = 2.4; wbMob.leash = 260; }
-    wbMob.mhp = WBOSS.max; wbMob.hp = Math.max(1, WBOSS.hp); } else if (wbMob) { const i = mobs.indexOf(wbMob); if (i >= 0) mobs.splice(i, 1); wbMob = null; }
-  const bar = $('wbbar'); if (bar) { bar.classList.toggle('hidden', !(WBOSS && WBOSS.on)); if (WBOSS && WBOSS.on) { bar.querySelector('i').style.width = Math.max(0, WBOSS.hp / WBOSS.max * 100) + '%'; bar.querySelector('span').textContent = `🐉 월드 보스 · ${Math.max(0, Math.round(WBOSS.hp)).toLocaleString()} / ${WBOSS.max.toLocaleString()} · 남은 시간 ${Math.max(0, Math.ceil((WBOSS.end - Date.now()) / 60000))}분`; } } }
-setInterval(() => { try { wbSync(); } catch (e) {} }, 500);
-function damageMob(m, d, crit, sx, sy, kb) { if (m.wb) { const dd = Math.round(d); if (window.__NET && window.__NET.wbhit) window.__NET.wbhit(dd); m.flash = NOW + .08; num(m.x, m.y - m.h, dd, crit ? '#ffd66b' : '#fff', crit); burst('spark', m.x, m.y - 12, crit ? 6 : 3); P.wbHit = 1; if (WBOSS) WBOSS.hp = Math.max(1, WBOSS.hp - dd); return; } m.hp -= d; m.aggro = true; if (m.t.passive) m.flee = NOW + 4; m.lastHit = NOW; m.flash = NOW + .12;
+function damageMob(m, d, crit, sx, sy, kb) { if (m.wb) { const dd = Math.round(d); if (window.__NET && window.__NET.wbhit) window.__NET.wbhit(dd); m.flash = NOW + .08; hitFx3(m, dd, crit); sfx(crit ? 'hit2' : 'hit', .3); num(m.x + rnd(-20, 20), m.y - m.h + rnd(-10, 30), Math.round(dd * (wbStun() ? 3 : .35)), crit ? '#ffd66b' : '#fff', crit); burst('spark', m.x, m.y - 12, crit ? 6 : 3); return; } m.hp -= d; m.aggro = true; if (m.t.passive) m.flee = NOW + 4; m.lastHit = NOW; m.flash = NOW + .12;
   num(m.x, m.y - m.h - 2, d, crit ? '#ffd66b' : '#fff', crit); if (kb && !m.boss && !m.chief && sx != null) { const dx = m.x - sx, dy = m.y - sy, l = Math.hypot(dx, dy) || 1; m.kx = dx / l * kb * 6; m.ky = dy / l * kb * 6; }
-  if (m.hp <= 0) killMob(m); else m.stun = NOW + (m.boss || m.chief ? 0 : .25); sfx(crit ? 'hit2' : 'hit', .3); }
+  hitFx3(m, d, crit); if (m.hp <= 0) killMob(m); else m.stun = NOW + (m.boss || m.chief ? 0 : .25); sfx(crit ? 'hit2' : 'hit', .3); }
 function hitMob(m, mult, kb, fx_, fy_) { if (m.dead) return; if (m.tribe && m.tribe.st !== 'war') { provoke(m.tribe, m); return; } const [d, crit] = playerDmg(mult); damageMob(m, d, crit, fx_, fy_, kb); }
 function melee(c, range, mult, fxn, snd, kb = 14) { const [x, y] = ahead(c, range * .8); fx(fxn, x, y - 7, { rot: [Math.PI / 2, -Math.PI / 2, Math.PI, 0][c.e.dir], fps: 22 }); sfx(snd, .35);
   if (c.remote) { remoteHitFx(x, y, range, c.e); return; } const am = c.aim && !c.aim.dead && mobs.includes(c.aim) && Math.hypot(c.aim.x - c.e.x, c.aim.y - c.e.y) < range * 1.9 + c.aim.r ? c.aim : null;
@@ -494,11 +484,11 @@ function remoteHitFx(x, y, r, src) { for (const m of mobs) if (!m.dead && Math.h
 function aoe(c, x, y, r, mult, kb) { if (c.remote) { remoteHitFx(x, y, r, c.e); return; } for (const m of mobs) if (!m.dead && Math.hypot(m.x - x, m.y - y) < r + m.r) hitMob(m, mult, kb / 6, x, y); chop(x, y, r); pvpHit(x, y, r, mult); if (INV) warHit(x, y, r, mult); }
 const projs = [];
 function proj(c, name, speed, mult, o = {}) { const [dx, dy] = DV[c.e.dir]; const am = !c.remote && c.aim && !c.aim.dead ? c.aim : null; const a = (am ? Math.atan2(am.y - am.h / 2 - (c.e.y - 7), am.x - c.e.x) : Math.atan2(dy, dx)) + (o.spread || 0); projs.push({ name, x: c.e.x + dx * 8, y: c.e.y - 7 + dy * 6, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, t: 0, life: o.life || .9, mult, o, remote: c.remote, hit: new Set(), rot: a, enemy: false, c }); }
-function updProj(dt) { for (let i = projs.length - 1; i >= 0; i--) { const p = projs[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; let end = p.t > p.life || blocked(p.x, p.y + 6);
+function updProj(dt) { for (let i = projs.length - 1; i >= 0; i--) { const p = projs[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; let end = p.t > p.life || solidP(p.x, p.y + 6);
   if (!end && INV && !p.remote && !p.enemy && warHit(p.x, p.y + 6, 3, p.mult)) end = true;
   if (!end && p.enemy) { if (!P.dead && Math.hypot(P.x - p.x, P.y - 7 - p.y) < 8) { hurtPlayer(p.dmg); end = true; } }
   else if (!end) { for (const m of mobs) { if (m.dead || p.hit.has(m) || (p.o.safe && !hostile(m))) continue; if (Math.hypot(m.x - p.x, m.y - m.h / 2 - p.y) < m.r + 5) { p.hit.add(m); if (!p.remote && !p.o.aoe) hitMob(m, p.mult, 1, p.x - p.vx, p.y - p.vy); else if (p.remote && !p.enemy) { m.flash = NOW + .12; burst('spark', m.x, m.y - m.h / 2, 2); } if (!p.o.pierce) { end = true; break; } } }
-    if (!end && !p.remote && !p.o.safe) for (const [, o] of others) { if (o.dead || p.hit.has(o) || pvpWhy(o) || Math.min(Math.hypot(o.x - p.x, o.y - 7 - p.y), Math.hypot(o.tx - p.x, o.ty - 7 - p.y)) > 10) continue; p.hit.add(o); if (!p.o.aoe) pvpHit(o.x, o.y, 4, p.mult); if (!p.o.pierce) { end = true; break; } } }
+    if (!end && !p.remote && !p.o.safe) for (const [, o] of others) { if (o.dead || p.hit.has(o) || pvpWhy(o) || Math.min(Math.hypot(o.x - p.x, o.y - 7 - p.y), Math.hypot(o.tx - p.x, o.ty - 7 - p.y)) > (o.bt ? 22 : 10)) continue; p.hit.add(o); if (!p.o.aoe) pvpHit(o.x, o.y, 4, p.mult); if (!p.o.pierce) { end = true; break; } } }
   if (end) { if (!p.remote && !p.enemy && !p.o.safe) chop(p.x, p.y + 6, 12); if (p.o.aoe) aoe(p.c, p.x, p.y + 6, p.o.aoe, p.mult, 12); if (p.o.end) fx(p.o.end, p.x, p.y, { scale: p.o.boom ? 1.3 : 1 }); if (p.o.boom) { shake(2); sfx('boom', .4); } projs.splice(i, 1); } } }
 function drawProj() { for (const p of projs) { const d = FXD[p.name], im = IMG['fx_' + p.name]; if (!im) continue; const fr = Math.floor(p.t * 14) % d[2]; ctx.save(); ctx.translate(Math.round(p.x - cam.x), Math.round(p.y - cam.y)); ctx.rotate(p.o.spin ? p.t * p.o.spin : (p.name === 'rock' ? 0 : p.rot)); ctx.drawImage(im, fr * d[0], 0, d[0], d[1], -d[0] / 2, -d[1] / 2, d[0], d[1]); ctx.restore(); } }
 function dash(c, dist, dur, mult, fxn) { if (c.remote) { for (let k = 0; k < 5; k++) later(k * dur / 5, () => fx(fxn, c.e.x, c.e.y - 7, { fps: 20 })); return; }
@@ -541,7 +531,7 @@ function hitObj(c, o, ox, oy) { if (NOW < (o.hcd || 0)) return; o.hcd = NOW + .2
   if (res === 'w') { burst(/bamboo/.test(o.key) ? 'bamboo' : 'wood', ox + rnd(-3, 3), oy - 4, 2, { up0: 40, up1: 90 }); if (lk && o.h >= 2) burst(lk, ox, top, 2, { z0: 0, up0: 0, up1: 20, rx: o.w * 5, ry: 4 }); }
   else { burst(rockOf(o.key), ox, oy - 4, 2, { up0: 40, up1: 90 }); if (Math.random() < .12) oreDrop(ox, oy - 8, 1); }
   if (o.hp > 0) return;
-  CUT.set(o.tx + ',' + o.ty, Date.now()); if (CUT.size > 6000) CUT.delete(CUT.keys().next().value); const i = c.objs.indexOf(o); if (i >= 0) c.objs.splice(i, 1); markNat(c, o, 0);
+  CUT.set(o.tx + ',' + o.ty, Date.now()); if (CUT.size > 6000) CUT.delete(CUT.keys().next().value); const i = c.objs.indexOf(o); if (i >= 0) c.objs.splice(i, 1); markNat(c, o, 0); natDrop(o, ox, oy);
   if (res === 's') { P.st.rock++; burst(rockOf(o.key), ox, oy - o.h * 4, 6 + o.w * 3, { sp1: 80, up1: 150, rx: o.w * 5 }); fx('smoke', ox, oy - o.h * 5, { scale: .6 + o.w * .25, add: false }); shake(1.5); sfx('impact', .45, .6);
     for (let k = 0; k < 2 + o.w; k++) dropLocal('s', vb ? 2 : 1, ox + rnd(-o.w * 4, o.w * 4), oy); oreDrop(ox, oy - 14, Math.random() < .4 ? 2 : 1, .03); return; }
   P.st.tree++; const big = o.w >= 2 && !/^(stump|bamboo)/.test(o.key), dir = P.x < ox ? 1 : -1, logs = o.w >= 3 ? 4 : big ? 3 : 1;
@@ -555,20 +545,21 @@ function hitObj(c, o, ox, oy) { if (NOW < (o.hcd || 0)) return; o.hcd = NOW + .2
 
 // ───── 플레이어 ─────
 const P = { name: '', job: 'none', lv: 1, exp: 0, gold: 80, enh: 0, pots: { hp: 3, mp: 2 }, q: 0, qs: 0, qc: 0, qb: 0, qdone: [], kills: 0, hp: 100, mp: 50, mhp: 100, mmp: 50, x: (57 + OX) * TS + 8, y: (48 + OY) * TS + 8, dir: 0, cds: {}, buff: {}, inv: 0, moveLock: 0, dead: false, combat: 0, walk: 0, moving: false, atk: 0, atkLen: .3, jump: 0, cheer: 0, roll: 0,
-  res: { w: 0, s: 0, cu: 0, fe: 0, ag: 0, au: 0, mi: 0, gem: 0, o_cu: 0, o_fe: 0, o_ag: 0, o_au: 0, o_mi: 0 }, inv: [], pets: [], eq: 0, ride: null, farmGift: 0, kit: {}, clr: 0, prod: {}, crop: {}, hun: 100, thr: 100, tmp: 80, slp: 100, sick: 0, bleed: 0, hints: {}, stash: {}, wt: { none: 0, knight: 1, barb: 1, mage: 1, rogue: 1 }, builds: [], home: null, tribe: null, tribeInfo: null, ach: {}, st: { deep: 0, boil: 0, band: 0, stash: 0, goods: 0, sold: 0, built: 0, boss: 0, chest: 0, gchest: 0, mimic: 0, tree: 0, rock: 0, ore: 0, farm: 0, inv: 0, loot: 0, nap: 0, meat: 0, fire: 0, merc: 0, tax: 0, raid: 0, die: 0, emo: 0, north: 0, east: 0, far: 0, tame: 0, ride: 0, gun: 0, smelt: 0, craft: 0, herb: 0, cook: 0, hunt: 0 }, col: 0, conq: 0, wins: 0, emo: null, duel: null, rq: null, ak: null, lost: null, hs: [] };
+  res: { w: 0, s: 0, cu: 0, fe: 0, ag: 0, au: 0, mi: 0, gem: 0, pl: 0, o_cu: 0, o_fe: 0, o_ag: 0, o_au: 0, o_mi: 0 }, inv: [], pets: [], eq: 0, ride: null, farmGift: 0, kit: {}, clr: 0, prod: {}, crop: {}, hun: 100, thr: 100, tmp: 80, slp: 100, sick: 0, bleed: 0, hints: {}, stash: {}, wt: { none: 0, knight: 1, barb: 1, mage: 1, rogue: 1 }, builds: [], home: null, tribe: null, tribeInfo: null, ach: {}, st: { deep: 0, boil: 0, band: 0, stash: 0, goods: 0, sold: 0, built: 0, boss: 0, chest: 0, gchest: 0, mimic: 0, tree: 0, rock: 0, ore: 0, farm: 0, inv: 0, loot: 0, nap: 0, meat: 0, fire: 0, merc: 0, tax: 0, raid: 0, die: 0, emo: 0, north: 0, east: 0, far: 0, tame: 0, ride: 0, gun: 0, smelt: 0, craft: 0, herb: 0, cook: 0, hunt: 0 }, col: 0, conq: 0, wins: 0, emo: null, duel: null, rq: null, ak: null, lost: null, hs: [] };
 const PC = { e: P, remote: false };
 const need = lv => Math.floor(80 * Math.pow(lv, 1.58));
 function recalc() { const j = JOBS[P.job]; P.mhp = Math.round((120 + P.lv * 28) * j.hpM); P.mmp = Math.round((60 + P.lv * 9) * j.mpM); P.hp = Math.min(P.hp, P.mhp); P.mp = Math.min(P.mp, P.mmp); }
 function setJob(job, show = true) { P.job = job; recalc(); buildBar(); drawFace(); if (show) { fx('circle', P.x, P.y - 8, { scale: 2.5, fps: 10 }); fx('pillar', P.x, P.y - 18, { add: false }); P.cheer = NOW + 1; sfx('levelup', .5); } sendFx('job'); }
-function gainExp(v) { if (P.lv >= 200) return; v = Math.max(1, Math.round(v * .85)); P.exp += v; let up = false; while (P.exp >= need(P.lv) && P.lv < 200) { P.exp -= need(P.lv); P.lv++; up = true; }
+function gainExp(v) { if (P.lv >= 200) return; v = Math.max(1, Math.round(v * .85 * expM())); P.exp += v; let up = false; while (P.exp >= need(P.lv) && P.lv < 200) { P.exp -= need(P.lv); P.lv++; up = true; }
   if (up) { recalc(); P.hp = P.mhp; P.mp = P.mmp; banner('LEVEL UP!', `Lv.${P.lv} ${P.lv >= 200 ? '만렙… 환장하겠네' : '체력·마력 완전 회복'}`); sfx('levelup', .55); log(`레벨 업! Lv.${P.lv}`, 'sys'); fx('pillar', P.x, P.y - 18, { add: false }); fx('circle', P.x, P.y - 6, { scale: 2 }); save(); } }
 const homeLost = () => !!(myT() && myT().lost);
 const spawnPoint = () => P.home && !homeLost() ? [P.home.x, P.home.y] : [VX * TS + 8, (48 + OY) * TS];
 let lastHurt = 0; function hurtPlayer(d, pvp = false) { lastHurt = 0; hurtPlayer0(d, pvp); return lastHurt; }
 function hurtPlayer0(d, pvp = false) { if (P.dead) return; if (NOW < P.ifr) { num(P.x, P.y - 22, '회피', '#aef'); return; }
-  d = Math.round(d * (1 - (JOBS[P.job].def || 0)) * (P.buff.bread > NOW ? .85 : 1) * (inTrench() ? .6 : 1) * (pvp ? 1 : rnd(.9, 1.1))); P.hp -= d; lastHurt = d; P.combat = NOW; P.flash = NOW + .15; num(P.x, P.y - 22, '-' + d, '#ff6060'); if (!pvp && d > P.mhp * .08 && Math.random() < .25 && !P.duel) startBleed(); shake(1.5); sfx('hit2', .4, .8);
+  if (P.sail && boatHurt(d)) { lastHurt = Math.round(d); return; }
+  d = Math.round(d * (1 - (JOBS[P.job].def || 0)) * (P.buff.bread > NOW ? .85 : 1) * (pvp ? 1 : rnd(.9, 1.1))); P.hp -= d; lastHurt = d; P.combat = NOW; P.flash = NOW + .15; num(P.x, P.y - 22, '-' + d, '#ff6060'); if (!pvp && d > P.mhp * .08 && Math.random() < .25 && !P.duel) startBleed(); shake(1.5); sfx('hit2', .4, .8);
   if (P.hp <= 0 && P.duel) { const o = otherById(P.duel.id); P.lost = P.duel.key; P.lostT = NOW; P.duel = null; P.hp = Math.round(P.mhp * .3); P.ifr = NOW + 2; banner('맞짱 패배…', `${o ? o.tb : '상대 부족'}에게 졌습니다. 다음엔 이긴다!`); sfx('cancel', .5); log('맞짱에서 졌습니다', 'k'); return; }
-  if (P.hp <= 0) { if (P.ride) toggleRide(); P.hp = 0; P.dead = true; P.st.die++; if (TRADE) cancelTrade(); dropPack(); if (pvp && P.lastPvpBy && NOW - (P.lastPvpT || -99) < 1 && window.__NET && window.__NET.wardie) window.__NET.wardie(P.lastPvpBy); $('dead').classList.remove('hidden'); sfx('cancel', .5);
+  if (P.hp <= 0) { if (P.ride) toggleRide(); P.hp = 0; P.dead = true; P.st.die++; if (TRADE) cancelTrade(); dropPack(); if (pvp && P.lastPvpBy && NOW - (P.lastPvpT || -99) < 1 && window.__NET && window.__NET.wardie) { window.__NET.wardie(P.lastPvpBy); net3({ t: 'pdie', id: P.lastPvpBy }); } $('dead').classList.remove('hidden'); sfx('cancel', .5);
     setTimeout(() => { P.dead = false; P.hp = P.mhp; P.mp = P.mmp; const lost = Math.floor(P.gold * .1); P.gold -= lost; [P.x, P.y] = spawnPoint(); $('dead').classList.add('hidden'); log(`${P.home && !homeLost() ? '기지에서' : '환장리에서'} 부활! 치료비 ${lost}G를 뜯겼습니다.`, 'sys'); }, 3000); } }
 /* 죽으면 가방·재료를 모두 배낭에 담아 그 자리에 떨어뜨림. 화살표가 배낭을 먼저 가리키고, 다른 사람도 털 수 있어요 */
 const PACK_TTL = 60 * 60000;
@@ -586,14 +577,14 @@ function packTick() { const k = P.pack; if (!k) return; if (Date.now() - k.at > 
 function freeNear(x, y, ok) { for (let r = 4; r <= 80; r += 4) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, nx = x + Math.cos(a) * r, ny = y + Math.sin(a) * r; if (ok(nx, ny)) return [nx, ny]; } return null; }
 const isWaterT = (tx, ty) => { const c = tAt(tx, ty), i = li(tx, ty); return c.wm[i] === 15 || (c.wm[i] > 0 && c.solid[i] === 1); };
 function mvBlk(md, x, y) { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < IOX + 400) return solidAt(tx, ty); if (md === 1) return BO.has(K2(tx, ty)) || WALLS.has(K2(tx, ty)); /* 나는 동물: 땅·나무·물은 넘고 건물·성벽은 못 넘어요 */ if (md === 3) return !isWaterT(tx, ty); return solidAt(tx, ty) && !isWaterT(tx, ty); }
-function moveEnt(e, dx, dy) { const r = 4, t = e === P ? (P.ride ? AN[P.ride.sp] : null) : e.t || (typeof e.sp === 'string' && AN[e.sp]) || null, md = t ? (t.fly ? 1 : t.aqua ? 3 : t.swim ? 2 : 0) : 0, bl = md ? (x, y) => mvBlk(md, x, y) : blocked;
+function moveEnt(e, dx, dy) { const r = 4, t = e === P ? (P.ride ? AN[P.ride.sp] : null) : e.t || (typeof e.sp === 'string' && AN[e.sp]) || null, md = e === P && !P.ride ? (P.sail ? 3 : 2) : t ? (t.fly ? 1 : t.aqua ? 3 : t.swim ? 2 : 0) : 0, bl = md ? (x, y) => mvBlk(md, x, y) : blocked;
   const ok = (x, y) => !bl(x - r, y) && !bl(x + r, y) && !bl(x - r, y - 4) && !bl(x + r, y - 4);
   if (!ok(e.x, e.y)) { const f = freeNear(e.x, e.y, ok); if (f) { e.x = f[0]; e.y = f[1]; return true; } return false; } // 끼었으면(물·벽 속) 가장 가까운 빈 땅으로 — 물을 그냥 건너가지 않게
   if (ok(e.x + dx, e.y + dy)) { e.x += dx; e.y += dy; return true; } if (dx && ok(e.x + dx, e.y)) { e.x += dx; return true; } if (dy && ok(e.x, e.y + dy)) { e.y += dy; return true; } return false; }
-function useSkill(k) { if (k === 'atk' && eqD() && eqD().gun) { if (started && !placing) fireGun(); return; } if (P.dead || !started || placing || NOW < (P.cds[k] || 0) || NOW < P.moveLock || NOW < P.roll) return; const s = SK[P.job][k];
+function useSkill(k) { if (P.sleep) return; if (k === 'atk' && started && !placing && !P.dead) { wbBeat(); if (P.sail && !(eqD() && eqD().gun)) { fireCannon(); return; } } if (k === 'atk' && eqD() && eqD().gun) { if (started && !placing) fireGun(); return; } if (P.dead || !started || placing || NOW < (P.cds[k] || 0) || NOW < P.moveLock || NOW < P.roll) return; const s = SK[P.job][k];
   if (P.mp < s.mp) { if (k !== 'atk') { toast('마나가 부족합니다'); sfx('cancel', .3); } return; }
   // 자동 조준: 가까운 적 쪽으로
-  let best = null, bd = k === 'atk' && P.job !== 'mage' ? 30 : 110; for (const m of mobs) { if (!hostile(m)) continue; const d = Math.hypot(m.x - P.x, m.y - P.y); if (d < bd) { bd = d; best = m; } }
+  let best = null, bd = k === 'atk' && P.job !== 'mage' ? 30 : 110; for (const m of mobs) { if (!hostile(m)) continue; const d = Math.hypot(m.x - P.x, m.y - P.y) - (m.wb ? m.r + 8 : 0); if (d < bd) { bd = d; best = m; } }
   if (!best && P.duel) { const o = otherById(P.duel.id); if (o && Math.hypot(o.x - P.x, o.y - P.y) < bd) best = o; }
   if (best && (bd < 30 || !moveVec())) P.dir = dirOf(best.x - P.x, best.y - P.y);
   PC.aim = best && (bd < 30 || !moveVec()) ? best : null;
@@ -639,7 +630,7 @@ const MT = {
   Axolot: { n: '우파루파', s: 'm', spd: 30, r: 6, h: 12, swim: 1 }, Kappa: { n: '갓파', s: 'm', spd: 40, r: 6, h: 14, swim: 1, hpM: 1.3 },
 };
 const mobs = [];
-function spawnMob(sp) { const t = MT[sp.type]; const sc = (t.scale || 1) * (sp.elite ? 1.25 : 1); const lv = sp.lv;
+function spawnMob(sp) { if (hasEv('hunt') && sp.respawn < 9e8 && !sp.boss && MT[sp.type].s !== 'a') sp.elite = Math.random() < .4; const t = MT[sp.type]; const sc = (t.scale || 1) * (sp.elite ? 1.25 : 1); const lv = sp.lv;
   const mhp = Math.round((30 + lv * 22 + lv * lv * .9) * (t.hpM || 1) * (sp.elite ? 3 : 1) * (sp.boss ? 7 : 1) * (sp.chief ? 4 : 1));
   const m = { sp, type: sp.type, t, x: sp.x, y: sp.y, dir: 0, lv, hp: mhp, mhp, r: t.r * sc, h: t.h * sc, sc, dead: false, aggro: false, wt: 0, wx: sp.x, wy: sp.y, atkT: NOW + 1, stun: 0, kx: 0, ky: 0, flash: 0, elite: sp.elite, boss: sp.boss, walk: 0, moving: false, atk: 0, lastHit: 0, special: NOW + 5, id: Math.random().toString(36).slice(2, 8),
     tribe: sp.tribe || null, chief: !!sp.chief, raider: !!sp.raider };
@@ -649,9 +640,9 @@ function frontierKill(m) { if (!P.tribe || INTR || m.raider || INV) return; cons
   const r0 = TER(P.tribe); P.clr++; savePB(); const left = CLR_STEP - tribeClr(P.tribe) % CLR_STEP;
   if (TER(P.tribe) > r0) { rebuildSets(); banner('영토 확장!', `몬스터를 밀어내고 땅이 넓어졌어요 · 반경 ${TER(P.tribe)}m`); sfx('bonus', .5); } else num(m.x, m.y - m.h - 24, `개척 ${CLR_STEP - left}/${CLR_STEP}`, '#9fe0ff'); }
 function killMob(m) { m.dead = true; m.deadAt = NOW; m.sp.respawn = NOW + (m.boss ? 180 : m.chief ? 90 : m.tribe ? 40 : 45);
-  const exp = Math.round((8 + m.lv * 6) * (m.elite ? 3 : 1) * (m.boss ? 40 : 1) * (m.chief ? 6 : 1)), gold = Math.round((2.5 + m.lv * 1.9) * rnd(.7, 1.3) * (m.elite ? 3 : 1) * (m.boss ? 30 : 1) * (m.chief ? 5 : 1));
+  const exp = Math.round((8 + m.lv * 6) * (m.elite ? 3 : 1) * (m.boss ? 40 : 1) * (m.chief ? 6 : 1)), gold = Math.round((2.5 + m.lv * 1.9) * rnd(.7, 1.3) * (m.elite ? 3 : 1) * (m.boss ? 30 : 1) * (m.chief ? 5 : 1) * goldM());
   const isA = m.t.s === 'a'; if (isA) { P.st.hunt++; const a = AN[m.t.sp]; for (let k = 0; k < (a.meat || 1); k++) dropLocal(a.drop || 'rawmeat', 1, m.x, m.y); if (m.t.sp === 'chicken' || Math.random() < .3) dropLocal('grass', 1, m.x, m.y); }
-  P.gold += isA ? 0 : gold; P.kills++; if (nightK() > .5 && !INTR) P.st.nkill = (P.st.nkill || 0) + 1; dexAdd('m', m.type); frontierKill(m); if (m.boss) P.st.boss++; gainExp(exp); num(m.x, m.y - m.h - 10, `+${exp} EXP`, '#b6f05a'); log(isA ? `${m.name} 사냥! +${exp} EXP · 날고기` : `${m.name} 처치! +${exp} EXP, +${gold}G`, 'k');
+  P.gold += isA ? 0 : gold; P.kills++; if (nightK() > .5 && !INTR) P.st.nkill = (P.st.nkill || 0) + 1; dexAdd('m', m.type); onKill3(m); frontierKill(m); if (m.boss) P.st.boss++; gainExp(exp); num(m.x, m.y - m.h - 10, `+${exp} EXP`, '#b6f05a'); log(isA ? `${m.name} 사냥! +${exp} EXP · 날고기` : `${m.name} 처치! +${exp} EXP, +${gold}G`, 'k');
   fx('smoke', m.x, m.y - 6, { scale: m.boss ? 3 : 1, add: false }); if (!isA) coins.push(...Array.from({ length: Math.min(6, 2 + (gold / 20 | 0)) }, () => ({ x: m.x, y: m.y - 4, vx: rnd(-40, 40), vy: rnd(-80, -40), z: 0, t: 0 }))); sfx('coin', .3);
   const q = questDef(); if (P.qs === 1 && q.goal.k === 'kill' && (q.goal.m === '*' || (q.goal.m.includes(m.type) && !m.tribe && (!q.goal.boss || m.boss)))) { P.qc++; if (P.qc >= q.goal.n) { P.qs = 2; toast('퀘스트 완료! 촌장에게 돌아가세요'); sfx('bonus', .5); } }
   if (m.chief && m.tribe && m.tribe.st === 'war') conquer(m.tribe);
@@ -662,13 +653,13 @@ function updMobs(dt) {
   if (!INTR) for (let cy = pcy - 1; cy <= pcy + 1; cy++) for (let cx = pcx - 1; cx <= pcx + 1; cx++) for (const sp of tchunk(cx, cy).spawns) { /* 건물·광산 안에서는 바깥 몬스터가 안 나와요 */
     if (sp.mob || NOW < sp.respawn) continue; const d = Math.hypot(sp.x - P.x, sp.y - P.y);
     if (d < (sp.boss ? 300 : 220) && (d > 140 || sp.boss || sp.tribe) && !(P.home && !sp.tribe && baseLit() && Math.hypot(sp.x - P.home.x, sp.y - P.home.y) < 220) && !(!sp.tribe && litNear(sp.x, sp.y, 150)) && (sp.tribe || !terrAt(Math.floor(sp.x / TS), Math.floor(sp.y / TS)))) spawnMob(sp); }
-  for (let i = mobs.length - 1; i >= 0; i--) { const m = mobs[i];
+  for (let i = mobs.length - 1; i >= 0; i--) { const m = mobs[i]; if (m.wb) continue;
     if (m.dead) { if (NOW - m.deadAt > .6) { mobs.splice(i, 1); m.sp.mob = null; } continue; }
     const dx = P.x - m.x, dy = P.y - m.y, d = Math.hypot(dx, dy);
     if (!m.aggro && !m.wb && d > (m.sp.respawn >= 9e9 ? 520 : 380)) { mobs.splice(i, 1); m.sp.mob = null; continue; }
     if (Math.abs(m.kx) + Math.abs(m.ky) > 1) { moveEnt(m, m.kx * dt, m.ky * dt); m.kx *= Math.pow(.001, dt); m.ky *= Math.pow(.001, dt); }
     const hp = hostile(m);
-    if (!hp) m.aggro = false; else if (!P.dead && d < (m.boss ? 120 : m.chief ? 100 : m.raider ? 400 : 70)) m.aggro = true;
+    if (!hp) m.aggro = false; else if (!P.dead && d < (m.boss ? 120 : m.chief ? 100 : m.raider ? 400 : m.type === 'Pirate' ? 190 : 70)) m.aggro = true;
     if (m.aggro && (P.dead || d > (m.raider ? 420 : 220) || Math.hypot(m.x - m.sp.x, m.y - m.sp.y) > (m.raider ? 520 : 260))) { m.aggro = false; m.hp = Math.min(m.mhp, m.hp + m.mhp * .5); }
     m.moving = false; if (NOW < m.stun || NOW < m.atk) continue;
     if (m.t.passive && NOW < (m.flee || 0)) { const l = d || 1; if (moveEnt(m, -dx / l * m.t.spd * 1.35 * dt, -dy / l * m.t.spd * 1.35 * dt)) { m.moving = true; m.walk += dt; m.dir = dirOf(-dx, -dy); } else m.flee = 0; continue; }
@@ -685,7 +676,7 @@ function updMobs(dt) {
       else if (wd > 3) { if (moveEnt(m, wx / wd * spd * .45 * dt, wy / wd * spd * .45 * dt)) { m.moving = true; m.dir = dirOf(wx, wy); } else m.wt = 0; }
       if (NOW - m.lastHit > 6) m.hp = Math.min(m.mhp, m.hp + m.mhp * .1 * dt); }
     if (m.moving) m.walk += dt; }
-  for (let i = 0; i < mobs.length; i++) for (let j = i + 1; j < mobs.length; j++) { const a = mobs[i], b = mobs[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), mn = a.r + b.r; if (d > 0 && d < mn) { const k = (mn - d) / 2 / d; moveEnt(a, -dx * k, -dy * k); moveEnt(b, dx * k, dy * k); } }
+  for (let i = 0; i < mobs.length; i++) for (let j = i + 1; j < mobs.length; j++) { const a = mobs[i], b = mobs[j]; if (a.wb || b.wb) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), mn = a.r + b.r; if (d > 0 && d < mn) { const k = (mn - d) / 2 / d; moveEnt(a, -dx * k, -dy * k); moveEnt(b, dx * k, dy * k); } }
   for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i]; c.t += dt; c.vy += 300 * dt; c.z = Math.min(0, c.z + c.vy * dt); if (c.z === 0) c.vy *= -.4; c.x += c.vx * dt; c.vx *= .96; if (c.t > .5) { c.x = lerp(c.x, P.x, dt * 8); c.y = lerp(c.y, P.y - 6, dt * 8); } if (c.t > 1) coins.splice(i, 1); }
 }
 function bossSpecial(m) { m.special = NOW + rnd(5, 8);
@@ -742,12 +733,10 @@ const BUILD = [
   { k: 'tent3', n: '누더기 텐트', w: 6, s: 0, f: 'home', d: '싸구려 기지 텐트. 바람이 숭숭' },
   { k: 'fire1', n: '모닥불', w: 6, s: 4, f: 'fire', d: '장작(나무 1개=3분)을 넣어야 타요 · 타는 동안 회복 5배·빛·주변 밭 빨리 자람·몬스터 덜 옴 · 꺼지면 습격이 잦아져요' },
   { k: 'bedroll', n: '침낭', w: 4, s: 0, f: 'bed', d: 'F: 낮잠 자고 완전 회복 (30초마다)' },
-  { hide: 1, k: 'fence', n: '나무 울타리', w: 2, s: 0, d: '몬스터 길막용 울타리' },
   { hide: 1, k: 'TB', n: '부족 깃발', w: 4, s: 0, d: '우리 부족 색깔 깃발' },
   { k: 'lantern', n: '등불 기둥', w: 3, s: 1, d: '분위기 담당' },
   { hide: 1, k: 'signpost', n: '부족 표지판', w: 3, s: 0, d: '여기가 우리 땅이다' },
   { hide: 1, k: 'cbarrel', n: '나무통', w: 3, s: 0, d: '그냥 통' },
-  { hide: 1, k: 'table', n: '그루터기 식탁', w: 5, s: 0, d: '부족 회식용' },
   { hide: 1, k: 'logs', n: '건초 더미', w: 3, s: 0, d: '푹신해 보이지만 따가움' },
   { hide: 1, k: 'sack', n: '곡식 자루', w: 5, s: 0, d: '겨울 대비 식량' },
   { hide: 1, k: 'fishb', n: '생선 통', w: 3, s: 0, d: '냄새 주의' }, { hide: 1, k: 'apples', n: '사과 통', w: 3, s: 0, d: '하루 한 개면 의사가 운다' }, { hide: 1, k: 'cabbage', n: '배추 통', w: 3, s: 0, d: '김장 준비 완료' },
@@ -765,23 +754,21 @@ const BUILD = [
   { k: 'buddha', n: '수호 불상', w: 0, s: 35, g: 300, lv: 4, d: '마을을 지켜주는(척하는) 불상' },
   { k: 'statue_eye', n: '외눈 석상', w: 0, s: 45, g: 400, lv: 4, d: '밤에 눈이 움직인다는 소문' },
   { k: 'bigtent', o: { ag: 3, au: 1 }, n: '족장 대천막', w: 80, s: 30, g: 800, f: 'chief', lv: 4, d: '부족장의 위엄. 선물 효과 2배 + 주변 회복 5배' },
-  { k: 'house_beige', n: '부족 창고', w: 25, s: 15, f: 'store', lv: 1, d: 'F: 부족원 모두가 쓰는 공동 창고. 약탈당할 수 있으니 성벽으로 지키세요' },
-  { hide: 1, k: 'palisade', n: '나무 방책', w: 3, s: 0, lv: 1, d: '튼튼한 나무 울타리' },
+  { k: 'house_beige', n: '부족 창고', w: 25, s: 15, f: 'store', lv: 1, d: 'F: 들어가서 상자에 F: 부족 공동 창고(재료) + 내 아이템 보관함 80칸. 약탈당할 수 있으니 성벽으로 지키세요' },
   { k: 'post', n: '판자 성벽', w: 2, s: 0, lv: 1, d: '2칸 높이 뾰족 판자벽. 이어 지으면 모서리·끝이 자동으로 맞춰져요' },
   { k: 'bwall', n: '벽돌 성벽', w: 0, s: 3, lv: 2, d: '총안이 있는 2칸 높이 벽돌벽. 누른 채 끌면 길게 이어져요' },
-  { k: 'rail', n: '나무 난간', w: 1, s: 0, lv: 1, d: '낮은 울타리. 밭이나 마당 두르기 좋아요' },
-  { k: 'trench', n: '참호', w: 0, s: 1, lv: 0, d: '전쟁용 구덩이. 안에 있으면 받는 피해 -40% (조금 느려져요). 꾹 누른 채 끌면 길게 파져요 · 나무 삽이 있으면 공짜' },
-  { k: 'sandbag', n: '모래주머니 방벽', w: 0, s: 4, lv: 0, d: '총알·화살을 막는 낮은 방벽 · 참호 앞에 쌓아요' },
+  { k: 'sandbag', n: '모래주머니 방벽', w: 0, s: 4, lv: 0, d: '총알·화살을 막는 낮은 방벽' },
   { k: 'road', n: '흙길', w: 0, s: 0, lv: 0, d: '격자에 맞춰 깔리는 길. 꾹 누른 채 끌면 쭉 깔려요 (공짜)' },
   { k: 'plot', n: '밭고랑', w: 1, s: 0, lv: 0, f: 'plot', d: '끌어서 밭을 일구고 F: 씨앗 심기 → 물 주기(4배 빨리) → 다 익으면 수확해서 곡식 줍기' },
   { k: 'mine', o: { cu: 2 }, n: '광산', w: 40, s: 30, f: 'mine', lv: 1, d: 'F: 지하 갱도로 들어가 광맥을 캐요 · 안쪽 광석 수레에 원석이 쌓여요 (환장리에서 멀수록 좋은 광석)' },
-  { k: 'lumber', n: '벌목장', w: 15, s: 10, f: 'lumber', lv: 1, d: 'F: 시간이 지나면 쌓이는 나무를 가져가요' },
+  { k: 'lumber', n: '벌목장', w: 10, s: 5, f: 'lumber', lv: 0, d: 'F: 통나무 2개를 톱질해서 판자 1개로 · 큰 건물과 배를 만들려면 꼭 필요해요' },
+  { k: 'stable', n: '마구간', o: { fe: 2 }, w: 20, s: 10, f: 'stable', lv: 1, d: 'F: 탈것의 속도·드리프트·자취를 개조해요' },
   { k: 'quarry', n: '채석장', w: 25, s: 5, f: 'quarry', lv: 1, d: 'F: 시간이 지나면 쌓이는 돌을 가져가요' },
   { k: 'herbg', n: '약초밭', w: 20, s: 10, f: 'herb', lv: 0, d: 'F: 자란 약초를 뽑고, 뽑은 약초는 양조간에서 물약으로 만들어요' },
   { k: 'well', n: '우물', w: 10, s: 20, f: 'well', lv: 0, d: 'F: 물을 길어요 (물통 가득)' },
   { k: 'kiln', n: '미니 화로', w: 4, s: 12, f: 'mini', lv: 0, d: 'F: 원석 2 + 나무 1 → 주괴 1 (제련만)' },
   { k: 'smithy_b', o: { cu: 2 }, n: '대장간', w: 40, s: 50, f: 'smithy', lv: 1, d: '들어가면 화로·모루: 원석 굽기 + 칼·활·총 만들기 (F)' },
-  { k: 'brewery_b', n: '양조간', w: 45, s: 20, f: 'brew', lv: 0, d: '들어가면 큰 솥: 체력·마나 물약 만들기, 보리차·약초차·식혜 빚기 (F)' },
+  { k: 'brewery_b', n: '양조간', w: 45, s: 20, f: 'brew', lv: 0, d: '들어가면 큰 솥: 외딴섬의 섬 약초로 물약 빚기 (F)' },
   { k: 'kitchen_b', n: '부엌', w: 35, s: 25, f: 'kitchen', lv: 0, d: '들어가면 화덕: 밥·구운 고기·구운 생선 (F)' },
   { k: 'smelter', o: { cu: 1 }, n: '야외 화로 (화로·모루)', w: 30, s: 30, f: 'smelt', lv: 1, d: 'F: 원석 굽기 + 주괴로 칼·활·총 만들기' },
   { k: 'wheat', n: '밀밭', w: 12, s: 0, f: 'farm', lv: 1, d: 'F: 수확하면 곡식·씨앗·나무 (2분마다)' },
@@ -813,21 +800,22 @@ const MAXB = 1500;
 /* 마을 종류: 시작할 때 하나 고름. 전용 건물은 그 마을만 지을 수 있고, 나머지는 무역소·장터에서 사 와야 함 */
 const VT = {
   mine: { n: '광산 마을', ic: 'it/Pickaxe', d: '돌·원석이 2배로 나와요 · 광산·채석장은 광산 마을만 지어요', sp: 'jewel', sell: '돌·원석·보석', p: '돌·원석 ×2', bk: 'mine' },
-  wood: { n: '벌목 마을', ic: 'icon/ToolAxe', d: '나무가 2배로 나와요 · 벌목장은 벌목 마을만 지어요', sp: 'wood', sell: '나무', p: '나무 ×2', bk: 'lumber' },
+  wood: { n: '벌목 마을', ic: 'icon/ToolAxe', d: '나무가 2배로 나와요 · 판자도 2배로 켜요', sp: 'wood', sell: '나무', p: '나무 ×2', bk: 'lumber' },
   smith: { n: '대장간 마을', ic: 'icon/Anvil', d: '주괴를 2배로 구워요 · 대장간·야외 화로는 대장간 마을만 지어요', sp: 'smith', sell: '주괴', p: '주괴 ×2', bk: 'smithy_b' },
   brew: { n: '양조 마을', ic: 'icon/GoldCup', d: '음료를 2배로 빚어요', sp: '', sell: '보리차·약초차·식혜', p: '음료 ×2', bk: 'brewery_b' },
   cook: { n: '요리 마을', ic: 'ach/Cook', d: '전투식량을 2배로 만들어요 · 부엌·빵집 화덕은 요리 마을만 지어요', sp: 'cook', sell: '밥·구운 고기·전투식량', p: '전투식량 ×2', bk: 'kitchen_b' },
   farm: { n: '농사 마을', ic: 'it/Hoe', d: '밭 수확이 2배예요 · 밀밭·약초밭은 농사 마을만 지어요', sp: '', sell: '곡식·약초', p: '수확 ×2', bk: 'wheat' } };
-const VONLY = { mine: 'mine', quarry: 'mine', lumber: 'wood', smithy_b: 'smith', smelter: 'smith',  kitchen_b: 'cook', oven: 'cook', wheat: 'farm', herbg: 'farm' };
+const VONLY = { mine: 'mine', quarry: 'mine', smithy_b: 'smith', smelter: 'smith',  kitchen_b: 'cook', oven: 'cook', wheat: 'farm', herbg: 'farm' };
 const SPEC2VT = { smith: 'smith', wood: 'wood', cook: 'cook', jewel: 'mine' };
-{ const lite = new Set(['post', 'bwall', 'rail', 'palisade', 'trench', 'sandbag', 'road', 'plot', 'wall_h', 'wall_1', 'wall_post', 'wall_tower']);
-  for (const b of BUILD) { if (VONLY[b.k]) b.vt = VONLY[b.k]; const m = lite.has(b.k) ? 1.5 : 2; b.w = Math.ceil((b.w || 0) * m); b.s = Math.ceil((b.s || 0) * m); if (b.o) for (const k in b.o) b.o[k] = Math.ceil(b.o[k] * m); }
+{ const easy = new Set(['tent1', 'tent2', 'tent3', 'fire1', 'bedroll', 'lumber', 'TB', 'AF', 'lantern', 'herbg', 'well', 'kiln', 'wheat', 'igloo', 'igloo2', 'igloo3']);
+  const lite = new Set(['post', 'bwall', 'rail', 'palisade', 'trench', 'sandbag', 'road', 'plot', 'wall_h', 'wall_1', 'wall_post', 'wall_tower']);
+  for (const b of BUILD) { if (VONLY[b.k]) b.vt = VONLY[b.k]; b.hard = !easy.has(b.k) && !lite.has(b.k); const m = lite.has(b.k) ? 1.5 : 2; b.w = Math.ceil((b.w || 0) * m); b.s = Math.ceil((b.s || 0) * m); if (b.o) for (const k in b.o) b.o[k] = Math.ceil(b.o[k] * m * (b.hard ? 1.3 : 1));
+    if (b.hard) { const w = b.w; b.s = Math.ceil(b.s * 1.4); if (b.g) b.g = Math.round(b.g * 1.4); if (w >= 8) { b.o = { pl: Math.ceil(w * .55), ...(b.o || {}) }; b.w = Math.ceil(w * .3); } } }
   WCOST.post.w = 3; WCOST.bwall.s = 5; WCOST.rail.w = 2; }
 let vtFix = 0;
 function myVT() { const t = myT(); if (t) { if (VT[t.vt]) return t.vt; if (t.leader === MYID && VT[P.vt]) { if (!vtFix) { vtFix = 1; t.vt = P.vt; t.spec = VT[P.vt].sp; saveTribeDoc(t); } return P.vt; } if (SPEC2VT[t.spec]) return SPEC2VT[t.spec]; } return VT[P.vt] ? P.vt : ''; }
 const vtLock = b => !!(b && b.vt && b.vt !== myVT());
-const isPaint = k => isWallB(k) || k === 'road' || k === 'plot' || k === 'trench', isFlat = k => k === 'road' || k === 'plot' || k === 'trench';
-const TRENCH = new Set(); const inTrench = () => !INTR && TRENCH.has(K2(Math.floor(P.x / TS), Math.floor((P.y - 2) / TS)));
+const isPaint = k => isWallB(k) || k === 'road' || k === 'plot', isFlat = k => k === 'road' || k === 'plot';
 let placing = null; const mouse = { x: 0, y: 0, t: -99 };
 const bkey = b => b.k === 'TB' ? 'tb' + (myT() ? myT().col : P.col) : b.k === 'AF' ? 'fl' + (myT() ? myT().col : P.col) : b.k;
 const bdef = k => BUILD.find(b => b.k === k || (b.k === 'TB' && /^tb\d$/.test(k)) || (b.k === 'AF' && /^fl\d$/.test(k)));
@@ -878,7 +866,7 @@ function tribeBuilds(id) { const c = l => l.reduce((a, b) => a + !isFlat(b.k), 0
 function tribeMembers(id) { const a = []; if (P.tribe === id) a.push(P.name); for (const [, w] of WB) if (w.tb === id && w.list.length) a.push(w.n); return a; }
 function tribeLv(id) { const n = tribeBuilds(id); let l = 0; for (let i = 0; i < TLV.length; i++) if (n >= TLV[i][0]) l = i; return l; }
 const myLv = () => P.tribe ? tribeLv(P.tribe) : 0;
-function rebuildSets() { rebuildSets0(); TRENCH.clear(); for (const b of P.builds) if (b.k === 'trench') TRENCH.add(K2(b.tx, b.ty)); for (const [, w] of WB) for (const b of w.list) if (b.k === 'trench') TRENCH.add(K2(b.tx, b.ty)); WALLS.clear(); WOWN.clear(); for (const [id, w] of WB) for (const b of w.list) if (isWallB(b.k)) { WALLS.set(K2(b.tx, b.ty), b.k); WOWN.set(K2(b.tx, b.ty), w.tb || 'u:' + id); } for (const b of P.builds) if (isWallB(b.k)) { WALLS.set(K2(b.tx, b.ty), b.k); WOWN.set(K2(b.tx, b.ty), myWallOwner()); } rebuildVillages(); for (const [, c] of TCH) clearNat(c); }
+function rebuildSets() { rebuildSets0(); WALLS.clear(); WOWN.clear(); for (const [id, w] of WB) for (const b of w.list) if (isWallB(b.k)) { WALLS.set(K2(b.tx, b.ty), b.k); WOWN.set(K2(b.tx, b.ty), w.tb || 'u:' + id); } for (const b of P.builds) if (isWallB(b.k)) { WALLS.set(K2(b.tx, b.ty), b.k); WOWN.set(K2(b.tx, b.ty), myWallOwner()); } rebuildVillages(); for (const [, c] of TCH) clearNat(c); }
 function rebuildSets0() { DS.clear(); BO.clear(); TERR.clear(); const lvc = {};
   const all = [[P.tribe, P.builds]]; for (const [, w] of WB) all.push([w.tb, w.list]);
   const paint = (tb, cx, cy, r) => { for (let gy = Math.floor((cy - r) / 4); gy <= Math.floor((cy + r) / 4); gy++) for (let gx = Math.floor((cx - r) / 4); gx <= Math.floor((cx + r) / 4); gx++) if (Math.hypot(gx * 4 + 2 - cx, gy * 4 + 2 - cy) <= r) { const k = K2(gx, gy); if (!TERR.has(k)) TERR.set(k, tb); } };
@@ -947,7 +935,7 @@ const canEnter = b => !isWallB(bk(b)) && b.w >= 3 && (ENTERF.has((bdef(bk(b)) ||
 const roomKind = b => { const k = bk(b); if (TOWERS[k]) return 'tower'; if (k === 'watermill') return 'mill'; if (/^tent\d$/.test(k)) return 'tent'; return (bdef(k) || {}).f || 'home'; };
 const doorOf = b => [(b.tx + b.w / 2) * TS, (b.ty + b.h) * TS + 6];
 function ownerOf(b) { if (P.builds.includes(b)) return P.tribe; for (const [, w] of WB) if (w.list.includes(b)) return w.tb; return null; }
-const FURN = [['i_bed', '침대', 8, 0], ['i_table', '식탁', 6, 0], ['i_stool', '나무 의자', 2, 0], ['i_chair', '작은 의자', 2, 0], ['i_shelf', '선반', 6, 0], ['i_shelf2', '그릇 선반', 6, 0], ['i_cab', '찬장', 8, 0], ['i_drawer', '서랍장', 5, 0], ['i_bshelf', '책장', 6, 0], ['i_plant', '화분', 3, 0], ['i_stove', '난로', 2, 4], ['i_curtain', '커튼', 4, 0], ['i_counter', '계산대', 6, 0], ['i_chest', '보물 상자', 4, 1], ['i_crate', '나무 상자', 3, 0], ['i_barrel', '술통', 3, 0], ['i_pot', '항아리', 0, 3], ['i_jar', '단지', 0, 2], ['i_sack', '곡식 자루', 2, 0]].map(([k, n, w, s]) => ({ k, n, w, s, d: '집 안 가구', furn: 1 }));
+const FURN = [['i_bed', '침대', 8, 0], ['i_shelf', '선반', 6, 0], ['i_shelf2', '그릇 선반', 6, 0], ['i_cab', '찬장', 8, 0], ['i_drawer', '서랍장', 5, 0], ['i_bshelf', '책장', 6, 0], ['i_plant', '화분', 3, 0], ['i_stove', '난로', 2, 4], ['i_curtain', '커튼', 4, 0], ['i_chest', '보물 상자', 4, 1], ['i_crate', '나무 상자', 3, 0], ['i_barrel', '술통', 3, 0], ['i_pot', '항아리', 0, 3], ['i_jar', '단지', 0, 2], ['i_sack', '곡식 자루', 2, 0]].map(([k, n, w, s]) => ({ k, n, w, s, d: '집 안 가구', furn: 1 }));
 function makeRoom(b) { const f = roomKind(b), big = b.w >= 4 || f === 'store' || f === 'mill', W = f === 'store' ? 14 : f === 'tower' ? 9 : big ? 15 : 11, H = big ? 10 : 8, R = (i) => hash2(b.tx * 7 + i, b.ty * 13, 900 + i);
   const grid = new Uint8Array(W * H), objs = [], dx = Math.floor(W / 2) - 1, setS = (x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) grid[y * W + x] = 1; };
   for (let x = 0; x < W; x++) { setS(x, 0); if (x !== dx && x !== dx + 1) setS(x, H - 1); } for (let y = 0; y < H; y++) { setS(0, y); setS(W - 1, y); }
@@ -958,7 +946,7 @@ function makeRoom(b) { const f = roomKind(b), big = b.w >= 4 || f === 'store' ||
   // 윗벽을 따라 가구, 한가운데 생활 공간, 구석에 항아리
   const wallSet = f === 'smithy' ? ['rack', 'rack2', 'i_crate', 'i_barrel', 'rack'] : f === 'brew' ? ['i_barrel', 'i_jar', 'i_shelf', 'i_jar', 'i_barrel', 'i_pot'] : f === 'kitchen' ? ['i_shelf', 'i_cab', 'i_pot', 'i_jar', 'i_shelf2'] : f === 'tower' ? ['i_crate', 'i_barrel', 'i_chest', 'i_sack', 'i_crate'] : f === 'mill' ? ['i_sack', 'i_sack', 'i_crate', 'i_barrel', 'i_sack', 'i_jar'] : f === 'tent' ? ['i_sack', 'i_pot', 'i_crate', 'i_jar', 'i_barrel'] : f === 'store' ? ['i_chest', 'i_chest', 'i_crate', 'i_sack', 'i_barrel', 'i_chest', 'i_crate', 'i_chest', 'i_sack'] : f === 'shop' ? ['i_shelf', 'i_shelf2', 'i_bshelf', 'i_cab', 'i_shelf'] : ['i_shelf', 'i_cab', 'i_drawer', 'i_bshelf', 'i_plant', 'i_shelf2', 'i_drawer'];
   const LOOTK = new Set(['i_chest', 'i_cab', 'i_drawer', 'i_shelf', 'i_shelf2', 'i_bshelf', 'i_pot', 'i_jar', 'i_barrel', 'i_sack', 'i_crate']);
-  if (b.dec) { for (const [k, x2, y2] of b.dec) put(k, x2, y2, LOOTK.has(k) ? 1 : 0); const c = Math.floor(W / 2); if (f === 'smithy') { putS('smelter', c - 3, 4, 'forge'); putS('kiln', c + 1, 4, 'forge'); } else if (f === 'brew') putS('i_stove', c - 1, 4, 'brew'); else if (f === 'kitchen') putS('i_stove', c - 1, 3, 'cook'); } else {
+  if (b.dec) { for (const [k, x2, y2] of [...b.dec].sort((p, q) => (q[0] === 'i_bed') - (p[0] === 'i_bed'))) put(k, x2, y2, LOOTK.has(k) ? 1 : 0); b.dec = objs.map(o => [o.key, o.tx - IOX, o.ty]); const c = Math.floor(W / 2); if (f === 'smithy') { putS('smelter', c - 3, 4, 'forge'); putS('kiln', c + 1, 4, 'forge'); } else if (f === 'brew') putS('i_stove', c - 1, 4, 'brew'); else if (f === 'kitchen') putS('i_stove', c - 1, 3, 'cook'); } else {
   let x = 1; if (f === 'home' || f === 'tent' || f === 'chief') { put('i_bed', 1, 1, 1); x = 3; } let i = 0;
   while (x < W - 2 && i < 30) { const k = wallSet[Math.floor(R(i) * wallSet.length)]; if (put(k, x, 1, LOOTK.has(k) ? 1 : 0)) x += OB[k][3]; else x++; i++; }
   if (f === 'smithy') { const c = Math.floor(W / 2); putS('smelter', c - 3, 4, 'forge'); putS('kiln', c + 1, 4, 'forge'); put('i_table', 2, 5); put('i_barrel', W - 3, 5, 1); put('cbarrel', W - 3, 3); }
@@ -980,7 +968,8 @@ function makeRoom(b) { const f = roomKind(b), big = b.w >= 4 || f === 'store' ||
   for (let y = 1; y < H - 1; y++) { wt(0, 1, 0, y); wt(4, 1, W - 1, y); } wt(0, 0, 0, 0); wt(4, 0, W - 1, 0); wt(0, 4, 0, H - 1); wt(4, 4, W - 1, H - 1);
   return { b, f, W, H, grid, objs, cv: cv2, dx }; }
 const f0brew = b => (bdef(bk(b)) || {}).f === 'brew';
-function enterBuilding(b) { { const tb0 = ownerOf(b), others0 = !P.builds.includes(b) && [...WB.values()].some(w => w.list.includes(b));
+function enterBuilding(b) { if (pbDirty) { clearTimeout(pbTimer); flushPB(); } // 방금 지은 건물은 들어가기 전에 먼저 저장
+  { const tb0 = ownerOf(b), others0 = !P.builds.includes(b) && [...WB.values()].some(w => w.list.includes(b));
     if (others0 && !(tb0 && tb0 === P.tribe) && !(INV && INV.T.id === tb0) && (bdef(bk(b)) || {}).f !== 'mine') { const t = tb0 && TRB.get(tb0);
       if (!t) { toast('남의 집이에요. 들어갈 수 없어요'); sfx('cancel', .3); return; }
       showDlg({ x: P.x, y: P.y, free: true }, `${t.name}의 집`, IMG['f_' + (JOBS[P.job] || JOBS.none).ch], `남의 부족 집이에요. 침략 중일 때만 들어갈 수 있어요.\n지금 ${t.name} 침략을 시작할까요? (전쟁이 선포되고 수비대가 나와요)`,
@@ -1042,7 +1031,7 @@ function warAnnounce(a, b, mine, victim) { if (mine || victim) WARUNTIL = Date.n
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 5200); }
   sfx('alert', .8, .7); later(.25, () => sfx('boom', .55, .6)); later(.6, () => sfx('alert', .6, .6)); shake(victim || mine ? 8 : 3); log(`⚔ 전쟁 발발: ${a}이(가) ${b}을(를) 침공했다!`, 'k'); if (victim) window.__underAttack = NOW + 240; }
 function lootObj(o) { const r = INTR; if (!r) return; if (o.looted) { toast('이미 다 털었어요'); return; }
-  if (r.mine) { if (r.f === 'store' && o.key === 'i_chest') { openStore(); return; } if (canStash(o)) { openStash(); return; } toast('우리 집 물건이에요 (내가 지은 집의 상자·항아리·자루는 저장고로 써요)'); return; }
+  if (r.mine) { if (r.f === 'store' && o.key === 'i_chest') { showDlg({ x: P.x, y: P.y, free: true }, '창고 상자', IMG.f_OldMan2, '무엇을 넣어 둘까요?', [['부족 공동 창고 (나무·돌·주괴·골드)', () => { closeDlg(); openStore(); }], ...(r.b && P.builds.some(b => b.tx === r.b.tx && b.ty === r.b.ty) ? [['내 아이템 보관함 (음식·무기·물건)', () => { closeDlg(); openStash(); }]] : []), ['그만두기', closeDlg]]); return; } if (canStash(o)) { openStash(); return; } toast('우리 집 물건이에요 (내가 지은 집의 상자·항아리·자루는 저장고로 써요)'); return; }
   if (r.camp && r.camp.st === 'war') { o.looted = 1; o.shake = NOW + .3; sfx('coin', .4); const g = Math.round((15 + r.camp.lv * 2) * rnd(.6, 1.4)); P.gold += g; const ox = (o.tx + o.w / 2) * TS, oy = o.ty * TS; num(ox, oy - 6, `+${g}G`, '#ffd66b', true);
     CAMPLOOT.set(r.key, { t: NOW + 300, l: r.objs.map(x => x.looted ? 1 : 0) }); return; }
   if (!INV && !r.camp && r.tb && r.tb !== P.tribe && TRB.get(r.tb)) { const t = TRB.get(r.tb), why = canInvade(t); if (why) { toast(why); sfx('cancel', .3); return; }
@@ -1062,7 +1051,7 @@ function parsePB(v) { v = v || {}; v.n = '모험가'; const list = [];
 function parseDec(a) { if (!Array.isArray(a)) return null; const out = []; for (const e of a.slice(0, 60)) if (Array.isArray(e) && typeof e[0] === 'string' && /^i_/.test(e[0]) && OB[e[0]]) out.push([e[0], clamp(e[1] | 0, 1, 20), clamp(e[2] | 0, 1, 14)]); return out; }
 function parseTribe(id, v) { v = v || {}; return { id, name: String(v.name || '이름없는 부족').slice(0, 16), col: clamp(v.col | 0, 0, NBAN - 1), leader: String(v.leader || '').slice(0, 16), lname: '', cx: +v.cx || 0, cy: +v.cy || 0, t: +v.t || 0, spec: SPECS[v.spec] ? v.spec : '', vt: VT[v.vt] ? v.vt : '', lost: typeof v.lost === 'string' ? v.lost.slice(0, 24) : '', lostAt: +v.lostAt || 0 }; }
 // 전쟁에서 진 부족의 땅은 이긴 부족 것
-const terrOwner = tb => { const t = tb && TRB.get(tb); return t && t.lost && TRB.has(t.lost) ? t.lost : tb; };
+const terrOwner = tb => { const t = tb && TRB.get(tb); return t && t.lost && TRB.has(t.lost) && Date.now() - (t.lostAt || 0) < 2 * DAY_MS ? t.lost : tb; }; // 빼앗은 땅 표시는 이틀까지만
 async function saveTribeDoc(t) { if (!DB) return; try { await DB.doc('ptribes/' + t.id).set({ name: t.name, col: t.col, leader: t.leader, lname: t.lname, cx: t.cx, cy: t.cy, t: t.t, spec: t.spec || '', vt: t.vt || '' }); } catch (e) {} }
 let pbTimer = 0, pbBusy = false, pbDirty = false;
 function savePB() { pbDirty = true; if (!DB) return; clearTimeout(pbTimer); pbTimer = setTimeout(flushPB, 1200); }
@@ -1138,8 +1127,8 @@ function foundTribe(cx, cy, quiet) { const t = { id: 't' + MYID, name: TNAMES[Ma
 function joinTribe(t) { if (P.tribe === t.id) return; if (tribeMembers(t.id).length >= 6) { toast('이 부족은 꽉 찼어요 (6명). 한쪽으로 너무 몰리지 않게 다른 부족이나 혼자 해 봐요'); sfx('cancel', .3); return; } P.tribe = t.id; P.clr = 0; P.tribeInfo = null; rebuildSets(); savePB(); save(); banner('부족 가입!', `이제 ${t.name}의 일원입니다`); sfx('accept', .5); openTribes(); }
 function goIndependent() { P.clr = 0; if (!P.builds.length) { P.tribe = null; P.tribeInfo = null; rebuildSets(); savePB(); save(); toast('부족을 나왔습니다. 빈 땅에 첫 건물을 지으면 새 부족이 생겨요'); openTribes(); return; }
   const b = P.builds[0]; foundTribe(b.tx, b.ty + b.h - 1); rebuildSets(); save(); openTribes(); }
-function afford(b) { if (b.k === 'trench' && bag('g_shovel')) return true; if (b.o) for (const k in b.o) if ((P.res[k] || 0) < b.o[k]) return false; return P.res.w >= b.w && P.res.s >= b.s && P.gold >= (b.g || 0); }
-function payCost(b) { if (b.k === 'trench' && bag('g_shovel')) return; P.res.w -= b.w; P.res.s -= b.s; P.gold -= b.g || 0; if (b.o) for (const k in b.o) P.res[k] -= b.o[k]; }
+function afford(b) { if (b.o) for (const k in b.o) if ((P.res[k] || 0) < b.o[k]) return false; return P.res.w >= b.w && P.res.s >= b.s && P.gold >= (b.g || 0); }
+function payCost(b) { P.res.w -= b.w; P.res.s -= b.s; P.gold -= b.g || 0; if (b.o) for (const k in b.o) P.res[k] -= b.o[k]; }
 function missTxt(b) { const a = []; if (P.res.w < b.w) a.push(`나무 ${b.w - P.res.w}`); if (P.res.s < b.s) a.push(`돌 ${b.s - P.res.s}`); if (P.gold < (b.g || 0)) a.push(`${b.g - P.gold}G`); if (b.o) for (const k in b.o) if ((P.res[k] || 0) < b.o[k]) a.push(`${ORN[k]} ${b.o[k] - (P.res[k] || 0)}`); return a.join(' · '); }
 const kitN = k => P.kit[k] | 0;
 function craftB(b) { if (vtLock(b)) { toast(`${VT[b.vt].n}만 지을 수 있어요`); sfx('cancel', .3); return; } if (!afford(b)) { toast(`재료가 모자라요: ${missTxt(b)}`); sfx('cancel', .3); return; } payCost(b); P.kit[b.k] = kitN(b.k) + 1; sfx('impact', .35, 1.4); toast(`${b.n} 완성! 보관함 ${P.kit[b.k]}개 — 「배치」로 놓으세요`); save(); openBuild(); }
@@ -1159,14 +1148,15 @@ function canPlace(k, tx, ty) { if (/^i_/.test(k)) return canPlaceF(k, tx, ty); c
   const ccx = Math.floor(tx + w / 2), ccy = ty + h - 1, own = terrAt(ccx, ccy);
   if (campNear(ccx, ccy, 20)) return '떠돌이 부족 땅이에요';
   if (own && own !== P.tribe) return `${(TRB.get(own) || {}).name || '다른 부족'} 땅이에요`;
-  if (!isFlagB(k)) { const mt = myT(); if (mt && tribeBuilds(P.tribe) > 0 && Math.hypot(ccx - mt.cx, ccy - mt.cy) > TER(P.tribe)) return `영토 밖이에요 (반경 ${TER(P.tribe)}m) — 경계 밖 몬스터를 처치하면 땅이 넓어져요`; }
-  if (P.tribe && !own && tribeBuilds(P.tribe) > 0 && !isFlagB(k)) return '우리 부족 땅 밖이에요 (경계 밖 몬스터를 처치하면 땅이 넓어져요)';
+  const free3 = (P.flagCarry && !isWallB(k) && !isFlat(k)) || (homeLost() && myT().leader === MYID); // 이사 중이거나 땅을 잃었으면 빈 땅 어디든
+  if (!isFlagB(k) && !free3) { const mt = myT(); if (mt && tribeBuilds(P.tribe) > 0 && Math.hypot(ccx - mt.cx, ccy - mt.cy) > TER(P.tribe)) return `영토 밖이에요 (반경 ${TER(P.tribe)}m) — 경계 밖 몬스터를 처치하면 땅이 넓어져요`; }
+  if (P.tribe && !own && tribeBuilds(P.tribe) > 0 && !isFlagB(k) && !free3) return '우리 부족 땅 밖이에요 (경계 밖 몬스터를 처치하면 땅이 넓어져요)';
   if (!own && Math.hypot(ccx - VX, ccy - VY) < 24) return '환장리와 너무 가까워요. 조금 더 나가서 터를 잡으세요';
   const pty = Math.floor(P.y / TS);
   for (let y = ty; y < ty + h; y++) for (let x = tx; x < tx + w; x++) { const c = tAt(x, y), i = li(x, y); if (c.wm[i] || c.solid[i] || c.occ[i] || BO.has(K2(x, y))) return '자리가 막혀 있어요';
     if (y >= ty + h - fr && x >= Math.floor((P.x - 5) / TS) && x <= Math.floor((P.x + 5) / TS) && y >= Math.floor((P.y - 5) / TS) && y <= pty) return '내 발밑이에요'; }
-  if (!isWallB(k) && !isFlat(k)) { for (let x = tx; x < tx + w; x++) { const wk = WALLS.get(K2(x, ty + h)); if (wk && wk !== 'rail') return '담장에 너무 붙었어요'; } }
-  if (isWallB(k) && k !== 'rail') { for (const yy of [ty - 1]) if (BO.has(K2(tx, yy)) && !WALLS.has(K2(tx, yy))) return '담장 위쪽에 건물이 있어요'; const c2 = tAt(tx, ty - 1), i2 = li(tx, ty - 1); if (c2.occ[i2]) return '나무·바위에 걸려요'; }
+  if (!isWallB(k) && !isFlat(k)) { for (let x = tx; x < tx + w; x++) { const wk = WALLS.get(K2(x, ty + h)); if (wk) return '담장에 너무 붙었어요'; } }
+  if (isWallB(k)) { for (const yy of [ty - 1]) if (BO.has(K2(tx, yy)) && !WALLS.has(K2(tx, yy))) return '담장 위쪽에 건물이 있어요'; const c2 = tAt(tx, ty - 1), i2 = li(tx, ty - 1); if (c2.occ[i2]) return '나무·바위에 걸려요'; }
   for (const n of NPCS) if (n.x >= tx * TS && n.x < (tx + w) * TS && n.y >= ty * TS && n.y < (ty + h) * TS) return 'NPC 자리예요';
   return ''; }
 function startPlace(b) { if (vtLock(b) && !kitN(b.k)) { toast(`${VT[b.vt].n}만 지을 수 있어요`); sfx('cancel', .3); return; } if (b.furn) { if (!afford(b)) { toast(`재료가 모자라요: ${missTxt(b)}`); sfx('cancel', .3); return; } placing = { b, k: b.k }; $('buildw').classList.add('hidden'); toast(`${b.n} 놓을 곳을 고르세요 (클릭·F)`); sfx('move', .3); return; } if (!kitN(b.k) && !(isPaint(b.k) && afford(b))) { toast('먼저 「만들기」로 재료를 써서 만들어 두세요'); sfx('cancel', .3); return; } placing = { b, k: bkey(b) }; $('buildw').classList.add('hidden'); toast(`${b.n} 놓을 곳을 고르세요`); sfx('move', .3); }
@@ -1176,7 +1166,7 @@ function confirmPlace(quiet) { if (!placing) return; const b = placing.b; const 
   if (b.furn) { if (why) { toast(why); sfx('cancel', .3); return; } if (!afford(b)) { toast(`재료가 모자라요: ${missTxt(b)}`); placing = null; return; } payCost(b); if (!placeFurn(b, tx, ty)) { P.res.w += b.w; P.res.s += b.s; placing = null; return; } if (!afford(b)) placing = null; return; }
   if (why) { toast(why); sfx('cancel', .3); return; } if (kitN(b.k)) P.kit[b.k]--; else if (isPaint(b.k) && afford(b)) payCost(b); else { toast('보관함에 남은 게 없어요'); placing = null; return; }
   const nb = mkBuild(placing.k, tx, ty); if (nb.k === 'fire1') nb.fu = Date.now() + FUEL_PER; P.builds.push(nb); P.st.built++; P.st['b_' + nb.k] = (P.st['b_' + nb.k] || 0) + 1; if (PRODF[b.f]) P.prod[pkey(nb)] = Date.now();
-  const founded = !P.tribe || (homeLost() && myT().leader === MYID && P.builds.filter(x => !isFlagB(x.k)).length === 1); if (founded) { P.clr = 0; P.flagDone = 0; P.flagCarry = 0; P.builds = P.builds.filter(x => !isFlagB(x.k)); } /* 예전 깃발은 버려요 */ if (founded) foundTribe(Math.floor(tx + nb.w / 2), ty + nb.h - 1);
+  const founded = !P.tribe || (homeLost() && myT().leader === MYID && baseB(nb)); if (founded) { if (homeLost()) { P.builds = [nb]; P.homeK = ''; P.home = null; } P.clr = 0; P.flagDone = 0; P.flagCarry = 0; P.builds = P.builds.filter(x => !isFlagB(x.k)); } /* 예전 깃발은 버려요 */ if (founded) foundTribe(Math.floor(tx + nb.w / 2), ty + nb.h - 1);
   if (quiet && !founded) { markBuild(nb, true); if (isWallB(nb.k)) { WALLS.set(K2(tx, ty), nb.k); WOWN.set(K2(tx, ty), myWallOwner()); } P.st.built--; rebuildSoon(); sfx('move', .12, 1.6); if (!kitN(b.k) && !(isPaint(b.k) && afford(b))) { placing = null; painting = false; toast('재료가 떨어졌어요'); } return; }
   rebuildSets(); savePB();
   fx('smoke', (tx + nb.w / 2) * TS, (ty + nb.h) * TS - 8, { scale: 1 + nb.w * .3, add: false }); sfx('impact', .4, 1.2); shake(1);
@@ -1191,7 +1181,7 @@ function setHome() { let t = P.homeK && P.builds.find(b => b.tx + ',' + b.ty ===
   const tr = myT(); if (t && tr && tr.leader === MYID && !myFlag() && !P.flagCarry) { const cx = t.tx + Math.floor(t.w / 2), cy = t.ty + t.h - 1; if (tr.cx !== cx || tr.cy !== cy) { tr.cx = cx; tr.cy = cy; saveTribeDoc(tr); setTimeout(rebuildSets, 0); } } }
 // X: 가까운 내 건물 철거 (확인 한 번)
 function askDemolish() { let best = null, bd = 34; for (const b of P.builds) { if (isFlagB(b.k)) continue; const d = Math.hypot((b.tx + b.w / 2) * TS - P.x, (b.ty + b.h) * TS - P.y); if (d < bd) { bd = d; best = b; } }
-  { const fl = myFlag(), fd = fl ? Math.hypot((fl.tx + .5) * TS - P.x, (fl.ty + 2) * TS - P.y) : 1e9; if (fl && fd < 40 && (!best || fd < bd)) { const f = fl; showDlg({ x: P.x, y: P.y, free: true }, '부족 깃발', IMG['f_' + (JOBS[P.job] || JOBS.none).ch], '깃발을 뽑아서 다른 곳에 꽂으면 부족이 그리로 옮겨가요.\n거리 제한 없음 · 영토 크기 그대로 · 전쟁 중엔 못 뽑아요', [['🚩 깃발 뽑기', () => { closeDlg(); pickFlag(f); }], ['그만두기', closeDlg]]); return; } }
+  { const fl = myFlag(), fd = fl ? Math.hypot((fl.tx + .5) * TS - P.x, (fl.ty + 2) * TS - P.y) : 1e9; if (fl && fd < 40 && (!best || fd < bd)) { const f = fl; showDlg({ x: P.x, y: P.y, free: true }, '부족 깃발', IMG['f_' + (JOBS[P.job] || JOBS.none).ch], '깃발을 뽑아서 다른 곳에 꽂으면 부족이 그리로 옮겨가요.\n새 자리에 건물을 하나 먼저 지어야 꽂을 수 있어요 · 전쟁 중엔 못 뽑아요', [['🚩 깃발 뽑기', () => { closeDlg(); pickFlag(f); }], ['그만두기', closeDlg]]); return; } }
   if (!best) { toast('가까이(2칸 안)에 내 건물이 없어요'); sfx('cancel', .3); return; }
   showDlg({ x: P.x, y: P.y, free: true }, '철거', IMG['f_' + (JOBS[P.job] || JOBS.none).ch], `${bName(best)}을(를) 뜯을까요? (${rotTxt(best)} 뒤 무너져요)\n${rotStage(best) ? '이미 삭아서 재료 절반만 돌려받아요.' : '뜯은 건물은 보관함에 들어가서 다시 지을 수 있어요.'}`, [['🔨 철거', () => { closeDlg(); demolish(); $('buildw').classList.add('hidden'); }], ['그만두기', closeDlg]]); }
 function demolish() { let best = null, bd = 34; for (const b of P.builds) { if (isFlagB(b.k)) continue; const d = Math.hypot((b.tx + b.w / 2) * TS - P.x, (b.ty + b.h) * TS - P.y); if (d < bd) { bd = d; best = b; } }
@@ -1210,26 +1200,20 @@ function eat() { if (P.hun >= 98) { toast('배불러요'); return; } const k = [
 // 물약은 양조간 솥에서만 만들어요 (몬스터·상자·상점·보상에서는 안 나와요)
 const POTS = [['hp', '체력 물약', { herb: 3 }], ['mp', '마나 물약', { herb: 2, water: 1 }]];
 const BREW = [['btea', { grain: 2, water: 1 }, 2], ['htea', { herb: 2, water: 1 }, 1], ['sikhye', { grain: 1, milk: 1, water: 1 }, 2]];
-function kitchenMenu() { const cookedK = bag('meat') ? 'meat' : bag('cfish') ? 'cfish' : null;
-  showDlg({ x: P.x, y: P.y, free: true }, '화덕', IMG.f_OldMan2, `· 요리하기: 곡식→밥, 날고기→구운 고기, 생선→구운 생선, 강물→끓인 물\n· 전투식량 ×2: 밥 1 + 구운 고기나 구운 생선 1 ${bag('meal') && cookedK ? '✔' : '(재료 부족)'}\n  → 2시간 동안 안 상하는 든든한 도시락 (전쟁 필수)`,
-    [['🔥 요리하기', () => { closeDlg(); cook('화덕'); }], ['🍙 전투식량 만들기', () => { if (!bag('meal') || !cookedK) { toast('밥 1 + 구운 고기나 구운 생선 1이 필요해요'); sfx('cancel', .3); return; } bagTake('meal', 1); bagTake(cookedK, 1); const rn = myVT() === 'cook' ? 4 : 2; bagAdd('ration', rn); num(P.x, P.y - 26, `전투식량 +${rn}`, '#ffe08a', true); sfx('bonus', .4); save(); kitchenMenu(); }], ['닫기', closeDlg]]); }
-function openBrew() { const has = c => Object.keys(c).every(k => bag(k) >= c[k]), cost = c => Object.keys(c).map(k => `${IT[k].n} ${c[k]}`).join(' + ');
-  showDlg({ x: P.x, y: P.y, free: true }, '양조 솥', IMG.f_OldMan2, [...POTS.map(([, nm, c]) => `· ${nm} ×1: ${cost(c)}  ${has(c) ? '✔' : '(재료 부족)'}`), ...BREW.map(([k, c, n]) => `· ${IT[k].n} ×${n}: ${cost(c)}  ${has(c) ? '✔' : '(재료 부족)'}`)].join('\n') + '\n\n물은 물가·우물(F), 곡식은 밭, 약초는 풀숲, 우유는 젖소에게서 얻어요.',
-    [...POTS.map(([t, nm, c]) => [`${nm} 만들기`, () => { if (!has(c)) { toast(`재료가 모자라요: ${cost(c)}`); sfx('cancel', .3); return; } for (const x in c) bagTake(x, c[x]); P.pots[t]++; sfx('magic', .4, 1.3); num(P.x, P.y - 26, `${nm} +1`, '#ffe08a', true); save(); openBrew(); }]), ...BREW.map(([k, c, n]) => [`${IT[k].n} 빚기`, () => { if (!has(c)) { toast(`재료가 모자라요: ${cost(c)}`); sfx('cancel', .3); return; } for (const x in c) bagTake(x, c[x]); if (myVT() === 'brew') n *= 2; bagAdd(k, n); P.st.brew = (P.st.brew || 0) + n; sfx('magic', .4, 1.3); fx('water', P.x, P.y - 10, { scale: .6 }); num(P.x, P.y - 26, `${IT[k].n} +${n}`, '#ffe08a', true); save(); openBrew(); }]), ['닫기', closeDlg]]); }
+function kitchenMenu() { openStn('cook', '', { n: '부엌 화덕' }); }
+function openBrew() { openStn('brew'); }
 function drink() { if (P.thr >= 98) { toast('목마르지 않아요'); return; } const k = ['btea', 'sikhye', 'water', 'htea', 'milk', 'rwater'].find(k => bag(k) > 0); if (!k) { toast('물이 없어요. 물가나 우물에서 F로 떠 오세요'); sfx('cancel', .3); return; } consume(k); }
 const WCAP = 10;
-function pickHerb([c, i, x, y]) { c.dec[i] = -1; c.cv = null; CUT.set('d' + x + ',' + y, Date.now()); const n = 1 + (Math.random() < .25 ? 1 : 0) + (bag('g_sickle') ? 1 : 0); bagAdd('herb', n); burst('grass', (x + .5) * TS, (y + .7) * TS, 3, { up0: 30, up1: 70 }); P.st.herb = (P.st.herb || 0) + n; sfx('move', .35, 1.7); fx('circle', (x + .5) * TS, (y + .5) * TS, { scale: .5 }); num((x + .5) * TS, y * TS, `약초 +${n}`, '#9fe08a'); save(); }
+function pickHerb([c, i, x, y]) { if (c.dec[i] === SHERB) { c.dec[i] = -1; c.cv = null; CUT.set('d' + x + ',' + y, Date.now()); bagAdd('sherb', 1); burst('grass', (x + .5) * TS, (y + .7) * TS, 4, { up0: 30, up1: 80 }); fx('mspark', (x + .5) * TS, (y + .5) * TS, { scale: .7 }); num((x + .5) * TS, y * TS, '섬 약초 +1', '#7dffb0', true); sfx('bonus', .3, 1.4); save(); return; } c.dec[i] = -1; c.cv = null; CUT.set('d' + x + ',' + y, Date.now()); const n = 1 + (Math.random() < .25 ? 1 : 0) + (bag('g_sickle') ? 1 : 0); bagAdd('herb', n); burst('grass', (x + .5) * TS, (y + .7) * TS, 3, { up0: 30, up1: 70 }); P.st.herb = (P.st.herb || 0) + n; sfx('move', .35, 1.7); fx('circle', (x + .5) * TS, (y + .5) * TS, { scale: .5 }); num((x + .5) * TS, y * TS, `약초 +${n}`, '#9fe08a'); save(); }
 function fetchWater(src) { const n = WCAP - bag('water') - bag('rwater'); if (n <= 0) { toast(`물통이 가득 찼어요 (${WCAP})`); return; } const wk = src === '우물' ? 'water' : 'rwater'; bagAdd(wk, n); if (wk === 'rwater') { toast(`${src}에서 강물을 떴어요 · 모닥불에 끓이면 깨끗한 물 (그냥 마시면 배탈 조심)`); hint('rwater'); fx('water', P.x, P.y - 6, { scale: .5 }); sfx('magic', .3, 1.6); num(P.x, P.y - 24, `강물 +${n}`, '#7ac8ff'); save(); return; } fx('water', P.x, P.y - 6, { scale: .5 }); sfx('magic', .3, 1.6); num(P.x, P.y - 24, `물 +${n}`, '#7ac8ff'); toast(`${src}에서 물을 떴어요 · 물 ${WCAP}`); save(); }
-function cook(src) { const fsh = bag('fish'); if (fsh) { bagTake('fish', fsh); bagAdd('cfish', fsh); P.st.cook += fsh; sfx('fire', .4); fx('flam', P.x, P.y - 12, { scale: .6 }); toast(`구운 생선 ${fsh}마리를 만들었어요`); } const n = Math.floor(bag('grain') / 2), m = bag('rawmeat'), rw = bag('rwater'); if (!n && !m && !rw) { if (fsh) { save(); return; } toast('곡식 2개(→ 밥), 날고기(→ 구운 고기), 강물(→ 끓인 물) 중 하나가 있어야 해요'); sfx('cancel', .3); return; }
-  const out = []; if (rw) { bagTake('rwater', rw); bagAdd('water', rw); P.st.boil += rw; out.push(`끓인 물 ${rw}개`); } if (n) { bagTake('grain', n * 2); bagAdd('meal', n); out.push(`밥 ${n}그릇`); } if (m) { bagTake('rawmeat', m); bagAdd('meat', m); out.push(`구운 고기 ${m}개`); }
-  P.st.cook += n + m; hint('cookfresh'); P.tmp = Math.min(100, (P.tmp || 0) + 10); sfx('fire', .4); fx('flam', P.x, P.y - 12, { scale: .6 }); num(P.x, P.y - 24, out.join(' · '), '#ffb766'); toast(`${src}에서 ${out.join(', ')} 만들었어요 (새로 만든 음식은 신선해요)`); save(); }
-function useBuild(b) { { const f0 = (bdef(b.k) || {}).f; if (PRODF[f0]) { collectProd(b); return; } if (f0 === 'plot') { farmNear(b); return; } if (f0 === 'well') { fetchWater('우물'); return; } if (f0 === 'smelt') { openCraft('forge'); return; } if (f0 === 'mini') { openCraft('mini'); return; } if (f0 === 'fire') { fireMenu(b); return; } } const f = (bdef(b.k) || {}).f; const cd = 'b_' + f; if (f === 'shop') { openShop(); return; } if (f === 'store') { openStore(); return; } if (f === 'board') { openTribes(); return; }
+function cook(src) { const f = src === '모닥불' ? P.builds.find(b => b.k === 'fire1' && Math.hypot((b.tx + 1) * TS - P.x, (b.ty + 1.5) * TS - P.y) < 50) : null; openStn('cook', f ? 'f' + pkey(f) : 'fire', { free: src === '모닥불', n: src === '모닥불' ? '모닥불 요리' : src }); }
+function useBuild(b) { { const f0 = (bdef(b.k) || {}).f; if (f0 === 'stable') { openStable(); return; } if (f0 === 'lumber') { openStn('mill', 'm' + pkey(b), { b }); return; } if (PRODF[f0]) { collectProd(b); return; } if (f0 === 'plot') { farmNear(b); return; } if (f0 === 'well') { fetchWater('우물'); return; } if (f0 === 'smelt') { openCraft('forge'); return; } if (f0 === 'mini') { openCraft('mini'); return; } if (f0 === 'fire') { fireMenu(b); return; } } const f = (bdef(b.k) || {}).f; const cd = 'b_' + f; if (f === 'shop') { openShop(); return; } if (f === 'store') { openStore(); return; } if (f === 'board') { openTribes(); return; }
   if (f === 'bake' && (bag('grain') >= 2 || bag('rawmeat'))) { cook('화덕'); return; }
   if (f === 'bake') { if (NOW < (P.cds[cd] || 0)) { toast(`빵이 아직 덜 구워졌어요 (${Math.ceil(P.cds[cd] - NOW)}초)`); return; } P.cds[cd] = NOW + 90; P.hp = P.mhp; P.mp = P.mmp; P.buff.bread = NOW + 120; P.cheer = NOW + 1; sfx('heal', .5); toast('갓 구운 빵! 완전 회복 + 2분간 받는 피해 -15%'); return; }
   if (f === 'stall') { if (NOW < (P.cds[cd] || 0)) { toast(`손님이 아직 없어요 (${Math.ceil(P.cds[cd] - NOW)}초)`); return; } P.cds[cd] = NOW + 180; const g = 40 + myLv() * 40 + VILLS.filter(v => v.vg && v.vg.tb === P.tribe).length * 10; P.gold += g; sfx('coin', .5); toast(`장사 수입 +${g}G (주민이 많을수록 많이 벌어요)`); num(P.x, P.y - 24, `+${g}G`, '#ffd66b', true); return; }
   if (f === 'farm') { if (NOW < (P.cds[cd] || 0)) { toast(`밀이 아직 덜 자랐어요 (${Math.ceil(P.cds[cd] - NOW)}초)`); return; } P.cds[cd] = NOW + 120; P.res.w += 2; for (let k = 0; k < 4 + (bag('g_hoe') ? 2 : 0); k++) dropLocal('grain', 1, (b.tx + 1.5) * TS, (b.ty + 2.6) * TS); dropLocal('seed', 2, (b.tx + 1.5) * TS, (b.ty + 2.6) * TS); P.st.farm++; P.cheer = NOW + 1; sfx('bonus', .4); toast('수확! 곡식 4 · 씨앗 2 · 나무 2'); fx('circle', (b.tx + 1.5) * TS, (b.ty + 1.5) * TS, { scale: 1.5 }); return; }
   if (NOW < (P.cds[cd] || 0)) { toast(`아직 쓸 수 없어요 (${Math.ceil(P.cds[cd] - NOW)}초)`); return; }
-  if (f === 'bed') { sleepBed(false); P.st.nap++; P.cds[cd] = NOW + 30; P.moveLock = NOW + 1.5; P.cheer = NOW + 1.5; later(1.4, () => { P.hp = P.mhp; P.mp = P.mmp; num(P.x, P.y - 22, '완전 회복!', '#7dff8a'); fx('aura', P.x, P.y - 8, { follow: P, loop: .8 }); sfx('heal', .5); }); toast('쿨쿨… zZ'); }
+  if (f === 'bed') { sleepBed(false); P.st.nap++; P.cds[cd] = NOW + 30; layDown(2, (b.tx + 1.5) * TS, (b.ty + 1.5) * TS); later(3.2, () => { P.hp = P.mhp; P.mp = P.mmp; num(P.x, P.y - 22, '완전 회복!', '#7dff8a'); fx('aura', P.x, P.y - 8, { follow: P, loop: .8 }); sfx('heal', .5); }); toast('쿨쿨… zZ'); }
   else if (f === 'meat') { P.st.meat++; P.cds[cd] = NOW + 90; P.buff.meat = NOW + 120; heal(.5); P.cheer = NOW + 1; sfx('heal', .5); toast('고기 뜯는 중! 2분간 공격력 +20%'); fx('flam', (b.tx + 1) * TS, (b.ty + .6) * TS, { scale: .8 }); }
   else if (f === 'rack') { P.cds[cd] = NOW + 90; P.buff.rack = NOW + 120; P.cheer = NOW + 1; sfx('slash2', .5); toast('무기 손질 완료! 2분간 치명타 +15%'); fx('circle', P.x, P.y - 8, { scale: 1.6 }); } }
 function updTowers() { for (const b of P.builds) { const T = TOWERS[b.k]; if (!T || NOW < (b.cd || 0)) continue; const bx = (b.tx + b.w / 2) * TS, by = (b.ty + (b.k === 'tower' ? 1.6 : .6)) * TS;
@@ -1263,8 +1247,8 @@ let flagT = 0, warMe = 0;
 const myFlag = () => P.builds.find(b => isFlagB(b.k));
 function centerToFlag(f) { const t = myT(); if (!f || !t || t.leader !== MYID) return; const cx = f.tx, cy = f.ty + 1; if (t.cx !== cx || t.cy !== cy) { t.cx = cx; t.cy = cy; P.tribeInfo = t; saveTribeDoc(t); setTimeout(rebuildSets, 0); } }
 function pickFlag(f) { if (warMe > Date.now() || INV) { toast('전쟁 중에는 깃발을 뽑을 수 없어요'); sfx('cancel', .3); return; } const t = myT(); if (!t || t.leader !== MYID) { toast('깃발은 족장만 옮길 수 있어요'); return; }
-  P.builds.splice(P.builds.indexOf(f), 1); P.flagCarry = 1; rebuildSets(); savePB(); save(); sfx('accept', .5); banner('깃발을 뽑았어요!', '원하는 곳에 가서 X를 누르면 꽂혀요 · 거기가 새 부족 중심'); }
-function plantFlag() { const t = myT(); if (!t) { P.flagCarry = 0; return; } const k = 'tb' + (t.col | 0), bx = Math.floor(P.x / TS), by = Math.floor(P.y / TS);
+  P.builds.splice(P.builds.indexOf(f), 1); P.flagCarry = 1; rebuildSets(); savePB(); save(); sfx('accept', .5); banner('깃발을 뽑았어요!', '원하는 곳에 건물을 하나 짓고, 그 옆에서 X를 누르면 꽂혀요'); }
+function plantFlag() { const t = myT(); if (!t) { P.flagCarry = 0; return; } if (!P.builds.some(b => baseB(b) && Math.hypot((b.tx + b.w / 2) * TS - P.x, (b.ty + b.h) * TS - P.y) < 12 * TS)) { toast('깃발은 내가 지은 건물 근처(12칸 안)에만 꽂을 수 있어요 · 이사할 땐 새 자리에 건물을 하나 먼저 지으세요'); sfx('cancel', .4); return; } const k = 'tb' + (t.col | 0), bx = Math.floor(P.x / TS), by = Math.floor(P.y / TS);
   for (let r = 0; r <= 3; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const tx = bx + dx, ty = by + dy - 2; if (canPlace(k, tx, ty)) continue;
     const nb = mkBuild(k, tx, ty); P.builds.push(nb); P.flagCarry = 0; P.flagDone = 1; centerToFlag(nb); rebuildSets(); savePB(); save(); fx('smoke', (tx + .5) * TS, (ty + 2) * TS - 6, { add: false }); sfx('bonus', .5); shake(1);
     banner('부족을 옮겼어요!', `${t.name}의 새 중심 · 영토 반경 ${TER(t.id)}m 그대로`); return; }
@@ -1320,6 +1304,7 @@ function showDlg(who, name, face, txt, opts) { dlgOpen = who; drawFaceTo($('dfac
   for (const [l, fn] of opts) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = l; b.addEventListener('click', () => { sfx('move', .3); fn(); }); box.appendChild(b); }
   $('dlg').classList.remove('hidden'); }
 function openDlg(npc) { sfx('voice', .4); const opts = []; let txt = '';
+  if (npc.act === 'bm') { openBM(); return; } if (npc.act === 'xtree') { openXtree(); return; }
   if (npc.act === 'quest') { const q = questDef();
     if (P.qs === 0) { txt = q.a; opts.push(['수락한다', () => { P.qs = 1; P.qc = 0; if (q.goal.k === 'st') P.qb = q.goal.abs ? 0 : (P.st[q.goal.s] || 0); if (questDone(q.goal.k)) P.qs = 2; sfx('accept', .4); closeDlg(); toast('퀘스트 수락: ' + q.t); qtT = 0; setTimeout(() => { const t = questTarget(); if (t.how) banner(q.t, (t.n ? '화살표를 따라가요 · ' : '') + t.how); }, 300); save(); }], ['나중에', closeDlg]); }
     else if (P.qs === 1) { txt = q.p; opts.push(['알겠습니다', closeDlg]); }
@@ -1365,7 +1350,7 @@ const SHOPW = [['c_sword', 1, 600], ['c_axe', 1, 900], ['c_katana', 1, 2500], ['
 function openShop() { const box = $('shop'); box.textContent = ''; $('shopg').textContent = `보유 ${P.gold.toLocaleString()}G · 나무 ${P.res.w} · 돌 ${P.res.s} · 무기 +${P.enh}`;
   const items = [
     ['목재 묶음 10개', '직접 패는 게 공짜인데…', 90, () => P.res.w += 10], ['돌 더미 10개', '박씨가 강가에서 주워옴', 130, () => P.res.s += 10],
-    [`무기 강화 +${P.enh} → +${P.enh + 1}`, `성공 ${ENH[Math.min(P.enh, ENH.length - 1)]}% · 성공 시 공격력 +8% · +5부터 실패하면 -1`, enhCost(), () => enhance()]];
+    [`무기 강화 +${P.enh} → +${P.enh + 1}`, enhTxt(), enhCost(), () => enhance()]];
   for (const [n, d, cost, fn] of items) { const row = document.createElement('div'); row.className = 'row'; const t = document.createElement('div'); t.textContent = n; const s = document.createElement('small'); s.textContent = d; t.appendChild(s);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = cost + 'G'; b.addEventListener('click', () => { if (P.gold < cost) { toast('골드 부족. 박씨가 비웃습니다.'); sfx('cancel', .3); return; } P.gold -= cost; fn(); if (!n.startsWith('무기')) sfx('coin', .4); save(); openShop(); }); row.append(t, b); box.appendChild(row); }
   const sub = document.createElement('b'); sub.className = 'sub'; sub.textContent = '무기 · 탄약 (산 무기는 I 가방에서 장착)'; box.appendChild(sub);
@@ -1375,8 +1360,8 @@ function openShop() { const box = $('shop'); box.textContent = ''; $('shopg').te
     row.append(icoImg(`assets/${it.ic}.png`, 'rico'), t, b); box.appendChild(row); }
   const fr = document.createElement('div'); fr.className = 'opts2'; const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'btn'; fb.textContent = '대장간 열기 (무기 업그레이드)'; fb.addEventListener('click', () => { $('shopw').classList.add('hidden'); openForge(); }); fr.appendChild(fb); box.appendChild(fr);
   $('shopw').classList.remove('hidden'); }
-function enhance() { const rate = ENH[Math.min(P.enh, ENH.length - 1)];
-  if (Math.random() * 100 < rate) { P.enh++; sfx('levelup', .5); banner(`강화 성공! +${P.enh}`, pick(['무기가 빛납니다', '박씨가 놀라 자빠졌습니다', '오늘 운 다 썼습니다'])); fx('circle', P.x, P.y - 8, { scale: 2 }); }
+function enhance() { const rate = enhRate(), t0 = enhTier(P.enh);
+  if (Math.random() * 100 < rate) { P.enh++; sfx('levelup', .5); banner(`강화 성공! +${P.enh}`, pick(['무기가 빛납니다', '박씨가 놀라 자빠졌습니다', '오늘 운 다 썼습니다'])); fx('circle', P.x, P.y - 8, { scale: 2 }); fx('cspark2', P.x, P.y - 8, { scale: 2 }); const t1 = enhTier(P.enh); if (t1) for (let i = 0; i < 3 + t1 * 2; i++) later(i * .07, () => fx(ENHT[t1].f, P.x + rnd(-16, 16), P.y - rnd(0, 26), { scale: 1 })); if (t1 > t0) { shake(5); banner0(`「${ENHT[t1].t}」 각성!`, `무기 +${P.enh} · 새 효과가 생겼어요`); } }
   else { sfx('cancel', .5); const drop = P.enh >= 5; if (drop) P.enh--; banner('강화 실패…', drop ? `무기가 울면서 +${P.enh}로 떨어졌습니다` : '다행히 등급은 유지'); fx('smoke', P.x, P.y - 8, { add: false }); } }
 // 대장간 창
 const icoImg = (src, cls) => { const im = document.createElement('img'); im.src = src; im.alt = ''; im.className = cls || 'ico'; return im; };
@@ -1398,14 +1383,13 @@ function openForge() { const box = $('forgel'); box.textContent = ''; const job 
       else if (tier <= cur) { const o = document.createElement('small'); o.className = 'tag'; o.textContent = tier === cur ? '사용 중' : '보유'; cell.appendChild(o); }
       else { const o = document.createElement('small'); o.className = 'tag'; o.textContent = '잠김'; cell.appendChild(o); }
       line.appendChild(cell); }); box.appendChild(line); }
-  const row = document.createElement('div'); row.className = 'row'; row.append(icoImg('assets/icon/Anvil.png', 'rico')); const t2 = document.createElement('div'); t2.textContent = `무기 강화 +${P.enh} → +${P.enh + 1}`; const sm = document.createElement('small'); sm.textContent = `성공 ${ENH[Math.min(P.enh, ENH.length - 1)]}% · 성공 시 공격력 +8% · +5부터 실패하면 -1 · 모든 무기에 적용`; t2.appendChild(sm);
+  const row = document.createElement('div'); row.className = 'row'; row.append(icoImg('assets/icon/Anvil.png', 'rico')); const t2 = document.createElement('div'); t2.textContent = `무기 강화 +${P.enh} → +${P.enh + 1}`; const sm = document.createElement('small'); sm.textContent = enhTxt(); t2.appendChild(sm);
   const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = enhCost().toLocaleString() + 'G'; b.addEventListener('click', () => { const c = enhCost(); if (P.gold < c) { toast('골드 부족'); sfx('cancel', .3); return; } P.gold -= c; enhance(); save(); openForge(); }); row.append(t2, b); box.appendChild(row);
   $('forgew').classList.remove('hidden'); }
 // 건설 창
-function previewCanvas(k) { if (k === 'rail') { const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; // 가로 난간을 꽉 차게
-    g.drawImage(IMG.HO, 11 * TS, 7 * TS + 4, TS, 8, 0, 4, TS, 8); return c; } if (k === 'post') { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; // 아이콘은 설치했을 때 모습 그대로 (2칸)
+function previewCanvas(k) { if (k === 'post') { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; // 아이콘은 설치했을 때 모습 그대로 (2칸)
     for (const x of [0, 16]) for (const [a, h, y] of [[0, 15, 0], [6, 9, 15], [8, 8, 24]]) g.drawImage(IMG.HO, 11 * TS, 5 * TS + a, TS, h, x, y, TS, h);
-    g.fillStyle = '#1b1416'; g.fillRect(0, 3, 1, 29); g.fillRect(31, 3, 1, 29); return c; } const d = OB[k], c = document.createElement('canvas'), s = Math.max(d[3], d[4]) * 16; c.width = c.height = s; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.fillStyle = '#1b1416'; g.fillRect(0, 3, 1, 29); g.fillRect(31, 3, 1, 29); return c; } if (OBX[k]) { const im = OBX[k], c = document.createElement('canvas'), s = Math.max(im.width, im.height); c.width = c.height = s; c.getContext('2d').drawImage(im, (s - im.width) / 2, s - im.height); return c; } const d = OB[k], c = document.createElement('canvas'), s = Math.max(d[3], d[4]) * 16; c.width = c.height = s; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   g.drawImage(IMG[d[0]], d[1] * 16, d[2] * 16, d[3] * 16, d[4] * 16, (s - d[3] * 16) / 2, s - d[4] * 16, d[3] * 16, d[4] * 16); return c; }
 function openBuild() { const box = $('buildl'); box.textContent = ''; const dm = decoMode();
   $('buildh').textContent = dm ? '집 꾸미기' : '부족 건설'; $('demoBtn').textContent = dm ? '가까운 가구 치우기' : '가까운 내 건물 뜯기'; $('colBtn').style.display = dm ? 'none' : '';
@@ -1416,7 +1400,7 @@ function openBuild() { const box = $('buildl'); box.textContent = ''; const dm =
     $('buildw').classList.remove('hidden'); return; }
   $('buildg').textContent = `${P.tribe ? `${tribeName()} · ${TLV[myLv()][1]} · ` : '첫 건물 = 부족 창설 · '}나무 ${P.res.w} · 돌 ${P.res.s} · ${P.gold.toLocaleString()}G · 내 건물 ${P.builds.length}/${MAXB}`;
   for (const b of BUILD) { if (b.hide) continue; const row = document.createElement('div'); row.className = 'row'; const t = document.createElement('div'); t.textContent = b.n; const s = document.createElement('small'); s.textContent = `${b.d} · ${costTxt(b)}`; t.appendChild(s);
-    if (vtLock(b)) { s.textContent = `🔒 ${VT[b.vt].n} 전용 · ${myVT() ? '필요한 건 무역소(M)·장터에서 사 와요' : '시장(M) 「우리 마을」에서 마을 종류를 정해요'} · ${s.textContent}`; row.style.opacity = .5; const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn'; bt.textContent = '전용'; bt.style.opacity = .6; bt.addEventListener('click', () => toast(`${VT[b.vt].n}만 지을 수 있어요 · 우리 마을은 ${(VT[myVT()] || {}).n || '마을 없음'}`)); row.append(previewCanvas(bkey(b)), t, bt); box.appendChild(row); continue; }
+    if (vtLock(b)) { s.textContent = `🔒 ${VT[b.vt].n} 전용 · ${myVT() ? '필요한 건 무역소(K)·장터에서 사 와요' : '시장(K) 「우리 마을」에서 마을 종류를 정해요'} · ${s.textContent}`; row.style.opacity = .5; const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn'; bt.textContent = '전용'; bt.style.opacity = .6; bt.addEventListener('click', () => toast(`${VT[b.vt].n}만 지을 수 있어요 · 우리 마을은 ${(VT[myVT()] || {}).n || '마을 없음'}`)); row.append(previewCanvas(bkey(b)), t, bt); box.appendChild(row); continue; }
     const lock = (b.lv || 0) > myLv(); if (lock) { s.textContent = `🔒 ${TLV[b.lv][1]} 단계부터 · ${s.textContent}`; row.style.opacity = .55; }
     else if (!afford(b)) { s.textContent += ` · 모자람: ${missTxt(b)}`; const lk = []; if (P.res.w < b.w) lk.push('w'); if (P.res.s < b.s) lk.push('s'); if (P.gold < (b.g || 0)) lk.push('g'); if (b.o) for (const k in b.o) if ((P.res[k] || 0) < b.o[k]) lk.push(k); if (lk.length) { const h = document.createElement('small'); h.className = 'how'; h.textContent = '얻는 법 · ' + lk.map(getTxt).join(' / '); t.appendChild(h); } }
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn'; const n = kitN(b.k);
@@ -1441,7 +1425,7 @@ function openTribes() { const box = $('tribel'); box.textContent = '';
       const h = document.createElement('b'); h.textContent = `부족 키우는 법 · 지금 「${cur[1]}」${lv < TLV.length - 1 ? ` → 다음 「${nxt[1]}」` : ' (최고 단계)'}`; g.appendChild(h);
       if (lv < TLV.length - 1) { const bar = document.createElement('div'); bar.className = 'gb tgb'; const i = document.createElement('i'); i.style.width = Math.min(100, (nb - cur[0]) / (nxt[0] - cur[0]) * 100) + '%'; i.style.background = '#7dd34a'; const e = document.createElement('em'); e.textContent = `건물 ${nb} / ${nxt[0]}`; bar.append(i, e); g.appendChild(bar); }
       const unlock = lv < TLV.length - 1 ? BUILD.filter(b => (b.lv | 0) === lv + 1).map(b => b.n).slice(0, 8) : [];
-      for (const t of ['① B(건설)로 건물을 지어요. 부족원 모두가 지은 건물이 합쳐서 세져요 (밭고랑·울타리·길 같은 바닥 장식은 안 세요)',
+      for (const t of ['① B(건설)로 건물을 지어요. 부족원 모두가 지은 건물이 합쳐서 세져요 (밭고랑·길 같은 바닥 장식은 안 세요)',
         `② 건물 ${Math.max(0, nxt[0] - nb)}개만 더 지으면 「${nxt[1]}」! 단계가 오르면 새 건물이 열리고 노점 수입·포탑 공격력이 올라가요`,
         `③ 영토 넓히기: 우리 땅 경계 밖 몬스터를 ${CLR_STEP}마리 잡을 때마다 영토 반경 +1m (지금 ${TER(mt.id)}m)`,
         '④ 부족원 모으기: 친구가 T → 우리 부족 「가입」 (최대 6명)',
@@ -1449,7 +1433,7 @@ function openTribes() { const box = $('tribel'); box.textContent = '';
       box.appendChild(g); hint('tribeup');
     }
     if (mt && mt.leader === MYID && !myFlag() && !P.flagCarry) { const nf = document.createElement('button'); nf.type = 'button'; nf.className = 'btn'; nf.textContent = '🚩 새 부족 깃발 만들기 (나무 20)'; nf.style.marginTop = '6px';
-      nf.addEventListener('click', () => { if ((P.res.w || 0) < 20) { toast('나무 20개가 필요해요'); return; } P.res.w -= 20; P.flagCarry = 1; P.flagDone = 1; save(); $('tribew').classList.add('hidden'); banner('새 깃발!', '원하는 곳에서 X를 누르면 꽂혀요'); }); box.appendChild(nf); }
+      nf.addEventListener('click', () => { if ((P.res.w || 0) < 20) { toast('나무 20개가 필요해요'); return; } P.res.w -= 20; P.flagCarry = 1; P.flagDone = 1; save(); $('tribew').classList.add('hidden'); banner('새 깃발!', '내 건물 근처에서 X를 누르면 꽂혀요'); }); box.appendChild(nf); }
     if (mt && mt.leader === MYID) { const row = document.createElement('div'); row.className = 'opts2'; const inp = document.createElement('input'); inp.maxLength = 12; inp.value = mt.name; inp.className = 'inp'; inp.style.flex = '1';
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '이름 바꾸기'; b.addEventListener('click', () => { const v = inp.value.trim().slice(0, 12); if (!v) return; if (hasBad(v) || hasInfo(v)) { toast('욕·개인정보가 들어간 이름은 쓸 수 없어요'); sfx('cancel', .3); return; } mt.name = /부족$/.test(v) ? v : v + ' 부족'; P.tribeInfo = mt; saveTribeDoc(mt); save(); toast(`부족 이름: ${mt.name}`); openTribes(); });
       inp.addEventListener('keydown', e => e.stopPropagation()); row.append(inp, b); box.appendChild(row); }
@@ -1574,6 +1558,7 @@ const MIN = 60000;
 const IT = {
   pack: { n: '배낭', ic: 'it/Bag', d: '죽은 자리에 떨어진 배낭 · F로 통째로 줍기', nobag: 1 },
   w: { n: '나무', ic: 'it/log', res: 1, d: '건축 재료 · 화로 연료' }, s: { n: '돌', ic: 'it/stone', res: 1, d: '건축 재료 · 탄환·화살 재료' },
+  pl: { n: '판자', ic: 'it/plank', res: 1, d: '벌목장에서 통나무를 켠 것 · 큰 건물·배·마구간 재료' },
   o_cu: { n: '구리 원석', ic: 'it/ore_cu', res: 1, ore: 'cu', d: '화로에 구우면 구리 주괴' }, o_fe: { n: '철광석', ic: 'it/ore_fe', res: 1, ore: 'fe', d: '화로에 구우면 철 주괴' },
   o_ag: { n: '은 원석', ic: 'it/ore_ag', res: 1, ore: 'ag', d: '화로에 구우면 은 주괴' }, o_au: { n: '금 원석', ic: 'it/ore_au', res: 1, ore: 'au', d: '화로에 구우면 금 주괴' }, o_mi: { n: '미스릴 원석', ic: 'it/ore_mi', res: 1, ore: 'mi', d: '화로에 구우면 미스릴 주괴' },
   cu: { n: '구리 주괴', ic: 'icon/BarCopper', res: 1, d: '가공된 금속 · 제작·건축 재료' }, fe: { n: '철 주괴', ic: 'icon/BarIron', res: 1, d: '가공된 금속 · 칼·총 재료' }, ag: { n: '은 주괴', ic: 'icon/BarSilver', res: 1, d: '가공된 금속' },
@@ -1582,7 +1567,7 @@ const IT = {
   seed: { n: '씨앗', ic: 'it/Seed1', life: 60 * MIN, rot: 30 * MIN, d: '밭고랑에 심어요 (F)' },
   meal: { n: '밥', ic: 'it/Onigiri', life: 20 * MIN, rot: 10 * MIN, food: [40, 0], d: '든든한 밥 한 그릇' },
   water: { n: '물', ic: 'it/Water', life: 30 * MIN, rot: 10 * MIN, food: [0, 35], d: '마시면 수분 회복 · 밭에 뿌리면 쑥쑥 · 동물 물' },
-  herb: { n: '약초', ic: 'it/TeaLeaf', life: 15 * MIN, rot: 10 * MIN, food: [4, 0], heal: .08, d: '씹으면 살짝 회복 · 3개를 모으면 양조간에서 체력 물약' },
+  herb: { n: '약초', ic: 'it/TeaLeaf', life: 15 * MIN, rot: 10 * MIN, food: [4, 0], heal: .08, d: '씹으면 살짝 회복 · 섬 약초와 함께 양조 솥에 올리면 체력 물약' },
   rawmeat: { n: '날고기', ic: 'it/Beaf', life: 8 * MIN, rot: 7 * MIN, food: [10, 0], raw: 1, d: '모닥불에 구워 먹어요. 날로 먹으면 배탈 · 육식 동물 먹이' },
   meat: { n: '구운 고기', ic: 'it/Meat', life: 25 * MIN, rot: 15 * MIN, food: [35, 0], heal: .15, d: '육즙 가득 · 육식 동물 먹이' },
   milk: { n: '우유', ic: 'it/MilkPot', life: 15 * MIN, rot: 10 * MIN, food: [15, 25], d: '길들인 젖소에서 짜요' },
@@ -1591,9 +1576,9 @@ const IT = {
   ration: { n: '전투식량', ic: 'it/Onigiri', life: 120 * MIN, rot: 60 * MIN, food: [55, 10], heal: .1, d: '부엌 화덕에서 밥 1 + 구운 고기나 구운 생선 1 → 2개 · 오래가는 든든한 도시락 (전쟁 필수)' },
   fish: { n: '생선', ic: 'it/Fish', life: 12 * MIN, rot: 8 * MIN, food: [8, 0], raw: 1, d: '물고기를 사냥하면 나와요 · 모닥불에 구우면 구운 생선' },
   cfish: { n: '구운 생선', ic: 'it/Fish', life: 25 * MIN, rot: 15 * MIN, food: [32, 4], heal: .12, d: '노릇노릇 구운 생선 · 든든해요' },
-  btea: { n: '보리차', ic: 'icon/GoldCup', life: 60 * MIN, rot: 30 * MIN, food: [5, 45], warm: 1, d: '양조간에서 곡식 2 + 물 1 → 2잔 · 목마름이 쭉 · 몸이 따뜻해져요' },
-  htea: { n: '약초차', ic: 'i/LifePot', life: 60 * MIN, rot: 30 * MIN, food: [0, 20], heal: .25, cure: 1, d: '양조간에서 약초 2 + 물 1 · 체력 25% · 배탈이 나아요' },
-  sikhye: { n: '식혜', ic: 'it/MilkPot', life: 45 * MIN, rot: 20 * MIN, food: [20, 35], d: '양조간에서 곡식 1 + 우유 1 + 물 1 → 2잔 · 배도 차고 목도 축여요' },
+  btea: { n: '보리차', ic: 'icon/GoldCup', life: 60 * MIN, rot: 30 * MIN, food: [5, 45], warm: 1, d: '모닥불·솥에 곡식 2 + 물 1 → 2잔 · 목마름이 쭉 · 몸이 따뜻해져요' },
+  htea: { n: '약초차', ic: 'i/LifePot', life: 60 * MIN, rot: 30 * MIN, food: [0, 20], heal: .25, cure: 1, d: '모닥불·솥에 약초 2 + 물 1 · 체력 25% · 배탈이 나아요' },
+  sikhye: { n: '식혜', ic: 'it/MilkPot', life: 45 * MIN, rot: 20 * MIN, food: [20, 35], d: '모닥불·솥에 곡식 1 + 우유 1 + 물 1 → 2잔 · 배도 차고 목도 축여요' },
   rwater: { n: '강물', ic: 'i/WaterPot', life: 30 * MIN, rot: 10 * MIN, food: [0, 30], dirty: 1, d: '물가에서 뜬 날물 · 그냥 마시면 배탈 날 수 있어요 · 모닥불에 끓이면 깨끗한 물 (우물 물은 바로 마셔도 돼요)' },
   ice: { n: '얼음', ic: 'ach/Snow', life: 6 * MIN, rot: 4 * MIN, melt: 1, d: '집 저장고에 넣으면 음식이 아주 오래가요 · 가방에선 금방 녹아 물이 돼요 · 갱도 돌덩이에서 나와요' },
   g_hoe: { n: '철 괭이', ic: 'it/Hoe', good: 'smith', d: '제철 특산품 · 가방에 있으면 밀 수확 곡식 +2' }, g_pick: { n: '강철 곡괭이', ic: 'it/Pickaxe', good: 'smith', d: '제철 특산품 · 가방에 있으면 광석 캐는 힘 +1' },
@@ -1626,15 +1611,15 @@ const GET = { w: '나무 앞에서 J(공격)로 베기 · 큰 나무일수록 �
   gem: '폐광 바위를 깨면 가끔 · 깊을수록 잘 나와요', grain: '밭에서 수확 (씨앗 심기 → 물 주기 → 2분 뒤 F) · 상자·감자 할매에게서도', seed: '감자 할매(F) · 밭을 수확하면 같이 나와요 · 상자',
   water: '우물·물가에서 F로 뜨기 · 강물은 모닥불에 끓이면 깨끗한 물', rwater: '강·호수 물가에서 F', herb: '들판 풀숲의 약초를 F로 뽑기 · 부족 약초밭',
   rawmeat: '동물(닭·돼지·소·멧돼지…)을 사냥하면 떨어져요', meat: '날고기를 모닥불(F)에서 굽기', meal: '곡식 2개를 모닥불(F)에서 밥 짓기',
-  grass: '풀숲·덤불을 J로 베면 꼴(풀)이 나와요 · 밭 수확 때도', milk: '길들인 젖소에게 F → 우유 짜기', ice: '폐광 지하 2층부터 돌덩이를 깨면 나와요', ration: '부엌 화덕: 밥 1 + 구운 고기나 생선 1', btea: '양조간: 곡식 2 + 물 1', htea: '양조간: 약초 2 + 물 1', sikhye: '양조간: 곡식 1 + 우유 1 + 물 1', fish: '물속 물고기를 잡으면 (J로 공격)', cfish: '생선을 모닥불·화덕에서 굽기', band: '꼴(풀) 3개로 만들기 (가방 I → 꼴 → 붕대 만들기)',
-  arrow: '화로·모루에서 나무 2 + 돌 1 → 화살 10개', bullet: '화로·모루에서 구리 주괴 1 + 돌 2 → 탄환 12개', g: '몬스터 사냥 · 시장(M)에서 팔기 · 퀘스트' };
+  grass: '풀숲·덤불을 J로 베면 꼴(풀)이 나와요 · 밭 수확 때도', milk: '길들인 젖소에게 F → 우유 짜기', ice: '폐광 지하 2층부터 돌덩이를 깨면 나와요', ration: '부엌 화덕: 밥 1 + 구운 고기나 생선 1', btea: '모닥불·솥: 곡식 2 + 물 1', htea: '모닥불·솥: 약초 2 + 물 1', sikhye: '모닥불·솥: 곡식 1 + 우유 1 + 물 1', fish: '물속 물고기를 잡으면 (J로 공격)', cfish: '생선을 모닥불·화덕에서 굽기', band: '꼴(풀) 3개로 만들기 (가방 I → 꼴 → 붕대 만들기)',
+  arrow: '화로·모루에서 나무 2 + 돌 1 → 화살 10개', bullet: '화로·모루에서 구리 주괴 1 + 돌 2 → 탄환 12개', g: '몬스터 사냥 · 시장(K)에서 팔기 · 퀘스트' };
 // 모든 아이템의 쓰는 곳 (가방에서 보여줘요)
-const USE = { w: '건물·성벽 짓기 · 화살 · 주괴 굽는 땔감', s: '건물·성벽 · 참호·모래주머니 · 화살·탄환', o_cu: '화로에서 구리 주괴로', o_fe: '화로에서 철 주괴로', o_ag: '화로에서 은 주괴로', o_au: '화로에서 금 주괴로', o_mi: '화로에서 미스릴 주괴로',
+const USE = { w: '건물·성벽 짓기 · 화살 · 주괴 굽는 땔감', s: '건물·성벽 · 모래주머니 · 화살·탄환', o_cu: '화로에서 구리 주괴로', o_fe: '화로에서 철 주괴로', o_ag: '화로에서 은 주괴로', o_au: '화로에서 금 주괴로', o_mi: '화로에서 미스릴 주괴로',
   cu: '활·탄환·총 · 대장간 · 무기 강화', fe: '칼·도끼·총 · 무기 강화', ag: '카타나·대검·엽총 · 무기 강화', au: '대검·연발총 · 금 술잔 · 무기 강화', mi: '최고 단계 무기 강화', gem: '수정탑 · 보석함 · 최고 강화',
   grain: '밥 짓기 · 보리차·식혜 · 말·소·돼지 먹이', seed: '밭에 심기 · 닭·앵무새·개구리 먹이', meal: '먹기 · 전투식량', water: '마시기 · 밭에 물 · 양조 · 동물 물', rwater: '끓여서 물로', herb: '약초차 · 물약 · 배탈 치료',
   rawmeat: '구워서 구운 고기 · 들개·사자 먹이', meat: '먹기 · 전투식량 · 육식 동물 먹이', milk: '마시기 · 식혜', grass: '붕대 · 말·소 먹이 · 저장고 덮개', ice: '저장고에 넣어 음식 오래 보관', band: '출혈 멈추기',
   arrow: '활 쏘기', bullet: '총 쏘기', fish: '구워서 구운 생선', cfish: '먹기 · 전투식량', ration: '먹기 (전쟁 때 최고)', btea: '마시기 (몸이 따뜻)', htea: '마시기 (체력·배탈)', sikhye: '마시기 (배+물)',
-  g_hoe: '밀 수확 +2 · 시장', g_pick: '광석 캐는 힘 +1 · 시장', g_sickle: '약초 +1 · 시장', g_hammer: '시장에서 비싸게', g_crate: '저장고 +5칸', g_can: '물 1개로 밭 8칸 (보통 4칸) · 시장', g_shovel: '참호 공짜로 파기 · 시장', g_chest: '시장에서 비싸게',
+  g_hoe: '밀 수확 +2 · 시장', g_pick: '광석 캐는 힘 +1 · 시장', g_sickle: '약초 +1 · 시장', g_hammer: '시장에서 비싸게', g_crate: '저장고 +5칸', g_can: '물 1개로 밭 8칸 (보통 4칸) · 시장', g_shovel: '시장에서 비싸게', g_chest: '시장에서 비싸게',
   g_yaki: '먹기 (아주 든든)', g_bento: '먹기 (밥+물)', g_cup: '시장에서 아주 비싸게', g_jbox: '시장에서 가장 비싸게' };
 const getTxt = k => GET[k] ? `${(IT[k] || {}).n || (k === 'g' ? '골드' : k)}: ${GET[k]}` : '';
 const RESK = Object.keys(IT).filter(k => IT[k].res), isRes = k => !!(IT[k] && IT[k].res);
@@ -1688,7 +1673,7 @@ function initDrops() { if (!DB) return; DB.collection('drops').onSnapshot(sn => 
 function dropShared(k, n, t) { const id = MYID + '_' + Date.now().toString(36) + (gdSeq++); const g = { id, k, n, t, x: P.x + rnd(-6, 6), y: P.y + rnd(2, 8), by: MYID, at: Date.now() };
   GD.set(id, g); if (DB) DB.doc('drops/' + id).set({ k, n, t, x: g.x, y: g.y, by: MYID, at: g.at }).catch(() => {}); sfx('move', .3, .8); }
 async function pickShared(g) { if (g.busy) return; g.busy = 1; if (g.k !== 'pack' && P.inv.length >= MAXSLOT && !isRes(g.k)) { toast('가방이 꽉 찼어요'); g.busy = 0; return; }
-  if (DB) { try { const sn = await DB.doc('drops/' + g.id).get(); if (!sn.exists) { GD.delete(g.id); toast('누가 먼저 주워갔어요!'); return; } await DB.doc('drops/' + g.id).delete(); } catch (e) { g.busy = 0; toast('줍지 못했어요'); return; } }
+  if (DB) { try { const sn = await DB.doc('drops/' + g.id).get(); if (!sn.exists) { GD.delete(g.id); toast('누가 먼저 주워갔어요!'); return; } await DB.doc('drops/' + g.id).delete(); } catch (e) { g.busy = 0; toast((e && e.keep) || '줍지 못했어요'); return; } }
   GD.delete(g.id); if (g.k === 'pack') { const mine = P.pack && P.pack.id === g.id; let kinds = 0; for (const k in g.c) { kinds++; if (!bagAdd(k, g.c[k])) dropLocal(k, g.c[k], P.x, P.y); } if (mine) P.pack = null;
     num(P.x, P.y - 26, mine ? '배낭 되찾음!' : `배낭 털기 +${kinds}종`, '#ffe08a', true); sfx('bonus', .4); log(mine ? `내 배낭을 되찾았어요 (${kinds}종)` : `누군가 떨어뜨린 배낭을 털었어요! (${kinds}종)`, 'k'); save(); if (!$('invw').classList.contains('hidden')) openInv(true); return; }
   bagAdd(g.k, g.n, g.t); num(P.x, P.y - 26, `+${g.n} ${IT[g.k].n}`, '#ffe08a'); sfx('coin', .35, 1.3); if (g.by && g.by !== MYID) log(`누군가 떨어뜨린 ${IT[g.k].n} ${g.n}개를 주웠어요`, 'k'); save(); if (!$('invw').classList.contains('hidden')) openInv(true); }
@@ -1711,11 +1696,11 @@ function openInv(keep) { const box = $('invl'), det = $('invd'); box.textContent
   if (invSel) { const s = invSel, d = IT[s.k], row = document.createElement('div'); row.className = 'row'; row.append(icoImg('assets/' + d.ic + '.png', 'rico'));
     const t = document.createElement('div'); t.textContent = `${d.n} ×${s.n}`; const sm = document.createElement('small'); sm.textContent = [d.d, s.e ? freshTxt(s.e) : '썩지 않아요', d.pow ? `공격력 ×${(d.pow * (s.e ? .4 + .6 * itQ(s.e) : 1)).toFixed(2)}` : ''].filter(Boolean).join(' · '); t.appendChild(sm); if (USE[s.k]) { const u2 = document.createElement('small'); u2.className = 'how'; u2.style.color = '#7a3a10'; u2.textContent = '쓰는 곳 · ' + USE[s.k]; t.appendChild(u2); } if (GET[s.k]) { const g2 = document.createElement('small'); g2.className = 'how'; g2.textContent = '얻는 법 · ' + GET[s.k]; t.appendChild(g2); } row.appendChild(t);
     const btn = (l, fn, red) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (red ? ' red' : ''); b.textContent = l; b.addEventListener('click', fn); row.appendChild(b); };
-    if (d.food || d.heal) btn(d.band ? '붕대 감기' : d.food && d.food[1] && !d.food[0] ? '마시기' : '먹기', () => { consume(s.k); openInv(true); }); if (s.k === 'grass') btn('붕대 만들기 (풀 3)', () => { craftBand(); openInv(true); });
+    if (d.food || d.heal || d.use) btn(d.use || (d.band ? '붕대 감기' : d.food && d.food[1] && !d.food[0] ? '마시기' : '먹기'), () => { consume(s.k); openInv(true); }); if (s.k === 'grass') btn('붕대 만들기 (풀 3)', () => { craftBand(); openInv(true); });
     if (d.pow) btn(s.e.u === P.eq ? '내려놓기' : '장착', () => { P.eq = s.e.u === P.eq ? 0 : s.e.u; buildBar(); sfx(P.eq ? 'slash2' : 'move', .35); toast(P.eq ? `${d.n} 장착!${d.gun ? ` (${IT[d.gun].n} ${bag(d.gun)}개)` : ''}` : '무기를 내려놨어요'); sendFx('eq'); save(); openInv(true); });
     btn('1개 버리기', () => dropFromBag(s, 1), true); if (s.n > 1) btn(s.res ? `${Math.min(10, s.n)}개 버리기` : '전부 버리기', () => dropFromBag(s, s.res ? 10 : s.n), true); det.appendChild(row); }
   $('invw').classList.remove('hidden'); }
-function consume(k) { const d = IT[k]; if (!bag(k)) return; if (d.food) { const [h, t] = d.food; if (h && !t && P.hun >= 98 && !(k === 'herb' && P.sick > 0)) { toast('배불러요'); return; } if (t && !h && P.thr >= 98) { toast('목마르지 않아요'); return; } }
+function consume(k) { const d = IT[k]; if (!bag(k)) return; if (d.use) { useItem3(k); return; } if (d.food) { const [h, t] = d.food; if (h && !t && P.hun >= 98 && !(k === 'herb' && P.sick > 0)) { toast('배불러요'); return; } if (t && !h && P.thr >= 98) { toast('목마르지 않아요'); return; } }
   const r = bagTake(k, 1), q = r.q; if (d.food) { P.hun = Math.min(100, P.hun + d.food[0] * q); P.thr = Math.min(100, P.thr + d.food[1] * q); }
   if (d.heal) heal(d.heal * q); let msg = `${d.n} ${d.food && d.food[1] && !d.food[0] ? '꿀꺽' : '냠냠'}${q < 1 ? ` (상해서 효과 ${Math.round(q * 100)}%)` : ''}`;
   { const ch = d.raw ? .4 : d.dirty ? .3 : q < .5 ? .5 : q < .85 && d.food ? .15 : 0; if (Math.random() < ch) { getSick(d.raw ? 50 : d.dirty ? 40 : 60); msg += ' · 배탈 났어요! (약초를 먹으면 나아요)'; } }
@@ -1836,7 +1821,7 @@ function openPetDlg(p) { const a = AN[p.sp], st = p.hun < 1 || p.thr < 1 ? `\n�
   showDlg(p, `${p.nm}${P.ride === p ? ' (타는 중)' : ''}`, IMG['anf_' + p.sp], `[${a.n}] 배부름 ${Math.round(p.hun)} · 수분 ${Math.round(p.thr)}${a.atk ? ' · 같이 싸움' : ''}${a.ride ? ` · 탈것 (속도 ×${a.ride})` : ''}\n먹이: ${a.food.map(k => `${IT[k].n} ${bag(k)}개`).join(' · ')} · 물 ${bag('water')}개${st}`, opts); }
 function toggleRide(p) { if (P.ride) { const r = P.ride; P.ride = null; r.x = P.x + 10; r.y = P.y + 2; if (blocked(r.x, r.y)) { r.x = P.x; } P.x -= 6; sfx('jump', .3); toast(`${r.nm}에서 내렸어요`); sendFx('ride'); return; }
   if (!p) { let bd = 30; for (const q of P.pets) { const d = Math.hypot(q.x - P.x, q.y - P.y); if (AN[q.sp].ride && d < bd) { bd = d; p = q; } } if (!p) { toast('가까이에 탈 수 있는 동물이 없어요'); return; } }
-  if (!AN[p.sp].ride) { toast('이 동물은 탈 수 없어요'); return; } if (INTR) { toast('안에서는 탈 수 없어요'); return; } if (p.hun < 5 || p.thr < 5) { toast(`${p.nm}가 너무 지쳤어요. 먹이와 물부터!`); return; }
+  P.rv = [0, 0]; if (!AN[p.sp].ride) { toast('이 동물은 탈 수 없어요'); return; } if (INTR) { toast('안에서는 탈 수 없어요'); return; } if (p.hun < 5 || p.thr < 5) { toast(`${p.nm}가 너무 지쳤어요. 먹이와 물부터!`); return; }
   P.ride = p; p.stay = 0; P.x = p.x; P.y = p.y; P.st.ride = (P.st.ride || 0) + 1; sfx('jump', .4, .8); later(.1, () => sfx('voice2', .3, .6)); toast(AN[p.sp].fly ? `${p.nm} 타고 하늘로! 나무·강·바다 위로 날아가요 (건물·성벽은 못 넘어요 · V로 내리기)` : `${p.nm} 타기! (V로 내리기)`); sendFx('ride'); }
 function updPets(dt) { if (!P.trail) P.trail = []; if (!INTR && (!P.trail.length || Math.hypot(P.x - P.trail[P.trail.length - 1][0], P.y - P.trail[P.trail.length - 1][1]) > 4)) { P.trail.push([P.x, P.y]); if (P.trail.length > 80) P.trail.shift(); }
   let fi = 0; for (let i = P.pets.length - 1; i >= 0; i--) { const p = P.pets[i], a = AN[p.sp], riding = P.ride === p;
@@ -2009,8 +1994,6 @@ window.__G = { lostB(k, x, y) { if (!started) { LOSTB_Q.push([k, x, y]); return;
   ruins(l) { for (const k in l) { const [x, y] = k.split(',').map(Number); if (isFinite(x) && isFinite(y)) RUIN.set(K2(x, y), Date.now() + (+l[k] || 0)); } rebuildSets(); },
   ruin(k, ms, by) { const [x, y] = String(k).split(',').map(Number); if (!isFinite(x) || !isFinite(y) || RUIN.has(K2(x, y))) return; RUIN.set(K2(x, y), Date.now() + (+ms || 600000)); let hit = null, tb = ''; for (const b of P.builds) if (b.tx === x && b.ty === y) { hit = b; tb = P.tribe; } if (!hit) for (const [, w] of WB) for (const b of w.list) if (b.tx === x && b.ty === y) { hit = b; tb = w.tb; }
     rebuildSets(); if (!hit) return; if (Math.hypot((x + hit.w / 2) * TS - P.x, (y + hit.h) * TS - P.y) < 400) boomAt(hit, !isWallB(hit.k)); if (tb && tb === P.tribe && by !== MYID) { banner0(`우리 ${bName(hit)}이(가) 부서졌다!`, '10분 뒤 다시 세워져요 · 침략자를 쫓아내요!'); sfx('alert', .6); window.__underAttack = NOW + 240; } },
-  wb(m) { return; const was = WBOSS && WBOSS.on; WBOSS = { on: !!m.on, hp: +m.hp || 0, max: +m.max || 1, end: Date.now() + (+m.left || 0) }; if (WBOSS.on && !was) { const el = $('warban'); if (el) { el.querySelector('b').textContent = '🐉 월드 보스 출현!'; el.querySelector('span').textContent = '환장리 동쪽 들판으로 모두 모여요!'; el.querySelector('small').textContent = '다 같이 때려서 쓰러뜨리면 모두 보상 · 많이 때릴수록 더 많이'; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 5200); } sfx('alert', .7, .6); later(.3, () => sfx('boom', .5, .5)); log('🐉 월드 보스가 환장리 동쪽 들판에 나타났어요!', 'k'); } wbSync(); },
-  wbend(m) { return; const win = !!m.win; if (WBOSS) WBOSS.on = false; wbSync(); if (win && P.wbHit) { P.st.wboss = (P.st.wboss || 0) + 1; P.wbHit = 0; save(); } banner(win ? '🐉 월드 보스 처치!' : '월드 보스가 사라졌어요…', win ? `일등 공신: ${(m.top || []).slice(0, 3).map(t => String(t).slice(0, 16)).join(', ') || '모두'} · 참여한 사람은 보상이 들어와요` : '다음엔 더 많이 모여서 잡아요 (매일 12:30 · 19:00)'); sfx(win ? 'bonus' : 'cancel', .7); },
   chat(m) { if (!m || m.id === MYID || typeof m.s !== 'string') return; const t = hasInfo(m.s) ? '(개인정보라 가려졌어요)' : censor(m.s.slice(0, 80)); chatLine(`${m.room ? '[방] ' : ''}${String(m.tb || '떠돌이').slice(0, 16)} 모험가`, t, m.room ? 'room' : '');
     for (const [, o] of others) if (o.id === m.id) { o.chat = t; o.chatUntil = Date.now() + 7000; } },
   chatno() { toast('채팅은 1초에 한 번만 보낼 수 있어요'); },
@@ -2034,7 +2017,7 @@ window.__G = { lostB(k, x, y) { if (!started) { LOSTB_Q.push([k, x, y]); return;
   tradeEnd(m) { onTradeEnd(m); },
   tradeMsg(m) { if (m && m.m) { toast(m.m); sfx(m.bad ? 'cancel' : 'move', .3); } } };
 NPCS.push(FARMER);
-if (window.__NET && window.__NET.takeRuins) { const l = window.__NET.takeRuins(); if (l) window.__G.ruins(l); const w = window.__NET.takeWB && window.__NET.takeWB(); if (w) setTimeout(() => window.__G.wb(w), 0); }
+if (window.__NET && window.__NET.takeRuins) { const l = window.__NET.takeRuins(); if (l) window.__G.ruins(l); }
 
 // ═════ 규칙 · 필터 · 정지 (필수 안내는 건너뛸 수 없어요) ═════
 const RULESV = 1, LS_RULES = 'hwanjang2d_rules', LS_BAN = 'hwanjang2d_ban', LS_STRIKE = 'hwanjang2d_strike';
@@ -2129,22 +2112,22 @@ Object.assign(NQ, {
   fire: { id: 'n_fire', t: '불멍 타임', goal: { k: 'st', s: 'fire', n: 30, t: '모닥불 곁에서 쉬기 (초)' }, rew: { exp: 300, gold: 100 }, a: '집 지었으면 모닥불도 하나 있어야지. B로 모닥불을 짓고 그 옆에 30초만 서 있어 보게.\n모닥불 곁에선 피가 5배 빨리 차고 몸도 따뜻해진다네.', p: '모닥불 옆에 가만히 30초!', d: '따뜻하지? 다치면 모닥불부터 찾게.' },
   nap: { id: 'n_nap', t: '꿀잠 한숨', goal: { k: 'st', s: 'nap', n: 1, t: '침낭이나 집 침대에서 자기' }, rew: { exp: 350, gold: 100 }, a: '오래 돌아다니면 졸려서 꾸벅 존다네. B로 침낭을 깔거나 내 텐트 안 침대에서 F로 한숨 자게.', p: '침낭이나 침대 앞에서 F!', d: '개운하지? 피로 막대가 바닥나기 전에 자게.' },
   boil: { id: 'n_boil', t: '깨끗한 물', goal: { k: 'st', s: 'boil', n: 3, t: '강물 끓이기' }, rew: { exp: 600, gold: 180 }, a: '물가에서 뜬 강물은 그냥 마시면 배탈 난다네. 물가에서 F로 강물을 뜨고, 모닥불 앞에서 F로 끓이게. 3개!', p: '물가에서 F → 모닥불에서 F', d: '이제 배탈 걱정 없겠구먼. 우물 물은 바로 마셔도 된다네.' },
-  herb: { id: 'n_herb', t: '약초 캐기', goal: { k: 'st', s: 'herb', n: 5, t: '약초 뽑기' }, rew: { exp: 600, gold: 180, hp: 2 }, a: '들판 풀숲에 파란 잎 약초가 숨어 있지. 가까이 가서 F로 뽑게. 배탈 나면 약초 하나면 낫는다네.', p: '약초 앞에서 F · 5개', d: '약초 3개면 양조간에서 물약도 만들 수 있다네.' },
+  herb: { id: 'n_herb', t: '약초 캐기', goal: { k: 'st', s: 'herb', n: 5, t: '약초 뽑기' }, rew: { exp: 600, gold: 180, hp: 2 }, a: '들판 풀숲에 파란 잎 약초가 숨어 있지. 가까이 가서 F로 뽑게. 배탈 나면 약초 하나면 낫는다네.', p: '약초 앞에서 F · 5개', d: '섬 약초랑 같이 양조하면 물약이 된다네.' },
   band: { id: 'n_band', t: '응급처치', goal: { k: 'st', s: 'band', n: 2, t: '붕대 만들기' }, rew: { exp: 700, gold: 200 }, a: '센 놈한테 맞으면 피가 난다네. 풀숲을 J로 베서 꼴(풀)을 모으고, I 가방에서 꼴을 눌러 「붕대 만들기」! 2개 만들어 두게.', p: '풀숲 베기 → I → 꼴 → 붕대 만들기', d: '피 나면 가방에서 붕대를 감게.' },
   stash: { id: 'n_stash', t: '음식 지키기', goal: { k: 'st', s: 'stash', n: 3, t: '집 저장고에 음식 넣기' }, rew: { exp: 800, gold: 250 }, a: '음식은 시간이 지나면 상해. 내 텐트 안 상자·항아리에 F를 누르면 저장고가 열리지. 음식 3개를 넣어 두게.\n풀이나 얼음을 같이 넣으면 훨씬 오래 간다네.', p: '내 텐트 안 상자에서 F → 음식 넣기', d: '이제 음식 썩을 걱정 덜했구먼!' },
   deep3: { id: 'n_deep3', t: '지하 3층', goal: { k: 'st', s: 'deep', n: 3, abs: 1, t: '갱도 지하 3층 도착' }, rew: { exp: 1500, gold: 400 }, a: '폐광은 끝이 없다네. 안쪽 큰 동굴 입구에서 F를 누르면 한 층씩 내려가지. 지하 3층까지 가 보게! 깊을수록 좋은 광석, 대신 춥고 몬스터도 세다네.', p: '갱도 안 큰 입구에서 F → 3층까지', d: '3층이라니 대단하구먼! 밥이랑 붕대 챙겨서 더 내려가 보게.' },
   ore30: { id: 'n_ore30', t: '광부의 하루', goal: { k: 'st', s: 'ore', n: 30, t: '원석 캐기' }, rew: { exp: 2500, gold: 700, hp: 2 }, a: '원석 30개를 캐 오게. 갱도 광맥을 J로 계속 때리면 된다네.', p: '갱도 광맥 · 원석 30개', d: '이 정도면 진짜 광부일세!' },
-  goods: { id: 'n_goods', t: '첫 특산품', goal: { k: 'st', s: 'goods', n: 2, t: '공방에서 특산품 만들기' }, rew: { exp: 4000, gold: 900 }, a: '부족이 생겼으면 장사를 해야지! 우리 마을 땅 안에서 M → 「공방」에서 특산품을 만들게. 족장이 특산을 정하면 그 분야는 2배라네.', p: '우리 마을에서 M → 공방 → 만들기', d: '좋은 물건이구먼. 이제 시장에 팔아 보게!' },
-  sold: { id: 'n_sold', t: '첫 장사', goal: { k: 'st', s: 'sold', n: 150, t: '상인에게 팔기 (G)' }, rew: { exp: 4500, gold: 600 }, a: '환장리 광장에서 M을 누르면 시장이 열리지. 특산품을 상인에게 팔아 150G를 벌어 오게. 오늘의 인기 분야는 1.5배로 산다네!', p: '환장리 광장에서 M → 상인에게 팔기', d: '장사 수완이 좋구먼! 다른 마을과 사고팔면 다 같이 부자가 된다네.' },
+  goods: { id: 'n_goods', t: '첫 특산품', goal: { k: 'st', s: 'goods', n: 2, t: '공방에서 특산품 만들기' }, rew: { exp: 4000, gold: 900 }, a: '부족이 생겼으면 장사를 해야지! 우리 마을 땅 안에서 K → 「공방」에서 특산품을 만들게. 족장이 특산을 정하면 그 분야는 2배라네.', p: '우리 마을에서 K → 공방 → 만들기', d: '좋은 물건이구먼. 이제 시장에 팔아 보게!' },
+  sold: { id: 'n_sold', t: '첫 장사', goal: { k: 'st', s: 'sold', n: 150, t: '상인에게 팔기 (G)' }, rew: { exp: 4500, gold: 600 }, a: '환장리 광장에서 K를 누르면 시장이 열리지. 특산품을 상인에게 팔아 150G를 벌어 오게. 오늘의 인기 분야는 1.5배로 산다네!', p: '환장리 광장에서 K → 상인에게 팔기', d: '장사 수완이 좋구먼! 다른 마을과 사고팔면 다 같이 부자가 된다네.' },
   deep10: { id: 'n_deep10', t: '심연으로', goal: { k: 'st', s: 'deep', n: 10, abs: 1, t: '갱도 지하 10층 도착' }, rew: { exp: 25000, gold: 6000, hp: 8, mp: 8 }, a: '지하 10층엔 보스가 산다는 소문이 있네. 따뜻한 밥, 붕대, 물을 넉넉히 챙겨서 내려가 보게.', p: '지하 10층까지!', d: '살아 돌아왔구먼! 자네는 진짜 환장 대륙의 영웅일세.' },
 });
 Object.assign(NQ, {
   night: { id: 'n_night', t: '밤의 사냥꾼', goal: { k: 'st', s: 'nkill', n: 10, t: '밤에 몬스터 잡기' }, rew: { exp: 30000, gold: 4000, hp: 5 }, a: '해가 지면 몬스터가 사나워진다네. 모닥불을 피워 두고, 밤에 몬스터 10마리를 잡아 오게.', p: '🌙 밤(오른쪽 위 표시)에 몬스터 10마리', d: '밤도 무섭지 않구먼!' },
   kitchen: { id: 'n_kitchen', t: '우리 집 부엌', goal: { k: 'st', s: 'b_kitchen_b', n: 1, t: '부엌 짓기' }, rew: { exp: 32000, gold: 3000 }, a: '밥은 든든히 먹어야지. B → 부엌을 지어 보게. 안에 화덕이 있어서 전투식량도 만들 수 있다네.', p: 'B → 부엌 → 「배치」', d: '냄새 좋구먼!' },
   smithy: { id: 'n_smithy', t: '대장간 세우기', goal: { k: 'st', s: 'b_smithy_b', n: 1, t: '대장간 짓기' }, rew: { exp: 36000, gold: 3500 }, a: '무기는 직접 두드려야 제맛이지. B → 대장간을 지어 보게. 구리 주괴 2개가 필요하다네.', p: 'B → 대장간 → 「배치」', d: '쇳소리가 들리는구먼!' },
-  brew: { id: 'n_brew', t: '양조 장인', goal: { k: 'st', s: 'brew', n: 5, t: '양조간에서 음료 빚기' }, rew: { exp: 40000, gold: 4000 }, a: '양조간을 지어 보리차·약초차·식혜를 빚어 보게. 5잔이면 충분하네.', p: 'B → 양조간 → 들어가서 솥 F', d: '시원하구먼!' },
+  brew: { id: 'n_brew', t: '양조 장인', goal: { k: 'st', s: 'brew', n: 5, t: '물약 빚기·차 끓이기' }, rew: { exp: 40000, gold: 4000 }, a: '모닥불 솥에 곡식과 물을 올리면 보리차가 되지. 바다 건너 외딴섬의 「섬 약초」를 구하면 양조 솥에서 진짜 물약도 빚을 수 있다네. 합쳐서 5개!', p: '모닥불 F → 요리하기 → 곡식 2 + 물 1 = 보리차', d: '시원하구먼!' },
   croc: { id: 'n_croc', t: '악어 조련사', goal: { k: 'st', s: 'tame_croc', n: 1, t: '악어 길들이기' }, rew: { exp: 50000, gold: 5000, hp: 5 }, a: '남동쪽 멀미 호수에 악어가 산다네. 때려서 기운을 뺀 뒤 생선이나 날고기를 3번 주면 친구가 되지. 타면 물 위도 달린다네!', p: '멀미 호수 악어: 체력 35% 아래로 → 먹이 3번', d: '악어를 탔다고?! 자네 미쳤구먼!' },
-  trench: { id: 'n_trench', t: '참호전 준비', goal: { k: 'st', s: 'b_trench', n: 10, t: '참호 파기' }, rew: { exp: 45000, gold: 4000 }, a: '전쟁은 오래 간다네. B → 참호를 골라 꾹 누른 채 끌면 길게 파진다네. 안에 있으면 덜 다치지.', p: 'B → 참호 → 끌어서 10칸', d: '이제 버틸 수 있겠어!' },
+  trench: { id: 'n_trench', t: '성벽 쌓기', goal: { k: 'st', s: 'b_post', n: 10, t: '판자 성벽 세우기' }, rew: { exp: 45000, gold: 4000 }, a: '전쟁은 오래 간다네. B → 판자 성벽을 골라 꾹 누른 채 끌면 길게 세워진다네. 마을을 빙 둘러 보게.', p: 'B → 판자 성벽 → 끌어서 10칸', d: '이제 버틸 수 있겠어!' },
   dex: { id: 'n_dex', t: '도감 수집가', goal: { k: 'st', s: 'dex', n: 40, abs: 1, t: '도감 칸 채우기 (K)' }, rew: { exp: 60000, gold: 6000, hp: 5, mp: 5 }, a: 'K를 누르면 도감이 열린다네. 몬스터를 잡고, 동물을 길들이고, 아이템을 모으면 한 칸씩 채워지지. 40칸을 채워 오게!', p: 'K 도감 · 새 몬스터 잡기·새 아이템 얻기', d: '대륙 박사구먼!' },
   daily: { id: 'n_daily', t: '성실한 모험가', goal: { k: 'st', s: 'daily', n: 3, t: '오늘의 의뢰 다 끝낸 날' }, rew: { exp: 70000, gold: 8000 }, a: 'O를 누르면 매일 바뀌는 「오늘의 의뢰」가 있다네. 3개를 다 끝낸 날이 3일이 되면 오게. 연속으로 하면 상자가 더 좋아진다네!', p: 'O 오늘의 의뢰 3개 다 하기 (3일)', d: '꾸준함이 최고지!' },
   wboss: { id: 'n_wboss', t: '월드 보스 토벌', goal: { k: 'st', s: 'wboss', n: 1, t: '월드 보스 잡기에 참여' }, rew: { exp: 90000, gold: 10000, hp: 10, mp: 10 }, a: '매일 낮 12시 30분, 저녁 7시에 환장리 동쪽 들판에 거대한 월드 보스가 나타난다네. 모두 힘을 합쳐 쓰러뜨리게!', p: '12:30 · 19:00 환장리 동쪽 들판', d: '대륙을 구했구먼!' },
@@ -2186,7 +2169,7 @@ function questTick() { if (qBlocked(QUESTS[P.q])) { P.q++; questSkip(); P.qs = 0
 
 // ───── 입력 ─────
 const keys = new Set(); const joy = { on: false, x: 0, y: 0 }; let started = false, chatting = false;
-const WINS = ['setw', 'jobw', 'shopw', 'buildw', 'tribew', 'achw', 'forgew', 'storew', 'invw', 'craftw', 'stashw', 'notew', 'mktw', 'tradew'], anyWin = () => WINS.some(id => !$(id).classList.contains('hidden'));
+const WINS = ['setw', 'jobw', 'shopw', 'buildw', 'tribew', 'achw', 'forgew', 'storew', 'invw', 'craftw', 'stashw', 'notew', 'mktw', 'tradew', 'stnw', 'bmw', 'stabw', 'wmapw', 'updw'], anyWin = () => WINS.some(id => !$(id).classList.contains('hidden'));
 const keyOf = e => { const c = e.code || ''; if (c.startsWith('Key')) return c.slice(3).toLowerCase(); if (c.startsWith('Digit')) return c.slice(5); if (c === 'Space') return ' '; if (c.startsWith('Arrow')) return c.toLowerCase(); if (c === 'Enter' || c === 'NumpadEnter') return 'enter'; if (c === 'Escape') return 'escape'; if (c === 'Tab') return 'tab'; return (e.key || '').toLowerCase(); };
 addEventListener('keydown', e => { if (!started) return;
   if (chatting) { if (e.key === 'Enter' && !e.isComposing) { sendChat($('cin').value); $('cin').value = ''; endChat(); e.preventDefault(); } else if (e.key === 'Escape') endChat(); return; }
@@ -2199,16 +2182,18 @@ addEventListener('keydown', e => { if (!started) return;
   if (k === 't') { toggleWin('tribew', openTribes); return; }
   if (k === 'y') { toggleWin('achw', openAch); return; }
   if (k === 'n') { toggleWin('notew', openNote); return; }
-  if (k === 'm') { toggleWin('mktw', () => openMarket()); return; }
+  if (k === 'k') { toggleWin('mktw', () => openMarket()); return; }
+  if (k === 'm') { toggleWin('wmapw', openMap); return; }
+  if (k === 'u') { toggleWin('updw', openUpd); return; }
   if (k === 'i' || k === 'tab') { e.preventDefault(); toggleWin('invw', openInv); return; }
   if (!dlgOpen && !anyWin()) {
-    if (k === 'j' || k === 'z') useSkill('atk'); else if (k === 'q' || k === 'e' || k === 'r') useSkill(k); else if (k === ' ') { dodge(); e.preventDefault(); } else if (k === 'f') interact(); else if (k === 'h') eat(); else if (k === 'g') drink(); else if (k === 'v') toggleRide(); else if (k === '1') potion('hp'); else if (k === '2') potion('mp');
+    if (k === 'j' || k === 'z') useSkill('atk'); else if (k === 'q' || k === 'e' || k === 'r') useSkill(k); else if (k === ' ') { dodge(); e.preventDefault(); } else if (k === 'f') interact(); else if (k === 'h') eat(); else if (k === 'g') drink(); else if (k === 'v') { if (P.ride || !boatKey()) toggleRide(); } else if (k === 'l') igniteKey(); else if (k === '1') potion('hp'); else if (k === '2') potion('mp');
     else { const ei = '34567890'.indexOf(k); if (ei >= 0 && k.length === 1) emote(ei); } }
   if (k.startsWith('arrow')) e.preventDefault(); keys.add(k); });
 $('cin').addEventListener('blur', () => { if (chatting) endChat(); });
 addEventListener('keyup', e => { keys.delete(keyOf(e)); keys.delete((e.key || '').toLowerCase()); }); addEventListener('blur', () => keys.clear());
 function toggleWin(id, fn) { closeDlg(); if ($(id).classList.contains('hidden')) { WINS.forEach(w => $(w).classList.add('hidden')); fn(); } else $(id).classList.add('hidden'); }
-document.querySelectorAll('#hbtn [data-o]').forEach(b => b.addEventListener('click', () => { if (!started) return; const o = b.dataset.o; if (o === 'b') { placing = null; toggleWin('buildw', openBuild); } else if (o === 't') toggleWin('tribew', openTribes); else if (o === 'i') toggleWin('invw', openInv); else if (o === 'o') toggleWin('setw', openSet); else toggleWin('achw', openAch); }));
+document.querySelectorAll('#hbtn [data-o]').forEach(b => b.addEventListener('click', () => { if (!started) return; const o = b.dataset.o; if (o === 'b') { placing = null; toggleWin('buildw', openBuild); } else if (o === 't') toggleWin('tribew', openTribes); else if (o === 'i') toggleWin('invw', openInv); else if (o === 'o') toggleWin('setw', openSet); else if (o === 'm') toggleWin('wmapw', openMap); else if (o === 'k') toggleWin('mktw', () => openMarket()); else if (o === 'u') toggleWin('updw', openUpd); else toggleWin('achw', openAch); }));
 function endChat() { chatting = false; $('cin').classList.add('hidden'); $('cin').blur(); }
 const toWorld = e => [e.clientX * DPR / Z + cam.x, e.clientY * DPR / Z + cam.y];
 cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; [mouse.x, mouse.y] = toWorld(e); mouse.t = NOW;
@@ -2222,11 +2207,12 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 function moveVec() { let x = 0, y = 0; if (keys.has('w') || keys.has('arrowup')) y--; if (keys.has('s') || keys.has('arrowdown')) y++; if (keys.has('a') || keys.has('arrowleft')) x--; if (keys.has('d') || keys.has('arrowright')) x++; if (joy.on && Math.hypot(joy.x, joy.y) > .2) { x = joy.x; y = joy.y; } return x || y ? [x, y] : null; }
 function nearChunks(r, fn) { const pcx = Math.floor(P.x / TS / CH), pcy = Math.floor(P.y / TS / CH); for (let cy = pcy - r; cy <= pcy + r; cy++) for (let cx = pcx - r; cx <= pcx + r; cx++) fn(tchunk(cx, cy)); }
 function nearestInteract() { let best = null, bd = 22; const tr = (d, o) => { if (d < bd) { bd = d; best = o; } };
-  for (const n of NPCS) tr(Math.hypot(n.x - P.x, n.y - P.y), { npc: n });
+  for (const n of NPCS) tr(Math.hypot(n.x - P.x, n.y - P.y) - (n.act === 'xtree' ? 26 : 0), { npc: n });
+  if (!INTR) for (const [, f] of FIRE3) tr(Math.hypot(f.x * TS + 8 - P.x, f.y * TS + 10 - P.y) - 12, { fire3: f });
   if (!INTR) nearChunks(1, c => { for (const ch of c.chests) if (ch.open <= NOW) tr(Math.hypot(ch.x - P.x, ch.y - P.y), { chest: ch }); });
   if (INTR && INTR.cave) for (const ch of INTR.chests) if (ch.open <= NOW) tr(Math.hypot(ch.x - P.x, ch.y - P.y), { chest: ch });
   for (const m of mobs) if (m.chief && !m.dead && m.tribe.st !== 'war') tr(Math.hypot(m.x - P.x, m.y - P.y) - 4, { chief: m });
-  for (const b of P.builds) { const f = (bdef(b.k) || {}).f; if (f === 'mine') continue; if (f === 'bed' || f === 'meat' || f === 'rack' || f === 'farm' || f === 'board' || f === 'bake' || f === 'stall' || f === 'plot' || f === 'well' || f === 'smelt' || f === 'mini' || f === 'fire' || PRODF[f]) tr(Math.hypot((b.tx + b.w / 2) * TS - P.x, (b.ty + b.h) * TS + 4 - P.y), { build: b, f }); }
+  for (const b of P.builds) { const f = (bdef(b.k) || {}).f; if (f === 'mine') continue; if (f === 'bed' || f === 'meat' || f === 'rack' || f === 'farm' || f === 'board' || f === 'bake' || f === 'stall' || f === 'plot' || f === 'well' || f === 'smelt' || f === 'mini' || f === 'fire' || f === 'stable' || PRODF[f]) tr(Math.hypot((b.tx + b.w / 2) * TS - P.x, (b.ty + b.h) * TS + 4 - P.y), { build: b, f }); }
   for (const [, o] of others) tr(Math.hypot(o.x - P.x, o.y - P.y) + 2, { player: o });
   for (const v of VILLS) tr(Math.hypot(v.x - P.x, v.y - P.y) + 3, { vill: v });
   for (const [, g] of GD) if (!!INTR === g.x < (IOX + 400) * TS) tr(Math.hypot(g.x - P.x, g.y - P.y) - 4, { gd: g });
@@ -2239,8 +2225,8 @@ function nearestInteract() { let best = null, bd = 22; const tr = (d, o) => { if
   for (const b of P.builds) doorChk(b); for (const [, w] of WB) for (const b of w.list) if (nearB(b)) doorChk(b);
   for (const o of TOWN) if (nearB(o)) doorChk(o); for (const T of nearbyTribes(1)) for (const o of T.objs) if (nearB(o)) doorChk(o);
   return best; }
-const USEN = { herb: '약초밭에서 약초 뽑기', well: '우물에서 물 긷기', smelt: '대장간 (원석 굽기·칼·총 만들기)', mini: '미니 화로 (원석 굽기)', fire: '모닥불', plot: '밭 돌보기 (심기·물 주기·수확)', mine: '광산에서 광석 꺼내기', lumber: '벌목장 나무 가져가기', quarry: '채석장 돌 가져가기', bake: '빵 굽기', stall: '장사 수입 받기', bed: '침낭에서 낮잠', meat: '고기 구워 먹기', rack: '무기 손질', shop: '부족 상점 열기', store: '부족 창고 열기', farm: '밀 수확하기', board: '부족 게시판 보기' };
-function interact() { if (placing) { confirmPlace(); return; } const n = nearestInteract(); if (!n) return;
+const USEN = { herb: '약초밭에서 약초 뽑기', well: '우물에서 물 긷기', smelt: '대장간 (원석 굽기·칼·총 만들기)', mini: '미니 화로 (원석 굽기)', fire: '모닥불', plot: '밭 돌보기 (심기·물 주기·수확)', mine: '광산에서 광석 꺼내기', lumber: '벌목장 (통나무 → 판자 · 배 만들기)', stable: '마구간 (탈것 개조)', quarry: '채석장 돌 가져가기', bake: '빵 굽기', stall: '장사 수입 받기', bed: '침낭에서 낮잠', meat: '고기 구워 먹기', rack: '무기 손질', shop: '부족 상점 열기', store: '부족 창고 열기', farm: '밀 수확하기', board: '부족 게시판 보기' };
+function interact() { if (placing) { confirmPlace(); return; } if (P.sail || P.sleep) return; const n = nearestInteract(); if (!n) return; if (n.fire3) { douse(n.fire3); return; }
   if (n.npc) { n.npc.dir = dirOf(P.x - n.npc.x, P.y - n.npc.y); openDlg(n.npc); } else if (n.chest) openChest(n.chest);
   else if (n.chief) { n.chief.dir = dirOf(P.x - n.chief.x, P.y - n.chief.y); openTribeDlg(n.chief.tribe, n.chief); } else if (n.build) useBuild(n.build); else if (n.player) openPlayerDlg(n.player); else if (n.herb) pickHerb(n.herb); else if (n.water) fetchWater('물가'); else if (n.cookf) cook('모닥불'); else if (n.door) enterBuilding(n.door); else if (n.ibed) sleepBed(true); else if (n.station) { const st = n.station.station; if (st === 'forge') openCraft('forge'); else if (st === 'brew') openBrew(); else kitchenMenu(); } else if (n.iobj) lootObj(n.iobj); else if (n.exit) { if (INTR.cave && INTR.dp > 1) caveUp(); else exitBuilding(); } else if (n.hole) caveDown(); else if (n.gd) pickShared(n.gd); else if (n.pet) openPetDlg(n.pet); else if (n.tame) tameMob(n.tame); else if (n.cart) collectProd(INTR.b); else if (n.vill) { const v = n.vill; v.dir = dirOf(P.x - v.x, P.y - v.y); v.wait = NOW + 4; sfx('voice', .35); showDlg(v, v.name, IMG['f_' + v.ch], pick(VLINES), [['그렇구나', closeDlg]]); } }
 
@@ -2276,12 +2262,12 @@ function updHUD() { st('pname', P.name); st('plv', `Lv.${P.lv} ${JOBS[P.job].n}`
   if (skT && NOW > skT) { $('skname').textContent = ''; skT = 0; }
   updRes(); const vl = INTR ? [INTR.cave ? `지하 ${INTR.dp}층 (최고 ${P.st.deep || INTR.dp}층)` : '건물 안'] : [`환장리 ${far(VX * TS, VY * TS)}`]; if (P.home && !INTR) vl.push(`기지 ${far(P.home.x, P.home.y)}`);
   const T = INTR ? null : nearbyTribes(1)[0]; if (T && Math.hypot(T.x - P.x, T.y - P.y) > 18 * TS) vl.push(`${T.name} ${far(T.x, T.y)}`);
-  const bf = []; if (P.buff.meat > NOW) bf.push('고기'); if (P.buff.rack > NOW) bf.push('손질'); if (P.buff.rage > NOW) bf.push('광기'); if (nearFire()) bf.push('모닥불'); if (allies.length) bf.push(`용병 ${allies.length}`); if (P.duel) bf.push(`맞짱 ${Math.ceil(P.duel.until - NOW)}초`); if (P.ride) bf.push(`${P.ride.nm} 타는 중`); if (eqD()) bf.push(`${eqD().n} ${Math.round(eqQ() * 100)}%`); if (INV) bf.push(`침략 ${Math.ceil(INV.until - NOW)}초 · 턴 것 ${Object.values(INV.taken).reduce((a, b) => a + b, 0) + INV.bonus}`);
-  if (bf.length) vl.push('효과: ' + bf.join(' · ')); st('comp', vl.join('\n')); }
+  if (!INTR) { if (W3.boss) vl.push(`보스 ${far(W3.boss.x * TS, W3.boss.y * TS)}`); else if (W3.mer) vl.push(`암상인 ${far(W3.mer.x * TS, W3.mer.y * TS)}`); if (btyOn() && W3.bty.pid !== MYID) vl.push(`현상범 ${far(W3.bty.x * TS, W3.bty.y * TS)}`); }
+  while (vl.length < 4) vl.push(' '); st('comp', vl.slice(0, 4).join('\n')); st('clock', `${clockTxt()} ${nightK() > .5 ? '밤' : '낮'} · ${INTR ? '실내' : P.bio === 6 && onWater(P.x, P.y) ? '먼바다' : BN[P.bio | 0]}`); }
 const RESL = [['w', '나무', 'Branch'], ['s', '돌', 'Rock'], ...ORES];
 for (const [id] of SMELT.map(x => ['o_' + x])) RESL.push([id, IT[id].n, null]);
 function updRes() { const box = $('resrow'); if (!box.children.length) for (const [id, n, f] of RESL) { const s = document.createElement('span'); s.title = n; s.dataset.r = id; s.append(icoImg(f ? `assets/icon/${f}.png` : `assets/${IT[id].ic}.png`, 'ci'), document.createElement('b')); box.appendChild(s); }
-  for (const s of box.children) { const v = P.res[s.dataset.r] || 0; s.hidden = !v && !['w', 's'].includes(s.dataset.r); if (s.lastChild.textContent !== String(v)) s.lastChild.textContent = v; } }
+  for (const s of box.children) { const v = P.res[s.dataset.r] || 0; s.hidden = !v && !['w', 's', 'pl'].includes(s.dataset.r); if (s.lastChild.textContent !== String(v)) s.lastChild.textContent = v; } }
 let lastBan = -1e9; function log(t, c = '') { if ((c === 'sys' || c === 'k') && performance.now() - lastBan < 30) return; const d = document.createElement('div'); d.className = c; d.textContent = t; const L = $('log'); L.appendChild(d); while (L.children.length > 60) L.firstChild.remove(); L.scrollTop = L.scrollHeight; }
 function toast(t) { log('· ' + t, 'nt'); }
 function toast0(t) { const d = document.createElement('div'); d.className = 'pn'; d.textContent = t; $('toast').appendChild(d); while ($('toast').children.length > 4) $('toast').firstChild.remove(); setTimeout(() => d.remove(), 3100); }
@@ -2308,7 +2294,7 @@ const inSafe = (x, y) => Math.hypot(x / TS - VX, y / TS - VY) < 20 || (INTR && !
 const whyTag = w => /안전/.test(w) ? '안전 지대' : /Lv\.5/.test(w) ? '초보 보호(Lv.5 미만)' : /동맹/.test(w) ? '동맹' : '보호 중';
 const whyCode = w => /안전/.test(w) ? -2 : /Lv\.5/.test(w) ? -3 : /동맹/.test(w) ? -4 : -2;
 // 이 상대를 때릴 수 있나? 이유 문자열(못 때림) 또는 '' (때릴 수 있음)
-function pvpWhy(o) { if (!o || o.dead) return 'x'; if (P.duel && P.duel.id === o.id) return ''; if (PAL.has(o.id)) return '동맹은 공격할 수 없어요'; if (inSafe(P.x, P.y) || inSafe(o.x, o.y)) return '환장리 광장·건물 안은 안전 지대예요';
+function pvpWhy(o) { if (!o || o.dead) return 'x'; if (P.duel && P.duel.id === o.id) return ''; if (isBty(o.id) || isBty(MYID)) return ''; if (hasEv('peace')) return '평화 이벤트 중에는 사람을 공격할 수 없어요'; if (PAL.has(o.id)) return '동맹은 공격할 수 없어요'; if (inSafe(P.x, P.y) || inSafe(o.x, o.y)) return '환장리 광장·건물 안은 안전 지대예요';
   if (P.lv < 5 || (o.lv | 0) < 5) return 'Lv.5 미만 초보는 보호받아요'; return ''; }
 let pvpWarnT = 0;
 function pvpHit(x, y, r, mult) { if (!P.hs) P.hs = []; for (const [, o] of others) { const d0 = Math.min(Math.hypot(o.x - x, o.y - y), Math.hypot(o.tx - x, o.ty - y)); if (o.dead || d0 > r + 10) continue; const why = pvpWhy(o);
@@ -2339,7 +2325,7 @@ async function initRoom() { for (let i = 0; i < 40 && !(window.claude && typeof 
 function updOnline() { const n = others.size; $('online').textContent = room ? (n ? `접속 중 ${n + 1}명` : '실시간 연결됨') : '솔로 플레이'; }
 function syncOther(p) { const s = p.presence || {}; if (typeof s.x !== 'number' || typeof s.y !== 'number' || !JOBS[s.j]) { dropOther(p.peer); return; }
   let o = others.get(p.peer); if (!o) { o = { x: s.x, y: s.y, dir: 0, job: s.j, walk: 0, atk: 0, atkLen: .3, jump: 0, cheer: 0, fxSeq: Array.isArray(s.fx) ? s.fx[0] : 0, emS: Array.isArray(s.em) ? s.em[0] : 0, blSig: '' }; o.c = { e: o, remote: true }; others.set(p.peer, o); log('다른 모험가가 나타났습니다', 'sys'); }
-  o.job = s.j; o.wn = typeof s.wn === 'string' && WNAMES.has(s.wn) ? s.wn : null; o.rd = typeof s.rd === 'string' && AN[s.rd] ? s.rd : null;
+  o.job = s.j; o.wn = typeof s.wn === 'string' && WNAMES.has(s.wn) ? s.wn : null; o.rd = typeof s.rd === 'string' && AN[s.rd] ? s.rd : null; o.rt = Array.isArray(s.rt) && TRAILS[s.rt[0]] && TRAILS[s.rt[1]] ? s.rt : null; o.bt = clamp(+s.bt || 0, 0, 1); o.sw = s.sw ? 1 : 0; o.enh = clamp(s.en | 0, 0, 99); o.sl = Array.isArray(s.sl) && typeof s.sl[1] === 'number' && typeof s.sl[2] === 'number' ? { k: s.sl[0] === 1 ? 1 : 2, x: s.sl[1], y: s.sl[2] } : null;
   { const pt = Array.isArray(s.pt) ? s.pt.filter(a => Array.isArray(a) && AN[a[0]] && typeof a[1] === 'number' && typeof a[2] === 'number').slice(0, 3) : []; o.pc = o.pc || []; o.pc.length = pt.length;
     pt.forEach((a, i) => { const q = o.pc[i] || (o.pc[i] = { x: a[1], y: a[2], walk: 0, hf: 1 }); if (q.sp !== a[0]) { q.x = a[1]; q.y = a[2]; } q.sp = a[0]; q.tx = a[1]; q.ty = a[2]; netSample(q, a[1], a[2], netTime(o, s.tm)); q.dir = a[3] | 0; q.mv = !!a[4]; if (q.dir === 2) q.hf = -1; else if (q.dir === 3) q.hf = 1; }); } o.tx = s.x; o.ty = s.y; const stt = netTime(o, s.tm); netSample(o, s.x, s.y, stt); o.dir = s.d | 0; o.mv = !!s.m; o.name = '모험가'; o.lv = s.l | 0; o.hp = clamp(+s.h || 0, 0, 1); { const was = o.dead; o.dead = !!s.dd; if (!was && o.dead && (NOW - (o.myHitT || -99) < 5 || Object.values(o.pend || {}).some(t => NOW - t < 5))) pvpKO(o); }
   o.id = typeof s.id === 'string' ? s.id.slice(0, 16) : p.peer; o.tb = typeof s.tb === 'string' && s.tb ? s.tb.slice(0, 20) : '떠돌이 부족';
@@ -2347,9 +2333,9 @@ function syncOther(p) { const s = p.presence || {}; if (typeof s.x !== 'number' 
   if (Array.isArray(s.em) && s.em[0] !== o.emS) { o.emS = s.em[0]; const i = s.em[1] | 0; if (i >= 0 && i < EMO.length) o.emo = { i, t: NOW + 2.6 }; }
   if (!DB && Array.isArray(s.b)) { const sig = JSON.stringify(s.b).length + ':' + (s.tbid || ''); if (sig !== o.blSig) { o.blSig = sig; WB.set(o.id, parsePB({ n: o.name, tb: s.tbid, l: s.b })); rebuildSets(); } }
   if (!DB && s.tr && typeof s.tbid === 'string' && s.tbid) TRB.set(s.tbid.slice(0, 24), parseTribe(s.tbid.slice(0, 24), { name: s.tr.n, col: s.tr.c, lname: s.tr.l, cx: s.tr.x, cy: s.tr.y, leader: o.id }));
-  if (Array.isArray(s.fx) && s.fx[0] !== o.fxSeq) { o.fxSeq = s.fx[0]; const [, k, x, y, d] = s.fx; if (typeof x === 'number') { o.tx = x; o.ty = y; netSample(o, x, y); o.dir = d | 0; } if (k === 'gun') { const d = Object.values(IT).find(x => x.gun && x.wp === o.wn); if (d) { o.gunKick = NOW + .1; gunShot(o.c, d, 1); } } else if (SK[o.job] && SK[o.job][k]) { try { SK[o.job][k].run(o.c); } catch (e) {} } }
+  if (Array.isArray(s.fx) && s.fx[0] !== o.fxSeq) { o.fxSeq = s.fx[0]; const [, k, x, y, d] = s.fx; if (typeof x === 'number') { o.tx = x; o.ty = y; netSample(o, x, y); o.dir = d | 0; } if (k === 'cannon') cannonShot(o.c); else if (k === 'gun') { const d = Object.values(IT).find(x => x.gun && x.wp === o.wn); if (d) { o.gunKick = NOW + .1; gunShot(o.c, d, 1); } } else if (SK[o.job] && SK[o.job][k]) { try { SK[o.job][k].run(o.c); } catch (e) {} } }
   handleReq(o, s); }
-function pvpKO(o) { P.st.pk = (P.st.pk || 0) + 1; P.kos = (P.kos || 0) + 1; const st = NOW - (P.koT || -99) < 20 ? (P.koS || 0) + 1 : 1; P.koS = st; P.koT = NOW;
+function pvpKO(o) { if (isBty(o.id)) net3({ t: 'bclaim', id: o.id }); P.st.pk = (P.st.pk || 0) + 1; P.kos = (P.kos || 0) + 1; const st = NOW - (P.koT || -99) < 20 ? (P.koS || 0) + 1 : 1; P.koS = st; P.koT = NOW;
   fx('explosion', o.x, o.y - 10, { scale: 1.6 }); fx('smoke', o.x, o.y - 12, { add: false, alpha: .8, scale: 1.8 }); burst('spark', o.x, o.y - 8, 26, { up0: 80, up1: 200 }); later(.08, () => fx('pillar', o.x, o.y - 18, { add: false }));
   num(o.x, o.y - 34, 'K.O.!', '#ff3a2a', true); shake(7); sfx('boom', .6); later(.12, () => sfx('hit2', .6, .7)); later(.35, () => sfx('bonus', .55));
   banner0(st >= 3 ? `${st}연속 처치!!` : st === 2 ? '더블 킬!' : '처치!', `${o.tb === "우리 부족" ? "떠돌이" : o.tb} 모험가(Lv.${o.lv})를 쓰러뜨렸다 · 누적 ${P.kos}명`); log(`⚔ ${o.tb === "우리 부족" ? "떠돌이" : o.tb} 모험가를 쓰러뜨렸다! (연속 ${st})`, 'k'); save(); }
@@ -2388,14 +2374,14 @@ function updOthers(dt) { for (const [, o] of others) { { if (!o.buf) o.buf = [{ 
           if (Math.hypot(o.x - g[0], o.y - g[1]) > 20) { o.stuck = (o.stuck || 0) + dt; if (o.stuck > .6) { o.x = g[0]; o.y = g[1]; o.stuck = 0; } } else o.stuck = 0; } } } if (o.mv) o.walk += dt; if (o.pc) for (const q of o.pc) { netFollow(q, dt); if (q.mv) q.walk += dt; } } }
 function pushPresence(moving) { if (!room || NOW - lastPres < (moving || P.moving || NOW - P.combat < 1 ? .05 : .25)) return; lastPres = NOW; if (!P.hs) P.hs = []; if (!P.ha) P.ha = []; if (P.hs.length && NOW - P.combat > 3) P.hs.length = 0; if (P.ha.length && NOW - (P.haT || 0) > 3) P.ha.length = 0;
   if (P.rq && NOW > P.rq.exp) { if (P.rq.k !== 'break') toast('신청이 만료되었습니다'); P.rq = null; } if (P.ak && NOW > P.ak.exp) P.ak = null; if (P.lost && NOW - P.lostT > 10) P.lost = null;
-  room.presence({ tm: Math.round(performance.now()), v: 4, pl: INTR ? (INTR.cave ? 'c:' + INTR.skey : 'b:' + INTR.b.tx + ',' + INTR.b.ty) : '', wn: eqSprite() || wpnOf(P.job, P.wt[P.job] || 0), rd: P.ride ? P.ride.sp : null, pt: INTR ? null : P.pets.filter(p => p !== P.ride).slice(0, 3).map(p => [p.sp, Math.round(p.x), Math.round(p.y), p.dir, p.moving ? 1 : 0]), id: MYID, n: '', tb: tribeName(), j: P.job, x: Math.round(P.x), y: Math.round(P.y), d: P.dir, m: moving ? 1 : 0, l: P.lv, h: +(P.hp / P.mhp).toFixed(2), dd: P.dead ? 1 : 0, c: window.__NET && window.__NET.chat ? null : chatMsg || null, ct: chatAt || null, fx: lastFx,
+  room.presence({ tm: Math.round(performance.now()), v: 4, pl: INTR ? (INTR.cave ? 'c:' + INTR.skey : 'b:' + INTR.b.tx + ',' + INTR.b.ty) : '', wn: eqSprite() || wpnOf(P.job, P.wt[P.job] || 0), rd: P.ride ? P.ride.sp : null, rt: P.ride ? [tuneOf(P.ride).t, tuneOf(P.ride).dt, P.drift ? 1 : 0] : null, bt: P.sail && P.boat ? +(P.boat.hp / boatMax()).toFixed(2) || .01 : 0, sw: P.swim ? 1 : 0, en: P.enh, sl: P.sleep ? [P.sleep.k, Math.round(P.sleep.x), Math.round(P.sleep.y)] : null, pt: INTR ? null : P.pets.filter(p => p !== P.ride).slice(0, 3).map(p => [p.sp, Math.round(p.x), Math.round(p.y), p.dir, p.moving ? 1 : 0]), id: MYID, n: '', tb: tribeName(), j: P.job, x: Math.round(P.x), y: Math.round(P.y), d: P.dir, m: moving ? 1 : 0, l: P.lv, h: +(P.hp / P.mhp).toFixed(2), dd: P.dead ? 1 : 0, c: window.__NET && window.__NET.chat ? null : chatMsg || null, ct: chatAt || null, fx: lastFx,
     em: P.emo ? [P.emo.s, P.emo.i] : null, b: DB ? null : P.builds.map(b => [b.k, b.tx, b.ty]), tbid: P.tribe || '', tr: !DB && myT() ? { n: myT().name, c: myT().col, l: '', x: myT().cx, y: myT().cy } : null, rq: P.rq ? { to: P.rq.to, k: P.rq.k, s: P.rq.s } : null, ak: P.ak ? { to: P.ak.to, k: P.ak.k, s: P.ak.s } : null,
     hs: P.hs.length ? P.hs : null, ht: P.duel ? P.duel.id : null, ha: P.ha.length ? P.ha : null, ls: P.lost }).catch(() => {}); }
 
 // ───── 저장 ─────
 const SAVE = 'hwanjang2d_v2';
 function save() { try { localStorage.setItem(SAVE, JSON.stringify({ name: P.name, job: P.job, lv: P.lv, exp: P.exp, gold: P.gold, enh: P.enh, pots: P.pots, q: P.q, qid: questDef().id || '', qs: P.qs, qc: P.qc, qb: P.qb, qdone: P.qdone.slice(0, 80), qv: 2, kills: P.kills,
-  cut: [...CUT].slice(-6000).map(([k, t]) => [k, Math.floor(t / 60000)]), res: P.res, kit: P.kit, clr: P.clr, prod: P.prod, crop: P.crop, hun: P.hun, thr: P.thr, vt: P.vt, pack: P.pack, flagCarry: P.flagCarry ? 1 : 0, flagDone: P.flagDone ? 1 : 0, daily: P.daily, streak: P.streak, dex: P.dex, dexM: P.dexM, tmp: Math.round(P.tmp), slp: Math.round(P.slp), sick: Math.round(P.sick), bleed: Math.round(P.bleed), hints: P.hints, stash: P.stash, inv: P.inv.slice(0, MAXSLOT).map(e => [e.k, e.n, e.t, e.u || 0]), eq: P.eq, pets: P.pets.map(p => [p.sp, Math.round(p.hun), Math.round(p.thr), p.stay ? 1 : 0]), farmGift: P.farmGift || 0, builds: P.builds.map(b => [b.k, b.tx, b.ty, b.dec || 0, bornMin(b)]), col: P.col, conq: P.conq, wins: P.wins, tribes: SAVED_T, pal: [...PAL].slice(0, 50), tribe: P.tribe, tribeInfo: P.tribeInfo || (myT() && myT().leader === MYID ? myT() : null), ach: P.ach, st: P.st, wt: P.wt, lstore: P.lstore || null, seenRaid: P.seenRaid || 0 })); } catch (e) {} }
+  cut: [...CUT].slice(-6000).map(([k, t]) => [k, Math.floor(t / 60000)]), res: P.res, kit: P.kit, clr: P.clr, prod: P.prod, crop: P.crop, hun: P.hun, thr: P.thr, vt: P.vt, pack: P.pack, flagCarry: P.flagCarry ? 1 : 0, flagDone: P.flagDone ? 1 : 0, daily: P.daily, streak: P.streak, dex: P.dex, dexM: P.dexM, tmp: Math.round(P.tmp), slp: Math.round(P.slp), sick: Math.round(P.sick), bleed: Math.round(P.bleed), hints: P.hints, stash: P.stash, inv: P.inv.slice(0, MAXSLOT).map(e => [e.k, e.n, e.t, e.u || 0]), eq: P.eq, pets: P.pets.map(p => [p.sp, Math.round(p.hun), Math.round(p.thr), p.stay ? 1 : 0, p.tune || 0]), boat: P.boat, stn: P.stn, farmGift: P.farmGift || 0, builds: P.builds.map(b => [b.k, b.tx, b.ty, b.dec || 0, bornMin(b)]), col: P.col, conq: P.conq, wins: P.wins, tribes: SAVED_T, pal: [...PAL].slice(0, 50), tribe: P.tribe, tribeInfo: P.tribeInfo || (myT() && myT().leader === MYID ? myT() : null), ach: P.ach, st: P.st, wt: P.wt, lstore: P.lstore || null, seenRaid: P.seenRaid || 0 })); } catch (e) {} }
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (s && typeof s.lv === 'number') return s;
   const o = JSON.parse(localStorage.getItem('hwanjang2d_v1') || 'null'); if (o && typeof o.lv === 'number') { o.q = (o.q || 0) >= 2 ? o.q + 1 : o.q || 0; return o; } } catch (e) {} return null; }
 
@@ -2410,10 +2396,11 @@ function render() {
   const S = CH * TS, c0 = Math.floor(cam.x / S), c1 = Math.floor((cam.x + VWp) / S), r0 = Math.floor(cam.y / S), r1 = Math.floor((cam.y + VHp) / S);
   if (INTR) { ctx.fillStyle = '#14110f'; ctx.fillRect(cam.x - cam.x - 10, -10, VWp + 20, VHp + 20); ctx.drawImage(INTR.cv, IOX * TS - cam.x, -cam.y); }
   else for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) ctx.drawImage(chunkCanvas(tchunk(cx, cy)), cx * S - cam.x, cy * S - cam.y);
+  drawRipples(); drawLava(); drawFX(1); drawBossUnder();
   if (NOW - lastEvict > 3) { lastEvict = NOW; for (const [, c] of TCH) if (c.cv && (Math.abs(c.cx - (c0 + c1) / 2) > 4 || Math.abs(c.cy - (r0 + r1) / 2) > 4)) c.cv = null; }
   // y 정렬 목록
   const L = [], vx0 = cam.x - 64, vx1 = cam.x + VWp + 64, vy0 = cam.y - 16, vy1 = cam.y + VHp + 160;
-  const addO = o => { if (o.y < vy0 || o.y - o.h * TS > vy1 || (o.tx + o.w) * TS < vx0 || o.tx * TS > vx1) return; L.push([GROUNDK.has(o.key) ? -1e9 + o.y : o.y, 0, o]); };
+  const addO = o => { if (o.y < vy0 || o.y - (o.h + 2) * TS > vy1 || (o.tx + o.w) * TS < vx0 || o.tx * TS > vx1) return; L.push([GROUNDK.has(o.key) ? -1e9 + o.y : o.y, 0, o]); };
   if (INTR) for (const o of INTR.objs) { L.push([o.y, 0, o]); }
   if (INTR && INTR.cave) for (const ch of INTR.chests) L.push([ch.y, 1, ch]);
   for (let i = DYING.length - 1; i >= 0; i--) { if (NOW - DYING[i].t > 1.05) DYING.splice(i, 1); else if (!INTR) L.push([DYING[i].y, 8, DYING[i]]); }
@@ -2441,6 +2428,7 @@ function render() {
     else if (k === 13) drawGIone(e.k, e.x, e.y, 0, NOW);
     else if (k === 14) ctx.drawImage(IMG.coin, Math.round(e.x - 3 - cam.x), Math.round(e.y + e.z - 3 - cam.y));
     else if (k === 1) drawChest(e);
+    else if (k === 2 && e.act === 'xtree') drawXtree();
     else if (k === 2) drawChar(e.ch, e.x, e.y, e.dir, e.moving ? Math.floor(e.walk * 7) % 4 : 0);
     else if (k === 3) drawMob(e);
     else if (k === 4) { drawPlayerLike(e, JOBS[e.job], e.mv, e.dead ? .5 : 1); if (e.flash > NOW) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .55; drawPlayerLike(e, JOBS[e.job], e.mv, 1); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; } }
@@ -2449,16 +2437,17 @@ function render() {
     else drawPlayerLike(P, JOBS[P.job], P.moving, P.dead ? .4 : (NOW < P.ifr && Math.floor(NOW * 20) % 2 ? .5 : 1));
   }
   if (placing) { const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); drawObj(mkBuild(placing.k, tx, ty), why ? (Math.floor(NOW * 6) % 2 ? .2 : .4) : .75); }
-  drawProj(); drawParts();
+  drawProj(); drawBossOver(); drawParts(); drawFires();
   if (P.flagCarry && !P.dead) { const t = myT(), d = OB['tb' + ((t && t.col) | 0)]; if (d && IMG[d[0]]) ctx.drawImage(IMG[d[0]], d[1] * 16, d[2] * 16, 16, 32, Math.round(P.x + 4 - cam.x), Math.round(P.y - 40 - cam.y), 16, 32); }
-  drawFX(); if (started) drawQuestArrow(); if (FISH) { drawWeapon('Stick', P.x, P.y, P.dir, FISH.bite ? .75 + Math.sin(NOW * 30) * .05 : NOW - FISH.t0 < .35 ? (NOW - FISH.t0) / .35 : .95);
+  drawFX(); drawSky(); if (started) drawQuestArrow(); if (FISH) { drawWeapon('Stick', P.x, P.y, P.dir, FISH.bite ? .75 + Math.sin(NOW * 30) * .05 : NOW - FISH.t0 < .35 ? (NOW - FISH.t0) / .35 : .95);
     const bob = IMG.ic_seed; if (bob) { const dip = FISH.bite ? 3 + Math.sin(NOW * 30) * 2 : Math.sin(NOW * 3) * 1; ctx.drawImage(bob, Math.round(FISH.x - 4 - cam.x), Math.round(FISH.y - 8 + dip - cam.y), 8, 8); }
     if (FISH.bite && IMG.emo21) ctx.drawImage(IMG.emo21, Math.round(FISH.x - 7 - cam.x), Math.round(FISH.y - 28 - cam.y)); }
   if (CATCH) { const k = (NOW - CATCH.t) / .55; if (k > 1) CATCH = null; else { const im = CATCH.k === 'coin' ? IMG.coin : IMG.ic_fish; if (im) { const x = CATCH.x + (P.x - CATCH.x) * k, y = CATCH.y + (P.y - 14 - CATCH.y) * k - Math.sin(k * Math.PI) * 30, sc = CATCH.big ? 1.6 : 1.2; ctx.drawImage(im, Math.round(x - 6 * sc - cam.x), Math.round(y - 6 * sc - cam.y), Math.round(12 * sc), Math.round(12 * sc)); } } }
+  drawWeather(1 / 60);
   { const nk = INTR || !SET.night ? 0 : nightK(); if (nk > .01) { if (!window.__nc) { window.__nc = document.createElement('canvas'); } const nc = window.__nc, W = Math.ceil(VWp) + 4, H = Math.ceil(VHp) + 4; if (nc.width !== W || nc.height !== H) { nc.width = W; nc.height = H; }
-      const g = nc.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.fillStyle = `rgba(14,18,52,${.62 * nk})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out';
+      const g = nc.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.fillStyle = `rgba(7,9,32,${.88 * nk})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out';
       const hole = (x, y, r) => { const gx = x - cam.x + 1, gy = y - cam.y + 1; if (gx < -r || gy < -r || gx > W + r || gy > H + r) return; const gr = g.createRadialGradient(gx, gy, r * .2, gx, gy, r); gr.addColorStop(0, 'rgba(0,0,0,.95)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(gx, gy, r, 0, 7); g.fill(); };
-      if (started) hole(P.x, P.y - 8, 70); for (const [, o] of others) hole(o.x, o.y - 8, 46); for (const n of NPCS) hole(n.x, n.y - 8, 30);
+      if (started) hole(P.x, P.y - 8, 62); for (const [, f] of FIRE3) hole(f.x * TS + 8, f.y * TS, 52); if (W3.boss) hole(W3.boss.x * TS, W3.boss.y * TS - 40, 150); if (disOn() === 'lava') hole(P.x, P.y, 190); for (const [, o] of others) hole(o.x, o.y - 8, 46); for (const n of NPCS) hole(n.x, n.y - 8, 30);
       for (const L of LIGHTS) hole(L[0], L[1], L[2]); ctx.drawImage(nc, -1, -1); } }
   // 이모트 (머리 위)
   const emoAt = (em, x, y) => { if (!em || NOW > em.t) return; const im = IMG['emo' + EMO[em.i]]; if (!im) return; const b = 0; ctx.drawImage(im, Math.round(x - 7 - cam.x), Math.round(y - 36 + b - cam.y)); };
@@ -2474,26 +2463,28 @@ function render() {
     else if (!INTR) nearChunks(1, c => { for (const ch of c.chests) { if (ch.open > NOW || ch.tier < 1 || Math.abs(ch.x - P.x) > 110 || Math.abs(ch.y - P.y) > 90) continue; const [x, y] = SC(ch.x, ch.y - 18); text(CT[ch.tier].n, x, y, CT[ch.tier].col); } });
     for (const T of nearbyTribes(1)) { if (Math.abs(T.x - P.x) > VWp || Math.abs(T.y - P.y) > VHp + 100) continue; const [x, y] = SC(T.x, (T.cy - 11) * TS - 4); text(`${T.name} · Lv.${T.lv} · ${STN[T.st]}`, x, y, STC[T.st], 4); }
     if (P.home && Math.abs(P.home.x - P.x) < VWp && Math.abs(P.home.y - P.y) < VHp) { const b = P.home.b; const [x, y] = SC(P.home.x, b.ty * TS - 4); text(`내 집 · ${rotTxt(b)} 남음`, x, y, rotStage(b) >= 2 ? '#ffb27a' : '#9ff'); }
+    if (!INTR) { const f0 = ctx.font; ctx.font = `${10 * Math.max(1, Math.round(DPR))}px Galmuri11`; const lb = b => { const cx = (b.tx + b.w / 2) * TS, by = (b.ty + b.h) * TS; if (Math.abs(cx - P.x) > VWp * .6 || Math.abs(by - P.y) > VHp * .65 || isFlagB(b.k) || (P.home && P.home.b === b) || RUIN.has(K2(b.tx, b.ty))) return; if ((isWallB(b.k) || isFlat(b.k)) && Math.hypot(cx - P.x, by - 8 - P.y) > 26) return; const top = OBX[b.k] ? by - OBX[b.k].height : b.ty * TS - (isWallB(b.k) ? TS : 0), [x, y] = SC(cx, top - 2), r = rotStage(b); text(`${rotTxt(b)} 남음`, x, y, r >= 3 ? '#ff7a6a' : r === 2 ? '#ffb27a' : r === 1 ? '#ffe9a0' : '#d8ffd0'); }; for (const b of P.builds) lb(b); for (const [, w] of WB) for (const b of w.list) lb(b); ctx.font = f0; }
     for (const [, t] of TRB) { if (Math.abs(t.cx * TS - P.x) > VWp || Math.abs(t.cy * TS - P.y) > VHp || !tribeBuilds(t.id)) continue; const [x, y] = SC(t.cx * TS + 8, t.cy * TS - 40);
       text(`${t.name} · ${TLV[tribeLv(t.id)][1]}`, x, y, t.id === P.tribe ? '#9ff' : '#f0e6a0', 4); }
-    for (const m of mobs) { if (m.dead || Math.hypot(m.x - P.x, m.y - P.y) > 160) continue; const [x, y] = SC(m.x, m.y - m.h - 4); if (m.aggro || m.hp < m.mhp || m.boss) { const bw = (m.boss ? 60 : m.chief ? 34 : 22) * Z / 2, bh = 3 * Z / 2; ctx.fillStyle = '#000'; ctx.fillRect(x - bw / 2 - 1, y, bw + 2, bh + 2); ctx.fillStyle = m.boss ? '#ff3a2a' : '#e8484f'; ctx.fillRect(x - bw / 2, y + 1, bw * m.hp / m.mhp, bh); }
-      text(`Lv.${m.lv} ${m.name}`, x, y - 4 * DPR, m.tribe ? STC[m.tribe.st] : m.boss ? '#ff7a5a' : m.elite ? '#ffb64a' : '#fff'); }
+    for (const m of mobs) { if (m.dead || Math.hypot(m.x - P.x, m.y - P.y) > 160) continue; const [x, y] = SC(m.x, m.y - m.h - 4); if (m.aggro || m.hp < m.mhp || m.boss) { const bw = (m.wb ? 0 : m.boss ? 60 : m.chief ? 34 : 22) * Z / 2, bh = 3 * Z / 2; ctx.fillStyle = '#000'; ctx.fillRect(x - bw / 2 - 1, y, bw + 2, bh + 2); ctx.fillStyle = m.boss ? '#ff3a2a' : '#e8484f'; ctx.fillRect(x - bw / 2, y + 1, bw * m.hp / m.mhp, bh); }
+      text(m.wb ? m.name : `Lv.${m.lv} ${m.name}`, x, m.wb ? SC(m.x, m.y - m.d.fh * m.d.sc * .72)[1] : y - 4 * DPR, m.tribe ? STC[m.tribe.st] : m.boss ? '#ff7a5a' : m.elite ? '#ffb64a' : '#fff'); }
     for (const a of allies) { const [x, y] = SC(a.x, a.y - 18); text(a.name, x, y, '#7dff8a'); }
-    for (const [, o] of others) { const [x, y] = SC(o.x, o.y - (o.rd ? 26 : 18)); const duel = P.duel && P.duel.id === o.id; if (duel || PAL.has(o.id)) text(duel ? '[맞짱]' : '[동맹]', x, y, duel ? '#ff7a5a' : '#7dff8a'); if (o.chat) bubble(o.chat, x, y - 6 * DPR); }
+    for (const [, o] of others) { const [x, y] = SC(o.x, o.y - (o.rd ? 26 : 18)); const duel = P.duel && P.duel.id === o.id; if (duel || PAL.has(o.id)) text(duel ? '[맞짱]' : '[동맹]', x, y, duel ? '#ff7a5a' : '#7dff8a'); if (isBty(o.id)) text('☠ 현상범', x, y - 12 * DPR, '#ff5a4a', 4); if (o.bt) { const w = 36 * Z / 2; ctx.fillStyle = '#000'; ctx.fillRect(x - w / 2 - 1, y - 40 * Z / 2, w + 2, 6); ctx.fillStyle = '#e8a23a'; ctx.fillRect(x - w / 2, y - 40 * Z / 2 + 1, w * o.bt, 4); } if (o.chat) bubble(o.chat, x, y - 6 * DPR); }
     const [px, py] = SC(P.x, P.y - 18); if (chatMsg && Date.now() - chatAt < 7000) bubble(chatMsg, px, py - 6 * DPR);
     const pr = $('prompt');
     if (placing) { const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); pr.classList.remove('hidden'); st('prompt', `${placing.b.n}: ${why || 'F·클릭 = 설치'} · Esc 취소 · 나무 ${P.res.w} 돌 ${P.res.s}`); }
-    else { const ni = nearestInteract(); if (ni && !dlgOpen && !P.dead) { pr.classList.remove('hidden'); st('prompt', ni.npc ? `F  ${ni.npc.n}에게 말 걸기` : ni.chest ? `F  ${CT[ni.chest.tier].n} 열기` : ni.chief ? `F  ${ni.chief.tribe.name} 족장과 대화` : ni.herb ? 'F  꽃 뽑기 (약초)' : ni.water ? 'F  물 뜨기' : ni.cookf ? `F  모닥불에 밥 짓기·고기 굽기 (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ni.gd ? (ni.gd.k === 'pack' ? `F  ${P.pack && P.pack.id === ni.gd.id ? '내 배낭 되찾기' : '떨어진 배낭 털기'} (${Object.keys(ni.gd.c || {}).length}종)` : `F  ${IT[ni.gd.k].n} ${ni.gd.n}개 줍기`) : ni.pet ? `F  ${ni.pet.nm} 돌보기 (배부름 ${Math.round(ni.pet.hun)} · 수분 ${Math.round(ni.pet.thr)})${AN[ni.pet.sp].ride ? ' · V 타기' : ''}` : ni.tame ? `F  ${AN[ni.tame.t.sp].n} 길들이기 (먹이: ${AN[ni.tame.t.sp].food.map(k => IT[k].n).join('/')} ♥${ni.tame.tp || 0}/${AN[ni.tame.t.sp].tame})` : ni.cart ? `F  광석 수레 비우기 (${prodReady(INTR.b)}개 쌓임)` : ni.build ? `F  ${USEN[ni.f]}${PRODF[ni.f] ? ` (${prodReady(ni.build)}개 쌓임)` : ni.f === 'fire' ? (fireLit(ni.build) ? ` (🔥 ${Math.ceil(fireLeft(ni.build) / 60000)}분 · 장작 넣기·요리)` : ' (꺼짐 · 장작 넣기)') : ni.f === 'bake' ? ` (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ''}` : ni.door ? `F  ${bName(ni.door)} 들어가기` : ni.ibed ? 'F  침대에서 푹 자기 (피로 완전 회복)' : ni.station ? (ni.station.station === 'forge' ? 'F  화로·모루 (원석 굽기 · 무기 만들기)' : ni.station.station === 'brew' ? 'F  양조 솥 (보리차·약초차·식혜)' : 'F  화덕 (밥·구운 고기·구운 생선)') : ni.iobj ? (ni.iobj.looted ? '이미 털린 곳' : canStash(ni.iobj) ? 'F  저장고 열기 (음식 보관 · 얼음/풀로 오래)' : INTR && INTR.mine && INTR.f === 'store' && ni.iobj.key === 'i_chest' ? 'F  부족 창고 열기' : 'F  뒤지기') : ni.exit ? (INTR && INTR.cave && INTR.dp > 1 ? `F  위층(지하 ${INTR.dp - 1}층)으로 올라가기` : 'F  밖으로 나가기') : ni.hole ? `F  더 깊이 내려가기 (지하 ${INTR.dp + 1}층 · 더 좋은 광석, 더 센 몬스터)` : ni.vill ? `F  ${ni.vill.name}와 수다` : `F  ${ni.player.tb}에게 말 걸기`); } else pr.classList.add('hidden'); }
+    else { const ni = nearestInteract(); if (P.sail && !P.dead) { pr.classList.remove('hidden'); st('prompt', 'J  대포 · V  배에서 내리기'); } else if (ni && !dlgOpen && !P.dead) { pr.classList.remove('hidden'); st('prompt', ni.fire3 ? `F  물 뿌려서 불 끄기 (물 ${bag('water') + bag('rwater')})` : ni.npc ? `F  ${ni.npc.n}에게 말 걸기` : ni.chest ? `F  ${CT[ni.chest.tier].n} 열기` : ni.chief ? `F  ${ni.chief.tribe.name} 족장과 대화` : ni.herb ? 'F  꽃 뽑기 (약초)' : ni.water ? 'F  물 뜨기' : ni.cookf ? `F  모닥불에 밥 짓기·고기 굽기 (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ni.gd ? (ni.gd.k === 'pack' ? `F  ${P.pack && P.pack.id === ni.gd.id ? '내 배낭 되찾기' : '떨어진 배낭 털기'} (${Object.keys(ni.gd.c || {}).length}종)` : `F  ${IT[ni.gd.k].n} ${ni.gd.n}개 줍기`) : ni.pet ? `F  ${ni.pet.nm} 돌보기 (배부름 ${Math.round(ni.pet.hun)} · 수분 ${Math.round(ni.pet.thr)})${AN[ni.pet.sp].ride ? ' · V 타기' : ''}` : ni.tame ? `F  ${AN[ni.tame.t.sp].n} 길들이기 (먹이: ${AN[ni.tame.t.sp].food.map(k => IT[k].n).join('/')} ♥${ni.tame.tp || 0}/${AN[ni.tame.t.sp].tame})` : ni.cart ? `F  광석 수레 비우기 (${prodReady(INTR.b)}개 쌓임)` : ni.build ? `F  ${USEN[ni.f]}${PRODF[ni.f] ? ` (${prodReady(ni.build)}개 쌓임)` : ni.f === 'fire' ? (fireLit(ni.build) ? ` (🔥 ${Math.ceil(fireLeft(ni.build) / 60000)}분 · 장작 넣기·요리)` : ' (꺼짐 · 장작 넣기)') : ni.f === 'bake' ? ` (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ''}` : ni.door ? `F  ${bName(ni.door)} 들어가기` : ni.ibed ? 'F  침대에서 푹 자기 (피로 완전 회복)' : ni.station ? (ni.station.station === 'forge' ? 'F  화로·모루 (원석 굽기 · 무기 만들기)' : ni.station.station === 'brew' ? 'F  양조 솥 (물약 빚기)' : 'F  화덕 (밥·구운 고기·구운 생선)') : ni.iobj ? (ni.iobj.looted ? '이미 털린 곳' : canStash(ni.iobj) ? 'F  저장고 열기 (음식 보관 · 얼음/풀로 오래)' : INTR && INTR.mine && INTR.f === 'store' && ni.iobj.key === 'i_chest' ? 'F  부족 창고 열기' : 'F  뒤지기') : ni.exit ? (INTR && INTR.cave && INTR.dp > 1 ? `F  위층(지하 ${INTR.dp - 1}층)으로 올라가기` : 'F  밖으로 나가기') : ni.hole ? `F  더 깊이 내려가기 (지하 ${INTR.dp + 1}층 · 더 좋은 광석, 더 센 몬스터)` : ni.vill ? `F  ${ni.vill.name}와 수다` : `F  ${ni.player.tb}에게 말 걸기`); } else pr.classList.add('hidden'); }
   }
   for (const n of nums) { const [x, y] = SC(n.x, n.y - n.t * 18); ctx.globalAlpha = n.t > .7 ? (1 - n.t) / .3 : 1; ctx.font = `${(n.big ? 22 : 11) * Math.max(1, Math.round(DPR))}px Galmuri11`; text(n.s, x, y, n.c, 4); ctx.globalAlpha = 1; }
 }
 const wpnOf = (job, t) => t > 0 ? WPN[job][Math.min(4, t) - 1][0] : null;
-function drawPlayerLike(e, job, moving, alpha) { job = { ...job, w: e === P ? (eqSprite() || wpnOf(P.job, P.wt[P.job] || 0)) : (e.wn && WNAMES.has(e.wn) ? e.wn : job.w) }; if (e.dir === 2) e.hf = -1; else if (e.dir === 3) e.hf = 1;
+function drawPlayerLike(e, job, moving, alpha) { const slp = e === P ? P.sleep : e.sl; if (slp) { drawSleeper(job.ch, slp); return; } const sail = e === P ? P.sail : e.bt; if (sail) { const b = drawBoat(e.x, e.y, e.dir | 0, false); if (e.dir === 1) drawSail(e.x, e.y + (b | 0), 1); drawChar(job.ch, e.x - (e.dir === 2 ? -14 : e.dir === 3 ? 14 : 0), e.y - 4 + (b | 0), e.dir | 0, 0, e.flash > NOW, alpha); if (e.dir !== 1) drawSail(e.x, e.y + (b | 0), e.dir | 0); return; } if (e === P ? P.swim : e.sw) { drawSwimmer(job.ch, e.x, e.y, e.dir | 0, moving, e.walk, e.flash > NOW, alpha); return; }
+  job = { ...job, w: e === P ? (eqSprite() || wpnOf(P.job, P.wt[P.job] || 0)) : (e.wn && WNAMES.has(e.wn) ? e.wn : job.w) }; if (e.dir === 2) e.hf = -1; else if (e.dir === 3) e.hf = 1;
   const gun = job.w && GUNS.has(job.w), kick = NOW < (e === P ? P.gunKick || 0 : e.gunKick || 0) ? 1 : 0, rd = e === P ? (P.ride ? P.ride.sp : null) : e.rd;
   if (rd) { drawRider(e, rd, job.ch, moving, e === P ? P.ride.walk : (e.walk || 0), e.hf || 1, e.flash > NOW, alpha); return; }
   let row = moving ? Math.floor((e.walk || 0) * 8) % 4 : 0; let x = e.x, y = e.y; const atk = NOW < e.atk && !gun;
   if (atk) row = 4; if (NOW < e.jump) { const k = 1 - (e.jump - NOW) / e.jumpLen; y -= Math.sin(k * Math.PI) * 14; row = 5; } if (NOW < e.cheer) row = 6; if (e === P && NOW < P.roll) row = 5;
-  drawChar(job.ch, x, y, row === 6 ? 0 : e.dir, row, e.flash > NOW, alpha); }
+  drawChar(job.ch, x, y, row === 6 ? 1 : e.dir, row, e.flash > NOW, alpha); }
 // 몹이 실제로 움직인 방향으로 얼굴·걸음 맞추기 (옆으로 가면 옆모습). 대각선은 흔들리지 않게 여유를 둬요
 /* 몹·동물·펫이 바라보는 방향: 프레임마다 생기는 아주 작은 흔들림(밀어내기·추격 떨림)으로 좌우가 번쩍번쩍 바뀌지 않게
    - 움직임을 부드럽게 평균 내서 방향을 정하고
@@ -2508,7 +2499,7 @@ function mobFace(m) { const vx = m.x - (m.lx == null ? m.x : m.lx), vy = m.y - (
   m.vdT = NOW; const ax = Math.abs(m.svx), ay = Math.abs(m.svy), cur = m.vd; let nd;
   if (cur === 2 || cur === 3) nd = ay > ax * 1.6 ? (m.svy < 0 ? 1 : 0) : (m.svx < 0 ? 2 : 3); else if (cur === 0 || cur === 1) nd = ax > ay * 1.6 ? (m.svx < 0 ? 2 : 3) : (m.svy < 0 ? 1 : 0); else nd = dirOf(m.svx, m.svy);
   return hold(nd); }
-function drawMob(m) { { const f = mobFace(m); m.fdir = f; } if (m.t.s === 'a') { drawMobAnimal(m); return; } const fl = m.flash > NOW, alpha = m.dead ? Math.max(0, 1 - (NOW - m.deadAt) / .6) : 1;
+function drawMob(m) { { const f = mobFace(m); m.fdir = f; } if (m.t.s === 'a') { drawMobAnimal(m); return; } if (m.t.s === 'w') { drawWB(m); return; } if (m.t.s === 'ship') { if (m.dead) return; const b = drawBoat(m.x, m.y, m.fdir | 0, true) | 0; drawChar('RedGladiator', m.x + (m.fdir === 3 ? 12 : m.fdir === 2 ? -12 : 0), m.y - 4 + b, m.fdir | 0, 0, m.flash > NOW); drawSail(m.x, m.y + b, m.fdir | 0, true); if (m.moving) wake(m.x, m.y); return; } const fl = m.flash > NOW, alpha = m.dead ? Math.max(0, 1 - (NOW - m.deadAt) / .6) : 1;
   if (m.t.s === 'b') { const walk = m.moving; const im = fl ? IMG.boss_hit : walk ? IMG.boss_walk : IMG.boss_idle; const n = fl ? 3 : walk ? 6 : 5; const fr = Math.floor(NOW * 8) % n; const left = walk && (m.fdir === 2 || m.fdir === 3) ? m.fdir === 2 : P.x < m.x;
     ctx.globalAlpha = .5 * alpha; ctx.drawImage(IMG.shadow, Math.round(m.x - 18 - cam.x), Math.round(m.y - 6 - cam.y), 36, 12); ctx.globalAlpha = alpha; ctx.save(); ctx.translate(Math.round(m.x - cam.x), Math.round(m.y - cam.y)); if (left) ctx.scale(-1, 1); ctx.drawImage(im, fr * 50, 0, 50, 50, -25, -48, 50, 50); ctx.restore(); ctx.globalAlpha = 1; return; }
   const fr = m.moving ? Math.floor(m.walk * 7) % 4 : 0;
@@ -2522,24 +2513,24 @@ function zoneAt() { if (INTR && INTR.cave) return [`${INTR.b.pub ? '환장 폐�
   const own = terrAt(Math.floor(P.x / TS), Math.floor(P.y / TS)); if (own) { const t = TRB.get(own); return [`${t ? t.name : '어느 부족'} ${TLV[tribeLv(own)][1]}${own === P.tribe ? ' (우리 땅)' : ' · T에서 침략 가능'}`, INV ? 'boss' : 'village']; }
   const tx = P.x / TS, ty = P.y / TS, lv = Math.round(6 + Math.hypot(tx - VX, ty - VY) / 6); const dir = ty < 0 && tx > W ? '북동쪽' : ty < 0 ? '북쪽' : tx > W ? '동쪽' : '';
   return [inCore(tx, ty) ? '야생' : `${dir} 끝없는 땅 · 위험도 Lv.${lv}`, inCore(tx, ty) ? 'field' : (Math.floor(lv / 30) % 2 ? 'ruins' : 'field')]; }
-function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t; NOW += dt;
+function loop(t) { requestAnimationFrame(loop); let dt = Math.min(.05, (t - last) / 1000); last = t; if (performance.now() < HSTOP) dt *= .1; NOW += dt;
   for (let i = timers.length - 1; i >= 0; i--) if (NOW >= timers[i].at) { const f = timers[i].fn; timers.splice(i, 1); try { f(); } catch (e) { console.error(e); } }
   if (started) { let moving = false;
-    if (!P.dead && NOW > P.moveLock && NOW > P.roll && !chatting && !dlgOpen) { const v = moveVec(); if (v) { const l = Math.hypot(v[0], v[1]); const sp = 72 * (P.ride ? AN[P.ride.sp].ride * (P.ride.hun < 15 || P.ride.thr < 15 ? .55 : 1) : 1) * (P.buff.rage > NOW ? 1.25 : 1) * (P.job === 'rogue' ? 1.1 : 1) * Math.min(1, l) * (NOW < P.atk ? .4 : 1) * survSpd();
+    if (!P.dead && NOW > P.moveLock && NOW > P.roll && !chatting && !dlgOpen) { const v = moveVec(); if (P.ride) moving = rideMove(v, dt); else if (v) { const l = Math.hypot(v[0], v[1]); const sp = 72 * spd3() * (P.buff.rage > NOW ? 1.25 : 1) * (P.job === 'rogue' ? 1.1 : 1) * Math.min(1, l) * (NOW < P.atk ? .4 : 1) * survSpd();
         if (NOW > P.atk) P.dir = dirOf(v[0], v[1]); let mx = v[0] / l * sp * dt, my = v[1] / l * sp * dt; [mx, my] = sepBlock(mx, my); moving = moveEnt(P, mx, my); } }
     if (!P.dead) sepChars(dt); sepCrowd(dt);
     P.moving = moving; if (moving) P.walk += dt;
-    if (!P.dead && !INV) { const wk = warOn() ? 1.5 : 1; P.hun = Math.max(0, P.hun - dt / 20 * wk); P.thr = Math.max(0, P.thr - dt / 14 * wk); // 배고픔 약 33분, 목마름 약 23분
+    if (!P.dead && !INV) { const wk = (warOn() ? 1.5 : 1) * wk3(); P.hun = Math.max(0, P.hun - dt / 20 * wk); P.thr = Math.max(0, P.thr - dt / 14 * wk * thr3()); // 배고픔 약 33분, 목마름 약 23분
       for (const [v, k, m] of [[P.hun, 'h', '배가 고파요! H로 밥을 먹어요 (밥은 밭 수확 → 모닥불·화덕에서 짓기)'], [P.thr, 't', '목말라요! G로 물을 마셔요 (물가나 우물에서 F로 물 뜨기)']]) { if (v < 20 && !P['w' + k]) { P['w' + k] = 1; toast(m); sfx('alert', .4); } if (v > 30) P['w' + k] = 0; }
       if ((P.hun <= 0 || P.thr <= 0) && P.hp > P.mhp * .1) { P.hp -= P.mhp * .004 * dt; } }
-    if (!P.dead && P.hun > 0 && P.thr > 0) { const rg = (NOW - P.combat > 5 ? 1 : .15) * (nearFire() ? 5 : 1) * survRegen(); P.hp = Math.min(P.mhp, P.hp + P.mhp * .012 * rg * dt); P.mp = Math.min(P.mmp, P.mp + P.mmp * .03 * (nearFire() ? 3 : 1) * dt); }
+    if (!P.dead && P.hun > 0 && P.thr > 0) { const rg = (NOW - P.combat > 5 ? 1 : .15) * (nearFire() ? 5 : 1) * survRegen() * (stormOut() ? 0 : 1); P.hp = Math.min(P.mhp, P.hp + P.mhp * .012 * rg * dt); P.mp = Math.min(P.mmp, P.mp + P.mmp * .03 * (nearFire() ? 3 : 1) * dt); }
     if (P.buff.rage > NOW && Math.random() < .15) fx('flam', P.x + rnd(-6, 6), P.y - rnd(4, 14), { scale: .6, fps: 20 });
     if (nearFire()) P.st.fire += dt; if (NOW > achT) { achT = NOW + 1; checkAch(); }
     if (INTR && P.y > (INTR.H - .45) * TS) { if (INTR.cave && INTR.dp > 1) caveUp(); else exitBuilding(); }
     if (NOW > (P.invT || 0)) { P.invT = NOW + .5; updInvasion(); subStore(); }
-    updRules(); updSurv(dt); updQuestGuide(); updVillagers(dt); updFarmer(dt); updCave(); updMobs(dt); updAllies(dt); updPets(dt); updGI(dt); flushPick(); invClean(); updTowers(); updRaid(); updProj(dt); updOthers(dt); pushPresence(moving);
+    updRules(); updSurv(dt); updQuestGuide(); updVillagers(dt); updFarmer(dt); updCave(); updMobs(dt); updAllies(dt); updPets(dt); updGI(dt); flushPick(); invClean(); updTowers(); updRaid(); updProj(dt); updOthers(dt); updExt(dt); pushPresence(moving);
     if (P.duel && NOW > P.duel.until) { P.duel = null; banner('맞짱 무승부', '시간 초과! 둘 다 대단했다'); sfx('cancel', .4); }
-    let tcx = P.x - VWp / 2, tcy = P.y - 8 - VHp / 2; if (INTR) { if (INTR.W * TS < VWp) tcx = IOX * TS + INTR.W * TS / 2 - VWp / 2; if (INTR.H * TS < VHp) tcy = INTR.H * TS / 2 - VHp / 2; }
+    let tcx = P.x - VWp / 2, tcy = P.y - 8 - VHp / 2; if (BZ > 1 && W3.boss) { tcx += (W3.boss.x * TS - P.x) * .4; tcy += clamp((W3.boss.y * TS - 60 - P.y) * .5, -95, 95); } if (INTR) { if (INTR.W * TS < VWp) tcx = IOX * TS + INTR.W * TS / 2 - VWp / 2; if (INTR.H * TS < VHp) tcy = INTR.H * TS / 2 - VHp / 2; }
     cam.x = lerp(cam.x, tcx, Math.min(1, dt * 8)); cam.y = lerp(cam.y, tcy, Math.min(1, dt * 8));
     if (dlgOpen && !dlgOpen.free && Math.hypot(dlgOpen.x - P.x, dlgOpen.y - P.y) > 40) closeDlg();
     updHUD();
@@ -2552,13 +2543,367 @@ function loop(t) { requestAnimationFrame(loop); const dt = Math.min(.05, (t - la
   updFX(dt); updParts(dt); if (shakeA > 0) shakeA = Math.max(0, shakeA - dt * 14);
   render(); }
 
+// ═════ 확장 3: 기후 · 바다(헤엄·배·해적·섬) · 재해 · 암상인 · 현상범 · 월드 보스 · 마구간 · 작업대 · 지도 ═════
+const W3 = { ev: [], dis: null, mer: null, bty: null, boss: null, xg: 0, xgoal: 50, off: 0 }; // 서버가 알려준 세계 상태
+const sNow = () => Date.now() + W3.off, N3 = () => window.__NET || null, net3 = o => { const n = N3(); if (n && n.raw) n.raw(o); };
+const hasEv = k => W3.ev.some(e => e.k === k && e.until > sNow());
+const disOn = () => W3.dis && sNow() >= W3.dis.from && sNow() < W3.dis.until ? W3.dis.k : '';
+const outside = () => !INTR, stormOut = () => !!(disOn() && outside());
+for (const [k, v] of Object.entries({ boat: 'w2/Boat', sail: 'w2/Sail', swim: 'w2/Swim', rip: 'w2/Ripples', fog: 'w2/Fog', p_Snow: 'p/Snow', p_Rain: 'p/Rain', p_RainF: 'p/RainOnFloor', p_Fire: 'p/Fire' })) IMGS[k] = v;
+Object.assign(PSH, { fire: ['p_Fire', 8, 12, 12], snow: ['p_Snow', 8, 8, 7] });
+{ const add = { claw2: [32, 32, 4], cut2: [32, 32, 5], slash2: [32, 32, 4], slashc: [32, 32, 4], iceb: [32, 32, 9], flake: [32, 32, 9], plant: [30, 28, 8], meteor: [30, 30, 14], boost: [53, 35, 8], cspark: [32, 32, 6], cspark2: [32, 32, 5], corange: [32, 32, 4], shieldb: [24, 26, 6], shieldy: [24, 26, 6], mspark: [30, 35, 9], spiritb: [32, 32, 5], spirit2: [32, 32, 5], sarc: [38, 34, 6], scirc: [63, 55, 6], smulti: [27, 30, 10], sbig: [66, 50, 6], smid: [57, 42, 4], bigball: [24, 24, 4], bigshu: [23, 23, 2], cannon: [16, 16, 5], icespike: [18, 10, 8], plantspike: [24, 20, 4], magshu: [16, 16, 2], dust: [40, 14, 6] };
+  for (const k in add) { FXD[k] = add[k]; IMGS['fx_' + k] = 'fx/' + k; } }
+for (const n of ['Sultan', 'Vampire', 'KnightGold', 'NinjaBomb']) { IMGS['c_' + n] = 'c/' + n; IMGS['f_' + n] = 'c/' + n + '_f'; }
+SFX.push('storm', 'wave', 'boom2', 'splash', 'hit3', 'impact2', 'siren');
+
+// ───── 새 아이템 ─────
+Object.assign(IT, {
+  sherb: { n: '섬 약초', ic: 'it/sherb', life: 600 * MIN, rot: 200 * MIN, d: '바다 건너 외딴섬에서만 자라는 약초 · 양조 솥의 핵심 재료' },
+  frost: { n: '서리 결정', ic: 'it/frost', d: '눈 덮인 땅에서 나와요' }, sunst: { n: '태양석', ic: 'it/GemYellow', d: '사막의 나무·바위·수정에서 나와요' }, vcrystal: { n: '독 결정', ic: 'it/vcrystal', d: '보랏빛 늪에서 나와요' },
+  honey: { n: '꿀', ic: 'it/Honey', life: 180 * MIN, rot: 60 * MIN, food: [25, 12], heal: .1, d: '짙은 숲의 나무에서 나와요' }, nut: { n: '벚꽃 열매', ic: 'it/Nut', life: 180 * MIN, rot: 60 * MIN, food: [22, 0], d: '벚꽃 땅의 나무에서 나와요' },
+  dcore: { n: '재해의 핵', ic: 'it/GemPurple', d: '자연재해 때 몬스터를 잡으면 가끔 나와요 · 암상인이 탐내요' }, scale: { n: '보스의 비늘', ic: 'it/BarPurple', d: '월드 보스의 증표 · 암상인과 거래해요' },
+  lighter: { n: '라이터', ic: 'it/ScrollFire', d: 'L 키로 앞에 불을 놓아요 · 20초 뒤 꺼지고, 물로 끌 수 있어요' },
+  boat: { n: '돛단배', ic: 'it/boat', d: '물가에서 V로 타요 · 바다에서 걷기의 2배 속도 · J로 대포' },
+  xgift: { n: '선물 상자', ic: 'it/gift', use: '열어 보기', d: '크리스마스 선물 · 열거나 환장리 트리에 걸어요' },
+  p_rage: { n: '분노 물약', ic: 'i/LifePot', use: '마시기', d: '3분 동안 공격력 +30%' }, p_swift: { n: '신속 물약', ic: 'i/WaterPot', use: '마시기', d: '3분 동안 이동 속도 +25%' },
+  p_fish: { n: '물숨 물약', ic: 'it/MilkPot', use: '마시기', d: '5분 동안 헤엄쳐도 지치지 않고 빨라요' }, p_warm: { n: '재해 저항 물약', ic: 'it/EmptyPot', use: '마시기', d: '3분 동안 재해의 바람·추위·피해를 절반만 받아요' },
+  c_void: { n: '흑요 레이피어', ic: 'w/Rapier', wp: 'Rapier', pow: 2.6, crit: .15, dark: 1, hfx: 'spirit2', d: '암흑 무기 · 치명타 +15%' },
+  c_frost: { n: '빙하의 창', ic: 'w/Lance2', wp: 'Lance2', pow: 2.5, dark: 1, hfx: 'iceb', slow: 1, d: '암흑 무기 · 맞으면 느려져요' },
+  c_flame: { n: '용암 망치', ic: 'w/Hammer', wp: 'Hammer', pow: 2.8, dark: 1, hfx: 'flam', d: '암흑 무기 · 때릴 때마다 불길' },
+  c_dragon: { n: '보스 사냥꾼의 대검', ic: 'w/BigSword', wp: 'BigSword', pow: 3.3, crit: .08, dark: 1, hfx: 'explosion', d: '월드 보스에게서만 나오는 전설의 검' },
+  c_star: { n: '별 수리검', ic: 'it/ScrollThunder', gun: 'arrow', wp: 'Star', pow: 2.5, cd: .32, spd: 300, proj: 'magshu', pierce: 1, dark: 1, hfx: 'mspark', d: '암흑 무기 · 화살을 써서 관통하는 별을 던져요' } });
+for (const k of ['sherb', 'frost', 'sunst', 'vcrystal', 'honey', 'nut', 'dcore', 'scale', 'lighter', 'boat', 'xgift', 'p_rage', 'p_swift', 'p_fish', 'p_warm', 'c_void', 'c_frost', 'c_flame', 'c_dragon', 'c_star']) { IMGS['ic_' + k] = IT[k].ic; if (/^c_/.test(k)) Object.assign(IT[k], { life: 720 * MIN, rot: 1440 * MIN, deg: 1 }); }
+IMGS.w_Star = 'fx/bigshu'; WNAMES.add('Star'); GUNS.add('Star');
+Object.assign(GET, { pl: '벌목장(B)에서 통나무 2개 → 판자 1개', sherb: '배를 타고 바다 건너 외딴섬에서 F로 뽑기', frost: '북쪽 눈 땅의 나무·바위·수정', sunst: '동쪽 사막의 나무·바위·수정', vcrystal: '보랏빛 늪의 나무·바위·수정', honey: '짙은 숲의 나무', nut: '벚꽃 땅의 나무', dcore: '자연재해 중 바깥 몬스터 사냥 · 현상범 생존', scale: '월드 보스 처치', lighter: '화로·모루: 철 1 + 구리 1 → 5번', boat: '벌목장에서 판자 30 + 철 4', xgift: '크리스마스 이벤트 중 몬스터 사냥' });
+Object.assign(USE, { pl: '집·건물 짓기 · 배 만들기 · 마구간', sherb: '양조 솥 (모든 물약)', frost: '암상인 · 마구간 · 재료', sunst: '저항 물약 · 암상인 · 마구간', vcrystal: '물숨 물약 · 암상인', honey: '분노 물약 · 먹기', nut: '신속 물약 · 먹기', dcore: '암상인 무기', scale: '암상인 무기', lighter: 'L 키로 불 놓기', boat: '물가에서 V' });
+RECIPES.push(['lighter', { fe: 1, cu: 1 }, 5]);
+RESL.splice(2, 0, ['pl', '판자', null]); ORN.pl = '판자'; P.res.pl = 0; P.boat = null; P.stn = {}; P.stab = {};
+
+// ───── 짤린 그림 고치기: 원래 그림 전체를 발밑에 맞춰 그려요 ─────
+const OBX = {}; // key → [이미지, w, h]
+function buildOBX() { const mk = (w, h, parts) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; for (const [im, sx, sy, sw, sh, dx, dy] of parts) g.drawImage(IMG[im], sx * 16, sy * 16, sw * 16, sh * 16, dx * 16, dy * 16, sw * 16, sh * 16); return c; };
+  OBX.house_big = mk(64, 112, [['HO', 25, 7, 4, 7, 0, 0]]); OBX.moss_dome = mk(64, 112, [['HO', 25, 12, 4, 2, 0, 5], ['AB', 16, 5, 4, 5, 0, 0]]);
+  OBX.silo = mk(32, 64, [['HO', 19, 9, 2, 4, 0, 0]]); OBX.watertower = mk(48, 80, [['HO', 16, 6, 3, 5, 0, 0]]); }
+const OBXR = new Map();
+function obxImg(k, st) { if (!st) return OBX[k]; const key = k + st; let c = OBXR.get(key); if (c) return c; const im = OBX[k]; c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.filter = ROTF[st]; g.drawImage(im, 0, 0); OBXR.set(key, c); return c; }
+
+// ───── 기후: 0 초원 1 짙은 숲 2 벚꽃 땅 3 독 늪 4 사막 5 눈 땅 6 외딴섬 ─────
+const BN = ['초원', '짙은 숲', '벚꽃 땅', '독 늪', '사막', '눈 땅', '외딴섬'], REG = [null, 'honey', 'nut', 'vcrystal', 'sunst', 'frost', 'sherb'];
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const seaD = (x, y) => Math.max(coastW(y) - x, y - coastS(x)); // 바다로 얼마나 나갔나 (육지면 음수)
+function biomeAt(x, y) { if (x < -30000) return 0; if (x < 60 || y > 120) { if (seaD(x, y) > 30) return 6; }
+  const k = smooth(52, 105, Math.hypot(x - VX, y - VY)); if (k <= 0) return 0;
+  const t = ((y - VY) / 170 + (x - VX) / 330) * .62 + vnoise(x * .013, y * .013, 401) * .55 + vnoise(x * .05, y * .05, 402) * .13, m = vnoise(x * .011 + 9, y * .011, 403) * .8 + vnoise(x * .045, y * .045, 404) * .16;
+  if (t * k < -.3 && m < .42) return 5; if (t * k > .33 && m < .25) return 4; if (m * k > .3) return t > .16 ? 1 : 2; if (m * k < -.38) return 3; return 0; }
+function isleAt(x, y) { if (x < -30000 || seaD(x, y) < 42) return false; const S = 120, cx = Math.floor(x / S), cy = Math.floor(y / S); if (hash2(cx, cy, 501) > .62) return false;
+  const ox = cx * S + 35 + hash2(cx, cy, 502) * 50, oy = cy * S + 35 + hash2(cx, cy, 503) * 50, r = 11 + hash2(cx, cy, 504) * 9; return Math.hypot(x - ox, y - oy) + fbm(x * .13, y * .13, 505) * 8 < r && seaD(ox, oy) > 60; }
+const GROUNDT = [[0, 12], [11, 12], [11, 5], [11, 19], [0, 5], [0, 19], [0, 5]]; // 기후별 바닥 (TilesetFloor)
+const DIRTB = [DIRT, msTiles(11, 7, 16, 8), msTiles(11, 0, 16, 1), msTiles(11, 14, 16, 15), msTiles(0, 0, 5, 1), msTiles(0, 14, 5, 15), msTiles(0, 0, 5, 1)];
+const WATERB = [WATER, WATER, WATER, msTiles(13, 6, 18, 7), msTiles(0, 0, 5, 1), msTiles(13, 0, 18, 1), msTiles(0, 0, 5, 1)];
+const BORD = [0, 2, 1, 3, 4, 5, 4], SNOWT = msTiles(0, 0, 5, 1); // 겹쳐 그리는 순서
+const gTile = (b, gr) => { const g = GRASS[gr], c = g[1] === 12 ? g[0] : g[0] === 2 ? 1 : 4; return [GROUNDT[b][0] + c, GROUNDT[b][1]]; };
+const MASKT = {}; // 기후 경계: 눈 타일의 뭉게뭉게한 모양을 빌려 다른 땅 그림을 덮어요
+function maskTile(code, idx, gx, gy, edge, sheet = 'F') { const key = code + '_' + idx; let c = MASKT[key]; if (c) return c; c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d'), t = SNOWT[idx]; g.drawImage(IMG.SNB, t[0] * 16, t[1] * 16, 16, 16, 0, 0, 16, 16);
+  const m = g.getImageData(0, 0, 16, 16), f = document.createElement('canvas'); f.width = f.height = 16; const h = f.getContext('2d'); h.drawImage(IMG[sheet], gx * 16, gy * 16, 16, 16, 0, 0, 16, 16); const s = h.getImageData(0, 0, 16, 16);
+  for (let i = 0; i < 1024; i += 4) { if (m.data[i + 3] < 99) { m.data[i + 3] = 0; continue; } const e = m.data[i] < 205; for (let j = 0; j < 3; j++) { const tn = code === 'lava' ? [.93, .42, .2] : code === 'lavb' ? [1.06, .88, .42] : null, v = Math.min(255, s.data[i + j] * (tn ? tn[j] : 1)); m.data[i + j] = e ? v * edge | 0 : v | 0; } m.data[i + 3] = 255; } g.putImageData(m, 0, 0); return MASKT[key] = c; }
+IMGS.SNB = 't/TilesetFloorB'; IMGS.DS = 't/TilesetDesert';
+function chunkBio(c) { if (c.bm) return c.bm; const n = CH + 1, a = c.bm = new Uint8Array(n * n), x0 = c.cx * CH, y0 = c.cy * CH; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) a[y * n + x] = biomeAt(x0 + x, y0 + y); return a; }
+// 땅 색만 투명하게 뺀 물·흙 그림 → 어떤 기후 위에 올려도 이음새가 없어요
+const KEYSH = {}; function keySheet(name) { let c = KEYSH[name]; if (c) return c; const im = IMG[name]; c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (const t of name === 'WA' ? WATERB : DIRTB) { const [ox, oy] = t[1], k = (oy * 16 * c.width + ox * 16) * 4; if (!p[k + 3]) continue; const r = p[k], gg = p[k + 1], b = p[k + 2]; for (let y = oy * 16; y < (oy + 5) * 16; y++) for (let x = ox * 16; x < (ox + 11) * 16; x++) { const q = (y * c.width + x) * 4; if (Math.abs(p[q] - r) + Math.abs(p[q + 1] - gg) + Math.abs(p[q + 2] - b) < 6) p[q + 3] = 0; } }
+  g.putImageData(d, 0, 0); return KEYSH[name] = c; }
+function paintGround(g, c, x, y, px, py) { const B = chunkBio(c), n = CH + 1, i = y * CH + x, q = y * n + x, cs = [B[q], B[q + 1], B[q + n], B[q + n + 1]], wm = c.wm[i], dm = c.dm[i], maj = cs.reduce((a, b) => cs.filter(v => v === b).length > cs.filter(v => v === a).length ? b : a);
+  if (wm === 15) { const t = WATER[15]; g.drawImage(IMG.WA, t[0] * 16, t[1] * 16, 16, 16, px, py, 16, 16); for (const b of [3, 5]) { const ix = cs.reduce((a, v, j) => a + (v === b ? 8 >> j : 0), 0), t2 = WATERB[b][15]; if (ix === 15) g.drawImage(IMG.WA, t2[0] * 16, t2[1] * 16, 16, 16, px, py, 16, 16); else if (ix) g.drawImage(maskTile('w' + b, ix, t2[0], t2[1], .94, 'WA'), px, py); } return; }
+  const base = cs.reduce((a, b) => BORD[b] < BORD[a] ? b : a), gt = gTile(base, c.gr[i]); g.drawImage(IMG.F, gt[0] * 16, gt[1] * 16, 16, 16, px, py, 16, 16);
+  for (const b of [...new Set(cs)].sort((a, b2) => BORD[a] - BORD[b2])) { if (b === base) continue; const ix = cs.reduce((a, v, j) => a + (BORD[v] >= BORD[b] ? 8 >> j : 0), 0); if (ix === 15) { const t = gTile(b, c.gr[i]); g.drawImage(IMG.F, t[0] * 16, t[1] * 16, 16, 16, px, py, 16, 16); } else if (ix) g.drawImage(maskTile(b, ix, GROUNDT[b][0], GROUNDT[b][1], .86), px, py); }
+  if (wm) { const t = WATERB[maj][wm]; g.drawImage(keySheet('WA'), t[0] * 16, t[1] * 16, 16, 16, px, py, 16, 16); return; }
+  if (dm) { const t = DIRTB[maj][dm]; g.drawImage(keySheet('F'), t[0] * 16, t[1] * 16, 16, 16, px, py, 16, 16); } }
+// 기후마다 다른 나무·바위·수정
+Object.assign(OB, { sn_pine: ['N', 8, 0, 2, 2, 1, 0, 1], sn_pine2: ['N', 10, 0, 2, 2, 1, 0, 1], sn_round: ['N', 12, 0, 2, 2, 1, 0, 1], sn_big: ['N', 4, 5, 4, 3, 1, 0, 3], sn_big2: ['N', 8, 5, 4, 3, 1, 0, 3], sn_oak: ['N', 6, 18, 3, 3, 1, 0, 2], sn_rock: ['N', 2, 12, 2, 2, 1, 0, 1],
+  palm: ['DS', 10, 10, 2, 2, 1, 0, 1], palm2: ['DS', 12, 10, 2, 2, 1, 0, 1], palm_big: ['DS', 10, 7, 4, 3, 1, 0, 3], dbush: ['DS', 8, 10, 2, 2, 1, 0, 1],
+  cr_sun: ['N', 7, 14, 2, 2, 1, 0, 1], cr_frost: ['N', 9, 14, 2, 2, 1, 0, 1], cr_venom: ['N', 7, 16, 2, 2, 1, 0, 1], cr_leaf: ['N', 9, 16, 2, 2, 1, 0, 1], stable: ['HO', 22, 9, 3, 3, 2, 0, 2] });
+for (const k of ['sn_pine', 'sn_pine2', 'sn_round', 'sn_oak', 'palm', 'palm2', 'dbush']) CHOP[k] = ['w', 4]; for (const k of ['sn_big', 'sn_big2', 'palm_big']) CHOP[k] = ['w', 7]; CHOP.sn_rock = ['s', 4]; for (const k of ['cr_sun', 'cr_frost', 'cr_venom', 'cr_leaf']) CHOP[k] = ['s', 6];
+const BTREE = [null, [['tree_round', 'tree_oak', 'bamboo', 'small_tree'], ['big_round', 'big_pine']], [['tree_pink', 'oak_pink', 'tree_pink', 'oak_orange'], ['big_pink']], [['tree_dead', 'moss_tree2', 'tree_dead', 'moss_pillar'], ['big_dead', 'moss_tree']], [['palm', 'palm2', 'dbush', 'palm'], ['palm_big', 'palm']], [['sn_pine', 'sn_pine2', 'sn_round', 'sn_oak'], ['sn_big', 'sn_big2']], [['palm', 'palm2', 'palm'], ['palm_big']]];
+const BCRY = [null, 'cr_leaf', null, 'cr_venom', 'cr_sun', 'cr_frost', null];
+function natureKey(x, y, h, h2) { const b = biomeAt(x, y); if (b === 6) return h < .34 ? pickH(BTREE[6][h2 < .3 ? 1 : 0], hash2(x, y, 611)) : h > .95 ? 'rock_brown' : null; const k = natureKey0(x, y, h, h2); if (!b || !k || k === 'BAMBOO') return k;
+  const h3 = hash2(x, y, 612); if (/rock|boulder|stump/.test(k)) { if (BCRY[b] && h3 < .3) return BCRY[b]; return b === 5 && /boulder|rock_/.test(k) ? 'sn_rock' : k; }
+  if (/graves|ruin|statue/.test(k)) return k; if (b === 4 && h3 < .55) return null; /* 사막은 듬성듬성 */ return pickH(BTREE[b][OB[k][3] >= 4 ? 1 : 0], h3); }
+DECOR.push(['DS', 14, 11]); const SHERB = DECOR.length - 1; HERBD.add(SHERB);
+function decorFix(c, i, tx, ty, d) { const b = biomeAt(tx, ty); if (b === 6) return hash2(tx, ty, 613) < .5 ? SHERB : -1; if (d < 0) return d; return (b === 4 || b === 5) && hash2(tx, ty, 614) < .75 ? -1 : d; }
+const BMON = [null, ['Bamboo', 'Panda', 'Spider', 'Racoon', 'Beast', 'Butterfly'], ['Butterfly', 'Slime', 'Racoon', 'Owl', 'Samurai'], ['Mushroom', 'Larva', 'Snail', 'Spider', 'Slime', 'Skull'], ['Lizard', 'Snake', 'Reptile', 'Mouse', 'Cyclope', 'Flam'], ['Eskimo', 'Bear', 'Owl', 'Spirit', 'Eskimo', 'Mole'], ['Lizard', 'Axolot', 'Snail', 'FishMan', 'Caveman']];
+const bioMon = (tx, ty, type, r) => { const b = biomeAt(tx, ty); return b && (b === 6 || r < .8) && !inCoreLand(tx, ty) ? pickH(BMON[b], hash2(tx, ty, 615)) : type; };
+const inCoreLand = (x, y) => inCore(x, y) && seaD(x, y) < 0;
+function seaSpawns(c, x0, y0) { if (x0 > 60 && y0 < 120) return; if (hash2(c.cx, c.cy, 620) > .42) return; const tx = x0 + 6 + Math.floor(hash2(c.cx, c.cy, 621) * 20), ty = y0 + 6 + Math.floor(hash2(c.cx, c.cy, 622) * 20), d = seaD(tx, ty); if (d < 22 || x0 < -29000) return;
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (vAt0(tx + x, ty + y) !== 2) return; c.spawns.push({ type: 'Pirate', x: tx * TS + 8, y: ty * TS + 8, lv: clamp(Math.round(8 + d / 6), 8, 150), mob: null, respawn: 0, elite: hash2(tx, ty, 623) < .12 }); }
+MT.Pirate = { n: '해적선', s: 'ship', spd: 44, r: 15, h: 34, hpM: 2.6, swim: 1, aqua: 1, ranged: 'cannon', range: 130 };
+function natDrop(o, ox, oy) { const b = biomeAt(o.tx + 1, o.ty + 1), k = REG[b], cr = /^cr_/.test(o.key), m = hasEv('drop2') ? 2 : 1; if (hasEv('drop2')) dropLocal(CHOP[o.key][0], 2, ox, oy); if (b === 5 && CHOP[o.key][0] === 's' && Math.random() < .5) dropLocal('ice', 1, ox, oy); if (!k) return;
+  if (cr || Math.random() < (b === 6 ? .12 : .24)) { dropLocal(k, (cr ? 2 : 1) * m, ox, oy, Date.now(), { sp: 35 }); fx('mspark', ox, oy - 12, { fps: 14 }); hint3(`${IT[k].n}을(를) 찾았어요! ${BN[b]}에서만 나오는 재료예요`); } }
+const H3 = new Set(); function hint3(t) { if (H3.has(t)) return; H3.add(t); toast(t); }
+
+// ───── 바다: 헤엄 · 배 ─────
+const onWater = (x, y) => x > (IOX + 400) * TS && isWaterT(Math.floor(x / TS), Math.floor((y - 2) / TS));
+const solidP = (px, py) => { const tx = Math.floor(px / TS), ty = Math.floor(py / TS); return solidAt(tx, ty) && !(tx >= IOX + 400 && isWaterT(tx, ty)); }; // 총알·화살은 물 위를 날아가요
+const boatMax = () => 400 + P.lv * 30;
+function nearWater(x, y, r) { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); let best = null, bd = 1e9; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { if (!isWaterT(tx + i, ty + j) || !isWaterT(tx + i + 1, ty + j) || !isWaterT(tx + i, ty + j + 1) || !isWaterT(tx + i - 1, ty + j)) continue; const d = i * i + j * j; if (d < bd) { bd = d; best = [(tx + i + .5) * TS, (ty + j + .7) * TS]; } } return best; }
+function boatKey() { if (P.sail) { const tx = Math.floor(P.x / TS), ty = Math.floor(P.y / TS); let best = null, bd = 1e9; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { if (solidAt(tx + i, ty + j)) continue; const d = i * i + j * j; if (d < bd) { bd = d; best = [(tx + i + .5) * TS, (ty + j + .7) * TS]; } }
+    P.sail = 0; if (best) { P.x = best[0]; P.y = best[1]; toast('배에서 내렸어요'); } else toast('바다에 뛰어들었어요! 오래 헤엄치면 지쳐요'); sfx('splash', .5); return true; }
+  if (P.ride || INTR || !bag('boat')) return false; const w = nearWater(P.x, P.y, 2); if (!w) return false; P.x = w[0]; P.y = w[1]; P.sail = 1; if (!P.boat || P.boat.hp <= 0) P.boat = { hp: boatMax() }; P.boat.hp = Math.min(P.boat.hp, boatMax()); sfx('splash', .6); burst('drop', P.x, P.y, 10, { up0: 40, up1: 100, rx: 14 }); toast('돛을 올려라! J 대포 · V 내리기'); return true; }
+function sinkBoat() { P.sail = 0; P.boat = null; bagTake('boat', 1); banner3('배가 부서졌다!', '헤엄쳐서 가까운 땅으로 가세요'); sfx('boom2', .6); shake(6); fx('explosion', P.x, P.y - 8, { scale: 2 }); burst('wood', P.x, P.y - 6, 16, { sp1: 90, up1: 160 }); for (let i = 0; i < 4; i++) dropLocal('pl', 2, P.x, P.y); save(); }
+function boatHurt(d) { if (!P.sail || !P.boat) return false; d = Math.round(d); P.boat.hp -= d; num(P.x, P.y - 34, '-' + d, '#ffb27a', true); burst('wood', P.x + rnd(-12, 12), P.y - 6, 4); shake(2); sfx('impact2', .4); P.combat = NOW; if (P.boat.hp <= 0) sinkBoat(); return true; }
+function fireCannon() { if (NOW < (P.cds.atk || 0)) return; P.cds.atk = NOW + .85; P.combat = NOW; cannonShot(PC); sendFx('cannon'); shake(1.5); }
+function cannonShot(c) { proj(c, 'cannon', 220, 1.9, { aoe: 26, end: 'explosion', boom: true, life: 1 }); const [dx, dy] = DV[c.e.dir]; fx('smoke', c.e.x + dx * 24, c.e.y - 8 + dy * 14, { add: false, scale: .8 }); sfx('boom', .3, 1.3); }
+let BOATB = null;
+function drawBoat(x, y, dir, dark) { if (dark && !BOATB && IMG.boat) { const c = document.createElement('canvas'); c.width = 80; c.height = 32; const g = c.getContext('2d'); g.filter = 'saturate(.5) brightness(.5)'; g.drawImage(IMG.boat, 0, 0); BOATB = c; } const im = dark ? BOATB : IMG.boat; if (!im) return; const bob = Math.round(Math.sin(NOW * 2.4 + x * .01) * 1.2);
+  ctx.save(); ctx.translate(Math.round(x - cam.x), Math.round(y - 4 + bob - cam.y)); if (dir === 2) ctx.scale(-1, 1); else if (dir === 0) ctx.rotate(Math.PI / 2); else if (dir === 1) ctx.rotate(-Math.PI / 2); ctx.drawImage(im, -40, -16); ctx.restore(); return bob; }
+function drawSail(x, y, dir, dark) { const im = IMG.sail; if (!im) return; ctx.save(); ctx.translate(Math.round(x - cam.x), Math.round(y - cam.y)); if (dir === 2) ctx.scale(-1, 1); if (dark) ctx.filter = 'brightness(.35)'; ctx.drawImage(im, dir === 0 || dir === 1 ? -4 : -14, -50); ctx.restore(); }
+function wake(x, y) { if (Math.random() < .35) burst('drop', x + rnd(-16, 16), y + rnd(-4, 6), 1, { up0: 10, up1: 40 }); if (Math.random() < .1) fx('dust', x, y + 2, { add: false, alpha: .35, under: 1 }); }
+function drawSwimmer(ch, x, y, dir, moving, walk, flash, alpha) { const im = IMG['c_' + ch], sw = IMG.swim; if (!im) return; const bob = Math.round(Math.sin(NOW * 4 + x * .02)), X = Math.round(x - 8 - cam.x), Y = Math.round(y - 12 + bob - cam.y), fr = Math.floor(NOW * (moving ? 7 : 3)) % 4; ctx.globalAlpha = alpha; ctx.drawImage(im, dir * 16, 0, 16, 11, X, Y, 16, 11);
+  if (sw) { if (!IMG.swimL) { const c = document.createElement('canvas'); c.width = sw.width; c.height = sw.height; const g = c.getContext('2d'); g.drawImage(sw, 0, 0); const d = g.getImageData(0, 0, c.width, c.height); for (let i = 0; i < d.data.length; i += 4) if (d.data[i] < 235 || d.data[i + 1] < 235 || d.data[i + 2] < 225) d.data[i + 3] = 0; g.putImageData(d, 0, 0); IMG.swimL = c; } ctx.drawImage(IMG.swimL, dir * 32, fr * 32, 32, 32, X - 8, Y - 7, 32, 32); }
+  ctx.globalAlpha = 1; if (moving && Math.random() < .12) burst('drop', x + rnd(-6, 6), y, 1, { up0: 10, up1: 40 }); }
+function drawRipples() { if (INTR || !IMG.rip) return; const x0 = Math.floor(cam.x / TS), y0 = Math.floor(cam.y / TS); for (let y = y0; y <= y0 + VHp / TS + 1; y++) for (let x = x0; x <= x0 + VWp / TS + 1; x++) { const h = hash2(x, y, 640); if (h > .07) continue; const c = tAt(x, y); if (c.wm[li(x, y)] !== 15) continue; const k = (NOW * .7 + h * 90) % 4; if (k < 1) ctx.drawImage(IMG.rip, Math.floor(k * 4) * 16, 0, 16, 16, x * TS - cam.x, y * TS - cam.y, 16, 16); } }
+
+// ───── 자기 (침대에 실제로 눕기) ─────
+function layDown(kind, ox, oy) { P.sleep = { k: kind, x: ox, y: oy, t: NOW, until: NOW + 3.4 }; P.moveLock = NOW + 3.4; P.cheer = 0; }
+function drawSleeper(ch, s) { const im = IMG['c_' + ch]; if (!im) return; const br = Math.sin(NOW * 2.2) > 0 ? 0 : 1; if (s.k === 1) { const X = s.x - cam.x, Y = s.y - cam.y; ctx.drawImage(im, 0, 6 * 16, 16, 16, Math.round(X + 8), Math.round(Y + 3), 16, 16); ctx.drawImage(IMG.BD, 0, 17, 32, 31, Math.round(X), Math.round(Y + 17 - br), 32, 31 + br); }
+  else { ctx.save(); ctx.translate(Math.round(s.x - cam.x), Math.round(s.y - cam.y)); ctx.rotate(-Math.PI / 2); ctx.drawImage(im, 0, 6 * 16, 16, 16, -8, -8, 16, 16 + br); ctx.restore(); }
+  const z = (NOW * .8) % 1; ctx.globalAlpha = 1 - z; if (IMG.emo28) ctx.drawImage(IMG.emo28, Math.round((s.k === 1 ? s.x + 18 : s.x + 2) - cam.x), Math.round(s.y - 10 - z * 10 - cam.y)); ctx.globalAlpha = 1; }
+
+// ───── 전투 손맛: 멈칫 · 화면 펀치 · 연타 · 무기/레벨 효과 ─────
+let HSTOP = 0, punch = 0, combo = 0, comboT = 0;
+const HFX = ['smid', 'sarc', 'slash2', 'cut2'];
+function hitFx3(m, d, crit) { const now = performance.now(); HSTOP = Math.max(HSTOP, now + (crit ? 75 : 32)); punch = Math.max(punch, crit ? 1 : .4); combo = NOW - comboT < 2.6 ? combo + 1 : 1; comboT = NOW; const x = m.x, y = m.y - Math.min(40, m.h / 2), w = eqD();
+  fx(crit ? 'sbig' : HFX[combo % 4], x, y, { rot: rnd(-.7, .7), fps: 26, scale: crit ? 1 : .75 }); if (crit) { fx('mspark', x, y, { fps: 22, scale: 1.2 }); burst('spark', x, y, 10, { up0: 50, up1: 160, sp1: 110 }); sfx('impact2', .35); shake(3); }
+  if (w && w.hfx && Math.random() < .6) fx(w.hfx, x, y, { fps: 18 }); if (w && w.slow) m.slow = NOW + 2; const t = enhTier(P.enh); if (t && Math.random() < .25 + t * .1) fx(ENHT[t].h, x + rnd(-5, 5), y, { fps: 18, scale: .8 + t * .12 }); }
+function killFx3(m) { HSTOP = Math.max(HSTOP, performance.now() + 90); punch = 1; fx('scirc', m.x, m.y - 8, { fps: 22, scale: .9 }); fx('explosion', m.x, m.y - 8, { fps: 20, scale: m.elite ? 1.5 : .9 }); burst('spark', m.x, m.y - 8, 12, { up0: 60, up1: 170, sp1: 110 }); sfx('hit3', .45); }
+// 강화 단계: 확률은 화면에 그대로 보여줘요
+const ENHT = [null, { n: 5, t: '반짝이는 날', f: 'mspark', h: 'mspark' }, { n: 8, t: '푸른 기운', f: 'spiritb', h: 'spiritb' }, { n: 11, t: '타오르는 불꽃', f: 'flam', h: 'flam' }, { n: 14, t: '얼어붙는 서리', f: 'iceb', h: 'iceb' }, { n: 17, t: '천둥의 분노', f: 'thunder', h: 'thunder' }, { n: 20, t: '신화', f: 'cspark', h: 'explosion' }];
+const enhTier = e => { let t = 0; for (let i = 1; i < ENHT.length; i++) if (e >= ENHT[i].n) t = i; return t; };
+const enhMul = e => 1 + e * .08 + e * e * .004; // 갈수록 한 단계가 더 세져요
+const enhRate = () => Math.min(100, ENH[Math.min(P.enh, ENH.length - 1)] * (hasEv('half') ? 1.5 : 1));
+const enhTxt = () => { const nx = ENHT.find(t => t && t.n > P.enh); return `성공 확률 ${enhRate()}% · 실패 확률 ${(100 - enhRate()).toFixed(0)}% · 공격력 +${Math.round((enhMul(P.enh) - 1) * 100)}% → +${Math.round((enhMul(P.enh + 1) - 1) * 100)}%${P.enh >= 5 ? ' · 실패하면 한 단계 하락' : ' · 실패해도 유지'}${nx ? ` · +${nx.n}에 「${nx.t}」 효과` : ''}`; };
+// 레벨 아우라: 걸을 때 발밑에 남는 자취 (모두에게 보여요)
+const AURA = [[10, 'spark'], [25, 'leafp'], [40, 'boost'], [60, 'ember'], [80, 'spiritb'], [100, 'thunder'], [130, 'frost'], [160, 'gold'], [190, 'myth']];
+const AURAN = { spark: '별빛', leafp: '꽃잎', boost: '빛무리', ember: '불씨', spiritb: '푸른 혼', thunder: '천둥', frost: '서리', gold: '황금', myth: '신화' };
+const auraOf = lv => { let a = ''; for (const [l, k] of AURA) if (lv >= l) a = k; return a; };
+function trailFx(k, x, y, big) { const s = big ? 1.3 : 1; switch (k) {
+  case 'spark': fx('mspark', x + rnd(-5, 5), y - 2, { scale: .45 * s, fps: 14, under: 1 }); break; case 'leafp': burst('leafp', x, y - 6, big ? 4 : 2, { z0: 4, up0: 10, up1: 40 }); break; case 'leaf': burst('leaf', x, y - 4, big ? 4 : 2, { z0: 2, up0: 10, up1: 50 }); break;
+  case 'boost': fx('boost', x, y - 6, { scale: .55 * s, fps: 14, under: 1 }); break; case 'ember': fx('flam', x + rnd(-4, 4), y - 6, { scale: .5 * s, fps: 16, under: 1 }); burst('fire', x, y, 1, { up0: 10, up1: 50 }); break;
+  case 'spiritb': fx('spiritb', x + rnd(-6, 6), y - 6, { scale: .65 * s, fps: 12, under: 1 }); break; case 'thunder': fx('thunder', x + rnd(-8, 8), y - 8, { scale: .8 * s, fps: 20, under: 1 }); fx('cspark', x, y, { scale: .7 * s, fps: 16, under: 1 }); break;
+  case 'frost': fx('iceb', x + rnd(-6, 6), y - 5, { scale: .6 * s, fps: 18, under: 1 }); fx('flake', x, y - 8, { scale: .6, fps: 14 }); break; case 'gold': fx('cspark2', x, y, { scale: .9 * s, fps: 14, under: 1 }); fx('mspark', x + rnd(-8, 8), y - 8, { scale: .6, fps: 16 }); break;
+  case 'myth': fx('cspark2', x, y, { scale: 1.1, fps: 16, under: 1 }); fx(pick(['flam', 'iceb', 'spiritb', 'thunder']), x + rnd(-9, 9), y - 7, { scale: .8, fps: 18, under: 1 }); burst('spark', x, y - 4, 2); break; case 'dust': fx('smoke', x, y - 3, { scale: .45 * s, add: false, alpha: .6, under: 1 }); } }
+function auraTick(e, lv, mv, enh) { if (e.sleep || e.sl || e.dead) return; if (NOW < (e.auT || 0)) return; e.auT = NOW + (mv ? .16 : .55); const k = auraOf(lv); if (k && (mv || lv >= 60)) trailFx(k, e.x, e.y, false); const t = enhTier(enh); if (t && Math.random() < .35 + t * .06) { const [dx, dy] = DV[e.dir | 0]; fx(ENHT[t].f, e.x + dx * 7 + rnd(-3, 3), e.y - 9 + dy * 5, { scale: .35 + t * .05, fps: 18 }); } }
+
+// ───── 탈것: 관성 · 드리프트 · 부스트 · 자취 ─────
+const TRAILS = { dust: ['흙먼지', {}], leaf: ['나뭇잎', { honey: 3 }], leafp: ['벚꽃잎', { nut: 4 }], ember: ['불꽃', { sunst: 5 }], frost: ['서리', { frost: 5 }], spark: ['별가루', { gem: 3 }], spiritb: ['푸른 혼', { vcrystal: 6 }], thunder: ['천둥', { dcore: 2, gem: 3 }], gold: ['황금', { au: 6, gem: 5 }] };
+const tuneOf = p => p.tune || (p.tune = { e: 0, d: 0, t: 'dust', dt: 'dust', own: ['dust'] });
+function rideMove(v, dt) { const p = P.ride, T = tuneOf(p), a = AN[p.sp]; if (!P.rv) P.rv = [0, 0]; const l = v ? Math.hypot(v[0], v[1]) || 1 : 1, sp = 72 * a.ride * (1 + T.e * .1) * (p.hun < 15 || p.thr < 15 ? .55 : 1) * survSpd() * spd3() * (NOW < (P.bst || 0) ? 1.45 : 1), tx = v ? v[0] / l * sp : 0, ty = v ? v[1] / l * sp : 0, sh = keys.has('shift');
+  const k = Math.min(1, dt * (sh ? Math.max(1.1, 2.6 - T.d * .4) : v ? 9 : 7)); P.rv[0] += (tx - P.rv[0]) * k; P.rv[1] += (ty - P.rv[1]) * k; const s = Math.hypot(P.rv[0], P.rv[1]); let dr = false;
+  if (sh && v && s > 45) { const c = (P.rv[0] * tx + P.rv[1] * ty) / (s * sp); dr = c < .93; } P.drift = dr; if (dr) { P.dch = Math.min(2, (P.dch || 0) + dt); if (NOW > (P.drT || 0)) { P.drT = NOW + .05; trailFx(T.dt, P.x - P.rv[0] * .04, P.y, true); trailFx('dust', P.x, P.y, true); if (Math.random() < .3) sfx('whoosh', .12, 1.6); } }
+  else if (!sh && (P.dch || 0) > .35) { P.bst = NOW + .5 + P.dch * (.5 + T.d * .15); P.dch = 0; sfx('launch', .5); punch = .7; fx('boost', P.x, P.y - 6, { scale: 1.2, fps: 18 }); num(P.x, P.y - 34, '부스트!', '#ffe08a', true); } else if (!sh) P.dch = 0;
+  if (v && NOW > P.atk) P.dir = dirOf(v[0], v[1]); if (s < 4) { P.rv[0] = P.rv[1] = 0; return false; } const [mx, my] = sepBlock(P.rv[0] * dt, P.rv[1] * dt); const ok = moveEnt(P, mx, my); if (!ok) { P.rv[0] *= .3; P.rv[1] *= .3; } if (ok && NOW > (P.trT || 0)) { P.trT = NOW + .13; trailFx(T.t, P.x - P.rv[0] * .05, P.y); } return ok; }
+function openStable() { const L = $('stabl'); L.textContent = ''; $('stabg').textContent = '탈것마다 따로 꾸며요 · 달리면서 Shift를 누르고 방향을 꺾으면 드리프트, 떼면 부스트!'; const rs = P.pets.filter(p => AN[p.sp].ride); if (!rs.length) { const d = document.createElement('div'); d.textContent = '탈 수 있는 동물이 없어요 · 말·당나귀·사자 등을 먼저 길들이세요'; L.appendChild(d); }
+  const pay = c => { for (const k in c) if (bag(k) < c[k]) { toast(`재료가 모자라요: ${ct(c)}`); sfx('cancel', .3); return false; } for (const k in c) bagTake(k, c[k]); return true; }, ct = c => Object.keys(c).map(k => `${IT[k].n} ${c[k]}`).join(' · ') || '공짜';
+  for (const p of rs) { const T = tuneOf(p), h = document.createElement('b'); h.className = 'sub'; h.textContent = `${p.nm} · 최고 속도 ×${(AN[p.sp].ride * (1 + T.e * .1)).toFixed(2)}`; L.appendChild(h);
+    const up = (n, key, max, cost, d) => { const r = document.createElement('div'); r.className = 'row'; r.append(icoImg('assets/ui/' + (key === 'e' ? 'st_Upgrade' : 'sk_Camouflage') + '.png', 'rico')); const t = document.createElement('div'); t.textContent = `${n} ${'★'.repeat(T[key])}${'☆'.repeat(max - T[key])}`; const s = document.createElement('small'); s.textContent = T[key] >= max ? `${d} · 최고 단계` : `${d} · ${ct(cost)}`; t.appendChild(s); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = T[key] >= max ? '완료' : '개조'; b.disabled = T[key] >= max; b.addEventListener('click', () => { if (!pay(cost)) return; T[key]++; sfx('levelup', .5); save(); openStable(); }); r.append(t, b); L.appendChild(r); };
+    up('엔진(다리 힘)', 'e', 5, { pl: 8 * (T.e + 1), fe: 4 * (T.e + 1), ...(T.e > 1 ? { sunst: T.e } : {}) }, '한 단계마다 속도 +10%'); up('드리프트', 'd', 3, { pl: 10, cu: 6 * (T.d + 1), ...(T.d ? { frost: 3 * T.d } : {}) }, '더 길게 미끄러지고 부스트가 오래가요');
+    for (const [key, nm] of [['t', '달릴 때 자취'], ['dt', '드리프트 자취']]) { const d = document.createElement('div'); d.className = 'trl'; const l = document.createElement('span'); l.textContent = nm; d.appendChild(l); for (const k in TRAILS) { const own = T.own.includes(k), b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (T[key] === k ? ' on' : own ? '' : ' off'); b.textContent = TRAILS[k][0]; b.title = own ? '고르기' : ct(TRAILS[k][1]); b.addEventListener('click', () => { if (!own) { if (!pay(TRAILS[k][1])) return; T.own.push(k); sfx('bonus', .4); } T[key] = k; sfx('move', .3); trailFx(k, P.x, P.y, true); save(); openStable(); }); d.appendChild(b); } L.appendChild(d); } }
+  $('stabw').classList.remove('hidden'); }
+
+// ───── 작업대: 칸에 재료를 올려서 만들기 (요리 · 양조 · 벌목장) ─────
+const STNK = {
+  cook: { n: '요리 솥', t: 4, fuel: 1, ic: 'ach/Cook', r: [[{ grain: 2 }, 'meal', 1], [{ rawmeat: 1 }, 'meat', 1], [{ fish: 1 }, 'cfish', 1], [{ rwater: 1 }, 'water', 1], [{ meal: 1, meat: 1 }, 'ration', 2], [{ meal: 1, cfish: 1 }, 'ration', 2], [{ grain: 2, water: 1 }, 'btea', 2], [{ herb: 2, water: 1 }, 'htea', 1], [{ grain: 1, milk: 1, water: 1 }, 'sikhye', 2]] },
+  brew: { n: '양조 솥', t: 8, fuel: 1, ic: 'ach/Alchemy', r: [[{ sherb: 1, herb: 2, water: 1 }, '@hp', 3], [{ sherb: 1, herb: 1, water: 2 }, '@mp', 3], [{ sherb: 1, honey: 1, water: 1 }, 'p_rage', 2], [{ sherb: 1, nut: 1, water: 1 }, 'p_swift', 2], [{ sherb: 1, vcrystal: 1, water: 1 }, 'p_fish', 2], [{ sherb: 1, sunst: 1, water: 1 }, 'p_warm', 2]] },
+  mill: { n: '벌목장 톱', t: 1.6, fuel: 0, ic: 'icon/ToolAxe', r: [[{ w: 2 }, 'pl', 1]] } };
+const outN = k => k === '@hp' ? '체력 물약' : k === '@mp' ? '마나 물약' : IT[k].n, outI = k => 'assets/' + (k === '@hp' ? 'i/LifePot' : k === '@mp' ? 'i/WaterPot' : IT[k].ic) + '.png';
+let stnO = null;
+function stnGet(key) { const s = P.stn[key] || (P.stn[key] = { s: [null, null, null], f: 0, fw: 0, o: null, p: 0 }); return s; }
+function stnMatch(kind, s) { const have = {}; for (const e of s.s) if (e) have[e[0]] = (have[e[0]] || 0) + e[1]; const ks = Object.keys(have); if (!ks.length) return null; return STNK[kind].r.find(([c]) => Object.keys(c).length === ks.length && ks.every(k => c[k] && have[k] >= c[k])) || null; }
+function stnMul(kind, k) { const v = myVT(); return (kind === 'mill' && v === 'wood') || (kind === 'brew' && v === 'brew') || (k === 'ration' && v === 'cook') || (/tea$|sikhye/.test(k) && v === 'brew') ? 2 : 1; }
+function stnTick(kind, s, free) { const S = STNK[kind], now = Date.now(); let n = 0; for (let g = 0; g < 400; g++) { const r = stnMatch(kind, s); if (!r || (s.o && s.o[0] !== r[1])) { s.p = 0; break; } if (S.fuel && !free && s.f <= 0) { if (s.fw > 0) { s.fw--; s.f = 5; } else { s.p = 0; break; } } if (!s.p) { s.p = now; break; } if (now - s.p < S.t * 1000) break; s.p += S.t * 1000; if (S.fuel && !free) s.f--;
+    for (const k in r[0]) { let q = r[0][k]; for (let i = 0; i < 3; i++) { const e = s.s[i]; if (!e || e[0] !== k || !q) continue; const u = Math.min(q, e[1]); e[1] -= u; q -= u; if (!e[1]) s.s[i] = null; } } const a = r[2] * stnMul(kind, r[1]); s.o = [r[1], (s.o ? s.o[1] : 0) + a]; n++;
+    if (kind === 'cook') { if (r[1] === 'water') P.st.boil++; else P.st.cook++; } if (kind === 'brew' || /tea$|sikhye/.test(r[1])) P.st.brew = (P.st.brew || 0) + a; } return n; }
+function openStn(kind, key, o = {}) { stnO = { kind, key: key || (INTR ? INTR.key + ':' + kind : kind), free: !!o.free, b: o.b || null, x: P.x, y: P.y, sig: '' }; WINS.forEach(w => $(w).classList.add('hidden')); closeDlg(); $('stnw').classList.remove('hidden'); $('stnh').textContent = o.n || STNK[kind].n; $('stni').src = 'assets/' + STNK[kind].ic + '.png'; drawStn(true); }
+const stnIn = k => STNK[stnO.kind].r.some(([c]) => c[k]);
+function stnPut(k, all) { const s = stnGet(stnO.key), have = bag(k); if (!have) return; let i = s.s.findIndex(e => e && e[0] === k); if (i < 0) i = s.s.findIndex(e => !e); if (i < 0) { toast('칸이 꽉 찼어요 · 올린 재료를 눌러서 빼세요'); return; } const n = all ? Math.min(have, 64) : 1; bagTake(k, n); if (s.s[i]) s.s[i][1] += n; else s.s[i] = [k, n]; sfx('move', .35, 1.5); drawStn(true); save(); }
+function stnBack(i) { const s = stnGet(stnO.key), e = s.s[i]; if (!e) return; bagAdd(e[0], e[1]); s.s[i] = null; s.p = 0; sfx('move', .3, 1.1); drawStn(true); save(); }
+function stnTake() { const s = stnGet(stnO.key); if (!s.o) return; const [k, n] = s.o; s.o = null; if (k[0] === '@') P.pots[k.slice(1)] += n; else bagAdd(k, n); num(P.x, P.y - 26, `${outN(k)} +${n}`, '#ffe08a', true); sfx('coin', .4, 1.3); questTick(); drawStn(true); save(); }
+function slotEl(ic, n, title, fn, cls = '') { const b = document.createElement('button'); b.type = 'button'; b.className = 'islot ' + cls; b.title = title; if (ic) b.append(icoImg(ic, '')); if (n) { const s = document.createElement('span'); s.className = 'n'; s.textContent = n; b.appendChild(s); } if (fn) b.addEventListener('click', fn); return b; }
+function drawStn(force) { if (!stnO) return; const { kind, key, free } = stnO, S = STNK[kind], s = stnGet(key); stnTick(kind, s, free); const r = stnMatch(kind, s), run = s.p && r, pr = run ? clamp((Date.now() - s.p) / S.t / 1000, 0, 1) : 0; $('stnp').style.width = pr * 100 + '%'; $('stnf').style.height = S.fuel ? (free ? 100 : s.f * 20) + '%' : '0%';
+  const sig = JSON.stringify([s.s, s.o, s.fw, s.f > 0]) + P.inv.length + P.res.w; if (!force && sig === stnO.sig) return; stnO.sig = sig;
+  const I = $('stns'); I.textContent = ''; s.s.forEach((e, i) => I.appendChild(slotEl(e ? outI(e[0]) : '', e ? e[1] : '', e ? `${IT[e[0]].n} · 눌러서 빼기` : '아래 가방에서 재료를 올려요', () => stnBack(i)))); const O = $('stno'); O.textContent = ''; O.appendChild(slotEl(s.o ? outI(s.o[0]) : r ? outI(r[1]) : '', s.o ? s.o[1] : '', s.o ? `${outN(s.o[0])} · 눌러서 가져가기` : '완성품', stnTake, s.o ? 'ready' : 'ghost'));
+  $('stnfw').classList.toggle('hidden', !S.fuel || free); const F = $('stnfs'); F.textContent = ''; F.appendChild(slotEl('assets/it/log.png', s.fw || '', '땔감(통나무) · 눌러서 5개 넣기', () => { const n = Math.min(5, P.res.w || 0); if (!n) { toast('통나무가 없어요'); return; } P.res.w -= n; s.fw += n; sfx('fire', .4); drawStn(true); save(); }));
+  $('stng').textContent = r ? `${outN(r[1])} 만드는 중…${S.fuel && !free && s.f <= 0 && !s.fw ? ' 땔감이 없어요!' : ''}` : s.s.some(e => e) ? '이 조합으로는 아무것도 안 돼요' : '재료를 위 칸에 올리면 저절로 만들어져요 (누르면 1개, Shift+누르면 전부)';
+  const R = $('stnr'); R.textContent = ''; for (const [c, k, n] of S.r) { const ok = Object.keys(c).every(x => bag(x) >= c[x]), b = document.createElement('button'); b.type = 'button'; b.className = 'rcp' + (ok ? '' : ' off'); b.title = Object.keys(c).map(x => `${IT[x].n} ${c[x]}`).join(' + '); for (const x in c) { b.append(icoImg(outI(x), 'ci'), document.createTextNode(c[x] + ' ')); } b.append(icoImg('assets/ui/wood/arrow_right.png', 'ca'), icoImg(outI(k), 'ci'), document.createTextNode(`${outN(k)} ×${n * stnMul(kind, k)}`)); b.addEventListener('click', () => { if (!ok) { toast(`재료가 모자라요: ${b.title}`); sfx('cancel', .3); return; } s.s.forEach((e, i) => { if (e && !c[e[0]]) { bagAdd(e[0], e[1]); s.s[i] = null; } }); for (const x in c) { const i0 = s.s.findIndex(e => e && e[0] === x), i = i0 >= 0 ? i0 : s.s.findIndex(e => !e); bagTake(x, c[x]); if (s.s[i]) s.s[i][1] += c[x]; else s.s[i] = [x, c[x]]; } sfx('move', .4, 1.4); drawStn(true); save(); }); R.appendChild(b); }
+  const X = $('stnx'); X.textContent = ''; if (kind === 'mill') { const btn = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = t; b.addEventListener('click', fn); X.appendChild(b); }; if (stnO.b) btn(`쌓인 통나무 가져가기 (${prodReady(stnO.b)})`, () => { collectProd(stnO.b); drawStn(true); }); btn('돛단배 만들기 (판자 30 · 철 4)', () => { if (bag('boat')) { toast('이미 배가 있어요'); return; } if (bag('pl') < 30 || bag('fe') < 4) { toast('판자 30개와 철 주괴 4개가 필요해요'); sfx('cancel', .3); return; } bagTake('pl', 30); bagTake('fe', 4); bagAdd('boat', 1); P.boat = { hp: boatMax() }; sfx('levelup', .5); banner3('돛단배 완성!', '물가에서 V를 누르면 타요'); save(); drawStn(true); }); if (P.boat && P.boat.hp < boatMax()) btn('배 고치기 (판자 8)', () => { if (bag('pl') < 8) { toast('판자 8개가 필요해요'); return; } bagTake('pl', 8); P.boat.hp = boatMax(); sfx('impact', .4); toast('배를 새것처럼 고쳤어요'); save(); drawStn(true); }); }
+  const B = $('stnb'); B.textContent = ''; const seen = new Set(); for (const k of [...RESK, ...P.inv.map(e => e.k)]) { if (seen.has(k) || !stnIn(k) || bag(k) <= 0) continue; seen.add(k); B.appendChild(slotEl(outI(k), bag(k), `${IT[k].n} · 올리기 (Shift = 전부)`, e => stnPut(k, e.shiftKey))); } if (!seen.size) { const d = document.createElement('div'); d.textContent = '여기에 쓸 재료가 가방에 없어요'; B.appendChild(d); } }
+setInterval(() => { if (!started || !stnO) return; if ($('stnw').classList.contains('hidden')) { stnO = null; return; } if (Math.hypot(P.x - stnO.x, P.y - stnO.y) > 60) { $('stnw').classList.add('hidden'); stnO = null; return; } drawStn(); if (stnO && stnGet(stnO.key).p && Math.random() < .25) { fx(stnO.kind === 'mill' ? 'smoke' : 'flam', P.x + rnd(-8, 8), P.y - 20, { scale: .5, add: stnO.kind !== 'mill' }); if (stnO.kind === 'mill') burst('wood', P.x, P.y - 12, 2); } }, 200);
+
+// ───── 아이템 쓰기 · 버프 ─────
+function useItem3(k) { if (!bag(k)) return; if (k === 'xgift') { bagTake(k, 1); const r = Math.random(); if (r < .35) { const g = 60 + Math.floor(Math.random() * 120); P.gold += g; toast(`선물 상자에서 ${g}G!`); } else { const [i, n] = pick([['pl', 8], ['honey', 2], ['nut', 2], ['frost', 3], ['gem', 1], ['ration', 2], ['p_swift', 1], ['p_rage', 1], ['sikhye', 2]]); bagAdd(i, n); toast(`선물 상자에서 ${IT[i].n} ${n}개!`); } fx('mspark', P.x, P.y - 12, { scale: 1.3 }); sfx('bonus', .5); save(); return; }
+  const D = { p_rage: 180, p_swift: 180, p_fish: 300, p_warm: 180 }[k]; if (!D) return; bagTake(k, 1); P.buff[k] = NOW + D; fx('aura', P.x, P.y - 8, { follow: P, loop: 1 }); fx('boost', P.x, P.y - 8, { scale: 1.2 }); sfx('heal', .5, 1.2); toast(`${IT[k].n}! ${IT[k].d}`); save(); }
+const bf3 = k => (P.buff[k] || 0) > NOW, resist = () => bf3('p_warm') ? .5 : 1;
+const dmg3 = () => (bf3('p_rage') ? 1.3 : 1) * (stormOut() ? 1 - .3 * resist() : 1), spd3 = () => (bf3('p_swift') ? 1.25 : 1) * (hasEv('fast') ? 1.3 : 1) * (stormOut() && disOn() !== 'meteor' ? 1 - .42 * resist() : 1) * (P.swim ? (bf3('p_fish') ? .85 : .55) : 1) * (P.sail ? 2 : 1);
+const expM = () => (hasEv('exp2') ? 2 : 1) * (hasEv('hunt') ? 1.3 : 1) * (stormOut() ? 1.5 : 1), goldM = () => (hasEv('gold2') ? 2 : 1) * (hasEv('hunt') ? 1.3 : 1) * (stormOut() ? 1.5 : 1);
+const wk3 = () => (stormOut() ? 2.5 : 1) * (P.swim ? 1.6 : 1), thr3 = () => !INTR && P.bio === 4 ? 1.8 : 1;
+const temp3 = () => INTR ? 0 : (P.bio === 5 ? -34 : P.bio === 4 ? (nightK() > .5 ? -10 : 14) : 0) + (disOn() === 'snow' ? -55 * resist() : disOn() === 'lava' ? 25 : 0) + (P.swim ? -18 : 0);
+function onKill3(m) { if (m.type === 'Pirate') { for (let i = 0; i < 5; i++) dropLocal('pl', 2, m.x, m.y); if (Math.random() < .35) dropLocal('gem', 1, m.x, m.y); if (Math.random() < .3) dropLocal('sherb', 1, m.x, m.y); fx('explosion', m.x, m.y - 8, { scale: 2 }); sfx('boom2', .5); P.st.pirate = (P.st.pirate || 0) + 1; }
+  if (stormOut() && Math.random() < (m.elite ? .6 : .14)) { dropLocal('dcore', 1, m.x, m.y); hint3('재해의 핵이 떨어졌어요! 암상인이 탐내는 물건이에요'); } if (hasEv('xmas') && Math.random() < (m.elite ? .7 : .22)) dropLocal('xgift', 1, m.x, m.y); killFx3(m); }
+
+// ───── 자연재해 ─────
+const DISN = { snow: ['눈보라', '밖에 있으면 바람에 날아가고 몸이 얼어요. 집 안으로!', 'ach/Snow'], storm: ['태풍', '강풍에 날아가고 벼락이 떨어져요. 집 안으로!', 'ui/st_Rain'], lava: ['용암 분출', '땅이 용암으로 뒤덮여요! 바다·호수로 도망치세요 (집 안도 뜨거워요)', 'ui/st_BookFire'], meteor: ['유성우', '불덩이가 쏟아져요. 빛나는 원을 피하세요!', 'ach/Explosion'] };
+const disK = () => W3.dis ? clamp((sNow() - W3.dis.from) / (W3.dis.until - W3.dis.from), 0, 1) : 0;
+const LV = new Map(); let LVS = 0; function lavaF(x, y) { if (LVS !== W3.dis.seed) { LVS = W3.dis.seed; LV.clear(); } const k = K2(x, y); let v = LV.get(k); if (v === undefined) { if (LV.size > 20000) LV.clear(); v = fbm(x * .075 + LVS % 97, y * .075, 77) + vnoise(x * .3, y * .3, 78) * .1; LV.set(k, v); } return v; }
+const lavaThr = () => { const k = disK(); return k < .55 ? lerp(.62, -.72, k / .55) : k < .88 ? -.72 : lerp(-.72, .8, (k - .88) / .12); };
+const lavaV = (x, y, th) => lavaF(x, y) > th; const lavaAt3 = (x, y) => { const tx = Math.floor(x / TS), ty = Math.floor((y - 2) / TS); return !isWaterT(tx, ty) && tAt(tx, ty).wm[li(tx, ty)] === 0 && lavaV(tx, ty, lavaThr()); };
+function drawLava() { if (disOn() !== 'lava' || INTR) return; const th = lavaThr(), x0 = Math.floor(cam.x / TS), y0 = Math.floor(cam.y / TS), nx = Math.ceil(VWp / TS) + 2, ny = Math.ceil(VHp / TS) + 2, V = (x, y) => lavaV(x, y, th); for (let y = y0; y < y0 + ny; y++) for (let x = x0; x < x0 + nx; x++) { if (tAt(x, y).wm[li(x, y)]) continue; const ix = V(x, y) * 8 + V(x + 1, y) * 4 + V(x, y + 1) * 2 + V(x + 1, y + 1); if (!ix) continue; ctx.drawImage(maskTile('lava', ix, 12, 22, .35), x * TS - cam.x, y * TS - cam.y); if (ix === 15) { const pu = .34 + Math.sin(NOW * 1.3) * .05, V2 = (x, y) => lavaF(x, y) + Math.sin(x * 1.7 + y * 2.3) * .05 > th + pu, i2 = V2(x, y) * 8 + V2(x + 1, y) * 4 + V2(x, y + 1) * 2 + V2(x + 1, y + 1); if (i2) ctx.drawImage(maskTile('lavb', i2, 12, 22, .82), x * TS - cam.x, y * TS - cam.y); }
+    if (Math.random() < .0016) fx('flam', x * TS + 8, y * TS + 2, { scale: rnd(.6, 1.1), fps: 12 }); if (Math.random() < .002) burst('fire', x * TS + 8, y * TS + 8, 2, { up0: 40, up1: 110 }); } }
+let disT = 0, gustT = 0, warnD = 0, skyS = -1; const WP = [];
+function windNow() { const a = (W3.dis ? W3.dis.seed % 628 : 0) / 100 + Math.sin(sNow() / 23000) * .7, g = Math.max(0, Math.sin(sNow() / 1700) * Math.sin(sNow() / 4300)); return [Math.cos(a), Math.sin(a) * .6, g]; }
+function hurtEnv(f) { if (P.dead) return; const d = Math.max(1, Math.round(P.mhp * f * resist())); if (P.sail && boatHurt(d)) return; P.hp -= d; P.flash = NOW + .12; num(P.x, P.y - 22, '-' + d, '#ff8a5a'); shake(1.5); if (P.hp <= 0) hurtPlayer0(1); }
+// 하늘에서 떨어지는 것: 시간과 자리로 정해져서 누가 봐도 같은 곳에 떨어져요
+const SKY = []; function skyTick(kind) { const s = Math.floor(sNow() / 600); if (s === skyS) return; skyS = s; const G = 190, gx = Math.floor(P.x / G), gy = Math.floor(P.y / G); for (let y = gy - 2; y <= gy + 2; y++) for (let x = gx - 2; x <= gx + 2; x++) { if (hash2(x * 7 + s, y * 13 + s * 3, 701) > (kind === 'meteor' ? .2 : .07)) continue; SKY.push({ x: (x + hash2(x + s, y, 702)) * G, y: (y + hash2(x, y + s, 703)) * G, at: NOW + 1.5, k: kind }); } }
+function updSky() { for (let i = SKY.length - 1; i >= 0; i--) { const m = SKY[i]; if (NOW < m.at) continue; SKY.splice(i, 1); const d = Math.hypot(P.x - m.x, P.y - m.y); if (d < 300) { if (m.k === 'meteor') { fx('explosion', m.x, m.y - 10, { scale: 2 }); fx('rockspike', m.x, m.y - 14, { add: false, fps: 18 }); burst('fire', m.x, m.y, 10, { up0: 50, up1: 150 }); } else for (let k = 0; k < 4; k++) fx('thunder', m.x, m.y - 12 - k * 34, { scale: 1.6, fps: 16 }); shake(d < 120 ? 4 : 1.5); sfx(m.k === 'meteor' ? 'boom' : 'boom2', d < 150 ? .5 : .2); } if (d < 30 && !INTR && NOW > P.ifr) hurtEnv(.24); for (const q of mobs) if (!q.dead && !q.wb && Math.hypot(q.x - m.x, q.y - m.y) < 30) damageMob(q, Math.round(q.mhp * .3), false, m.x, m.y, 2); } }
+function drawSky() { for (const m of SKY) { const k = 1 - (m.at - NOW) / 1.5, im = IMG.fx_corange; if (im) { ctx.globalAlpha = .5 + .5 * Math.sin(NOW * 22); const s = 60 * (1.25 - k * .25); ctx.drawImage(im, 64, 0, 32, 32, Math.round(m.x - s / 2 - cam.x), Math.round(m.y - s / 2.6 - cam.y), s, s * .72); ctx.globalAlpha = 1; } if (m.k === 'meteor' && k > .45 && IMG.fx_meteor) { const q = (k - .45) / .55; ctx.drawImage(IMG.fx_meteor, (2 + Math.floor(NOW * 14) % 5) * 30, 0, 30, 30, Math.round(m.x - 24 + (1 - q) * 70 - cam.x), Math.round(m.y - 34 - (1 - q) * 170 - cam.y), 48, 48); } } }
+function updDis(dt) { const D = W3.dis, on = disOn(); if (D && !on && sNow() < D.from && warnD !== D.seed) { warnD = D.seed; popup(`${DISN[D.k][0]} 경보`, `1분 뒤 시작돼요!\n${DISN[D.k][1]}\n식량과 물을 챙겨서 5분을 버티세요. 밖에서 싸우면 경험치·골드 1.5배!`, 'assets/' + DISN[D.k][2] + '.png', D.from); sfx('siren', .6); } if (!on) { SKY.length = 0; return; } if (on === 'meteor' || on === 'storm') skyTick(on); updSky(); if (P.dead) return;
+  if (INTR) { if (on === 'lava' && disK() > .25 && disK() < .95 && NOW > disT) { disT = NOW + 2; hurtEnv(INTR.cave ? .06 : .035); hint3('집 안도 뜨거워요! 바다나 호수로 가야 안전해요'); } return; }
+  if (on === 'snow' || on === 'storm') { const [wx, wy, g] = windNow(), f = ((on === 'storm' ? 34 : 20) + g * (on === 'storm' ? 150 : 95)) * resist() * (P.sail ? .6 : 1); if (NOW > P.moveLock) moveEnt(P, wx * f * dt, wy * f * dt); if (g > .8 && NOW > gustT) { gustT = NOW + 5; P.roll = NOW + .5; num(P.x, P.y - 30, '으아아~', '#dff', true); sfx('whoosh', .6, .7); for (let i = 1; i <= 10; i++) later(i * .05, () => moveEnt(P, wx * 11 * resist(), wy * 11 * resist())); } if (NOW > disT) { disT = NOW + 3; hurtEnv(on === 'snow' ? .03 : .02); } if (Math.random() < .004) sfx('storm', .25); }
+  if (on === 'lava' && NOW > disT && lavaAt3(P.x, P.y) && !(P.ride && AN[P.ride.sp].fly)) { disT = NOW + .5; hurtEnv(.07); fx('flam', P.x, P.y - 6, { scale: .9 }); sfx('fire', .3); } }
+// 화면 날씨 (에셋 입자)
+function drawWeather(dt) { if (INTR) { WP.length = 0; return; } const on = disOn(), snow = on === 'snow' ? 3 : P.bio === 5 || hasEv('xmas') ? .55 : 0, rain = on === 'storm' ? 3 : 0, W = VWp, H = VHp, w = windNow(), gust = on ? .5 + w[2] : .15, ash = on === 'lava' ? 1 : 0; const want = snow * 60 + rain * 60 + ash * 45; while (WP.length < want) WP.push({ x: Math.random() * W, y: Math.random() * H, k: rain ? 1 : ash ? 2 : 0, f: Math.floor(Math.random() * 7), s: rnd(.7, 1.3), t: Math.random() * 9 }); if (WP.length > want) WP.length = Math.floor(want); const cx = cam.x - (W3.cx ?? cam.x), cy = cam.y - (W3.cy ?? cam.y); W3.cx = cam.x; W3.cy = cam.y;
+  for (const p of WP) { p.t += dt; const vx = p.k === 1 ? -90 + w[0] * 160 * gust : p.k === 2 ? Math.sin(p.t) * 14 : Math.sin(p.t * 1.6) * 12 + (on ? w[0] * 260 * gust : 0), vy = p.k === 1 ? 330 : p.k === 2 ? -26 : (on ? 70 + w[1] * 120 : 26); p.x = ((p.x + vx * p.s * dt - cx) % W + W) % W; p.y = ((p.y + vy * p.s * dt - cy) % H + H) % H; if (p.k === 1) ctx.drawImage(IMG.p_Rain, (p.f % 3) * 8, 0, 8, 8, p.x, p.y, 8, 8); else if (p.k === 2) ctx.drawImage(IMG.p_Fire, (5 + p.f % 6) * 8, 0, 8, 12, p.x, p.y, 8, 12); else ctx.drawImage(IMG.p_Snow, p.f * 8, 0, 8, 8, p.x, p.y, 8, 8); }
+  if (rain) for (let i = 0; i < 14; i++) ctx.drawImage(IMG.p_RainF, Math.floor(Math.random() * 3) * 8, 0, 8, 8, Math.random() * W, Math.random() * H, 8, 8);
+  if ((on === 'snow' || on === 'storm') && IMG.fog) { ctx.globalAlpha = on === 'snow' ? .2 + w[2] * .16 : .1; const fx0 = ((NOW * 60 * Math.sign(w[0] || 1)) % 320 + 320) % 320, fy0 = (NOW * 14) % 180; for (let y = -180; y < H; y += 180) for (let x = -320; x < W + 320; x += 320) ctx.drawImage(IMG.fog, x + fx0, y + fy0); ctx.globalAlpha = 1; }
+  if (on) { ctx.fillStyle = on === 'lava' ? 'rgba(190,40,0,.16)' : on === 'storm' ? 'rgba(16,24,60,.34)' : on === 'snow' ? 'rgba(205,225,250,.17)' : 'rgba(120,30,20,.13)'; ctx.fillRect(-4, -4, W + 8, H + 8); } }
+
+// ───── 월드 보스 (밤에만 · 협동 박자 전투) ─────
+const BOSSD = [{ k: 'TenguRed', n: '핏빛 대텐구', fw: 82, fh: 82, idle: 6, atk: ['Attack', 15, 82], hit: 8, sc: 2.4 }, { k: 'SquidRed', n: '심연의 대문어', fw: 76, fh: 79, idle: 4, atk: ['Attack', 6, 79], hit: 4, sc: 2.4 }, { k: 'GiantRedSamurai', n: '붉은 거인 무사', fw: 96, fh: 48, idle: 6, atk: ['AttackRight', 4, 96], hit: 4, sc: 2.6 }, { k: 'GiantRacoonGold', n: '황금 너구리 대왕', fw: 60, fh: 60, idle: 6, atk: ['Attack', 4, 60], hit: 0, sc: 3 }, { k: 'GiantBamboo2', n: '분노한 죽순 군주', fw: 62, fh: 62, idle: 6, atk: ['Attack', 5, 62], hit: 4, sc: 3 }, { k: 'GiantFlam', n: '불의 화신', fw: 50, fh: 50, idle: 5, atk: null, hit: 3, sc: 3.4 }];
+for (const b of BOSSD) { IMGS['b_' + b.k + '_i'] = `b/${b.k}/Idle`; if (b.hit) IMGS['b_' + b.k + '_h'] = `b/${b.k}/Hit`; if (b.atk) IMGS['b_' + b.k + '_a'] = `b/${b.k}/${b.atk[0]}`; IMGS['bf_' + b.k] = `b/${b.k}/Faceset`; }
+const WBCYC = 12000, BEATS = [4000, 5000, 6000, 7000]; let WB3 = null, wbPrev = -1, wbCyc = -1, wbAtk = 0, wbTg = [], wbRing = [], wbHitB = new Set(), wbN = [0, 0, 0, 0], wbSeen = 0, wbShot = 0;
+const wbKind3 = (seed, i) => { const r = ih(seed, i, 7); return i % 2 === 0 ? (r < .5 ? 0 : 3) : r < .5 ? 1 : 2; };
+const wbPil = (seed, cyc, part) => { const n = clamp(part, 2, 4), a0 = ih(seed, cyc, 9) * Math.PI * 2, o = []; for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2; o.push([Math.cos(a) * 120, Math.sin(a) * 80 + 20]); } return o; };
+const wbXY = () => [W3.boss.x * TS, W3.boss.y * TS], wbPh = () => (sNow() - W3.boss.t0) % WBCYC, wbStun = () => W3.boss && sNow() < W3.boss.stun;
+function setBoss(m) { if (!m || !m.on) { if (WB3) { const i = mobs.indexOf(WB3); if (i >= 0) mobs.splice(i, 1); fx('smoke', WB3.x, WB3.y - 30, { scale: 4, add: false }); } WB3 = null; W3.boss = null; return; } W3.boss = m; W3.off = m.now - Date.now(); const [x, y] = [m.x * TS, m.y * TS], d = BOSSD[m.k] || BOSSD[0];
+  if (!WB3) { WB3 = { wb: true, boss: true, type: 'Boss', t: { n: d.n, s: 'w', spd: 0, r: 34, h: 90 }, sp: { x, y, respawn: 9e9 }, x, y, dir: 0, lv: 99, r: 34, h: 90, sc: 1, dead: false, aggro: true, kx: 0, ky: 0, flash: 0, atk: 0, stun: 0, name: d.n, d, wt: 0 }; wbCyc = -1; wbTg = []; wbRing = []; } WB3.mhp = m.max; WB3.hp = m.hp; if (!mobs.includes(WB3)) mobs.push(WB3);
+  if (started && wbSeen !== m.t0) { wbSeen = m.t0; popup(`월드 보스 출현: ${d.n}`, `${far(x, y)} 떨어진 곳에 나타났어요! (M 지도에 표시)\n혼자서는 절대 못 잡아요. 아침이 오기 전까지 다 같이 모여서\n· 빛나는 원과 불고리는 피하고 (Space)\n· 「다 같이!」가 뜨면 박자에 맞춰 J\n· 기둥이 서면 한 명씩 나눠 서세요\n성공하면 보스가 기절해서 공격력이 확 올라가요.`, `assets/b/${d.k}/Faceset.png`, m.end); sfx('siren', .7); later(.4, () => sfx('boom2', .6)); } }
+function bossZoom(on) { if (BZ === (on ? 1.35 : 1)) return; BZ = on ? 1.35 : 1; resize(); cam.x = P.x - VWp / 2; cam.y = P.y - 8 - VHp / 2; } // 보스가 화면에 다 들어오게
+function bossHurt(f) { if (!P.dead) { if (NOW < P.ifr) { num(P.x, P.y - 22, '회피!', '#aef', true); return; } hurtPlayer(P.mhp * f / (1 - (JOBS[P.job].def || 0)) * .97); } }
+function updBoss(dt) { const b = $('wbbar'), B = W3.boss, hud = $('wbcue'); if (!B || !WB3) { bossZoom(false); b.classList.add('hidden'); hud.classList.add('hidden'); return; } const [bx, by] = wbXY(), dist = Math.hypot(P.x - bx, P.y - by), near = dist < 420 && !INTR; b.classList.toggle('hidden', !near); bossZoom(near); if (near) { b.querySelector('i').style.width = B.hp / B.max * 100 + '%'; b.querySelector('span').textContent = `${WB3.name} · ${Math.max(0, Math.round(B.hp)).toLocaleString()} / ${B.max.toLocaleString()} · 아침까지 ${fmtLeft(B.end)}${wbStun() ? ' · 기절! 피해 3배' : ''}`; }
+  const n = sNow(); if (n < B.t0 || !near) { hud.classList.toggle('hidden', !near); if (near) hud.innerHTML = `<b>보스가 깨어나요… ${Math.ceil((B.t0 - n) / 1000)}</b>`; return; } const cyc = Math.floor((n - B.t0) / WBCYC), ph = wbPh(), k = wbKind3(B.seed, cyc); if (cyc !== wbCyc) { wbCyc = cyc; wbPrev = -1; wbTg = []; wbRing = []; wbHitB = new Set(); wbN = [0, 0, 0, 0]; } const at = t => wbPrev < t && ph >= t;
+  if (k === 0) for (let w = 0; w < 4; w++) { const t = 3200 + w * 1700; if (at(t - 1300)) { wbAtk = NOW; for (let i = 0; i < 6; i++) { const a = ih(B.seed, cyc * 40 + w * 8 + i, 11) * 6.28, r = 55 + ih(B.seed, cyc * 40 + w * 8 + i, 12) * 170; wbTg.push([bx + Math.cos(a) * r, by + Math.sin(a) * r * .75, NOW + 1.3]); } wbTg.push([P.x, P.y, NOW + 1.3]); sfx('alert', .25, .7); } }
+  if (k === 3) for (let w = 0; w < 5; w++) if (at(2600 + w * 1500)) { wbAtk = NOW; wbRing.push({ t: NOW, hit: 0 }); sfx('fireball', .4, .7); shake(2); }
+  if (k === 1) BEATS.forEach((t, i) => { if (at(t - 1000)) sfx('move', .5, .8 + i * .12); if (at(t)) { sfx('impact2', .45); fx('cspark', bx, by - 40, { scale: 5, fps: 16 }); } });
+  if (k === 2 && at(900)) sfx('spirit', .5); if (k === 2 && at(7000)) sfx('boom', .4);
+  if (!wbStun() && k !== 1 && NOW > wbShot) { wbShot = NOW + 2.6; wbAtk = NOW; const o = cyc + Math.floor(ph / 2600) * .37; for (let i = 0; i < 12; i++) { const a = o + i / 12 * 6.283; projs.push({ name: B.k === 1 ? 'bigball' : B.k === 4 ? 'plantspike' : 'fireball', x: bx + Math.cos(a) * 30, y: by - 20 + Math.sin(a) * 24, vx: Math.cos(a) * 78, vy: Math.sin(a) * 78, t: 0, life: 3.4, mult: 0, o: {}, remote: true, hit: new Set(), rot: a, enemy: true, dmg: P.mhp * .11, c: { remote: true } }); } sfx('launch', .25, .7); }
+  for (let i = wbTg.length - 1; i >= 0; i--) { const t = wbTg[i]; if (NOW < t[2]) continue; wbTg.splice(i, 1); fx('explosion', t[0], t[1] - 10, { scale: 1.9 }); fx('rockspike', t[0], t[1] - 14, { add: false, fps: 20 }); shake(3); sfx('boom', .3); if (Math.hypot(P.x - t[0], P.y - t[1]) < 30) bossHurt(.33); }
+  for (let i = wbRing.length - 1; i >= 0; i--) { const r = wbRing[i], R = 34 + (NOW - r.t) * 165; if (R > 330) { wbRing.splice(i, 1); continue; } if (!r.hit && Math.abs(Math.hypot(P.x - bx, (P.y - by) / .8) - R) < 10) { r.hit = 1; bossHurt(.24); } } wbPrev = ph;
+  let h = ''; if (wbStun()) h = bannerT ? '' : '<b class="g">기절! 지금 모두 공격!</b>'; else if (k === 1 && ph < 8300) { h = `<b>다 같이! 원이 닫히는 순간 J (${B.need}명 필요)</b><div class="bts">${BEATS.map((t, i) => `<i class="${wbN[i] >= B.need ? 'ok' : ph > t + 500 ? 'no' : ph > t - 1000 && ph <= t + 500 ? 'now' : ''}">${wbN[i]}/${B.need}</i>`).join('')}</div>`; } else if (k === 2 && ph < 7000) h = `<b>기둥마다 한 명씩 서세요! ${Math.ceil((7000 - ph) / 1000)}</b>`; else if (k === 0 && ph > 1800 && ph < 9200) h = '<b>빛나는 원을 피하세요!</b>'; else if (k === 3 && ph > 2000 && ph < 10500) h = '<b>불고리가 닿을 때 Space로 구르기!</b>'; hud.classList.toggle('hidden', !h); if (hud.dataset.h !== h) { hud.dataset.h = h; hud.innerHTML = h; } }
+function wbBeat() { const B = W3.boss; if (!B || !WB3 || INTR || wbKind3(B.seed, wbCyc) !== 1) return; const ph = wbPh(); BEATS.forEach((t, i) => { if (Math.abs(ph - t) < 300 && !wbHitB.has(i)) { wbHitB.add(i); net3({ t: 'wbsync', i: wbCyc, n: i }); num(P.x, P.y - 34, '딱!', '#7dffb0', true); fx('cspark2', P.x, P.y - 8, { scale: 1.3 }); punch = .8; } }); }
+function drawBossUnder() { const B = W3.boss; if (!B || !WB3 || INTR) return; const [bx, by] = wbXY(), ring = (x, y, s, a) => { const im = IMG.fx_corange; if (!im) return; ctx.globalAlpha = a; ctx.drawImage(im, 64, 0, 32, 32, Math.round(x - s / 2 - cam.x), Math.round(y - s * .36 - cam.y), s, s * .72); ctx.globalAlpha = 1; };
+  for (const t of wbTg) ring(t[0], t[1], 62 * (1 + (t[2] - NOW) * .35), .55 + .45 * Math.sin(NOW * 24)); const n = sNow(); if (n < B.t0) { ring(bx, by, 120 + 40 * Math.sin(NOW * 6), .8); return; } const k = wbKind3(B.seed, wbCyc), ph = wbPh();
+  if (k === 1 && ph < 8000) BEATS.forEach(t => { const d = t - ph; if (d > 0 && d < 1600) ring(bx, by, 90 + d * .22, 1 - d / 2200); }); if (k === 1 && ph < 8000) ring(bx, by, 90, .9);
+  if (k === 2 && ph < 7000) for (const [px, py] of wbPil(B.seed, wbCyc, B.part)) { const x = bx + px, y = by + py, im = IMG.fx_pillar, on = [P, ...[...others.values()]].some(e => Math.hypot(e.x - x, e.y - y) < 34); ring(x, y, 72, on ? 1 : .55 + .4 * Math.sin(NOW * 9)); if (im) { ctx.globalAlpha = on ? .95 : .5; ctx.drawImage(im, (1 + Math.floor(NOW * 8) % 4) * 30, 0, 30, 41, Math.round(x - 22 - cam.x), Math.round(y - 56 - cam.y), 44, 60); ctx.globalAlpha = 1; } } }
+function drawBossOver() { const B = W3.boss; if (!B || INTR) return; const [bx, by] = wbXY(), im = IMG.fx_fireball; for (const r of wbRing) { const R = 34 + (NOW - r.t) * 165, n = Math.min(64, Math.floor(R / 5)); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + NOW; if (im) ctx.drawImage(im, (Math.floor(NOW * 12 + i) % 4) * 16, 0, 16, 16, Math.round(bx + Math.cos(a) * R - 8 - cam.x), Math.round(by + Math.sin(a) * R * .8 - 8 - cam.y), 16, 16); } } }
+function drawWB(m) { const d = m.d, st = wbStun(), fl = m.flash > NOW && d.hit, atk = d.atk && NOW - wbAtk < .9 && !st; let im = IMG['b_' + d.k + '_i'], n = d.idle, fh = d.fh, fr = Math.floor(NOW * (st ? 2 : 7)) % n; if (fl) { im = IMG['b_' + d.k + '_h']; n = d.hit; fr = Math.min(n - 1, 1); if (d.k === 'TenguRed' || d.k === 'GiantRedSamurai') fh = d.fh; } else if (atk) { im = IMG['b_' + d.k + '_a']; n = d.atk[1]; fh = d.atk[2]; fr = Math.min(n - 1, Math.floor((NOW - wbAtk) / .9 * n)); } if (!im) return; const s = d.sc, w = d.fw * s, h = fh * s, up = sNow() < W3.boss.t0 ? clamp(1 - (W3.boss.t0 - sNow()) / 10000, .1, 1) : 1;
+  ctx.globalAlpha = .55 * up; ctx.drawImage(IMG.shadow, Math.round(m.x - 46 - cam.x), Math.round(m.y - 14 - cam.y), 92, 30); ctx.globalAlpha = up; ctx.drawImage(im, fr * d.fw, 0, d.fw, fh, Math.round(m.x - w / 2 - cam.x), Math.round(m.y - h + 8 * s * .6 - cam.y), w, h); ctx.globalAlpha = 1; if (st && Math.random() < .2) fx('cspark2', m.x + rnd(-30, 30), m.y - 80 + rnd(-10, 10), { scale: 1 }); }
+
+// ───── 창: 이벤트·재해 알림 (닫기 버튼) ─────
+const POPQ = []; let popOn = false; function popup(t, m, ic, until) { POPQ.push([t, m, ic, until || 0]); if (!popOn) popNext(); }
+function popNext() { const p = POPQ.shift(); const w = $('popw'); if (!p) { popOn = false; w.classList.add('hidden'); return; } popOn = p; $('popt').textContent = p[0]; $('popm').textContent = p[1]; $('popi').src = p[2] || 'assets/ach/Scroll.png'; w.classList.remove('hidden'); w.classList.remove('in'); void w.offsetWidth; w.classList.add('in'); popTick(); }
+const fmtLeft = u => { const s = Math.max(0, Math.ceil((u - sNow()) / 1000)), d = Math.floor(s / 86400); return d ? `${d}일 ${Math.floor(s % 86400 / 3600)}시간` : s >= 3600 ? `${Math.floor(s / 3600)}시간 ${Math.floor(s % 3600 / 60)}분` : s >= 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s}초`; };
+function popTick() { if (popOn) $('poptm').textContent = popOn[3] > sNow() ? `남은 시간 ${fmtLeft(popOn[3])}` : ''; }
+$('popx').addEventListener('click', () => { sfx('move', .3); popNext(); }); $('popok').addEventListener('click', () => { sfx('accept', .3); popNext(); });
+const banner3 = (a, b) => { banner(a, b); banner0(a, b); };
+const EVIC = { exp2: 'ui/st_Upgrade', gold2: 'ach/Money', drop2: 'ach/Harvest', fast: 'ui/st_Boot', hunt: 'ach/Death', peace: 'ach/Guard', half: 'ui/st_LuckUpgrade', xmas: 'it/gift', notice: 'ach/Talk' };
+const evSeen = new Set(); try { for (const i of JSON.parse(localStorage.getItem('nsrpg_ev') || '[]')) evSeen.add(i); } catch (e) {}
+function evPop() { if (!started) return; let ch = false; for (const e of W3.ev) { if (evSeen.has(e.id)) continue; evSeen.add(e.id); ch = true; popup(e.k === 'notice' ? '운영자 공지' : `이벤트 시작: ${e.ti}`, e.msg, `assets/${EVIC[e.k] || 'ach/Scroll'}.png`, e.until); sfx('bonus', .6); log(`📢 ${e.ti}: ${e.msg}`, 'sys'); } if (ch) try { localStorage.setItem('nsrpg_ev', JSON.stringify([...evSeen].slice(-40))); } catch (e) {} }
+
+// ───── 암상인 ─────
+const BMT = [['c_void', 1, { dcore: 3, gem: 8, mi: 3 }], ['c_frost', 1, { frost: 14, dcore: 2, gem: 5 }], ['c_flame', 1, { sunst: 12, dcore: 2, au: 4 }], ['c_star', 1, { scale: 2, vcrystal: 8, gem: 4 }], ['c_dragon', 1, { scale: 6, dcore: 5, gem: 12 }], ['lighter', 5, { sunst: 2, fe: 2 }], ['p_rage', 2, { honey: 4, sherb: 1 }], ['boat', 1, { pl: 20, gem: 2 }], ['gem', 4, { frost: 5, sunst: 5, vcrystal: 5 }], ['sherb', 3, { honey: 4, nut: 4 }], ['mi', 3, { scale: 1, dcore: 1 }]];
+let MERN = null, merG = 0; function setMer(m) { if (MERN && (!m || MERN.mid !== m.id)) { NPCS.splice(NPCS.indexOf(MERN), 1); MERN = null; if (!$('bmw').classList.contains('hidden')) { $('bmw').classList.add('hidden'); toast('암상인이 어둠 속으로 사라졌어요'); } } W3.mer = m || null; if (m && !MERN) { MERN = { id: 'bm', mid: m.id, n: '암상인', ch: 'Sultan', x: m.x * TS + 8, y: m.y * TS + 8, dir: 0, act: 'bm' }; NPCS.push(MERN); if (started) { log(`🕯 암상인이 나타났어요! ${far(MERN.x, MERN.y)} · ${fmtLeft(m.until)} 뒤 떠나요 (M 지도)`, 'sys'); sfx('spirit', .5); } } }
+function updMer() { if (!MERN || INTR || P.dead) return; const d = Math.hypot(P.x - MERN.x, P.y - MERN.y); if (d < 230 && merG !== MERN.mid) { merG = MERN.mid; const lv = Math.max(15, P.lv + 6); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28, x = MERN.x + Math.cos(a) * 70, y = MERN.y + Math.sin(a) * 55; if (blocked(x, y)) continue; const m = spawnMob({ type: i % 2 ? 'Vampire' : 'NinjaDark', x, y, lv, mob: null, respawn: 9e9, elite: i === 0 || i === 3 }); m.name = '암시장 경비'; } toast('암시장 경비가 막아서요! 쓰러뜨리고 거래하세요'); sfx('alert', .5); } if (Math.random() < .03) fx('smoke', MERN.x + rnd(-10, 10), MERN.y - 4, { add: false, alpha: .4, scale: .7 }); }
+MT.Vampire = { n: '밤의 암살자', s: 'c', spd: 46, r: 6, h: 15, hpM: 1.5 };
+function openBM() { if (mobs.some(m => !m.dead && m.name === '암시장 경비' && MERN && Math.hypot(m.x - MERN.x, m.y - MERN.y) < 130)) { toast('경비가 남아 있어요! 먼저 쓰러뜨려야 거래할 수 있어요'); sfx('cancel', .4); return; } const L = $('bml'); L.textContent = ''; $('bmg').textContent = `돈은 안 받아. 물건으로만 거래한다… · ${fmtLeft(W3.mer ? W3.mer.until : 0)} 뒤 떠남`; const s = (MERN ? MERN.mid : 1) % 100000, ls = BMT.map((e, i) => [hash2(s, i, 801), e]).sort((a, b) => a[0] - b[0]).slice(0, 6).map(e => e[1]);
+  for (const [k, n, c] of ls) { const r = document.createElement('div'); r.className = 'row'; r.append(icoImg('assets/' + IT[k].ic + '.png', 'rico')); const t = document.createElement('div'); t.textContent = `${IT[k].n}${n > 1 ? ` ×${n}` : ''}`; const sm = document.createElement('small'); sm.textContent = IT[k].d; t.appendChild(sm); const cs = document.createElement('span'); cs.className = 'cost'; cs.style.justifyContent = 'flex-start'; let ok = true; for (const x in c) { const e = document.createElement('span'); e.title = IT[x].n; e.append(icoImg('assets/' + IT[x].ic + '.png', 'ci'), document.createTextNode(`${IT[x].n} ${bag(x)}/${c[x]}`)); if (bag(x) < c[x]) { e.className = 'lackd'; ok = false; } cs.appendChild(e); } t.appendChild(cs); const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (ok ? '' : ' off'); b.textContent = '교환'; b.addEventListener('click', () => { if (!ok) { toast('재료가 모자라요'); sfx('cancel', .3); return; } for (const x in c) bagTake(x, c[x]); bagAdd(k, n); sfx('levelup', .5, .8); fx('spirit2', P.x, P.y - 10, { scale: 1.4 }); toast(`${IT[k].n}을(를) 손에 넣었어요`); save(); openBM(); }); r.append(t, b); L.appendChild(r); } $('bmw').classList.remove('hidden'); }
+
+// ───── 현상범 ─────
+const btyOn = () => W3.bty && sNow() >= W3.bty.from && sNow() < W3.bty.until, isBty = id => !!(btyOn() && W3.bty.pid === id);
+function btyRoll(m) { if (!started) return; const w = $('btyw'), S = $('btys'), c = m.cand, N = 34; w.classList.remove('hidden'); S.textContent = ''; $('btyt').textContent = '오늘의 현상범은…?'; $('btym').textContent = ''; S.style.transition = 'none'; S.style.transform = 'translateX(0)'; const seq = Array.from({ length: N + 4 }, (_, i) => i === N ? m.win : Math.floor(Math.random() * c.length)); for (const i of seq) { const e = c[i], d = document.createElement('div'); d.className = 'bc'; d.append(icoImg(`assets/c/${(JOBS[e.j] || JOBS.none).ch}_f.png`, '')); const b = document.createElement('b'); b.textContent = String(e.tb).slice(0, 10); const s = document.createElement('small'); s.textContent = `Lv.${e.lv}`; d.append(b, s); S.appendChild(d); }
+  requestAnimationFrame(() => requestAnimationFrame(() => { const it = S.children[N]; S.style.transition = 'transform 6s cubic-bezier(.08,.7,.12,1)'; S.style.transform = `translateX(${-(it.offsetLeft + it.offsetWidth / 2 - S.parentElement.clientWidth / 2)}px)`; })); let k = 0; const tick = () => { if (k++ > 22) return; sfx('move', .35, 1 + k * .02); setTimeout(tick, 60 + k * k * 1.15); }; tick();
+  setTimeout(() => { S.children[N].classList.add('win'); const me = m.pid === MYID; $('btyt').textContent = me ? '현상범은 바로 당신!' : `현상범: ${c[m.win].tb} 모험가 (Lv.${c[m.win].lv})`; $('btym').textContent = me ? `${m.min}분 동안 잡히지 않으면 큰 보상을 받아요. 안전 지대도 소용없어요. 도망쳐요!` : `${m.min}분 안에 쓰러뜨리면 암흑 무기와 현상금! 위치가 20초마다 지도(M)에 떠요.`; sfx(me ? 'siren' : 'bonus', .7); shake(5); }, 6300); setTimeout(() => w.classList.add('hidden'), 11500); }
+$('btyx').addEventListener('click', () => $('btyw').classList.add('hidden'));
+function btyEnd(m) { const tb = String(m.tb || '').slice(0, 16); popup(m.why === 'killed' ? '현상범 검거!' : m.why === 'alive' ? '현상범 생존!' : '현상 수배 취소', m.why === 'killed' ? `${String(m.by || '').slice(0, 16)} 모험가가 ${tb}의 현상범을 쓰러뜨리고 암흑 무기를 손에 넣었어요.` : m.why === 'alive' ? `${tb}의 현상범이 끝까지 살아남아 보상을 챙겼어요.` : '현상범이 접속을 끊어서 오늘 수배는 끝났어요.', 'assets/ach/Death.png'); }
+
+// ───── 라이터와 불 ─────
+const FIRE3 = new Map(); let fireHurt = 0;
+function igniteKey() { if (INTR || P.dead) return; if (!bag('lighter')) { toast('라이터가 없어요 · 화로에서 철 1 + 구리 1로 만들어요'); sfx('cancel', .3); return; } if (NOW < (P.cds.ign || 0)) return; const [dx, dy] = DV[P.dir], x = Math.floor((P.x + dx * 18) / TS), y = Math.floor((P.y - 3 + dy * 16) / TS); if (Math.hypot(x - VX, y - VY) < 24) { toast('환장리 안에서는 불장난 금지!'); return; } if (isWaterT(x, y)) { toast('물에는 불이 안 붙어요'); return; } P.cds.ign = NOW + 3; bagTake('lighter', 1); sfx('fire', .5); if (N3()) net3({ t: 'ign', i: x, n: y }); else fireSet(x, y, 20000); }
+function fireSet(x, y, ms) { const k = K2(x, y); if (ms > 0) { FIRE3.set(k, { x, y, until: NOW + ms / 1000 }); fx('flam', x * TS + 8, y * TS + 2, { scale: 1.2 }); } else if (FIRE3.delete(k)) { fx('smoke', x * TS + 8, y * TS + 4, { add: false }); burst('drop', x * TS + 8, y * TS + 4, 10, { up0: 30, up1: 90 }); sfx('splash', .4, 1.4); } }
+function douse(f) { const k = bag('rwater') ? 'rwater' : 'water'; if (!bag(k)) { toast('물이 없어요! 물가에서 떠 오세요'); return; } bagTake(k, 1); fx('water', f.x * TS + 8, f.y * TS + 2, { scale: .7 }); if (N3()) net3({ t: 'douse', i: f.x, n: f.y }); else fireSet(f.x, f.y, 0); toast('불을 껐어요!'); save(); }
+function drawFires() { if (INTR) return; const im = IMG.fx_flam; for (const [k, f] of FIRE3) { const l = f.until - NOW; if (l <= 0) { FIRE3.delete(k); fx('smoke', f.x * TS + 8, f.y * TS, { add: false, alpha: .6 }); continue; } if (im) for (const [ox, s] of [[-3, .8], [5, .65], [1, 1]]) { const q = s * Math.min(1, l / 4) * 1.1; ctx.drawImage(im, (Math.floor(NOW * 11 + ox) % 5 + 1) * 25, 0, 25, 30, Math.round(f.x * TS + 8 + ox - 12 * q - cam.x), Math.round(f.y * TS + 12 - 30 * q - cam.y), 25 * q, 30 * q); } if (Math.random() < .03) fx('smoke', f.x * TS + 8, f.y * TS - 12, { add: false, alpha: .4, scale: .7 }); } }
+function updFires() { for (const [, f] of FIRE3) if (Math.hypot(P.x - f.x * TS - 8, P.y - f.y * TS - 10) < 11 && NOW > fireHurt && !P.dead && !INTR) { fireHurt = NOW + .8; hurtEnv(.02); } }
+
+// ───── 크리스마스 트리 ─────
+const XTREE = { id: 'xtree', n: '크리스마스 트리', ch: '', x: (VX + 6) * TS, y: (VY - 4) * TS, dir: 0, act: 'xtree' };
+function xmasTick() { const on = hasEv('xmas'), i = NPCS.indexOf(XTREE); if (on && i < 0) NPCS.push(XTREE); else if (!on && i >= 0) NPCS.splice(i, 1); if (on && Math.hypot(P.x - XTREE.x, P.y - XTREE.y) < 300 && Math.random() < .5) fx('mspark', XTREE.x + rnd(-24, 24), XTREE.y - rnd(8, 60), { scale: .6, fps: 10 }); }
+function drawXtree() { const im = IMG.N; ctx.drawImage(im, 8 * 16, 0, 32, 32, Math.round(XTREE.x - 48 - cam.x), Math.round(XTREE.y - 88 - cam.y), 96, 96); const g = IMG.ic_xgift; if (g) for (const [x, y] of [[-26, -8], [-12, 0], [8, -2], [24, -8]]) ctx.drawImage(g, Math.round(XTREE.x + x - 8 - cam.x), Math.round(XTREE.y + y - 12 - cam.y), 16, 16); for (let j = 0; j < 9; j++) { const im2 = IMG.p_Spark; if (im2) ctx.drawImage(im2, (Math.floor(NOW * 5 + j) % 7) * 10, 0, 10, 8, Math.round(XTREE.x - 26 + (j * 37 % 52) - cam.x), Math.round(XTREE.y - 22 - (j * 23 % 46) - cam.y), 10, 8); } }
+function openXtree() { const n = bag('xgift'); showDlg(XTREE, '크리스마스 트리', IMG.f_Princess, `다 같이 선물 상자를 걸면 단계마다 접속한 모두가 큰 선물을 받아요!\n지금 ${W3.xg} / ${W3.xgoal}개 · 내 선물 상자 ${n}개`, [[`선물 ${n}개 모두 걸기`, () => { if (!n) { toast('선물 상자가 없어요 · 몬스터를 잡으면 나와요'); return; } const N = N3(); if (N && N.saveNow) N.saveNow(); bagTake('xgift', n); save(); if (N && N.saveNow) N.saveNow(); net3({ t: 'xgift', n }); fx('mspark', XTREE.x, XTREE.y - 40, { scale: 2 }); sfx('bonus', .6); closeDlg(); }], ['하나 열어 보기', () => { if (!n) { toast('선물 상자가 없어요'); return; } useItem3('xgift'); openXtree(); }], ['닫기', closeDlg]]); }
+
+// ───── 세계 지도 (M) ─────
+const MAPC = new Map(), MB = 64; let mapV = null; // 64칸 = 128px 조각
+const MCOL = {}; function mapCol(b) { if (MCOL[b]) return MCOL[b]; const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(IMG.F, GROUNDT[b][0] * 16, GROUNDT[b][1] * 16, 16, 16, 0, 0, 1, 1); return MCOL[b] = [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); }
+function mapBlock(bx, by) { const key = K2(bx, by); let c = MAPC.get(key); if (c) return c; if (MAPC.size > 260) MAPC.delete(MAPC.keys().next().value); c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const N = 32, x0 = bx * MB, y0 = by * MB, T = new Int8Array((N + 2) * (N + 2)), tx = (i, j) => T[(j + 1) * (N + 2) + i + 1];
+  for (let j = -1; j <= N; j++) for (let i = -1; i <= N; i++) { const x = x0 + i * 2, y = y0 + j * 2, v = rawV(x, y); T[(j + 1) * (N + 2) + i + 1] = v === 2 ? -1 : v === 1 ? 20 + biomeAt(x, y) : biomeAt(x, y); }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const v = tx(i, j), h = hash2(x0 + i, y0 + j, 901); let col; if (v < 0) { const sh = tx(i - 1, j) >= 0 || tx(i + 1, j) >= 0 || tx(i, j - 1) >= 0 || tx(i, j + 1) >= 0, dp = seaD(x0 + i * 2, y0 + j * 2); col = sh ? [174, 226, 232] : dp > 60 ? [56, 128, 164] : dp > 20 ? [74, 152, 184] : [98, 178, 202]; if (!sh && h < .012) { g.fillStyle = `rgb(${col})`; g.fillRect(i * 4, j * 4, 4, 4); g.fillStyle = 'rgba(230,250,255,.55)'; g.fillRect(i * 4, j * 4 + 1, 4, 1); continue; } } else { const b = v % 20; col = mapCol(b).map(q => q * (.93 + h * .09)); if (v >= 20) col = [196, 142, 96]; if (tx(i, j + 1) < 0) col = [110, 74, 50]; } g.fillStyle = `rgb(${col.map(Math.round)})`; g.fillRect(i * 4, j * 4, 4, 4); }
+  for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const x = x0 + i * 4, y = y0 + j * 4, v = tx(i * 2, j * 2); if (v < 0 || v >= 20) continue; const k = natureKey(x + 2, y + 2, hash2(x, y, 99), hash2(x, y, 98)); if (!k || hash2(x, y, 902) > .55) continue; const d = OB[k === 'BAMBOO' ? 'bamboo' : k], w = d[3] >= 4 ? 17 : d[3] >= 3 ? 14 : d[3] === 1 ? 5 : 10; g.drawImage(IMG[d[0]], d[1] * 16, d[2] * 16, d[3] * 16, d[4] * 16, i * 8 - w / 4, j * 8 - 6, w, w * d[4] / d[3]); } MAPC.set(key, c); return c; }
+function openMap() { if (!mapV) mapV = { z: 1.5 }; mapV.x = P.x / TS; mapV.y = P.y / TS; if (INTR && INTR.back) { mapV.x = INTR.back[0] / TS; mapV.y = INTR.back[1] / TS; } $('wmapw').classList.remove('hidden'); drawMap(); }
+function drawMap() { const w = $('wmapw'); if (w.classList.contains('hidden')) return; const c = $('wmapc'), R = c.parentElement.getBoundingClientRect(), W = Math.floor(R.width), H = Math.floor(R.height); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const s = 2 * mapV.z, X = t => (t - mapV.x) * s + W / 2, Y = t => (t - mapV.y) * s + H / 2; g.fillStyle = '#38808f'; g.fillRect(0, 0, W, H); let made = 0, pend = false;
+  for (let by = Math.floor((mapV.y - H / 2 / s) / MB); by <= Math.floor((mapV.y + H / 2 / s) / MB); by++) for (let bx = Math.floor((mapV.x - W / 2 / s) / MB); bx <= Math.floor((mapV.x + W / 2 / s) / MB); bx++) { if (!MAPC.has(K2(bx, by)) && made++ > 3) { pend = true; continue; } const q = mapBlock(bx, by), x0 = Math.round(X(bx * MB)), y0 = Math.round(Y(by * MB)); g.drawImage(q, x0, y0, Math.round(X((bx + 1) * MB)) - x0, Math.round(Y((by + 1) * MB)) - y0); }
+  const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .42, W / 2, H / 2, Math.max(W, H) * .62); v.addColorStop(0, 'rgba(60,30,8,0)'); v.addColorStop(1, 'rgba(60,30,8,.5)'); g.fillStyle = v; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.lineJoin = 'round'; const lab = (t, x, y, col, sz = 12) => { g.font = `bold ${sz}px Galmuri11`; g.lineWidth = 4; g.strokeStyle = '#2a1408'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); }, ico = (im, x, y, z = 26, fw) => { if (im) g.drawImage(im, 0, 0, fw || im.width, Math.min(im.height, fw || im.height), Math.round(x - z / 2), Math.round(y - z / 2), z, z); }, pin = (im, t, tx, ty, col) => { const x = X(tx), y = Y(ty), ex = clamp(x, 22, W - 22), ey = clamp(y, 22, H - 34); ico(im, ex, ey); lab(ex !== x || ey !== y ? `${t} ${arrow(x - ex, y - ey)}` : t, clamp(ex, 60, W - 60), ey + 26, col); };
+  for (const k in ZONES) { const z = ZONES[k]; if (mapV.z < 1 && k !== 'village') continue; lab(z.name, X(z.x), Y(z.y), k === 'village' ? '#ffe08a' : '#fff0d8', k === 'village' ? 15 : 12); } if (mapV.z >= 1) { ico(IMG.ic_g_pick, X(PUBMINE[0] + OX + 1), Y(PUBMINE[1] + OY + 1), 20); lab('환장 폐광', X(PUBMINE[0] + OX + 1), Y(PUBMINE[1] + OY + 1) + 22, '#fff0d8', 11); }
+  if (W3.mer) pin(IMG.f_Sultan, `암상인 ${fmtLeft(W3.mer.until)}`, W3.mer.x, W3.mer.y, '#d9a8ff'); if (W3.boss) pin(IMG['bf_' + BOSSD[W3.boss.k].k], BOSSD[W3.boss.k].n, W3.boss.x, W3.boss.y, '#ff8a6a'); if (btyOn() && W3.bty.pid !== MYID) pin(IMG['f_' + (JOBS[W3.bty.j] || JOBS.none).ch], '현상범 (대략)', W3.bty.x, W3.bty.y, '#ff6a6a'); if (hasEv('xmas')) pin(IMG.ic_xgift, '크리스마스 트리', XTREE.x / TS, XTREE.y / TS, '#a8ffb0');
+  const mx = INTR && INTR.back ? INTR.back[0] / TS : P.x / TS, my = INTR && INTR.back ? INTR.back[1] / TS : P.y / TS, im = IMG['c_' + JOBS[P.job].ch]; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(X(mx), Y(my), 15 + Math.sin(performance.now() / 250) * 3, 0, 7); g.stroke(); if (im) g.drawImage(im, 0, 0, 16, 16, Math.round(X(mx) - 12), Math.round(Y(my) - 14), 24, 24); lab('나', X(mx), Y(my) + 26, '#8fe8ff');
+  const hv = mapV.mx != null ? [mapV.x + (mapV.mx - W / 2) / s, mapV.y + (mapV.my - H / 2) / s] : [mx, my], sea = rawV(Math.round(hv[0]), Math.round(hv[1])) === 2; $('wmapt').textContent = `${sea ? '바다·호수' : BN[biomeAt(Math.round(hv[0]), Math.round(hv[1]))]} · 환장리에서 ${Math.round(Math.hypot(hv[0] - VX, hv[1] - VY))}m${!sea && REG[biomeAt(Math.round(hv[0]), Math.round(hv[1]))] ? ` · 나는 재료: ${IT[REG[biomeAt(Math.round(hv[0]), Math.round(hv[1]))]].n}` : ''}`; if (pend) requestAnimationFrame(drawMap); }
+{ const c = $('wmapc'); let dr = null; c.addEventListener('pointerdown', e => { dr = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); }); c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); mapV.mx = e.clientX - r.left; mapV.my = e.clientY - r.top; if (dr) { const s = 2 * mapV.z; mapV.x -= (e.clientX - dr[0]) / s; mapV.y -= (e.clientY - dr[1]) / s; dr = [e.clientX, e.clientY]; } drawMap(); }); c.addEventListener('pointerup', () => { dr = null; }); c.addEventListener('wheel', e => { e.preventDefault(); mapV.z = clamp(mapV.z * (e.deltaY < 0 ? 1.25 : .8), .5, 4); drawMap(); }, { passive: false }); $('wmapme').addEventListener('click', openMap); setInterval(drawMap, 500); }
+
+// ───── 상태 카드 (오른쪽 창 아래) ─────
+function cards3() { const a = [], L = u => u > NOW ? Math.ceil(u - NOW) : 0, add = (ic, n, d, t, c) => a.push([ic, n, d, t ? (t > 5940 ? `${Math.floor(t / 3600)}시간` : `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`) : '', c]), sv = u => Math.max(0, (u - sNow()) / 1000);
+  if (disOn()) add(DISN[disOn()][2], DISN[disOn()][0], '밖은 위험해요', sv(W3.dis.until), 'bad'); else if (W3.dis && sNow() < W3.dis.from) add(DISN[W3.dis.k][2], `${DISN[W3.dis.k][0]} 경보`, '곧 시작돼요', sv(W3.dis.from), 'bad'); if (isBty(MYID)) add('ach/Death', '내가 현상범', '살아남으세요', sv(W3.bty.until), 'bad');
+  if (P.hun >= 70 && P.thr >= 70) add('ach/Dish', '배부름', '공격 +15%', 0, 'good'); else { if (P.hun < 25) add('ach/Dish', '배고픔', '공격 -20%', 0, 'bad'); if (P.thr < 25) add('ui/st_Water', '목마름', '공속 -15%', 0, 'bad'); }
+  if (P.tmp < 15) add('ach/Snow', '꽁꽁', '체력이 닳아요', 0, 'bad'); else if (P.tmp < 35) add('ach/Snow', '추움', '느려져요', 0, 'bad'); if (P.slp < 25) add('ach/Moon', P.slp <= 0 ? '쓰러질 듯' : '졸림', '느려져요', 0, 'bad'); if (P.sick > 0) add('ui/st_Downgrade', '배탈', '체력이 닳아요', P.sick, 'bad'); if (P.bleed > 0) add('ach/Cut', '출혈', '붕대를 감아요', P.bleed, 'bad'); if (warOn()) add('ach/Counter', '전쟁 중', '배고픔 1.5배', 0, 'bad');
+  if (P.swim && !bf3('p_fish')) add('ui/st_WaterCanon', '헤엄', (P.swimT || 0) > 35 ? '지쳤어요!' : '지치는 중', Math.max(0, 35 - (P.swimT || 0)), (P.swimT || 0) > 25 ? 'bad' : ''); if (P.sail && P.boat) add('it/boat', '돛단배', `내구 ${Math.ceil(P.boat.hp / boatMax() * 100)}%`, 0, ''); if (NOW < (P.warmT || 0)) add('ach/Sun', '든든함', '공격 +8%', L(P.warmT), 'good');
+  for (const [k, ic, n, d] of [['meat', 'it/Meat', '고기 힘', '공격 +20%'], ['rack', 'ach/Repair', '날 손질', '치명 +15%'], ['bread', 'ach/DefenseUpgrade', '갓 구운 빵', '피해 -15%'], ['rage', 'ui/sk_MagicWeapon', '광기', '공격 +80%'], ['p_rage', 'i/LifePot', '분노', '공격 +30%'], ['p_swift', 'ui/st_Boot', '신속', '속도 +25%'], ['p_fish', 'ui/st_OrbWater', '물숨', '안 지쳐요'], ['p_warm', 'ach/Guard', '재해 저항', '피해 절반']]) if ((P.buff[k] || 0) > NOW) add(ic, n, d, L(P.buff[k]), 'good');
+  if (nearFire()) add('ach/BookFire', '모닥불', '회복 5배', 0, 'good'); if (allies.length) add('ach/Interact', `용병 ${allies.length}`, '함께 싸워요', 0, 'good'); if (P.duel) add('ach/Punch', '맞짱', '1:1 대결', L(P.duel.until), 'bad'); if (INV) add('ach/Death', '침략 중', '털고 도망!', L(INV.until), 'bad');
+  for (const e of W3.ev) if (e.k !== 'notice' && e.until > sNow()) add(EVIC[e.k] || 'ach/Scroll', e.ti.replace(/^🎄 /, ''), '이벤트', sv(e.until), 'ev');
+  const S = $('sts'), key = a.map(x => x[0] + x[1] + x[2]).join('|'); if (S.dataset.k !== key) { S.dataset.k = key; S.textContent = ''; for (const [ic, n, d, , c] of a) { const e = document.createElement('div'); e.className = 'card ' + c; const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), m = document.createElement('i'); b.textContent = n; s.textContent = d; t.append(b, s); e.append(icoImg(`assets/${ic}.png`, ''), t, m); S.appendChild(e); } } a.forEach((x, i) => { const m = S.children[i] && S.children[i].lastChild; if (m && m.textContent !== x[3]) m.textContent = x[3]; }); }
+
+// ───── 업데이트 노트 (U) ─────
+const UPV = '2026-12-20'; const UPN = [['2026-12-20 · 바다와 재해 대형 업데이트', [['새 세상', '땅마다 기후가 달라요: 짙은 숲(꿀) · 벚꽃 땅(열매) · 독 늪(독 결정) · 사막(태양석) · 눈 땅(서리 결정). 그 땅에서만 나는 재료가 있어요.'], ['바다', '헤엄치기, 돛단배(벌목장에서 제작, 속도 2배), 대포전, 해적선, 외딴섬의 섬 약초.'], ['자연재해', '30분마다 20% 확률로 눈보라·태풍·용암·유성우가 5분 동안. 식량을 모아 두고 집이나 바다로 피하세요. 밖에서 싸우면 보상 1.5배.'], ['월드 보스', '매일 밤(게임 시간) 정해진 자리에 나타나요. 박자 맞추기와 기둥 지키기를 함께 해야 잡을 수 있고, 전리품은 한 사람 3개까지.'], ['현상범', '저녁 7시 이후 하루 한 번 룰렛으로 뽑아요. 잡으면 암흑 무기, 살아남으면 본인이 보상.'], ['암상인', '10분마다 어딘가에 나타나요. 경비를 쓰러뜨리고 재료로 무기를 바꿔요.'], ['마구간', '탈것의 속도·드리프트·자취를 개조해요. 달리면서 Shift로 드리프트!'], ['작업대', '요리·양조·벌목장이 재료를 칸에 올려 만드는 방식으로 바뀌었어요. 물약에는 섬 약초가 필요해요.'], ['건설', '큰 건물은 벌목장에서 켠 판자가 필요해요. 모든 설치물 위에 남은 수명이 보여요. 나무 난간·울타리·참호는 없앴어요.'], ['강화와 아우라', '성공 확률과 공격력이 그대로 보이고, 단계마다 무기 효과가 달라져요. 레벨 10부터 걸을 때 아우라가 나와요.'], ['그 밖에', '세계 지도(M, 시장은 K로 이동) · 라이터(L) · 창고에 아이템 보관 · 침대에 실제로 눕기 · 더 어두운 밤 · 짤린 그림 수리 · 전쟁에서 진 뒤 새 부족을 세우면 예전 땅 표시가 사라져요.']]]];
+function openUpd() { const L = $('updl'); L.textContent = ''; for (const [h, l] of UPN) { const a = document.createElement('h3'); a.textContent = h; L.appendChild(a); for (const [t, d] of l) { const n = document.createElement('div'); n.className = 'note'; const b = document.createElement('b'); b.textContent = t; n.append(b, document.createElement('br'), document.createTextNode(d)); L.appendChild(n); } } $('updw').classList.remove('hidden'); try { localStorage.setItem('nsrpg_upd', UPV); } catch (e) {} }
+
+// ───── 서버 메시지 · 매 프레임 ─────
+window.__W3 = m => { switch (m.t) {
+  case 'world': W3.off = m.now - Date.now(); W3.ev = Array.isArray(m.ev) ? m.ev : []; W3.dis = m.dis || null; W3.bty = m.bty || null; W3.xg = m.xg | 0; W3.xgoal = m.xgoal | 0; setMer(m.mer); setBoss(m.boss); evPop(); break;
+  case 'wb': setBoss(m); break; case 'wbs': wbN[m.b] = m.n; break;
+  case 'wbres': { if (!W3.boss || !WB3) break; W3.boss.stun = m.stun; const [x, y] = wbXY(), d = Math.hypot(P.x - x, P.y - y); if (d > 460) break; if (m.ok) { banner0('협동 성공!', '보스가 기절했어요 · 7초 동안 피해 3배'); sfx('levelup', .6); fx('cspark2', x, y - 50, { scale: 5 }); shake(5); } else { banner0('협동 실패…', '보스가 폭발하고 체력을 회복했어요'); for (let i = 0; i < 8; i++) later(i * .05, () => fx('explosion', x + Math.cos(i * .785) * 90, y + Math.sin(i * .785) * 65, { scale: 2.2 })); sfx('boom2', .7); shake(9); if (d < 330) { P.ifr = 0; bossHurt(.45); } } break; }
+  case 'wbend': setBoss(null); if (m.win) { P.st.wboss = (P.st.wboss || 0) + 1; popup('월드 보스 처치!', `전리품 ${m.n}개가 바닥에 쏟아졌어요. 먼저 줍는 사람이 임자! (한 사람 3개까지)\n함께 싸운 사람은 참가 보상도 받아요.`, 'assets/it/BigTreasureChest.png'); sfx('levelup', .7); } else { log('월드 보스가 아침 햇살에 사라졌어요…', 'sys'); sfx('cancel', .5); } break;
+  case 'btyroll': btyRoll(m); break; case 'btyend': btyEnd(m); break; case 'fire': fireSet(m.x, m.y, m.ms); break; case 'pop': popup(m.ti, m.m, 'assets/it/gift.png'); break; case 'xgoal': popup(`트리 ${m.n}단계 달성!`, '모두가 힘을 모아 트리를 채웠어요. 접속한 모두에게 선물이 도착했어요!', 'assets/it/gift.png'); break;
+  case 'healall': if (started && !P.dead) { P.hp = P.mhp; P.mp = P.mmp; P.hun = P.thr = P.slp = 100; P.sick = P.bleed = 0; fx('pillar', P.x, P.y - 18, { add: false }); toast('운영자가 모두를 회복시켰어요!'); } break;
+  case 'singe': { const b = P.builds.find(b => b.k === m.k && b.tx === m.x && b.ty === m.y); if (b) { b.born -= m.min * 60000; savePB(); save(); log(`🔥 내 ${bName(b)}이(가) 불에 그을렸어요 (수명 -${m.min}분) · 물로 꺼야 해요!`, 'k'); } break; } } };
+if (Array.isArray(window.__W3Q)) { const q = window.__W3Q; window.__W3Q = null; setTimeout(() => q.forEach(m => window.__W3(m)), 0); }
+let t3 = 0, first3 = 0; function updExt(dt) { if (!first3) { first3 = 1; evPop(); let v = ''; try { v = localStorage.getItem('nsrpg_upd') || ''; } catch (e) {} if (v !== UPV) setTimeout(openUpd, 1200); if (W3.boss) { const b = W3.boss; wbSeen = 0; setBoss(b); } }
+  P.swim = !INTR && !P.sail && !P.ride && !P.dead && onWater(P.x, P.y) ? 1 : 0; if (P.swim) { if (P.moving) P.swimT = (P.swimT || 0) + dt; if (P.swimT > 35 && !bf3('p_fish') && NOW > (P.drownT || 0)) { P.drownT = NOW + 1; hurtEnv(.03); hint3('너무 오래 헤엄쳐서 지쳤어요! 땅으로 나가거나 배를 타세요'); } } else P.swimT = Math.max(0, (P.swimT || 0) - dt * 3);
+  if (P.sail && (INTR || P.dead)) P.sail = 0; if (P.sail && P.moving) wake(P.x, P.y); if (P.sleep && (NOW > P.sleep.until || P.dead)) P.sleep = null;
+  auraTick(P, P.lv, P.moving, P.enh); for (const [, o] of others) { if (o.dead) continue; auraTick(o, o.lv | 0, o.mv, o.enh | 0); if (o.rt && o.rd && o.mv && NOW > (o.rtT || 0)) { o.rtT = NOW + (o.rt[2] ? .06 : .13); trailFx(o.rt[2] ? o.rt[1] : o.rt[0], o.x, o.y, !!o.rt[2]); } if (o.bt && o.mv) wake(o.x, o.y); }
+  updDis(dt); updBoss(dt); updMer(); updFires(); if (NOW > t3) { t3 = NOW + .5; P.bio = INTR ? 0 : biomeAt(Math.floor(P.x / TS), Math.floor(P.y / TS)); xmasTick(); if (INTR && INTR.mine && INTR.b && !P.builds.includes(INTR.b)) { const b = P.builds.find(b => b.tx === INTR.b.tx && b.ty === INTR.b.ty); if (b) INTR.b = b; } cards3(); popTick(); const c = $('combo'); c.classList.toggle('hidden', combo < 3 || NOW - comboT > 2.2); if (!$('bmw').classList.contains('hidden') && (!MERN || Math.hypot(P.x - MERN.x, P.y - MERN.y) > 70)) $('bmw').classList.add('hidden'); } if (combo >= 3 && NOW - comboT < .1) $('combo').textContent = `${combo} 연타!`;
+  if (punch > 0) { punch = Math.max(0, punch - dt * 7); cv.style.transform = punch > .02 ? `scale(${1 + punch * .022})` : ''; } }
+
+
 // ───── 시작 ─────
 async function main() {
   await loadImages(p => { $('lbar').style.width = (p * 100).toFixed(0) + '%'; $('ltxt').textContent = `불러오는 중… ${(p * 100).toFixed(0)}%`; }); applySet();
   try { await document.fonts.load('11px Galmuri11'); } catch (e) {}
   $('ltxt').textContent = '대륙을 그리는 중…'; await new Promise(r => setTimeout(r, 20));
   const sv = loadSave(); if (sv && sv.tribes && typeof sv.tribes === 'object') SAVED_T = sv.tribes;
-  genCore(); buildChestImgs();
+  buildOBX(); genCore(); buildChestImgs();
   $('load').classList.add('hidden'); $('title').classList.remove('hidden');
   if (sv) { $('nick').value = sv.name || ''; $('startBtn').textContent = `이어하기 (Lv.${sv.lv})`; }
   $('nick').addEventListener('keydown', e => { if (e.key === 'Enter') tryStart(); }); $('startBtn').addEventListener('click', tryStart); renderSet($('tset'));
@@ -2571,7 +2916,7 @@ async function main() {
 let VTSEL = '';
 function vtPicker(sv) { const L = $('vtl'); if (!L) return; const nm = ($('nick').value || '').trim().slice(0, 10), fixed = sv && sv.name === nm && VT[sv.vt] ? sv.vt : ''; if (fixed) VTSEL = fixed; else if (VTSEL && sv && sv.name === nm && VT[sv.vt]) VTSEL = sv.vt; L.textContent = '';
   for (const id in VT) { const v = VT[id], b = document.createElement('button'); b.type = 'button'; b.className = 'vt' + (VTSEL === id ? ' on' : '') + (fixed && fixed !== id ? ' off' : ''); const bd = BUILD.find(x => x.k === v.bk); try { if (bd) b.appendChild(previewCanvas(bkey(bd))); } catch (e) {} const nb = document.createElement('b'); nb.textContent = v.n; const pi = document.createElement('i'); pi.textContent = v.p; b.append(nb, pi);
-    b.addEventListener('click', () => { if (fixed) { toast('마을은 시장(M) 「우리 마을」 탭에서 바꿀 수 있어요'); return; } VTSEL = id; $('gatemsg').classList.add('hidden'); vtPicker(sv); }); L.appendChild(b); }
+    b.addEventListener('click', () => { if (fixed) { toast('마을은 시장(K) 「우리 마을」 탭에서 바꿀 수 있어요'); return; } VTSEL = id; $('gatemsg').classList.add('hidden'); vtPicker(sv); }); L.appendChild(b); }
   $('vtd').textContent = VTSEL ? VT[VTSEL].d + (fixed ? ' (이어하는 마을)' : '') : '마을마다 잘하는 일이 하나씩 있어요. 전용 건물은 그 마을만 지을 수 있어요.'; }
 let SHD0 = null; const SHDX = document.createElement('canvas'); SHDX.width = SHDX.height = 1;
 function applySet() { try { localStorage.setItem(SETK, JSON.stringify(SET)); } catch (e) {} bgm.volume = SET.bgm / 100; if (!SHD0 && IMG.shadow && IMG.shadow !== SHDX) SHD0 = IMG.shadow; if (SHD0) IMG.shadow = SET.shadow ? SHD0 : SHDX; resize(); }
@@ -2601,7 +2946,7 @@ function start() { if (started || MOBILE || kicked) return; const nm = ($('nick'
     if (sv.kit && typeof sv.kit === 'object') for (const k in sv.kit) if (bdef(k)) P.kit[k] = Math.max(0, sv.kit[k] | 0); P.clr = Math.max(0, sv.clr | 0); if (Array.isArray(sv.cut)) for (const e of sv.cut) { const [k, t] = Array.isArray(e) ? [e[0], e[1] * 60000] : [e, Date.now()]; if (typeof k === 'string' && Date.now() - t < REGROW_MS) CUT.set(k, t); } if (typeof sv.hun === 'number') P.hun = clamp(sv.hun, 0, 100); if (typeof sv.thr === 'number') P.thr = clamp(sv.thr, 0, 100); loadSurv(sv); if (sv.bag && typeof sv.bag === 'object' && !sv.inv) for (const k of ['grain', 'meal', 'water', 'herb']) bagAdd(k, Math.max(0, sv.bag[k] | 0), Date.now(), true);
     if (Array.isArray(sv.inv)) for (const e of sv.inv) if (Array.isArray(e) && IT[e[0]] && !isRes(e[0])) { const it = { k: e[0], n: clamp(e[1] | 0, 1, 9999), t: +e[2] || Date.now() }; if (IT[e[0]].deg) { it.n = 1; it.u = +e[3] || ++uidSeq; } if (itQ(it) > 0) P.inv.push(it); }
     P.eq = P.inv.some(e => e.u === sv.eq) ? sv.eq : 0; uidSeq = Math.max(uidSeq, ...P.inv.map(e => e.u || 0)); P.farmGift = +sv.farmGift || 0;
-    if (Array.isArray(sv.pets)) for (const a of sv.pets.slice(0, MAXPET)) if (Array.isArray(a) && AN[a[0]]) P.pets.push({ u: ++uidSeq, sp: a[0], x: 0, y: 0, hun: clamp(+a[1] || 0, 0, 100), thr: clamp(+a[2] || 0, 0, 100), zero: 0, stay: a[3] ? 1 : 0, dir: 0, walk: 0, moving: false, hf: 1, cd: 0, atk: 0, nm: AN[a[0]].n });
+    if (Array.isArray(sv.pets)) for (const a of sv.pets.slice(0, MAXPET)) if (Array.isArray(a) && AN[a[0]]) P.pets.push({ u: ++uidSeq, sp: a[0], x: 0, y: 0, hun: clamp(+a[1] || 0, 0, 100), thr: clamp(+a[2] || 0, 0, 100), zero: 0, stay: a[3] ? 1 : 0, dir: 0, walk: 0, moving: false, hf: 1, cd: 0, atk: 0, nm: AN[a[0]].n, tune: parseTune(a[4]) });
     if (sv.prod && typeof sv.prod === 'object') for (const k in sv.prod) P.prod[k] = +sv.prod[k] || 0;
     if (sv.crop && typeof sv.crop === 'object') for (const k in sv.crop) { const c = sv.crop[k]; if (typeof c === 'number') P.crop[k] = c; else if (c && typeof c === 'object') P.crop[k] = { g: +c.g || 0, lu: +c.lu || Date.now(), w: +c.w || 0 }; }
     if (Array.isArray(sv.builds)) for (const e of sv.builds) { if (!Array.isArray(e) || !OB[e[0]] || !bdef(e[0])) continue; const b = mkBuild(e[0], e[1] | 0, e[2] | 0); const dc = parseDec(e[3]); if (dc) b.dec = dc; b.born = bornOf(e[4], b.tx, b.ty); P.builds.push(b); } }
@@ -2616,19 +2961,20 @@ function start() { if (started || MOBILE || kicked) return; const nm = ($('nick'
 setInterval(() => { if (started) save(); }, 15000);
 
 // ═════ 생존 확장: 체온 · 피로 · 배탈 · 출혈 · 집 저장고(얼음/풀) · 생존 수첩 · 첫 경험 안내 ═════
-function loadSurv(sv) { const n = (v, d) => typeof v === 'number' && isFinite(v) ? v : d; if (VT[sv.vt]) P.vt = sv.vt; P.flagCarry = sv.flagCarry ? 1 : 0; P.flagDone = sv.flagDone ? 1 : 0; if (sv.pack && typeof sv.pack.id === 'string' && typeof sv.pack.x === 'number' && typeof sv.pack.y === 'number' && Date.now() - (+sv.pack.at || 0) < PACK_TTL) P.pack = { id: sv.pack.id, x: sv.pack.x, y: sv.pack.y, in: sv.pack.in ? 1 : 0, at: +sv.pack.at }; if (sv.daily && typeof sv.daily === 'object' && Array.isArray(sv.daily.q)) P.daily = sv.daily; if (sv.streak && typeof sv.streak === 'object') P.streak = { n: n(sv.streak.n, 0) | 0, d: String(sv.streak.d || '') }; if (sv.dex && typeof sv.dex === 'object') { P.dex = {}; for (const k in sv.dex) if (typeof k === 'string' && k.length < 40) P.dex[k] = 1; P.st.dex = Object.keys(P.dex).length; } P.dexM = n(sv.dexM, 0) | 0; P.tmp = clamp(n(sv.tmp, 80), 0, 100); P.slp = clamp(n(sv.slp, 100), 0, 100); P.sick = clamp(n(sv.sick, 0), 0, 600); P.bleed = clamp(n(sv.bleed, 0), 0, 600);
+const parseTune = t => t && typeof t === 'object' ? { e: clamp(t.e | 0, 0, 5), d: clamp(t.d | 0, 0, 3), t: TRAILS[t.t] ? t.t : 'dust', dt: TRAILS[t.dt] ? t.dt : 'dust', own: ['dust', ...(Array.isArray(t.own) ? t.own : []).filter(k => TRAILS[k] && k !== 'dust')] } : null;
+function loadSurv(sv) { if (sv.boat && typeof sv.boat.hp === 'number') P.boat = { hp: Math.max(1, sv.boat.hp) }; if (sv.stn && typeof sv.stn === 'object') for (const k in sv.stn) { const s = sv.stn[k], ok = e => Array.isArray(e) && (IT[e[0]] || /^@(hp|mp)$/.test(e[0])) ? [e[0], clamp(e[1] | 0, 1, 9999)] : null; if (s && Array.isArray(s.s) && k.length < 40 && (s.o || s.fw || s.s.some(e => e))) P.stn[k] = { s: [0, 1, 2].map(i => ok(s.s[i])), f: clamp(+s.f || 0, 0, 5), fw: clamp(s.fw | 0, 0, 999), o: ok(s.o), p: +s.p || 0 }; } const n = (v, d) => typeof v === 'number' && isFinite(v) ? v : d; if (VT[sv.vt]) P.vt = sv.vt; P.flagCarry = sv.flagCarry ? 1 : 0; P.flagDone = sv.flagDone ? 1 : 0; if (sv.pack && typeof sv.pack.id === 'string' && typeof sv.pack.x === 'number' && typeof sv.pack.y === 'number' && Date.now() - (+sv.pack.at || 0) < PACK_TTL) P.pack = { id: sv.pack.id, x: sv.pack.x, y: sv.pack.y, in: sv.pack.in ? 1 : 0, at: +sv.pack.at }; if (sv.daily && typeof sv.daily === 'object' && Array.isArray(sv.daily.q)) P.daily = sv.daily; if (sv.streak && typeof sv.streak === 'object') P.streak = { n: n(sv.streak.n, 0) | 0, d: String(sv.streak.d || '') }; if (sv.dex && typeof sv.dex === 'object') { P.dex = {}; for (const k in sv.dex) if (typeof k === 'string' && k.length < 40) P.dex[k] = 1; P.st.dex = Object.keys(P.dex).length; } P.dexM = n(sv.dexM, 0) | 0; P.tmp = clamp(n(sv.tmp, 80), 0, 100); P.slp = clamp(n(sv.slp, 100), 0, 100); P.sick = clamp(n(sv.sick, 0), 0, 600); P.bleed = clamp(n(sv.bleed, 0), 0, 600);
   P.hints = sv.hints && typeof sv.hints === 'object' ? sv.hints : {}; P.stash = {};
   if (sv.stash && typeof sv.stash === 'object') for (const key in sv.stash) { const x = sv.stash[key]; if (!x || !Array.isArray(x.it) || !/^-?\d+,-?\d+$/.test(key)) continue;
-    P.stash[key] = { it: x.it.filter(e => Array.isArray(e) && IT[e[0]] && !isRes(e[0])).slice(0, STASH_MAX + 40).map(e => [e[0], clamp(e[1] | 0, 1, 9999), +e[2] || Date.now()]), at: +x.at || Date.now(), ice: +x.ice || 0, grass: +x.grass || 0, cap: clamp(x.cap | 0, 0, 40) }; } }
+    P.stash[key] = { it: x.it.filter(e => Array.isArray(e) && IT[e[0]] && !isRes(e[0])).slice(0, STASH_MAX + 100).map(e => [e[0], clamp(e[1] | 0, 1, 9999), +e[2] || Date.now()]), at: +x.at || Date.now(), ice: +x.ice || 0, grass: +x.grass || 0, cap: clamp(x.cap | 0, 0, 40) }; } }
 // 체온: 모닥불 100 · 건물 안 88 · 바깥 72 · 갱도는 깊을수록 추움 (따뜻한 밥/고기를 먹으면 잠깐 덜 추워요)
-function tempTarget() { if (nearFire()) return 100; let t = INTR ? (INTR.cave ? Math.max(4, 62 - INTR.dp * 5) : 88) : 72 - 40 * nightK(); if (NOW < (P.warmT || 0)) t += 30; return Math.min(100, t); }
-const survSpd = () => (inTrench() ? .85 : 1) * (P.tmp < 35 ? .85 : 1) * (P.slp < 25 ? .9 : 1) * (P.sick > 0 ? .9 : 1);
+function tempTarget() { if (nearFire()) return 100; let t = INTR ? (INTR.cave ? Math.max(4, 62 - INTR.dp * 5) : 88) : 72 - 40 * nightK(); if (NOW < (P.warmT || 0)) t += 30; return clamp(t + temp3(), 0, 100); }
+const survSpd = () => (P.tmp < 35 ? .85 : 1) * (P.slp < 25 ? .9 : 1) * (P.sick > 0 ? .9 : 1);
 const survRegen = () => P.sick > 0 || P.bleed > 0 ? 0 : (P.slp < 25 ? .5 : 1) * (P.tmp < 35 ? .5 : 1) * (P.hun >= 70 && P.thr >= 70 ? 1.6 : P.hun < 25 || P.thr < 25 ? .4 : 1);
 function getSick(sec) { const was = P.sick > 0; P.sick = Math.max(P.sick, sec); num(P.x, P.y - 22, '배탈!', '#c0e060'); sfx('cancel', .35, .7); if (!was) hint('sick'); }
 function startBleed() { const was = P.bleed > 0; P.bleed = Math.max(P.bleed, 20); num(P.x, P.y - 30, '출혈!', '#ff4040'); if (!was) { toast('피가 나요! 붕대(가방 → 꼴(풀) 3개로 만들기)로 멈춰요'); hint('bleed'); } }
 function craftBand() { if (bag('grass') < 3) { toast('꼴(풀) 3개가 필요해요 · 풀숲을 베면 나와요'); sfx('cancel', .3); return; } bagTake('grass', 3); bagAdd('band', 1); P.st.band++; questTick(); sfx('move', .4, 1.4); toast('붕대 1개를 만들었어요'); save(); }
 function sleepBed(house) { if (NOW < (P.slpCd || 0)) { toast(`아직 잠이 안 와요 (${Math.ceil(P.slpCd - NOW)}초)`); return; } P.slpCd = NOW + 30;
-  const before = P.slp; P.slp = house ? 100 : Math.min(100, P.slp + 60); if (house) { P.moveLock = NOW + 1.5; P.cheer = NOW + 1.5; P.st.nap++; later(1.4, () => { P.hp = P.mhp; P.mp = P.mmp; num(P.x, P.y - 22, '푹 잤어요!', '#7dff8a'); fx('aura', P.x, P.y - 8, { follow: P, loop: .8 }); sfx('heal', .5); }); toast('집 침대에서 푹 잤어요 · 피로 완전 회복 + 체력 회복'); }
+  const before = P.slp; P.slp = house ? 100 : Math.min(100, P.slp + 60); if (house) { const bo = INTR && INTR.objs.filter(o => o.key === 'i_bed').sort((a, b) => Math.hypot(a.tx * TS - P.x, a.ty * TS - P.y) - Math.hypot(b.tx * TS - P.x, b.ty * TS - P.y))[0]; if (bo) layDown(1, bo.tx * TS, bo.ty * TS); else P.moveLock = NOW + 1.5; P.st.nap++; later(3.2, () => { P.hp = P.mhp; P.mp = P.mmp; num(P.x, P.y - 22, '푹 잤어요!', '#7dff8a'); fx('aura', P.x, P.y - 8, { follow: P, loop: .8 }); sfx('heal', .5); }); toast('집 침대에서 푹 잤어요 · 피로 완전 회복 + 체력 회복'); }
   if (before < 50) log(`피로 ${Math.round(before)} → ${Math.round(P.slp)}`, 'k'); save(); }
 let survT = 0, nodT = 0;
 // 밤에 빛나는 것들: 모닥불·화로·등불·횃불 (2초마다 다시 찾아요)
@@ -2647,13 +2993,12 @@ function updSurv(dt) { updLights(); if (nightK() > .5 && !INTR) hint('night'); i
   // 체온·피로 막대 + 상태
   const T = $('tpb'), S = $('slb'); if (T) { T.firstChild.style.width = P.tmp + '%'; T.firstChild.style.background = P.tmp < 15 ? '#6ab0ff' : P.tmp < 35 ? '#9fd0ff' : '#e8705a'; T.lastChild.textContent = `체온 ${(34 + P.tmp * .035).toFixed(1)}°`; }
   if (S) { S.firstChild.style.width = P.slp + '%'; S.lastChild.textContent = `피로 ${Math.ceil(P.slp)}`; }
-  const sts = $('sts'); if (sts) { const a = []; if (P.hun >= 70 && P.thr >= 70) a.push(['배부름 · 공격↑', 'w']); else { if (P.hun < 25) a.push(['배고픔 · 공격↓', 'p']); if (P.thr < 25) a.push(['목마름 · 공속↓', 'p']); } if (warOn()) a.push(['전쟁 · 배고픔↑', 'b']); if (inTrench()) a.push(['참호 · 피해↓', 'c']); if (P.tmp < 15) a.push(['꽁꽁 · 체력↓', 'c']); else if (P.tmp < 35) a.push(['추움 · 느려짐', 'c']); if (NOW < (P.warmT || 0)) a.push(['든든·따뜻', 'w']); if (P.slp <= 0) a.push(['쓰러질 듯 졸려요', 's']); else if (P.slp < 25) a.push(['졸려요', 's']);
-    if (P.sick > 0) a.push([`배탈 ${Math.ceil(P.sick)}초`, 'p']); if (P.bleed > 0) a.push([`출혈 ${Math.ceil(P.bleed)}초`, 'b']); const key = a.map(x => x[0]).join('|'); if (sts.dataset.k !== key) { sts.dataset.k = key; sts.textContent = ''; for (const [t, c] of a) { const e = document.createElement('span'); e.className = 'st ' + c; e.textContent = t; sts.appendChild(e); } } } }
+}
 
 // ───── 집 저장고: 내가 지은 텐트·집 안의 상자·항아리·자루·술통 ─────
 const STASHK = new Set(['i_chest', 'i_cab', 'i_drawer', 'i_pot', 'i_jar', 'i_barrel', 'i_sack', 'i_crate', 'i_shelf', 'i_shelf2']), STASH_MAX = 30;
-const stashCap = s => STASH_MAX + (s.cap || 0); const ICE_MIN = 15, GRASS_MIN = 8, ICE_CAP = 180, GRASS_CAP = 120, M_ICE = .15, M_GRASS = .4, M_BASE = .5;
-const canStash = o => !!(o && INTR && !INTR.cave && INTR.mine && P.builds.includes(INTR.b) && INTR.f !== 'store' && STASHK.has(o.key));
+const stashCap = s => STASH_MAX + (s.cap || 0) + (INTR && INTR.f === 'store' ? 50 : 0); const ICE_MIN = 15, GRASS_MIN = 8, ICE_CAP = 180, GRASS_CAP = 120, M_ICE = .15, M_GRASS = .4, M_BASE = .5;
+const canStash = o => !!(o && INTR && !INTR.cave && INTR.mine && P.builds.includes(INTR.b) && STASHK.has(o.key));
 function stashOf(key) { return P.stash[key] || (P.stash[key] = { it: [], at: Date.now(), ice: 0, grass: 0 }); }
 // 저장고 안에서 흐른 시간만큼 「덜 늙게」: 얼음 ×0.15 → 풀 ×0.4 → 그냥 그늘 ×0.5
 function stashTick(s) { const now = Date.now(), from = Math.min(now, s.at || now); s.at = now; if (now <= from) return;
@@ -2713,9 +3058,9 @@ const NOTES = [
     ['deep', '깊을수록', '3층마다 더 좋은 광석(구리→철→은→금→미스릴)이 나오지만, 몬스터 레벨·정예가 늘고 10층마다 보스가 있어요. 그리고 점점 추워요!'],
     ['oreshare', '광맥은 같이 써요', '같은 층에 있는 사람끼리 광맥이 같아요. 누가 캐면 모두에게서 사라지고 10분 뒤 다시 자라요.']]],
   ['마을 경제', [
-    ['spec', '마을 특산', '족장은 시장 창(M) → 「우리 마을 특산」에서 제철·목조·요리·세공 중 하나를 골라요. 우리 마을 땅 안 공방에서 특산 분야를 만들면 같은 재료로 2배!'],
-    ['workshop', '공방', '특산품은 우리 마을 땅 안에서만 만들 수 있어요 (M → 공방). 제철은 철 주괴, 목조는 나무, 요리는 고기·밥, 세공은 금·은·보석이 필요해요.'],
-    ['market', '시장', '환장리 광장 근처, 또는 상점·노점이 있는 우리 마을에서 M을 누르면 시장이 열려요. 시장 밖에서는 시세만 볼 수 있어요.'],
+    ['spec', '마을 특산', '족장은 시장 창(K) → 「우리 마을 특산」에서 제철·목조·요리·세공 중 하나를 골라요. 우리 마을 땅 안 공방에서 특산 분야를 만들면 같은 재료로 2배!'],
+    ['workshop', '공방', '특산품은 우리 마을 땅 안에서만 만들 수 있어요 (K → 공방). 제철은 철 주괴, 목조는 나무, 요리는 고기·밥, 세공은 금·은·보석이 필요해요.'],
+    ['market', '시장', '환장리 광장 근처, 또는 상점·노점이 있는 우리 마을에서 K를 누르면 시장이 열려요. 시장 밖에서는 시세만 볼 수 있어요.'],
     ['npcprice', '시세는 움직여요', '모두가 같은 물건을 상인에게 팔면 값이 떨어지고, 시간이 지나면 다시 올라요. 서버 하나가 모든 플레이어의 시세를 같이 관리해요.'],
     ['hot', '오늘의 인기 분야', '매일 한 분야가 인기라서 상인이 1.5배로 사요. 다른 마을과 특산을 나눠 맡으면 서로 사고팔면서 다 같이 부자가 돼요.'],
     ['plmarket', '사람 장터', '내 물건을 원하는 값에 올려두면 다른 플레이어가 사요. 내가 접속 안 해도 팔리고, 금화는 다음 접속 때 들어와요. 24시간 안 팔리면 돌려받아요.'],
@@ -2961,8 +3306,8 @@ function questTarget() { const q = questDef(), g = q.goal, npc = id => NPCS.find
     if (s2 === 'herb') return { x: 0, y: 0, n: null, how: '들판 풀숲의 파란 잎 약초 옆에서 F' };
     if (s2 === 'band') return { x: 0, y: 0, n: null, how: bag('grass') >= 3 ? 'I 가방 → 꼴(풀) → 「붕대 만들기」' : '풀숲을 J로 베서 꼴(풀) 3개 모으기 → I → 붕대 만들기' };
     if (s2 === 'deep') { const m = TOWN.find(o => o.key === 'mine'); if (m) { const [x, y] = doorOf(m); return { x, y, n: '환장 폐광', how: '폐광에 들어가서 안쪽 큰 동굴 입구에서 F → 한 층씩 내려가요' }; } }
-    if (s2 === 'goods') { const t = myT(); return { ...(t ? { x: t.cx * TS, y: t.cy * TS, n: '우리 마을' } : { x: 0, y: 0, n: null }), how: t ? '우리 마을 땅 안에서 M → 「공방」 → 만들기' : '먼저 B로 건물을 지어 부족을 만들어요' }; }
-    if (s2 === 'sold') return { x: VX * TS, y: VY * TS, n: '환장리 광장', how: '광장에서 M → 「상인에게 팔기」' };
+    if (s2 === 'goods') { const t = myT(); return { ...(t ? { x: t.cx * TS, y: t.cy * TS, n: '우리 마을' } : { x: 0, y: 0, n: null }), how: t ? '우리 마을 땅 안에서 K → 「공방」 → 만들기' : '먼저 B로 건물을 지어 부족을 만들어요' }; }
+    if (s2 === 'sold') return { x: VX * TS, y: VY * TS, n: '환장리 광장', how: '광장에서 K → 「상인에게 팔기」' };
     if (s2 === 'cook') { for (const b of P.builds) if ((bdef(b.k) || {}).f === 'fire') near((b.tx + b.w / 2) * TS, (b.ty + b.h) * TS, '내 모닥불'); return { ...(best || { x: 0, y: 0, n: null }), how: best ? '모닥불 앞에서 F (곡식 2개 → 밥, 날고기 → 구운 고기)' : 'B로 모닥불을 짓고 그 앞에서 F' }; }
     if (s2 === 'tame' || s2 === 'hunt') { for (const m of mobs) if (!m.dead && m.t.s === 'a' && !m.tamed) near(m.x, m.y, '야생 동물'); return { ...(best || { x: 0, y: 0, n: null }), how: s2 === 'tame' ? '먹이(꼴·곡식·날고기)를 들고 동물에게 다가가 F' : '야생 동물을 J로 공격해요' }; }
     if (s2 === 'ride') return { x: 0, y: 0, n: null, how: '길들인 동물 옆에서 V를 눌러 올라타요' };
@@ -2977,7 +3322,7 @@ function drawQuestArrow() { if (!QT || !QT.n || P.dead || INTR) return; const dx
   if (dd < 40) return; const a = Math.atan2(dy, dx), im = IMG.qarrow, r = 36; if (!im) return;
   ctx.save(); ctx.translate(Math.round(P.x + Math.cos(a) * r - cam.x), Math.round(P.y - 8 + Math.sin(a) * r - cam.y)); ctx.rotate(a); ctx.drawImage(im, 0, 0, 16, 16, -8, -8, 16, 16); ctx.restore(); }
 window.__H = { mkPaid, save, P, parsePB, rebuildSets, setHome, toast, log, banner, openInv, bagAdd, GD, IT, getINTR: () => INTR, isStarted: () => started, myId: () => MYID };
-window.__dbg = () => ({ savePB, foundTribe, openMarket, makeGood, sellNPC, listItem, buyItem, myT, villT, inMarket, mkBuild, enterBuilding, openStash, openNote, stashOf, hint, IT, AN, bag, bagAdd, bagTake, openInv, openCraft, enterCave, makeCave, tameMob, toggleRide, burst, dropLocal, dropShared, GI, GD, parts, DYING, FARMER, FARM, PUBMINE, hitObj, consume, fireGun, eat, drink, cook, collectProd, prodReady, farmNear, cropStage, fetchWater, TOWN, canEnter, makeAlly, enterBuilding, exitBuilding, killMob, spawnMob, TER, FURN, removeFurn, TERR, getINTR: () => INTR, lootObj, updInvasion, VILLS: () => VILLS, rebuildSets0, VD, setZ: z => { Z = z; VWp = cv.width / Z; VHp = cv.height / Z; }, mkBuild, openStore, startInvasion, getINV: () => INV, getSTORE: () => STORE, moveRes, openForge, oreDrop, WPN, TRB, WB, terrAt, tribeLv, rebuildSets, parsePB, foundTribe, joinTribe, openAch, checkAch, ACH, myLv, getDB: () => DB, W, H, ZONES, P, mobs, useSkill, setJob, NPCS, openDlg, others, syncOther, tchunk, vAt, solidAt, campOf, nearbyTribes, declareWar, conquer, makeAlly, summonMercs, allies, openBuild, openTribes, startPlace, confirmPlace, BUILD, ghostPos, canPlace, chop, TCH, openTribeDlg, interact, nearestInteract, emote, raid: () => raid, setRaid: t => { raidNext = t; }, cam, getPlacing: () => placing, MYID, PAL, startDuel, handleReq, coastW, coastS });
+window.__dbg = () => ({ BUILD, CUTn: (x, y) => { CUT.set(x + ',' + y, Date.now()); const c = tAt(x, y); clearNat(c); },  W3, wbPil, biomeAt, isleAt, rawV, vAt0, seaD, openStn, openStable, openMap, openBM, popup, boatKey, layDown, cards3, stnGet, hurtEnv, btyRoll, others, solidAt, isWaterT, tuneOf, REG, natureKey, hitFx3, setHome, confirmPlace, setPlacing: p => { placing = p; }, setGhost: p => { forceGhost = p; }, TRB, WB, mobs, setCam: () => { cam.x = P.x - VWp / 2; cam.y = P.y - VHp / 2; }, savePB, foundTribe, openMarket, makeGood, sellNPC, listItem, buyItem, myT, villT, inMarket, mkBuild, enterBuilding, openStash, openNote, stashOf, hint, IT, AN, bag, bagAdd, bagTake, openInv, openCraft, enterCave, makeCave, tameMob, toggleRide, burst, dropLocal, dropShared, GI, GD, parts, DYING, FARMER, FARM, PUBMINE, hitObj, consume, fireGun, eat, drink, cook, collectProd, prodReady, farmNear, cropStage, fetchWater, TOWN, canEnter, makeAlly, enterBuilding, exitBuilding, killMob, spawnMob, TER, FURN, removeFurn, TERR, getINTR: () => INTR, lootObj, updInvasion, VILLS: () => VILLS, rebuildSets0, VD, setZ: z => { Z = z; VWp = cv.width / Z; VHp = cv.height / Z; }, mkBuild, openStore, startInvasion, getINV: () => INV, getSTORE: () => STORE, moveRes, openForge, oreDrop, WPN, TRB, WB, terrAt, tribeLv, rebuildSets, parsePB, foundTribe, joinTribe, openAch, checkAch, ACH, myLv, getDB: () => DB, W, H, ZONES, P, mobs, useSkill, setJob, NPCS, openDlg, others, syncOther, tchunk, vAt, solidAt, campOf, nearbyTribes, declareWar, conquer, makeAlly, summonMercs, allies, openBuild, openTribes, startPlace, confirmPlace, BUILD, ghostPos, canPlace, chop, TCH, openTribeDlg, interact, nearestInteract, emote, raid: () => raid, setRaid: t => { raidNext = t; }, cam, getPlacing: () => placing, MYID, PAL, startDuel, handleReq, coastW, coastS });
 // 창이 열리면 다른 창·팁·대화는 닫아서 겹치지 않게
 { const obs = new MutationObserver(ms => { for (const m of ms) { const el = m.target; if (el.classList.contains('hidden')) continue;
     if (WINS.includes(el.id)) { WINS.forEach(id => { if (id !== el.id) $(id).classList.add('hidden'); }); $('tipw').classList.add('hidden'); if (!$('dlg').classList.contains('hidden')) closeDlg(); }

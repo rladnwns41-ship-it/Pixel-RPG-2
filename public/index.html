@@ -124,7 +124,7 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
       <div id="mobmsg" class="hidden">PC 전용 게임이에요.<br>컴퓨터 브라우저로 접속해 주세요!</div>
       <div class="trow"><button id="rulesBtn" class="btn" type="button">게임 규칙</button></div>
       <h3>조작법</h3>
-      <div class="keys">WASD·방향키 이동 · J/클릭 공격 · Q E R 스킬 · Space 구르기<br>F 대화·사용·줍기·길들이기 · 1/2 물약 · I 가방 · V 타기 · B 건설 · T 부족 · Y 도전 과제 · N 생존 수첩 · M 무역소·시장 · Enter 채팅<br>나무·바위를 때리면 재료가 나오고, 빈 땅에 지으면 내 부족 터가 잡혀요</div>
+      <div class="keys">WASD·방향키 이동 · J/클릭 공격 · Q E R 스킬 · Space 구르기<br>F 대화·사용·줍기·길들이기 · 1/2 물약 · I 가방 · V 타기 · B 건설 · T 부족 · M 지도 · K 시장 · Y 도전 과제 · N 생존 수첩 · U 업데이트 · L 라이터 · Enter 채팅<br>물가에서 V = 배 타기 · 탈것 타고 Shift = 드리프트<br>나무·바위를 때리면 재료가 나오고, 빈 땅에 지으면 내 부족 터가 잡혀요</div>
     </section>
     <section class="tcol">
       <h3>접속자 <span id="tcnt"></span></h3>
@@ -190,10 +190,11 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 <div id="hud" class="hidden">
   <div id="lcol"><div id="stat" class="pn"><div id="face"><canvas id="facec" width="38" height="38"></canvas></div><div class="r">
     <div class="nm"><b id="pname">-</b><span id="plv">Lv.1 백수</span></div>
-    <div class="gb" id="hpb"><i></i><em></em></div><div class="gb" id="mpb"><i></i><em></em></div><div class="sv"><div class="gb" id="hgb"><i></i><em></em></div><div class="gb" id="thb"><i></i><em></em></div></div><div class="sv"><div class="gb" id="tpb"><i></i><em></em></div><div class="gb" id="slb"><i></i><em></em></div></div><div id="sts"></div><div class="gb" id="xpb"><i></i><em></em></div>
+    <div class="gb" id="hpb"><i></i><em></em></div><div class="gb" id="mpb"><i></i><em></em></div><div class="sv"><div class="gb" id="hgb"><i></i><em></em></div><div class="gb" id="thb"><i></i><em></em></div></div><div class="sv"><div class="gb" id="tpb"><i></i><em></em></div><div class="gb" id="slb"><i></i><em></em></div></div><div class="gb" id="xpb"><i></i><em></em></div>
     <div id="gold"><img src="assets/i/GoldCoin.png" alt=""><span id="pgold">0</span></div><div id="bagt"></div></div></div>
   <div id="quest" class="pn"><b id="qt">-</b><span id="qd">-</span></div><div id="petp" class="pn hidden"></div></div>
-  <div id="mapw" class="pn"><div id="zone">환장리</div><div id="resrow"></div><div id="comp"></div><div id="online">솔로 플레이</div><div id="hbtn"><button class="btn" type="button" data-o="i"><b>I</b>가방</button><button class="btn" type="button" data-o="b"><b>B</b>건설</button><button class="btn" type="button" data-o="t"><b>T</b>부족</button><button class="btn" type="button" data-o="y"><b>Y</b>도전</button><button class="btn" type="button" data-o="o"><b>O</b>설정</button></div></div>
+  <div id="rcol"><div id="mapw" class="pn"><div id="zone">환장리</div><div id="clock">-</div><div id="resrow"></div><div id="comp"></div><div id="online">솔로 플레이</div><div id="hbtn"><button class="btn" type="button" data-o="i"><b>I</b>가방</button><button class="btn" type="button" data-o="b"><b>B</b>건설</button><button class="btn" type="button" data-o="t"><b>T</b>부족</button><button class="btn" type="button" data-o="m"><b>M</b>지도</button><button class="btn" type="button" data-o="k"><b>K</b>시장</button><button class="btn" type="button" data-o="y"><b>Y</b>도전</button><button class="btn" type="button" data-o="u"><b>U</b>소식</button><button class="btn" type="button" data-o="o"><b>O</b>설정</button></div></div><div id="sts"></div></div>
+  <div id="wbbar" class="hidden"><i></i><span></span></div><div id="wbcue" class="hidden"></div><div id="combo" class="out hidden"></div>
   <div id="chat"><div id="log" class="out"></div><input id="cin" class="hidden inp" maxlength="80" placeholder="메시지 입력 후 Enter"></div>
   <div id="skname" class="out"></div>
   <div id="bar"></div>
@@ -251,6 +252,8 @@ b.sub{display:block;margin:10px 0 4px;color:#7a2a10;font-size:14px}
 #petp{width:100%;font-size:11px;padding:0 4px}.pet{display:flex;gap:5px;align-items:center;margin:1px 0}.pet .pf{width:26px;height:26px;image-rendering:pixelated;flex:none}.pet .pn2{flex:1}.pet b{font-size:11px;display:block;color:#7a2a10}
 .pet .gb{height:8px;margin-top:1px;border-width:1px}.pet .gb em{font-size:8px;line-height:7px}.pet .ph i{background:#e8913a}.pet .pt i{background:#4fa8e8}.pet.warn b{color:#c0201a}
 </style>
+<div id="popw" class="pn hidden" role="dialog"><button id="popx" type="button" aria-label="닫기">✕</button><img id="popi" alt="" src="assets/ach/Scroll.png"><h2 id="popt"></h2><div id="popm"></div><div id="poptm"></div><button id="popok" class="btn" type="button">확인</button></div>
+<div id="btyw" class="hidden"><div class="box pn"><button id="btyx" type="button" aria-label="닫기">✕</button><h2 id="btyt"></h2><div class="rl"><div id="btys"></div><i class="ptr"></i></div><div id="btym"></div></div></div>
 <div id="bleedvig"></div><div id="lockscr" class="hidden">LOCK</div><div id="warvig"></div><div id="warban"><b></b><span></span><small></small></div>
 <div id="dlg" class="pn hidden"><div class="fb"><canvas id="dface" width="38" height="38"></canvas></div><div style="flex:1"><h2 id="dn">-</h2><div class="tx" id="dt"></div><div class="opts" id="do"></div></div></div>
 <div id="jobw" class="win pn hidden"><h2><img src="assets/ach/Permutation.png" alt="">변신의 신전</h2><div class="head">Lv.3부터 원하는 직업으로 언제든 변신. 레벨·강화는 유지됩니다.</div><div class="jobs" id="jobs"></div></div>
@@ -267,6 +270,11 @@ b.sub{display:block;margin:10px 0 4px;color:#7a2a10;font-size:14px}
 <div id="invw" class="win pn hidden"><h2><img src="assets/it/Bag.png" alt="">가방</h2><div id="invg" class="head"></div><div id="invd"></div><div id="invl" class="igrid"></div></div>
 <div id="craftw" class="win pn hidden"><h2><img src="assets/it/Anvil.png" alt=""><span id="crafth">화로 · 모루</span></h2><div id="craftg" class="head"></div><div id="craftl"></div></div>
 <div id="tribew" class="win pn hidden"><h2><img src="assets/ach/Amulet.png" alt="">부족 현황</h2><div id="tribeg" class="head"></div><div id="tribel"></div></div>
+<div id="stnw" class="win pn hidden"><h2><img id="stni" src="assets/ach/Cook.png" alt=""><span id="stnh"></span></h2><div class="stn"><div id="stng" class="head"></div><div class="stnm"><div><div id="stns" class="stnr"></div><div id="stnfw"><span class="flm"><i id="stnf"></i></span><div id="stnfs"></div></div></div><div class="arr"><i id="stnp"></i></div><div id="stno"></div></div><div id="stnx" class="opts2"></div><h3 class="sth">내 재료 (눌러서 올리기)</h3><div id="stnb" class="igrid"></div><h3 class="sth">만드는 법 (누르면 저절로 올라가요)</h3><div id="stnr"></div></div></div>
+<div id="bmw" class="win pn hidden"><h2><img src="assets/c/Sultan_f.png" alt="">암상인의 보따리</h2><div id="bmg" class="head"></div><div id="bml"></div></div>
+<div id="stabw" class="win pn hidden"><h2><img src="assets/an/Horse_f.png" alt="">마구간</h2><div id="stabg" class="head"></div><div id="stabl"></div></div>
+<div id="updw" class="win pn hidden"><h2><img src="assets/ach/Scroll.png" alt="">업데이트 노트</h2><div id="updl"></div></div>
+<div id="wmapw" class="win pn hidden"><h2><img src="assets/ach/Vision.png" alt="">대륙 지도</h2><div class="wmb"><canvas id="wmapc"></canvas></div><div class="wmf"><span id="wmapt"></span><button id="wmapme" class="btn" type="button">내 위치</button></div></div>
 <div id="tradew" class="win pn hidden"><h2><img src="assets/ach/Interact.png" alt="">1:1 거래 <span id="trPeer"></span></h2><div id="trg" class="head"></div><div id="trBody"><div class="trgrid"><section class="trcol" id="trMeBox"><div class="trh"><b>내 제안</b><span id="trMeSt" class="trst">준비 중</span></div><div class="trgold"><img src="assets/i/GoldCoin.png" alt=""><input id="trGold" class="inp" type="number" min="0" value="0" aria-label="내 금화"><span>G</span><button id="trGoldSet" class="btn" type="button">적용</button></div><div id="trMeList" class="igrid trslots"></div><small class="trhint">올린 칸을 누르면 뺍니다</small></section><section class="trcol" id="trYouBox"><div class="trh"><b id="trYouName">상대 제안</b><span id="trYouSt" class="trst">준비 중</span></div><div class="trgold"><img src="assets/i/GoldCoin.png" alt=""><b id="trYouGold">0 G</b></div><div id="trYouList" class="igrid trslots"></div><small class="trhint">칸을 누르면 물건 정보를 볼 수 있어요</small></section></div><div id="trBtns"><button id="trOkBtn" class="btn" type="button">거래 수락</button><button id="trCancelBtn" class="btn red" type="button">거래 취소</button></div><div id="trDet"></div><h3 class="sth">내 가방 (눌러서 거래에 올리기)</h3><div id="trBag" class="igrid"></div></div></div>
 
 <style>
@@ -317,6 +325,41 @@ body #hpb,body #mpb{height:14px;border-width:1px}body #hpb em,body #mpb em{font-
 #trBtns .btn.on{filter:brightness(1.2);outline:3px solid #ffd66b}
 #trDet .row{margin:4px 0 8px}
 @media (max-width:620px){.trgrid{grid-template-columns:1fr}}
+</style>
+<style>
+/* ── 오른쪽 창(크기 고정) + 상태 카드 ── */
+#rcol{position:absolute;right:8px;top:8px;width:236px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#rcol #mapw{position:static;width:236px;min-width:0;max-width:none;height:304px;display:flex;flex-direction:column;padding:0 2px;overflow:hidden}
+#rcol #zone{height:20px;line-height:20px;flex:none}#clock{height:16px;line-height:16px;font-size:11px;opacity:.85;flex:none}
+#rcol #resrow{height:60px;flex:none;align-content:flex-start;overflow-y:auto;overflow-x:hidden;pointer-events:auto;margin:3px 0;scrollbar-width:thin}
+#rcol #comp{height:68px;line-height:17px;overflow:hidden;flex:none;white-space:pre}#rcol #online{height:16px;line-height:16px;flex:none}
+body #rcol #hbtn{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:auto}body #rcol #hbtn .btn{font-size:11px;min-height:32px;height:32px;gap:1px;flex-direction:row}
+#rcol #sts{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}
+.card{display:flex;align-items:center;gap:5px;height:40px;padding:0 3px;border:6px solid transparent;border-image:url(assets/ui/wood/nine_path_bg_2.png) 5 fill/6px/0 stretch;image-rendering:pixelated;color:#fff4dc;overflow:hidden;animation:cardin .22s ease-out}
+.card img{width:22px;height:22px;object-fit:contain;image-rendering:pixelated;flex:none}.card div{flex:1;min-width:0;line-height:1.15}.card b,.card small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card b{font-size:11px;font-weight:bold}.card small{font-size:9px;opacity:.85}.card{position:relative}.card i{position:absolute;right:0;bottom:1px;font-style:normal;font-size:9px;color:#ffd66b;background:#2a201ccc;padding-left:3px}
+.card.good b{color:#a8f07a}.card.bad b{color:#ff9a86}.card.ev b{color:#ffd66b}@keyframes cardin{from{transform:translateX(30px);opacity:0}}
+@media (max-height:640px){#rcol #mapw{height:270px}#rcol #resrow{height:40px}#rcol #comp{height:51px}}
+/* ── 알림 창 · 현상범 룰렛 ── */
+#popw{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);z-index:60;text-align:center;box-shadow:0 12px 40px #000a}#popw.in{animation:winpop .3s cubic-bezier(.2,.9,.3,1.25)}
+#popw h2{margin:4px 0 8px;font-size:22px;color:#9a2a10}#popw #popi{width:56px;height:56px;object-fit:contain;image-rendering:pixelated}#popm{white-space:pre-line;font-size:14px;line-height:1.7;color:#3a2412}#poptm{margin-top:6px;font-size:12px;color:#9a2a10;min-height:18px}#popok{margin-top:8px;min-width:140px}
+#popx,#btyx{position:absolute;right:-6px;top:-6px;width:34px;height:34px;font-size:18px;color:#7a2a10;z-index:2}
+#btyw{position:fixed;inset:0;z-index:58;display:grid;place-items:center;background:rgba(20,6,4,.6)}#btyw .box{position:relative;width:min(640px,94vw);text-align:center}#btyw h2{margin:4px 0 10px;font-size:24px;color:#9a1a10}#btym{min-height:44px;margin-top:10px;font-size:14px;line-height:1.6;color:#3a2412}
+.rl{position:relative;overflow:hidden;height:124px;border:8px solid transparent;border-image:url(assets/ui/wood/nine_path_bg_2.png) 5 fill/8px/0 stretch;image-rendering:pixelated}#btys{position:absolute;left:0;top:6px;display:flex;gap:8px;will-change:transform}
+.bc{width:88px;height:100px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border:8px solid transparent;border-image:url(assets/ui/wood/inventory_cell.png) 4 fill/8px/0 stretch;color:#2a1a10;font-size:11px}.bc img{width:46px;height:46px;image-rendering:pixelated}.bc b{max-width:74px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.bc.win{filter:brightness(1.25);box-shadow:0 0 0 4px #ffd66b,0 0 26px #ff4a2a}.ptr{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:#e8302a;box-shadow:0 0 8px #f00}
+/* ── 작업대 ── */
+.stnm{display:flex;align-items:center;justify-content:center;gap:18px;padding:12px;margin:4px 0 8px;border:8px solid transparent;border-image:url(assets/ui/wood/nine_path_bg_2.png) 5 fill/8px/0 stretch;image-rendering:pixelated}.stnr{display:flex;gap:6px}.stnm .islot{width:58px}#stno .islot{width:74px;height:74px}#stno .islot img{width:42px;height:42px}#stno .ghost img{opacity:.35}#stno .ready{box-shadow:0 0 0 3px #ffd66b;animation:rdy 1s infinite alternate}@keyframes rdy{to{box-shadow:0 0 14px 4px #ffd66b}}
+#stnfw{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}.flm{position:relative;width:22px;height:30px;background:#1a100a;border:2px solid #000;display:block;overflow:hidden}.flm i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ffd66b,#ff7a2a 50%,#d8341a);transition:height .2s}
+.arr{position:relative;width:70px;height:20px;background:#1a100a;border:2px solid #000}.arr::after{content:"";position:absolute;right:-14px;top:-6px;border:14px solid transparent;border-left-color:#000;border-right:0}.arr i{display:block;height:100%;width:0;background:#7dd34a}
+#stnr{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px}.rcp{display:flex;align-items:center;gap:3px;min-height:32px;padding:0 8px;font-size:12px;text-align:left;color:#3a2412;background:#00000014;border:2px solid #7a351033}.rcp:hover{background:#ffd66b55}.rcp.off{opacity:.5}.rcp .ci{width:18px;height:18px}.ca{width:12px;height:12px;image-rendering:pixelated;margin:0 4px}
+.row .cost{margin-top:3px;gap:4px 10px}.row .lackd{color:#ff9a86}.trl{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0}.trl span{font-size:12px;width:92px;color:#5a2410;font-weight:bold}.trl .btn{min-height:32px;font-size:11px;padding:0 4px;border-width:7px}.trl .btn.on{outline:3px solid #ffd66b}
+#updl h3{margin:8px 0 6px;font-size:16px;color:#7a2a10}#updl .note{padding:6px 10px;margin:4px 0;background:#0000000d;font-size:13px;line-height:1.6;color:#3a2412}#updl .note b{color:#9a2a10}
+/* ── 지도 ── */
+#wmapw{width:min(1080px,96vw);height:min(760px,92vh);max-height:none}#wmapw .wmb{flex:1;min-height:0;overflow:hidden;padding:0;border:10px solid transparent;border-image:url(assets/ui/wood/nine_path_bg_2.png) 5 fill/10px/0 stretch;image-rendering:pixelated}#wmapc{display:block;width:100%;height:100%;cursor:grab;touch-action:none}#wmapw .wmf{flex:none!important;display:flex;align-items:center;gap:10px;font-size:13px;color:#3a2412;overflow:visible!important}#wmapw .wmf span{flex:1}
+/* ── 보스 · 연타 ── */
+#wbbar{top:86px;width:min(560px,46vw);height:24px;z-index:12}#wbbar span{line-height:20px;font-size:12px}#wbcue{position:absolute;left:50%;top:120px;transform:translateX(-50%);text-align:center;font-size:20px;color:#ffe08a;text-shadow:2px 2px 0 #000,-2px 0 0 #000,0 -2px 0 #000,2px 0 0 #000}#wbcue .g{color:#8dffa0;font-size:26px}.bts{display:flex;gap:8px;justify-content:center;margin-top:6px}.bts i{font-style:normal;font-size:13px;min-width:46px;padding:5px;background:#1a100ae0;border:3px solid #7a3510;color:#fff}.bts .now{border-color:#ffd66b;background:#a13a10;transform:scale(1.18)}.bts .ok{border-color:#7dd34a;background:#2a6a1a}.bts .no{opacity:.5}
+#combo{position:absolute;right:270px;top:46%;font-size:30px;color:#ffd66b;transform:rotate(-6deg)}
+canvas#cv{transform-origin:50% 50%}
+@media (max-width:980px){#rcol,#rcol #mapw{width:200px}body #rcol #hbtn .btn{font-size:10px}#rcol #sts{grid-template-columns:1fr}}@media (max-width:760px){#rcol{zoom:.82}}@media (max-width:520px){#rcol{zoom:.62;right:6px;top:6px}#rcol #sts{width:200px}}
 </style>
 <div id="touch" class="hidden"><div id="joy"><i></i></div><div id="tbtn"><button data-k="q" type="button">Q</button><button data-k="e" type="button">E</button><button data-k="r" type="button">R</button><button data-k=" " type="button">구르기</button><button data-k="f" type="button">대화</button><button data-k="atk" class="atk" type="button">공격</button><button data-k="b" type="button">건설</button><button data-k="t" type="button">부족</button><button data-k="emo" type="button">이모트</button></div></div>
 

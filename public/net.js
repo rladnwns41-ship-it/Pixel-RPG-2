@@ -99,8 +99,7 @@ function onMsg(m) {
     case 'ruin': if (window.__G && window.__G.ruin) window.__G.ruin(m.k, m.ms, m.by); break;
     case 'war': if (window.__G && window.__G.war) window.__G.war(m); break;
     case 'warq': { const f = window.__NET && window.__NET._wq && window.__NET._wq[m.id]; if (f) f(!!m.ok); break; }
-    case 'wb': if (window.__G && window.__G.wb) window.__G.wb(m); else pendWB = m; break;
-    case 'wbend': if (window.__G && window.__G.wbend) window.__G.wbend(m); break;
+    case 'world': case 'wb': case 'wbs': case 'wbres': case 'wbend': case 'btyroll': case 'btyend': case 'fire': case 'pop': case 'xgoal': case 'healall': case 'singe': if (window.__W3) window.__W3(m); else (window.__W3Q = window.__W3Q || []).push(m); break;
     case 'lostBs': if (window.__G && window.__G.lostBs) window.__G.lostBs(m.l); else window.__LOSTB_PEND = (window.__LOSTB_PEND || []).concat(Array.isArray(m.l) ? m.l : []); break; /* 게임 불러오기 전에 오면 모아 둬요 */
     case 'lostB': if (window.__G && window.__G.lostB) window.__G.lostB(String(m.k), m.x | 0, m.y | 0); else window.__LOSTB_PEND = (window.__LOSTB_PEND || []).concat([[m.k, m.x, m.y]]); break;
     case 'cnt': window.__ONLINE = m.n; window.__WHO = Array.isArray(m.who) ? m.who : []; if (window.__onOnline) window.__onOnline(m.n, window.__WHO); break;
@@ -168,7 +167,7 @@ const DB = {
       if (c === 'drops') { saveNow(); const r = await req({ t: 'drop', id, d }); if (!r.ok) { const H = window.__H; if (H) { H.GD.delete(id); if (d.k === 'pack' && d.c) { for (const k in d.c) H.bagAdd(k, d.c[k]); H.P.pack = null; } else H.bagAdd(d.k, d.n, d.t); H.toast(r.m || '버리지 못했어요'); H.save(); } throw new Error('rejected'); } return; } },
     async get() {
       if (c === 'pstore') { const r = await req({ t: 'st_get', id }); if (!r.ok) throw new Error(r.m || 'fail'); return { exists: true, data: () => r.d || {} }; }
-      if (c === 'drops') { const r = await req({ t: 'pick', id }); if (r.ok) setTimeout(flushSave, 300); return { exists: !!r.ok, data: () => ({}) }; }
+      if (c === 'drops') { const r = await req({ t: 'pick', id }); if (r.ok) setTimeout(flushSave, 300); else if (r.keep) throw Object.assign(new Error(r.m), { keep: r.m }); return { exists: !!r.ok, data: () => ({}) }; }
       return { exists: false, data: () => ({}) }; },
     async delete() {},
     onSnapshot(cb) { if (c !== 'pstore') return () => {}; DBS.stores[id] = cb; send({ t: 'st_sub', id }); return () => { if (DBS.stores[id] === cb) { delete DBS.stores[id]; send({ t: 'st_sub', id: '' }); } }; } }; } };
@@ -177,7 +176,7 @@ window.claude = { use: async k => k === 'db' ? DB : k === 'room' ? ROOM : null }
 
 // ───── 무한 갱도 (서버가 광맥을 관리) ─────
 let okCave = null, curCave = '', curPub = 0;
-let pendRuin = null, pendWB = null;
+let pendRuin = null;
 window.__NET = {
   on: () => !!(ws && ws.readyState === 1 && okCave && window.__H && (window.__H.getINTR() || {}).skey === okCave),
   cave(k, pub) { okCave = null; curCave = k; curPub = pub; send({ t: 'cave', k, pub }); },
@@ -187,7 +186,7 @@ window.__NET = {
   warq(tb) { return new Promise(res => { const q = this._wq = this._wq || {}; const to = setTimeout(() => { delete q[tb]; res(true); }, 4000); q[tb] = ok => { clearTimeout(to); delete q[tb]; res(ok); }; send({ t: 'warq', id: tb }); }); }, // 상대 부족원이 접속 중인지 서버에 물어요 (답이 없으면 통과, 서버가 한 번 더 막아요)
   chat(s) { send({ t: 'chat', s }); },
   wbhit(d) { send({ t: 'wbhit', n: d }); },
-  takeWB() { const m = pendWB; pendWB = null; return m; },
+  raw(o) { send(o); }, saveNow,
   wardie(killer) { send({ t: 'wardie', id: killer }); },
   takeRuins() { const l = pendRuin; pendRuin = null; return l; },
   req(o) { if (o.t === 'mk_sell' || o.t === 'mk_list' || o.t === 'mk_buy' || o.t === 'mk_tsell' || o.t === 'mk_tbuy' || o.t === 'tr_offer' || o.t === 'tr_ok') saveNow(); return req(o); },

@@ -60,6 +60,10 @@ type Client struct {
 	lastChat       string
 	chatAt         time.Time
 	cleanC         any
+	lv             int
+	job            string
+	down           bool
+	fireAt         time.Time
 }
 
 func (c *Client) kill() {
@@ -208,6 +212,7 @@ func main() {
 	mux.HandleFunc("/admin/lock", adminLockHandler(h))
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok")) })
 	if ms, ok := st.(*MemStore); ok {
+		mux.HandleFunc("/devcmd", devCmdHandler(h))
 		mux.HandleFunc("/devstats", func(w http.ResponseWriter, r *http.Request) {
 			ms.mu.Lock()
 			defer ms.mu.Unlock()

@@ -50,6 +50,14 @@ UID 는 Firebase 콘솔 → Authentication → 사용자 목록에서 볼 수 �
 
 무료 플랜은 15분 동안 아무도 없으면 잠들고, 다시 깨는 데 30초쯤 걸려요 (로그인 화면에 안내 문구 뜸). 종료 신호를 받으면 남은 데이터를 전부 Firebase 에 저장하고 꺼져요.
 
+## 이벤트 · 재해 · 보스 (world.go)
+
+- 시간이 걸린 일(이벤트·재해·보스·암상인·현상범)은 전부 서버가 정하고 `{"t":"world"}` 로 모두에게 보냅니다.
+- 재해: 30분마다 20% 확률, 1분 경보 뒤 5분. 보스: 게임 속 밤마다 정해진 자리. 암상인: 10분마다. 현상범: 매일 저녁 7시(한국 시간) 이후 하루 한 번.
+- 관리자 명령: Realtime Database `config/cmd` 에 `{id, k, min, msg, at}` 를 쓰면 4초 안에 실행하고 `config/cmdack` 에 `{id, res, on}` 로 대답합니다. 2분이 지난 명령은 무시합니다.
+- `k`: exp2 gold2 drop2 fast hunt peace half xmas notice snow storm lava meteor disaster merchant bounty boss gift heal stop
+- `DEV=1` 로 켰을 때만 `/devcmd?k=snow&min=5` 로 바로 시험할 수 있습니다.
+
 ## 로컬 테스트 (Firebase 없이)
 ```
 DEV=1 PORT=8080 go run .
