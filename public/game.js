@@ -2480,8 +2480,8 @@ function render() {
     for (const m of mobs) { if (m.dead || Math.hypot(m.x - P.x, m.y - P.y) > 160) continue; const [x, y] = SC(m.x, m.y - m.h - 4); if (m.aggro || m.hp < m.mhp || m.boss) { const bw = (m.boss ? 60 : m.chief ? 34 : 22) * Z / 2, bh = 3 * Z / 2; ctx.fillStyle = '#000'; ctx.fillRect(x - bw / 2 - 1, y, bw + 2, bh + 2); ctx.fillStyle = m.boss ? '#ff3a2a' : '#e8484f'; ctx.fillRect(x - bw / 2, y + 1, bw * m.hp / m.mhp, bh); }
       text(`Lv.${m.lv} ${m.name}`, x, y - 4 * DPR, m.tribe ? STC[m.tribe.st] : m.boss ? '#ff7a5a' : m.elite ? '#ffb64a' : '#fff'); }
     for (const a of allies) { const [x, y] = SC(a.x, a.y - 18); text(a.name, x, y, '#7dff8a'); }
-    for (const [, o] of others) { const [x, y] = SC(o.x, o.y - (o.rd ? 26 : 18)); const duel = P.duel && P.duel.id === o.id; if (duel || PAL.has(o.id)) text(duel ? '[맞짱]' : '[동맹]', x, y, duel ? '#ff7a5a' : '#7dff8a'); if (!o.dead) heldBubble(o, x, y - 4 * DPR); if (o.chat) bubble(o.chat, x, y - 6 * DPR - bubbleH()); }
-    const [px, py] = SC(P.x, P.y - 18); if (!P.dead) heldBubble(P, px, py - 4 * DPR); if (chatMsg && Date.now() - chatAt < 7000) bubble(chatMsg, px, py - 6 * DPR - bubbleH());
+    for (const [, o] of others) { const [x, y] = SC(o.x, o.y - (o.rd ? 26 : 18)); const duel = P.duel && P.duel.id === o.id; if (duel || PAL.has(o.id)) text(duel ? '[맞짱]' : '[동맹]', x, y, duel ? '#ff7a5a' : '#7dff8a'); if (o.chat) bubble(o.chat, x, y - 6 * DPR); }
+    const [px, py] = SC(P.x, P.y - 18); if (chatMsg && Date.now() - chatAt < 7000) bubble(chatMsg, px, py - 6 * DPR);
     const pr = $('prompt');
     if (placing) { const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); pr.classList.remove('hidden'); st('prompt', `${placing.b.n}: ${why || 'F·클릭 = 설치'} · Esc 취소 · 나무 ${P.res.w} 돌 ${P.res.s}`); }
     else { const ni = nearestInteract(); if (ni && !dlgOpen && !P.dead) { pr.classList.remove('hidden'); st('prompt', ni.npc ? `F  ${ni.npc.n}에게 말 걸기` : ni.chest ? `F  ${CT[ni.chest.tier].n} 열기` : ni.chief ? `F  ${ni.chief.tribe.name} 족장과 대화` : ni.herb ? 'F  꽃 뽑기 (약초)' : ni.water ? 'F  물 뜨기' : ni.cookf ? `F  모닥불에 밥 짓기·고기 굽기 (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ni.gd ? (ni.gd.k === 'pack' ? `F  ${P.pack && P.pack.id === ni.gd.id ? '내 배낭 되찾기' : '떨어진 배낭 털기'} (${Object.keys(ni.gd.c || {}).length}종)` : `F  ${IT[ni.gd.k].n} ${ni.gd.n}개 줍기`) : ni.pet ? `F  ${ni.pet.nm} 돌보기 (배부름 ${Math.round(ni.pet.hun)} · 수분 ${Math.round(ni.pet.thr)})${AN[ni.pet.sp].ride ? ' · V 타기' : ''}` : ni.tame ? `F  ${AN[ni.tame.t.sp].n} 길들이기 (먹이: ${AN[ni.tame.t.sp].food.map(k => IT[k].n).join('/')} ♥${ni.tame.tp || 0}/${AN[ni.tame.t.sp].tame})` : ni.cart ? `F  광석 수레 비우기 (${prodReady(INTR.b)}개 쌓임)` : ni.build ? `F  ${USEN[ni.f]}${PRODF[ni.f] ? ` (${prodReady(ni.build)}개 쌓임)` : ni.f === 'fire' ? (fireLit(ni.build) ? ` (🔥 ${Math.ceil(fireLeft(ni.build) / 60000)}분 · 장작 넣기·요리)` : ' (꺼짐 · 장작 넣기)') : ni.f === 'bake' ? ` (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ''}` : ni.door ? `F  ${bName(ni.door)} 들어가기` : ni.ibed ? 'F  침대에서 푹 자기 (피로 완전 회복)' : ni.station ? (ni.station.station === 'forge' ? 'F  화로·모루 (원석 굽기 · 무기 만들기)' : ni.station.station === 'brew' ? 'F  양조 솥 (보리차·약초차·식혜)' : 'F  화덕 (밥·구운 고기·구운 생선)') : ni.iobj ? (ni.iobj.looted ? '이미 털린 곳' : canStash(ni.iobj) ? 'F  저장고 열기 (음식 보관 · 얼음/풀로 오래)' : INTR && INTR.mine && INTR.f === 'store' && ni.iobj.key === 'i_chest' ? 'F  부족 창고 열기' : 'F  뒤지기') : ni.exit ? (INTR && INTR.cave && INTR.dp > 1 ? `F  위층(지하 ${INTR.dp - 1}층)으로 올라가기` : 'F  밖으로 나가기') : ni.hole ? `F  더 깊이 내려가기 (지하 ${INTR.dp + 1}층 · 더 좋은 광석, 더 센 몬스터)` : ni.vill ? `F  ${ni.vill.name}와 수다` : `F  ${ni.player.tb}에게 말 걸기`); } else pr.classList.add('hidden'); }
@@ -2494,17 +2494,7 @@ function drawPlayerLike(e, job, moving, alpha) { job = { ...job, w: e === P ? (e
   if (rd) { drawRider(e, rd, job.ch, moving, e === P ? P.ride.walk : (e.walk || 0), e.hf || 1, e.flash > NOW, alpha); return; }
   let row = moving ? Math.floor((e.walk || 0) * 8) % 4 : 0; let x = e.x, y = e.y; const atk = NOW < e.atk && !gun;
   if (atk) row = 4; if (NOW < e.jump) { const k = 1 - (e.jump - NOW) / e.jumpLen; y -= Math.sin(k * Math.PI) * 14; row = 5; } if (NOW < e.cheer) row = 6; if (e === P && NOW < P.roll) row = 5;
-  // 손에 든 무기·아이템은 그리지 않고, 머리 위 말풍선(heldBubble)으로 지금 든 것의 이름만 보여줘요
   drawChar(job.ch, x, y, row === 6 ? 0 : e.dir, row, e.flash > NOW, alpha); }
-// 지금 들고 있는 아이템 이름 (장착한 무기 → 직업 무기 → 맨손)
-let WKO = null;
-function heldName(e) {
-  if (e === P) { const d = eqD(); if (d) return d.n; const t = P.wt[P.job] || 0; return t > 0 && WPN[P.job] ? WPN[P.job][Math.min(4, t) - 1][1] : '맨손'; }
-  if (!WKO) { WKO = {}; for (const j in WPN) for (const [w, n] of WPN[j]) WKO[w] = n; for (const k in IT) { const d = IT[k]; if (d && d.wp && d.n) WKO[d.wp] = d.n; } }
-  return e.wn && WNAMES.has(e.wn) ? (WKO[e.wn] || e.wn) : '맨손'; }
-// 머리 위에 계속 떠 있는 "들고 있는 아이템" 말풍선. 채팅 말풍선이 있으면 그 아래에 붙어요
-function heldBubble(e, x, y) { const sp = e === P ? (eqSprite() || wpnOf(P.job, P.wt[P.job] || 0)) : (e.wn && WNAMES.has(e.wn) ? e.wn : null), im = sp ? IMG['w_' + sp] : null; if (im) bubble('', x, y, im); }
-const bubbleH = () => 16 * Math.max(2, Math.round(Z * .75));
 // 몹이 실제로 움직인 방향으로 얼굴·걸음 맞추기 (옆으로 가면 옆모습). 대각선은 흔들리지 않게 여유를 둬요
 /* 몹·동물·펫이 바라보는 방향: 프레임마다 생기는 아주 작은 흔들림(밀어내기·추격 떨림)으로 좌우가 번쩍번쩍 바뀌지 않게
    - 움직임을 부드럽게 평균 내서 방향을 정하고
