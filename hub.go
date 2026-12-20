@@ -604,7 +604,7 @@ func (h *Hub) onSub(c *Client, col string) {
 
 // ───────── 건물 (pb) ─────────
 // 유통기한 (public/game.js 의 ROT_MS, LEGACY_BORN 과 같게!)
-const RotFor = 36 * time.Hour
+const RotFor = 7 * 24 * time.Hour
 
 var legacyBorn = time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC)
 
@@ -613,8 +613,8 @@ func rotted(k string, x, y int, a []json.RawMessage) bool {
 	if isFlagK(k) {
 		return false
 	}
-	// 예전 건물은 36시간 안에서 랜덤으로 흩어요 (public/game.js 의 legacyOf 와 같게!)
-	spread := uint32(int32(x)*73856093^int32(y)*19349663) % 2160
+	// 예전 건물은 7일 안에서 랜덤으로 흩어요 (public/game.js 의 legacyOf 와 같게!)
+	spread := uint32(int32(x)*73856093^int32(y)*19349663) % 10080
 	born := legacyBorn.Add(time.Duration(spread) * time.Minute)
 	var min int64
 	if len(a) > 5 && json.Unmarshal(a[5], &min) == nil && min > 0 && min*60 != legacyBorn.Unix() {
