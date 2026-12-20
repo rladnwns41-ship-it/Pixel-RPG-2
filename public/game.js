@@ -838,10 +838,10 @@ const bkey = b => b.k === 'TB' ? 'tb' + (myT() ? myT().col : P.col) : b.k === 'A
 const bdef = k => BUILD.find(b => b.k === k || (b.k === 'TB' && /^tb\d$/.test(k)) || (b.k === 'AF' && /^fl\d$/.test(k)));
 /* ───── 유통기한: 설치한 건 썩다가 없어지고, 나무·돌은 며칠 뒤 다시 자라요 (현실 시간) ───── */
 const DAY_MS = 86400000;
-const ROT_MS = 1.5 * DAY_MS;    // 건물·성벽·바닥 수명 (hub.go 의 RotFor 와 같게!)
+const ROT_MS = 7 * DAY_MS;      // 건물·성벽·바닥 수명 (hub.go 의 RotFor 와 같게!)
 const REGROW_MS = 3 * DAY_MS;   // 나무·돌·풀이 다시 나오기까지
 const LEGACY_BORN = Date.UTC(2026, 11, 18); // 업데이트 전에 지은 건물은 이날 지은 걸로 쳐요 (hub.go 와 같게!)
-const LEGACY_SPREAD = 2160;     // 예전 건물은 지은 날짜를 36시간(분) 안에서 랜덤으로 흩어요 · 한꺼번에 안 없어지게
+const LEGACY_SPREAD = 10080;    // 예전 건물은 지은 날짜를 7일(분) 안에서 랜덤으로 흩어요 · 한꺼번에 안 없어지게
 const legacyOf = (x, y) => LEGACY_BORN + ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0) % LEGACY_SPREAD * 60000; // 위치로 정해서 누가 봐도 같아요
 const bornOf = (v, x, y) => !(+v > 0) || +v * 60000 === LEGACY_BORN ? legacyOf(x, y) : Math.min(+v * 60000, Math.max(Date.now(), LEGACY_BORN + LEGACY_SPREAD * 60000)); // 저장은 「분」 단위
 const bornMin = b => Math.floor(b.born / 60000);
