@@ -845,11 +845,14 @@ const LEGACY_SPREAD = 10080;    // 예전 건물은 지은 날짜를 7일(분) �
 const legacyOf = (x, y) => LEGACY_BORN + ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0) % LEGACY_SPREAD * 60000; // 위치로 정해서 누가 봐도 같아요
 const bornOf = (v, x, y) => !(+v > 0) || +v * 60000 === LEGACY_BORN ? legacyOf(x, y) : Math.min(+v * 60000, Math.max(Date.now(), LEGACY_BORN + LEGACY_SPREAD * 60000)); // 저장은 「분」 단위
 const bornMin = b => Math.floor(b.born / 60000);
-const rotK = b => b.born && !/^tb\d$/.test(b.k) ? (Date.now() - b.born) / ROT_MS : 0; // 부족 깃발은 안 썩어요
+// 금·토·일(한국 시간)에 지은 건물은 다음 월요일 0시부터 썩기 시작해요 (hub.go 의 rotStart 와 같게!)
+const KST_MS = 9 * 3600000;
+const rotStart = born => { const d = Math.floor((born + KST_MS) / DAY_MS), wd = (d + 4) % 7; return wd === 5 || wd === 6 || wd === 0 ? (d + (8 - wd) % 7) * DAY_MS - KST_MS : born; };
+const rotK = b => b.born && !/^tb\d$/.test(b.k) ? (Date.now() - rotStart(b.born)) / ROT_MS : 0; // 부족 깃발은 안 썩어요
 const expired = b => rotK(b) >= 1;
 const rotStage = b => { const k = rotK(b); return k < .4 ? 0 : k < .65 ? 1 : k < .85 ? 2 : 3; };
 const ROTF = ['', 'sepia(.45) brightness(.9)', 'sepia(.8) brightness(.7) saturate(.8)', 'grayscale(.6) sepia(.5) brightness(.52)'];
-const rotTxt = b => { const ms = Math.max(0, b.born + ROT_MS - Date.now()), d = Math.floor(ms / DAY_MS), h = Math.ceil(ms % DAY_MS / 3600000); return d ? `${d}일 ${h}시간` : `${h}시간`; };
+const rotTxt = b => { const ms = Math.max(0, rotStart(b.born) + ROT_MS - Date.now()), d = Math.floor(ms / DAY_MS), h = Math.ceil(ms % DAY_MS / 3600000); return d ? `${d}일 ${h}시간` : `${h}시간`; };
 function rotTick() {
   if (INTR && INTR.b && INTR.b.k && expired(INTR.b)) { toast('건물이 썩어서 무너졌어요!'); exitBuilding(); }
   let n = 0, other = false;
@@ -1184,7 +1187,7 @@ function confirmPlace(quiet) { if (!placing) return; const b = placing.b; const 
   fx('smoke', (tx + nb.w / 2) * TS, (ty + nb.h) * TS - 8, { scale: 1 + nb.w * .3, add: false }); sfx('impact', .4, 1.2); shake(1);
   if (!P.home && baseB(nb)) { setHome(); if (!founded) banner('기지 건설!', `${bName(nb)} — 이제 여기서 부활해요`); }
   if (b.f === 'home') questEvent('build');
-  log(`${b.n} 건설 완료${isFlagB(nb.k) ? '' : ` · ${ROT_MS / DAY_MS}일 뒤 썩어 없어져요`}`, 'sys'); save(); if (!kitN(b.k) && !(isPaint(b.k) && afford(b))) placing = null; }
+  log(`${b.n} 건설 완료${isFlagB(nb.k) ? '' : ` · ${rotTxt({ born: Date.now() })} 뒤 썩어 없어져요${rotStart(Date.now()) > Date.now() ? ' (주말에 지어서 월요일부터 세요)' : ''}`}`, 'sys'); save(); if (!kitN(b.k) && !(isPaint(b.k) && afford(b))) placing = null; }
 function tribeName() { return myT() ? myT().name : '우리 부족'; }
 /* 기지 기준: 처음 세운 건물(바닥·성벽 빼고). 그게 없어지면 그다음으로 오래된 건물. 다 철거하고 다른 곳에 새로 지으면 거기가 기지(부활 자리·부족 중심) */
 const baseB = b => b && !isFlat(b.k) && !isWallB(b.k) && !isFlagB(b.k) && !(bdef(b.k) || {}).furn;

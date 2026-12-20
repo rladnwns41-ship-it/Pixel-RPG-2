@@ -620,7 +620,19 @@ func rotted(k string, x, y int, a []json.RawMessage) bool {
 	if len(a) > 5 && json.Unmarshal(a[5], &min) == nil && min > 0 && min*60 != legacyBorn.Unix() {
 		born = time.Unix(min*60, 0)
 	}
-	return time.Since(born) >= RotFor
+	return time.Since(rotStart(born)) >= RotFor
+}
+
+// 금·토·일(한국 시간)에 지은 건물은 다음 월요일 0시부터 썩기 시작해요 (public/game.js 의 rotStart 와 같게!)
+var kst = time.FixedZone("KST", 9*3600)
+
+func rotStart(t time.Time) time.Time {
+	k := t.In(kst)
+	wd := int(k.Weekday()) // 일=0 … 토=6
+	if wd == 5 || wd == 6 || wd == 0 {
+		return time.Date(k.Year(), k.Month(), k.Day()+(8-wd)%7, 0, 0, 0, 0, kst)
+	}
+	return t
 }
 
 // 썩어 없어진 건물은 목록에서 빼요 (겹침·광산·전쟁 검사 모두)
