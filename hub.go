@@ -624,8 +624,6 @@ func rotted(k string, x, y int, a []json.RawMessage) bool {
 }
 
 // 금·토·일(한국 시간)에 지은 건물은 다음 월요일 0시부터 썩기 시작해요 (public/game.js 의 rotStart 와 같게!)
-var kst = time.FixedZone("KST", 9*3600)
-
 func rotStart(t time.Time) time.Time {
 	k := t.In(kst)
 	wd := int(k.Weekday()) // 일=0 … 토=6
