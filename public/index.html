@@ -143,10 +143,10 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 #setw{z-index:45;width:min(460px,94vw)}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
 #lcol{position:absolute;left:8px;top:8px;width:250px;display:flex;flex-direction:column;gap:2px}
-#stat{width:100%;padding:0 4px;display:flex;gap:8px;align-items:center}
+#stat{position:relative;width:100%;padding:0 4px;display:flex;gap:8px;align-items:center}
 #face{width:48px;height:48px;flex:none;background:url(assets/ui/FacesetBox.png) 0 0/48px 48px;image-rendering:pixelated;display:grid;place-items:center}
 #face canvas{width:38px;height:38px;image-rendering:pixelated}
-#stat .r{flex:1}
+#stat .r{flex:1;padding-right:20px}
 #stat .nm{display:flex;justify-content:space-between;gap:6px;font-size:13px}
 #stat .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gb{position:relative;height:12px;background:#2a1a10;margin-top:3px;border:2px solid #2a1a10}
@@ -166,6 +166,11 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 #online{font-size:11px;opacity:.85}
 #hbtn{display:flex;gap:3px;justify-content:flex-end;margin-top:4px;pointer-events:auto}
 #hbtn .btn{min-height:34px;font-size:12px;padding:0 3px;border-width:9px;color:#3a2412;font-weight:bold;white-space:nowrap}
+.hud-x{position:absolute!important;top:2px;right:2px;z-index:5;width:22px!important;height:22px!important;min-height:22px!important;padding:0!important;border:2px solid #603217!important;border-radius:4px;background:#e9b473;color:#401e0b;font: bold 16px/18px Galmuri11,sans-serif;display:grid;place-items:center;pointer-events:auto;cursor:pointer}
+#stat.hud-collapsed{width:46px!important;height:34px!important;min-height:34px;padding:0!important;flex:0 0 46px;border-width:8px!important;overflow:hidden}
+#stat.hud-collapsed>*:not(.hud-x){display:none!important}
+#rcol.hud-collapsed #mapw{width:46px!important;min-width:46px!important;max-width:46px!important;height:34px!important;min-height:34px!important;padding:0!important;border-width:8px!important;overflow:hidden}
+#rcol.hud-collapsed #mapw>:not(.hud-x),#rcol.hud-collapsed #sts{display:none!important}
 #bar{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:4px;pointer-events:auto;padding:0}
 .sk{position:relative;width:52px;height:52px;background:url(assets/ui/inventory_cell.png) 0 0/52px 52px;image-rendering:pixelated;display:grid;place-items:center}
 .sk img{width:36px;height:36px;image-rendering:pixelated}
@@ -181,19 +186,24 @@ body #hbtn .btn{flex:1;min-width:0;min-height:30px;border-width:6px;font-size:12
 #banner{position:absolute;left:0;right:0;top:20%;text-align:center;font:clamp(30px,7vw,56px)/1.1 Galmuri11,sans-serif;color:var(--gold);opacity:0;transform:scale(.7);transition:opacity .25s,transform .3s steps(4)}
 #banner.on{opacity:1;transform:none}
 #banner small{display:block;font-size:15px;color:#fff;margin-top:6px}
-#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;align-items:center}
-#toast div{font-size:12px;padding:0 6px;animation:tin 3s steps(6) forwards}
+#toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);display:flex;flex-direction:column;gap:4px;align-items:center;z-index:16;pointer-events:none}
+#toast>div{font-size:12px;padding:0 6px;animation:tin 3s steps(6) forwards}
+#toast>.effect-toast{box-sizing:border-box;width:min(390px,calc(100vw - 24px));min-height:68px;padding:8px 12px;display:flex;align-items:center;gap:12px;border:4px solid #57301b;background:linear-gradient(180deg,#92563a,#673b28);box-shadow:0 3px 0 #29180f,0 0 0 2px #d39a55;color:#fff2d3;text-shadow:1px 1px 0 #2e1b11;animation:tin 4.6s steps(6) forwards}
+#toast>.effect-toast img{width:42px;height:42px;object-fit:contain;image-rendering:pixelated;flex:none;filter:drop-shadow(1px 2px 0 #321d12)}
+#toast .effect-copy{display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;padding:0}
+#toast .effect-copy b{font-size:14px;color:#ffe0a0;line-height:1.25}
+#toast .effect-copy small{font-size:11px;color:#fff4df;line-height:1.35}
 @keyframes tin{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
 #dead{position:absolute;inset:0;display:grid;place-items:center;background:rgba(80,0,0,.45);font:40px Galmuri11,sans-serif;color:#fff;text-align:center}
 #dead small{display:block;font-size:14px}
 </style>
 <div id="hud" class="hidden">
-  <div id="lcol"><div id="stat" class="pn"><div id="face"><canvas id="facec" width="38" height="38"></canvas></div><div class="r">
+  <div id="lcol"><div id="stat" class="pn"><button class="hud-x" type="button" data-pane-toggle="stat" aria-label="체력창 닫기" aria-expanded="true">×</button><div id="face"><canvas id="facec" width="38" height="38"></canvas></div><div class="r">
     <div class="nm"><b id="pname">-</b><span id="plv">Lv.1 백수</span></div>
     <div class="gb" id="hpb"><i></i><em></em></div><div class="gb" id="mpb"><i></i><em></em></div><div class="sv"><div class="gb" id="hgb"><i></i><em></em></div><div class="gb" id="thb"><i></i><em></em></div></div><div class="sv"><div class="gb" id="tpb"><i></i><em></em></div><div class="gb" id="slb"><i></i><em></em></div></div><div class="gb" id="xpb"><i></i><em></em></div>
     <div id="gold"><img src="assets/i/GoldCoin.png" alt=""><span id="pgold">0</span></div><div id="bagt"></div></div></div>
   <div id="quest" class="pn"><b id="qt">-</b><span id="qd">-</span></div><div id="petp" class="pn hidden"></div></div>
-  <div id="rcol"><div id="mapw" class="pn"><div id="zone">환장리</div><div id="resrow"></div><div id="comp"></div><div id="online">솔로 플레이</div><div id="hbtn"><button class="btn" type="button" data-o="i"><b>I</b>가방</button><button class="btn" type="button" data-o="b"><b>B</b>건설</button><button class="btn" type="button" data-o="t"><b>T</b>부족</button><button class="btn" type="button" data-o="y"><b>Y</b>도전</button><button class="btn" type="button" data-o="o"><b>O</b>설정</button></div></div><div id="sts" aria-label="상태 효과"></div></div>
+  <div id="rcol"><div id="mapw" class="pn"><button class="hud-x" type="button" data-pane-toggle="rcol" aria-label="버튼창 닫기" aria-expanded="true">×</button><div id="zone">환장리</div><div id="resrow"></div><div id="comp"></div><div id="online">솔로 플레이</div><div id="hbtn"><button class="btn" type="button" data-o="i"><b>I</b>가방</button><button class="btn" type="button" data-o="b"><b>B</b>건설</button><button class="btn" type="button" data-o="t"><b>T</b>부족</button><button class="btn" type="button" data-o="y"><b>Y</b>도전</button><button class="btn" type="button" data-o="o"><b>O</b>설정</button></div></div><div id="sts" aria-label="상태 효과"></div></div>
   <div id="chat"><div id="log" class="out"></div><input id="cin" class="hidden inp" maxlength="80" placeholder="메시지 입력 후 Enter"></div>
   <div id="skname" class="out"></div>
   <div id="bar"></div>
