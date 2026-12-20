@@ -311,9 +311,10 @@ function natureChunk(c) { const x0 = c.cx * CH, y0 = c.cy * CH; // 4x4 칸마다
     const key = natureKey(tx + 2, ty + 2, h, h2); if (!key) continue;
     if (key === 'BAMBOO') { for (let k = 0; k < 3; k++) { const bx = tx + Math.floor(hash2(tx + k, ty, 95) * 4), by = ty + Math.floor(hash2(tx, ty + k, 94) * 2); placeNat(c, hash2(bx, by, 93) < .65 ? 'bamboo' : 'bamboo_s', bx, by); } continue; }
     const d = OB[key]; placeNat(c, key, tx + Math.floor(hash2(tx, ty, 97) * (5 - d[3])), ty + Math.floor(hash2(tx, ty, 96) * (5 - d[4]))); } }
-function chestChunk(c) { if (hash2(c.cx, c.cy, 201) > .5) return; const x0 = c.cx * CH, y0 = c.cy * CH;
-  for (let i = 0; i < 12; i++) { const lx = 2 + Math.floor(hash2(c.cx * 7 + i, c.cy, 203) * 28), ly = 2 + Math.floor(hash2(c.cx, c.cy * 7 + i, 204) * 28), k = ly * CH + lx, tx = x0 + lx, ty = y0 + ly;
-    const d = Math.hypot(tx - VX, ty - VY); if (d < 10) return; if (c.solid[k] || c.occ[k] || c.wm[k] || c.dm[k] || campNear(tx, ty, 17)) continue;
+function chestChunk(c) { if (hash2(c.cx, c.cy, 201) > .5) return; const x0 = c.cx * CH, y0 = c.cy * CH, clearance = 2;
+  const nearObj = (tx, ty) => c.objs.some(o => { const dx = tx < o.tx ? o.tx - tx : tx >= o.tx + o.w ? tx - (o.tx + o.w - 1) : 0, dy = ty < o.ty ? o.ty - ty : ty >= o.ty + o.h ? ty - (o.ty + o.h - 1) : 0; return dx <= clearance && dy <= clearance; });
+  for (let i = 0; i < 32; i++) { const lx = 4 + Math.floor(hash2(c.cx * 7 + i, c.cy, 203) * 24), ly = 4 + Math.floor(hash2(c.cx, c.cy * 7 + i, 204) * 24), k = ly * CH + lx, tx = x0 + lx, ty = y0 + ly;
+    const d = Math.hypot(tx - VX, ty - VY); if (d < 10) continue; if (c.solid[k] || c.occ[k] || c.wm[k] || c.dm[k] || nearObj(tx, ty) || campNear(tx, ty, 17)) continue;
     const g = hash2(tx, ty, 205), tier = d >= 50 && g < .16 + Math.min(.2, d / 2500) ? 2 : d >= 28 && g < .45 ? 1 : 0;
     c.chests.push({ x: tx * TS + 8, y: ty * TS + 14, d, tier, open: 0 }); c.solid[k] = 1; c.occ[k] = 1; return; } }
 function spawnChunk(c) { const x0 = c.cx * CH, y0 = c.cy * CH;
