@@ -969,7 +969,7 @@ function makeRoom(b) { const f = roomKind(b), big = b.w >= 4 || f === 'store' ||
   for (let y = 1; y < H - 1; y++) { wt(0, 1, 0, y); wt(4, 1, W - 1, y); } wt(0, 0, 0, 0); wt(4, 0, W - 1, 0); wt(0, 4, 0, H - 1); wt(4, 4, W - 1, H - 1);
   return { b, f, W, H, grid, objs, cv: cv2, dx }; }
 const f0brew = b => (bdef(bk(b)) || {}).f === 'brew';
-function enterBuilding(b) { if (pbDirty) { clearTimeout(pbTimer); flushPB(); } // 방금 지은 건물은 들어가기 전에 먼저 저장
+function enterBuilding(b) { if (isBty(MYID)) { toast('현상범은 건물에 숨을 수 없어요!'); sfx('cancel', .4); return; } if (pbDirty) { clearTimeout(pbTimer); flushPB(); } // 방금 지은 건물은 들어가기 전에 먼저 저장
   { const tb0 = ownerOf(b), others0 = !P.builds.includes(b) && [...WB.values()].some(w => w.list.includes(b));
     if (others0 && !(tb0 && tb0 === P.tribe) && !(INV && INV.T.id === tb0) && (bdef(bk(b)) || {}).f !== 'mine') { const t = tb0 && TRB.get(tb0);
       if (!t) { toast('남의 집이에요. 들어갈 수 없어요'); sfx('cancel', .3); return; }
@@ -1965,7 +1965,7 @@ function makeCave(b, dp = 1) { const W = Math.min(110, 72 + dp * 2), H = Math.mi
   const grid = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) grid[i] = g[i] ? 1 : 0;
   return { b, f: 'mine', W, H, grid, objs, chests, cv: cv2, dx, cave: true, spawns, top, dp, hole, mine: false }; }
 function clearCave() { for (let i = mobs.length - 1; i >= 0; i--) if (mobs[i].x < (IOX + 400) * TS) mobs.splice(i, 1); for (let i = GI.length - 1; i >= 0; i--) if (GI[i].x < (IOX + 400) * TS) { const g = GI.splice(i, 1)[0]; pickedUp(g.k, g.n, g.t); } }
-function enterCave(b, dp = 1, up) { window.__logA && window.__logA('cave', `동굴 ${dp}층`); if (P.ride) toggleRide(); const prev = INTR && INTR.cave ? INTR : null; if (prev) clearCave();
+function enterCave(b, dp = 1, up) { if (isBty(MYID)) { toast('현상범은 동굴에 숨을 수 없어요!'); sfx('cancel', .4); return; } window.__logA && window.__logA('cave', `동굴 ${dp}층`); if (P.ride) toggleRide(); const prev = INTR && INTR.cave ? INTR : null; if (prev) clearCave();
   const cave = makeCave(b, dp); cave.back = prev ? prev.back : doorOf(b); cave.key = b.tx + ',' + b.ty; cave.skey = cave.key + ',' + dp; cave.tb = ownerOf(b); INTR = cave;
   if (up && cave.hole) { P.x = (cave.hole.tx + 1.5) * TS; P.y = (cave.hole.ty + 3.8) * TS; } else { P.x = (IOX + cave.dx + 1) * TS; P.y = (cave.H - 3) * TS + 4; }
   P.dir = up ? 0 : 1; cam.x = P.x - VWp / 2; cam.y = P.y - VHp / 2; sfx('move', .4, .7); later(.1, () => sfx('impact', .2, .6)); fx('smoke', P.x, P.y - 6, { scale: .8, add: false });
@@ -2535,7 +2535,7 @@ function loop(t) { requestAnimationFrame(loop); let dt = Math.min(.05, (t - last
     cam.x = lerp(cam.x, tcx, Math.min(1, dt * 8)); cam.y = lerp(cam.y, tcy, Math.min(1, dt * 8));
     if (dlgOpen && !dlgOpen.free && Math.hypot(dlgOpen.x - P.x, dlgOpen.y - P.y) > 40) closeDlg();
     updHUD();
-    const [zn0, zm0] = zoneAt(); let zm = zm0; const zn = zn0 + (started && inSafe(P.x, P.y) ? ' · 안전 지대' : '') + (!INTR && nightK() > .5 ? ' · 🌙 밤' : '');
+    const [zn0, zm0] = zoneAt(); let zm = zm0; const zn = zn0 + (started && inSafe(P.x, P.y) ? (isBty(MYID) ? ' · 현상범은 안전 지대 없음' : ' · 안전 지대') : '') + (!INTR && nightK() > .5 ? ' · 🌙 밤' : '');
     const bossNear = mobs.some(m => (m.boss || (m.chief && m.aggro) || m.raider) && !m.dead && Math.hypot(m.x - P.x, m.y - P.y) < 150); if (bossNear) zm = 'boss'; music(zm);
     if (zn !== zoneName) { const first = !zoneName; zoneName = zn; st('zone', zn); if (!first && !zn.includes('끝없는 땅') && zn !== '야생') toast(zn); }
     if (bannerT && NOW > bannerT) { $('banner').classList.remove('on'); bannerT = 0; }
@@ -2995,12 +2995,12 @@ window.__W3 = m => { switch (m.t) { case 'agive': { const got = []; for (const i
   case 'world': W3.off = m.now - Date.now(); W3.ev = Array.isArray(m.ev) ? m.ev : []; W3.dis = m.dis || null; W3.bty = m.bty || null; W3.xg = m.xg | 0; W3.xgoal = m.xgoal | 0; setMer(m.mer); setBoss(m.boss); evPop(); break;
   case 'wb': setBoss(m); break; case 'wbs': wbN[m.b] = m.n; break;
   case 'wbres': { if (!W3.boss || !WB3) break; W3.boss.stun = m.stun; const [x, y] = wbXY(), d = Math.hypot(P.x - x, P.y - y); if (d > 460) break; if (m.ok) { banner0('협동 성공!', '보스가 기절했어요 · 7초 동안 피해 3배'); sfx('levelup', .6); fx('cspark2', x, y - 50, { scale: 5 }); shake(5); } else { banner0('협동 실패…', '보스가 폭발하고 체력을 회복했어요'); for (let i = 0; i < 8; i++) later(i * .05, () => fx('explosion', x + Math.cos(i * .785) * 90, y + Math.sin(i * .785) * 65, { scale: 2.2 })); sfx('boom2', .7); shake(9); if (d < 330) { P.ifr = 0; bossHurt(.45); } } break; }
-  case 'wbend': setBoss(null); if (m.win) { P.st.wboss = (P.st.wboss || 0) + 1; popup('월드 보스 처치!', '전리품은 바닥에 떨어지지 않고 준 피해(기여도)에 따라 가방으로 바로 들어가요.\n1등에게는 보스 무기!', 'assets/it/BigTreasureChest.png'); sfx('levelup', .7); } else { log('월드 보스가 아침 햇살에 사라졌어요…', 'sys'); sfx('cancel', .5); } break;
+  case 'wbend': { const bk = W3.boss && BOSSD[W3.boss.k] ? BOSSD[W3.boss.k].k : null; setBoss(null); if (m.win) { P.st.wboss = (P.st.wboss || 0) + 1; popup('월드 보스 처치!', '전리품은 바닥에 떨어지지 않고 준 피해(기여도)에 따라 가방으로 바로 들어가요.\n1등에게는 보스 무기!', bk ? `assets/b/${bk}/Faceset.png` : 'assets/ach/AttackUpgrade.png'); sfx('levelup', .7); } else { log('월드 보스가 아침 햇살에 사라졌어요…', 'sys'); sfx('cancel', .5); } break; }
   case 'btyroll': btyRoll(m); break; case 'btyend': btyEnd(m); break; case 'fire': fireSet(m.x, m.y, m.ms); break; case 'pop': popup(m.ti, m.m, 'assets/it/gift.png'); break; case 'xgoal': popup(`트리 ${m.n}단계 달성!`, '모두가 힘을 모아 트리를 채웠어요. 접속한 모두에게 선물이 도착했어요!', 'assets/it/gift.png'); break;
   case 'healall': if (started && !P.dead) { P.hp = P.mhp; P.mp = P.mmp; P.hun = P.thr = P.slp = 100; P.sick = P.bleed = 0; fx('pillar', P.x, P.y - 18, { add: false }); toast('운영자가 모두를 회복시켰어요!'); } break;
   case 'singe': { const b = P.builds.find(b => b.k === m.k && b.tx === m.x && b.ty === m.y); if (b) { b.born -= m.min * 60000; savePB(); save(); log(`🔥 내 ${bName(b)}이(가) 불에 그을렸어요 (수명 -${m.min}분) · 물로 꺼야 해요!`, 'k'); } break; } } };
 if (Array.isArray(window.__W3Q)) { const q = window.__W3Q; window.__W3Q = null; setTimeout(() => q.forEach(m => window.__W3(m)), 0); }
-let t3 = 0, first3 = 0; function updExt(dt) { if (!first3) { first3 = 1; openUpd(); checkClog(); evPop(); if (W3.boss) { const b = W3.boss; wbSeen = 0; setBoss(b); } } if (popOn && (anyWin() || dlgOpen)) { POPQ.unshift(popOn); popOn = false; $('popw').classList.add('hidden'); } tryPop(); updSafe(dt);
+let t3 = 0, first3 = 0; function updExt(dt) { if (!first3) { first3 = 1; openUpd(); checkClog(); evPop(); if (W3.boss) { const b = W3.boss; wbSeen = 0; setBoss(b); } } if (popOn && (anyWin() || dlgOpen)) { POPQ.unshift(popOn); popOn = false; $('popw').classList.add('hidden'); } tryPop(); updSafe(dt); if (INTR && !P.dead && isBty(MYID)) { exitBuilding(); banner3('현상범은 숨을 수 없다!', '건물·동굴 밖으로 쫓겨났어요. 안전 지대도 소용없어요'); sfx('siren', .5); }
   P.swim = !INTR && !P.sail && !P.ride && !P.dead && onWater(P.x, P.y) ? 1 : 0; if (P.swim) { if (P.moving) P.swimT = (P.swimT || 0) + dt; if (P.swimT > 35 && !bf3('p_fish') && NOW > (P.drownT || 0)) { P.drownT = NOW + 1; hurtEnv(.03); hint3('너무 오래 헤엄쳐서 지쳤어요! 땅으로 나가거나 배를 타세요'); } } else P.swimT = Math.max(0, (P.swimT || 0) - dt * 3);
   if (P.sail && (INTR || P.dead)) P.sail = 0; if (P.sail && P.moving) wake(P.x, P.y); if (P.sleep && (NOW > P.sleep.until || P.dead)) P.sleep = null;
   auraTick(P, P.lv, P.moving, P.enh); for (const [, o] of others) { if (o.dead) continue; auraTick(o, o.lv | 0, o.mv, o.enh | 0); if (o.rt && o.rd && o.mv && NOW > (o.rtT || 0)) { o.rtT = NOW + (o.rt[2] ? .06 : .13); trailFx(o.rt[2] ? o.rt[1] : o.rt[0], o.x, o.y, !!o.rt[2]); } if (o.bt && o.mv) wake(o.x, o.y); }
