@@ -430,6 +430,12 @@ func (h *Hub) onTrade(c *Client, m *In) {
 		at, _ := tradeIdentity(s.A)
 		bt, _ := tradeIdentity(s.B)
 		c.reply(m.Rid, true, nil)
+		{
+			ga, _ := json.Marshal(s.Offer[0])
+			gb, _ := json.Marshal(s.Offer[1])
+			h.logE(s.A, "trade", nameOf(bu)+"에게 줌 "+string(ga)+" · 받음 "+string(gb), nil)
+			h.logE(s.B, "trade", nameOf(au)+"에게 줌 "+string(gb)+" · 받음 "+string(ga), nil)
+		}
 		s.A.msg(map[string]any{"t": "tr_done", "id": s.ID, "give": s.Offer[0], "take": s.Offer[1], "peer": bt, "rev": au.tradeRev})
 		s.B.msg(map[string]any{"t": "tr_done", "id": s.ID, "give": s.Offer[1], "take": s.Offer[0], "peer": at, "rev": bu.tradeRev})
 	default:

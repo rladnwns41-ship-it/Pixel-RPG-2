@@ -296,6 +296,8 @@ func (h *Hub) attach(c *Client, u *User) {
 	if u.hasSave {
 		save = u.saveRaw
 	}
+	c.joinAt = time.Now()
+	h.logE(c, "join", fmt.Sprintf("접속 (지금 %d명)", len(h.clients)), nil)
 	c.msg(h.lockMsg(c))
 	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save, "on": len(h.clients), "trRev": u.tradeRev})
 	c.msg(h.whoMsg())
@@ -323,6 +325,9 @@ func (h *Hub) leave(c *Client) {
 		return
 	}
 	delete(h.clients, c)
+	if !c.joinAt.IsZero() {
+		h.logE(c, "leave", fmt.Sprintf("나감 (%d분 접속)", int(time.Since(c.joinAt).Minutes())), nil)
+	}
 	h.onTradeLeave(c)
 	for o := range h.clients {
 		if o.seen[c.pid] {
@@ -430,6 +435,8 @@ func (h *Hub) handle(c *Client, m *In) {
 		h.onChat(c, m.S)
 	case "wardie":
 		h.onWarDie(c, m.ID)
+	case "log":
+		h.onClientLog(c, m.K, m.S)
 	case "ping":
 		c.msg(map[string]any{"t": "pong", "rid": m.Rid})
 	}
@@ -1250,6 +1257,11 @@ func (h *Hub) onDrop(c *Client, id string, raw json.RawMessage, rid any) {
 		ch.vd++
 	}
 	h.dropVer++
+	if d.K == "pack" {
+		h.logE(c, "drop", fmt.Sprintf("배낭 떨어뜨림 (%.0f,%.0f)", d.X/TS, d.Y/TS), toF(d.C))
+	} else {
+		h.logE(c, "drop", fmt.Sprintf("바닥에 버림 (%.0f,%.0f)", d.X/TS, d.Y/TS), map[string]float64{d.K: float64(d.N)})
+	}
 	c.reply(rid, true, nil)
 }
 
@@ -1273,11 +1285,17 @@ func (h *Hub) onPick(c *Client, id string, rid any) {
 			c.user.gain[k] += float64(n)
 		}
 		h.dropVer++
+		h.logE(c, "pick", "배낭 주움 · 주인 "+h.nameByPid(d.By), toF(d.C))
 		c.reply(rid, true, map[string]any{"c": d.C, "by": d.By})
 		return
 	}
 	c.user.gain[d.K] += float64(d.N)
 	h.dropVer++
+	if d.By != c.pid {
+		h.logE(c, "pick", "주움 · 버린 사람 "+h.nameByPid(d.By), map[string]float64{d.K: float64(d.N)})
+	} else {
+		h.logE(c, "pick", "내가 버린 것 다시 주움", map[string]float64{d.K: float64(d.N)})
+	}
 	c.reply(rid, true, nil)
 }
 
@@ -1584,6 +1602,9 @@ func (h *Hub) onSave(c *Client, s string) {
 			out["gold"] = nc["g"]
 		}
 		c.msg(out)
+	}
+	if u.hasSave {
+		h.logDiff(c, u.counts, nc)
 	}
 	u.save, u.saveRaw, u.hasSave, u.counts, u.dirty = m, raw, true, nc, true
 }
@@ -1983,6 +2004,7 @@ func (h *Hub) onWarDie(c *Client, killer string) {
 	if k == nil {
 		return
 	}
+	h.logE(c, "pvp", nameOf(k.user)+"에게 쓰러짐", nil)
 	vt, kt := c.user.pb.Tb, k.user.pb.Tb
 	for _, w := range h.wars {
 		if time.Now().After(w.until) {
@@ -2070,6 +2092,7 @@ func (h *Hub) onChat(c *Client, s string) {
 	if cs == "" {
 		return
 	}
+	h.logE(c, "chat", cs, nil)
 	tb := h.tribeNameOf(c.user.pb.Tb)
 	room := c.pl != "" && strings.HasPrefix(c.pl, "b:") // 건물 안 방이면 그 방 사람끼리만
 	out := mj(map[string]any{"t": "chat", "id": c.pid, "tb": tb, "s": cs, "room": room})

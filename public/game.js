@@ -549,7 +549,7 @@ const P = { name: '', job: 'none', lv: 1, exp: 0, gold: 80, enh: 0, pots: { hp: 
 const PC = { e: P, remote: false };
 const need = lv => Math.floor(80 * Math.pow(lv, 1.58));
 function recalc() { const j = JOBS[P.job]; P.mhp = Math.round((120 + P.lv * 28) * j.hpM); P.mmp = Math.round((60 + P.lv * 9) * j.mpM); P.hp = Math.min(P.hp, P.mhp); P.mp = Math.min(P.mp, P.mmp); }
-function setJob(job, show = true) { P.job = job; recalc(); buildBar(); drawFace(); if (show) { fx('circle', P.x, P.y - 8, { scale: 2.5, fps: 10 }); fx('pillar', P.x, P.y - 18, { add: false }); P.cheer = NOW + 1; sfx('levelup', .5); } sendFx('job'); }
+function setJob(job, show = true) { P.job = job; if (show && window.__logA) window.__logA('job', JOBS[job].n); recalc(); buildBar(); drawFace(); if (show) { fx('circle', P.x, P.y - 8, { scale: 2.5, fps: 10 }); fx('pillar', P.x, P.y - 18, { add: false }); P.cheer = NOW + 1; sfx('levelup', .5); } sendFx('job'); }
 function gainExp(v) { if (P.lv >= 200) return; v = Math.max(1, Math.round(v * .85 * expM())); P.exp += v; let up = false; while (P.exp >= need(P.lv) && P.lv < 200) { P.exp -= need(P.lv); P.lv++; up = true; }
   if (up) { recalc(); P.hp = P.mhp; P.mp = P.mmp; banner('LEVEL UP!', `Lv.${P.lv} ${P.lv >= 200 ? '만렙… 환장하겠네' : '체력·마력 완전 회복'}`); sfx('levelup', .55); log(`레벨 업! Lv.${P.lv}`, 'sys'); fx('pillar', P.x, P.y - 18, { add: false }); fx('circle', P.x, P.y - 6, { scale: 2 }); save(); } }
 const homeLost = () => !!(myT() && myT().lost);
@@ -559,7 +559,7 @@ function hurtPlayer0(d, pvp = false) { if (P.dead) return; if (NOW < P.ifr) { nu
   if (P.sail && boatHurt(d)) { lastHurt = Math.round(d); return; }
   d = Math.round(d * (1 - (JOBS[P.job].def || 0)) * (P.buff.bread > NOW ? .85 : 1) * (pvp ? 1 : rnd(.9, 1.1))); P.hp -= d; lastHurt = d; P.combat = NOW; P.fightT = Date.now(); P.flash = NOW + .15; num(P.x, P.y - 22, '-' + d, '#ff6060'); if (!pvp && d > P.mhp * .08 && Math.random() < .25 && !P.duel) startBleed(); shake(1.5); sfx('hit2', .4, .8);
   if (P.hp <= 0 && P.duel) { const o = otherById(P.duel.id); P.lost = P.duel.key; P.lostT = NOW; P.duel = null; P.hp = Math.round(P.mhp * .3); P.ifr = NOW + 2; banner('맞짱 패배…', `${o ? o.tb : '상대 부족'}에게 졌습니다. 다음엔 이긴다!`); sfx('cancel', .5); log('맞짱에서 졌습니다', 'k'); return; }
-  if (P.hp <= 0) { if (P.ride) toggleRide(); P.hp = 0; P.dead = true; P.fightT = 0; P.st.die++; if (TRADE) cancelTrade(); dropPack(); if (pvp && P.lastPvpBy && NOW - (P.lastPvpT || -99) < 1 && window.__NET && window.__NET.wardie) { window.__NET.wardie(P.lastPvpBy); net3({ t: 'pdie', id: P.lastPvpBy }); } $('dead').classList.remove('hidden'); sfx('cancel', .5);
+  if (P.hp <= 0) { if (P.ride) toggleRide(); P.hp = 0; P.dead = true; P.fightT = 0; if (window.__logA) window.__logA('die', `${pvp ? '플레이어에게' : '몬스터·환경'} (${Math.round(P.x / TS)},${Math.round(P.y / TS)}) · 가방 ${P.inv.length}칸 배낭으로`); P.st.die++; if (TRADE) cancelTrade(); dropPack(); if (pvp && P.lastPvpBy && NOW - (P.lastPvpT || -99) < 1 && window.__NET && window.__NET.wardie) { window.__NET.wardie(P.lastPvpBy); net3({ t: 'pdie', id: P.lastPvpBy }); } $('dead').classList.remove('hidden'); sfx('cancel', .5);
     setTimeout(() => { P.dead = false; P.hp = P.mhp; P.mp = P.mmp; const lost = Math.floor(P.gold * .1); P.gold -= lost; [P.x, P.y] = spawnPoint(); $('dead').classList.add('hidden'); log(`${P.home && !homeLost() ? '기지에서' : '환장리에서'} 부활! 치료비 ${lost}G를 뜯겼습니다.`, 'sys'); }, 3000); } }
 /* 죽으면 가방·재료를 모두 배낭에 담아 그 자리에 떨어뜨림. 화살표가 배낭을 먼저 가리키고, 다른 사람도 털 수 있어요 */
 const PACK_TTL = 60 * 60000;
@@ -1165,7 +1165,7 @@ function rebuildSoon() { clearTimeout(rebuildT); rebuildT = setTimeout(() => { r
 function confirmPlace(quiet) { if (!placing) return; const b = placing.b; const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); if (quiet && why) return;
   if (b.furn) { if (why) { toast(why); sfx('cancel', .3); return; } if (!afford(b)) { toast(`재료가 모자라요: ${missTxt(b)}`); placing = null; return; } payCost(b); if (!placeFurn(b, tx, ty)) { P.res.w += b.w; P.res.s += b.s; placing = null; return; } if (!afford(b)) placing = null; return; }
   if (why) { toast(why); sfx('cancel', .3); return; } if (kitN(b.k)) P.kit[b.k]--; else if (isPaint(b.k) && afford(b)) payCost(b); else { toast('보관함에 남은 게 없어요'); placing = null; return; }
-  const nb = mkBuild(placing.k, tx, ty); if (nb.k === 'fire1') nb.fu = Date.now() + FUEL_PER; P.builds.push(nb); P.st.built++; P.st['b_' + nb.k] = (P.st['b_' + nb.k] || 0) + 1; if (PRODF[b.f]) P.prod[pkey(nb)] = Date.now();
+  const nb = mkBuild(placing.k, tx, ty); if (nb.k === 'fire1') nb.fu = Date.now() + FUEL_PER; P.builds.push(nb); P.st.built++; if (window.__logA) window.__logA('build', `${(bdef(nb.k) || {}).n || nb.k} (${nb.tx},${nb.ty})`); P.st['b_' + nb.k] = (P.st['b_' + nb.k] || 0) + 1; if (PRODF[b.f]) P.prod[pkey(nb)] = Date.now();
   const founded = !P.tribe || (homeLost() && myT().leader === MYID && baseB(nb)); if (founded) { if (homeLost()) { P.builds = [nb]; P.homeK = ''; P.home = null; } P.clr = 0; P.flagDone = 0; P.flagCarry = 0; P.builds = P.builds.filter(x => !isFlagB(x.k)); } /* 예전 깃발은 버려요 */ if (founded) foundTribe(Math.floor(tx + nb.w / 2), ty + nb.h - 1);
   if (quiet && !founded) { markBuild(nb, true); if (isWallB(nb.k)) { WALLS.set(K2(tx, ty), nb.k); WOWN.set(K2(tx, ty), myWallOwner()); } P.st.built--; rebuildSoon(); sfx('move', .12, 1.6); if (!kitN(b.k) && !(isPaint(b.k) && afford(b))) { placing = null; painting = false; toast('재료가 떨어졌어요'); } return; }
   rebuildSets(); savePB();
@@ -1361,8 +1361,8 @@ function openShop() { const box = $('shop'); box.textContent = ''; $('shopg').te
   const fr = document.createElement('div'); fr.className = 'opts2'; const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'btn'; fb.textContent = '대장간 열기 (무기 업그레이드)'; fb.addEventListener('click', () => { $('shopw').classList.add('hidden'); openForge(); }); fr.appendChild(fb); box.appendChild(fr);
   $('shopw').classList.remove('hidden'); }
 function enhance() { const rate = enhRate(), t0 = enhTier(P.enh);
-  if (Math.random() * 100 < rate) { P.enh++; sfx('levelup', .5); banner(`강화 성공! +${P.enh}`, pick(['무기가 빛납니다', '박씨가 놀라 자빠졌습니다', '오늘 운 다 썼습니다'])); fx('circle', P.x, P.y - 8, { scale: 2 }); fx('cspark2', P.x, P.y - 8, { scale: 2 }); const t1 = enhTier(P.enh); if (t1) for (let i = 0; i < 3 + t1 * 2; i++) later(i * .07, () => fx(ENHT[t1].f, P.x + rnd(-16, 16), P.y - rnd(0, 26), { scale: 1 })); if (t1 > t0) { shake(5); banner0(`「${ENHT[t1].t}」 각성!`, `무기 +${P.enh} · 새 효과가 생겼어요`); } }
-  else { sfx('cancel', .5); const drop = P.enh >= 5; if (drop) P.enh--; banner('강화 실패…', drop ? `무기가 울면서 +${P.enh}로 떨어졌습니다` : '다행히 등급은 유지'); fx('smoke', P.x, P.y - 8, { add: false }); } }
+  if (Math.random() * 100 < rate) { P.enh++; if (window.__logA) window.__logA('enh', `성공 → +${P.enh}`); sfx('levelup', .5); banner(`강화 성공! +${P.enh}`, pick(['무기가 빛납니다', '박씨가 놀라 자빠졌습니다', '오늘 운 다 썼습니다'])); fx('circle', P.x, P.y - 8, { scale: 2 }); fx('cspark2', P.x, P.y - 8, { scale: 2 }); const t1 = enhTier(P.enh); if (t1) for (let i = 0; i < 3 + t1 * 2; i++) later(i * .07, () => fx(ENHT[t1].f, P.x + rnd(-16, 16), P.y - rnd(0, 26), { scale: 1 })); if (t1 > t0) { shake(5); banner0(`「${ENHT[t1].t}」 각성!`, `무기 +${P.enh} · 새 효과가 생겼어요`); } }
+  else { sfx('cancel', .5); const drop = P.enh >= 5; if (drop) P.enh--; if (window.__logA) window.__logA('enh', `실패 → +${P.enh}`); banner('강화 실패…', drop ? `무기가 울면서 +${P.enh}로 떨어졌습니다` : '다행히 등급은 유지'); fx('smoke', P.x, P.y - 8, { add: false }); } }
 // 대장간 창
 const icoImg = (src, cls) => { const im = document.createElement('img'); im.src = src; im.alt = ''; im.className = cls || 'ico'; return im; };
 function costEls(c) { const box = document.createElement('span'); box.className = 'cost'; if (!c) return box;
@@ -1700,7 +1700,7 @@ function openInv(keep) { const box = $('invl'), det = $('invd'); box.textContent
     if (d.pow) btn(s.e.u === P.eq ? '내려놓기' : '장착', () => { P.eq = s.e.u === P.eq ? 0 : s.e.u; buildBar(); sfx(P.eq ? 'slash2' : 'move', .35); toast(P.eq ? `${d.n} 장착!${d.gun ? ` (${IT[d.gun].n} ${bag(d.gun)}개)` : ''}` : '무기를 내려놨어요'); sendFx('eq'); save(); openInv(true); });
     btn('1개 버리기', () => dropFromBag(s, 1), true); if (s.n > 1) btn(s.res ? `${Math.min(10, s.n)}개 버리기` : '전부 버리기', () => dropFromBag(s, s.res ? 10 : s.n), true); det.appendChild(row); }
   $('invw').classList.remove('hidden'); }
-function consume(k) { const d = IT[k]; if (!bag(k)) return; if (d.use) { useItem3(k); return; } if (d.food) { const [h, t] = d.food; if (h && !t && P.hun >= 98 && !(k === 'herb' && P.sick > 0)) { toast('배불러요'); return; } if (t && !h && P.thr >= 98) { toast('목마르지 않아요'); return; } }
+function consume(k) { const d = IT[k]; if (!bag(k)) return; if (window.__logA) window.__logA('eat', d.n); if (d.use) { useItem3(k); return; } if (d.food) { const [h, t] = d.food; if (h && !t && P.hun >= 98 && !(k === 'herb' && P.sick > 0)) { toast('배불러요'); return; } if (t && !h && P.thr >= 98) { toast('목마르지 않아요'); return; } }
   const r = bagTake(k, 1), q = r.q; if (d.food) { P.hun = Math.min(100, P.hun + d.food[0] * q); P.thr = Math.min(100, P.thr + d.food[1] * q); }
   if (d.heal) heal(d.heal * q); let msg = `${d.n} ${d.food && d.food[1] && !d.food[0] ? '꿀꺽' : '냠냠'}${q < 1 ? ` (상해서 효과 ${Math.round(q * 100)}%)` : ''}`;
   { const ch = d.raw ? .4 : d.dirty ? .3 : q < .5 ? .5 : q < .85 && d.food ? .15 : 0; if (Math.random() < ch) { getSick(d.raw ? 50 : d.dirty ? 40 : 60); msg += ' · 배탈 났어요! (약초를 먹으면 나아요)'; } }
@@ -2546,6 +2546,7 @@ function loop(t) { requestAnimationFrame(loop); let dt = Math.min(.05, (t - last
 // ═════ 확장 3: 기후 · 바다(헤엄·배·해적·섬) · 재해 · 암상인 · 현상범 · 월드 보스 · 마구간 · 작업대 ═════
 const W3 = { ev: [], dis: null, mer: null, bty: null, boss: null, xg: 0, xgoal: 50, off: 0 }; // 서버가 알려준 세계 상태
 const sNow = () => Date.now() + W3.off, N3 = () => window.__NET || null, net3 = o => { const n = N3(); if (n && n.raw) n.raw(o); };
+window.__logA = (k, v) => { try { net3({ t: 'log', k, s: String(v || '') }); } catch (e) {} };
 const hasEv = k => W3.ev.some(e => e.k === k && e.until > sNow());
 const disOn = () => W3.dis && sNow() >= W3.dis.from && sNow() < W3.dis.until ? W3.dis.k : '';
 const outside = () => !INTR, stormOut = () => !!(disOn() && outside());
@@ -2955,7 +2956,7 @@ window.__W3 = m => { switch (m.t) {
   case 'healall': if (started && !P.dead) { P.hp = P.mhp; P.mp = P.mmp; P.hun = P.thr = P.slp = 100; P.sick = P.bleed = 0; fx('pillar', P.x, P.y - 18, { add: false }); toast('운영자가 모두를 회복시켰어요!'); } break;
   case 'singe': { const b = P.builds.find(b => b.k === m.k && b.tx === m.x && b.ty === m.y); if (b) { b.born -= m.min * 60000; savePB(); save(); log(`🔥 내 ${bName(b)}이(가) 불에 그을렸어요 (수명 -${m.min}분) · 물로 꺼야 해요!`, 'k'); } break; } } };
 if (Array.isArray(window.__W3Q)) { const q = window.__W3Q; window.__W3Q = null; setTimeout(() => q.forEach(m => window.__W3(m)), 0); }
-let t3 = 0, first3 = 0; function updExt(dt) { if (!first3) { first3 = 1; openUpd(); checkClog(); evPop(); if (W3.boss) { const b = W3.boss; wbSeen = 0; setBoss(b); } } tryPop(); updSafe(dt);
+let t3 = 0, first3 = 0; function updExt(dt) { if (!first3) { first3 = 1; openUpd(); checkClog(); evPop(); if (W3.boss) { const b = W3.boss; wbSeen = 0; setBoss(b); } } if (popOn && (anyWin() || dlgOpen)) { POPQ.unshift(popOn); popOn = false; $('popw').classList.add('hidden'); } tryPop(); updSafe(dt);
   P.swim = !INTR && !P.sail && !P.ride && !P.dead && onWater(P.x, P.y) ? 1 : 0; if (P.swim) { if (P.moving) P.swimT = (P.swimT || 0) + dt; if (P.swimT > 35 && !bf3('p_fish') && NOW > (P.drownT || 0)) { P.drownT = NOW + 1; hurtEnv(.03); hint3('너무 오래 헤엄쳐서 지쳤어요! 땅으로 나가거나 배를 타세요'); } } else P.swimT = Math.max(0, (P.swimT || 0) - dt * 3);
   if (P.sail && (INTR || P.dead)) P.sail = 0; if (P.sail && P.moving) wake(P.x, P.y); if (P.sleep && (NOW > P.sleep.until || P.dead)) P.sleep = null;
   auraTick(P, P.lv, P.moving, P.enh); for (const [, o] of others) { if (o.dead) continue; auraTick(o, o.lv | 0, o.mv, o.enh | 0); if (o.rt && o.rd && o.mv && NOW > (o.rtT || 0)) { o.rtT = NOW + (o.rt[2] ? .06 : .13); trailFx(o.rt[2] ? o.rt[1] : o.rt[0], o.x, o.y, !!o.rt[2]); } if (o.bt && o.mv) wake(o.x, o.y); }
@@ -2967,7 +2968,7 @@ const FIGHT_MS = 10000; const inFight = () => started && !P.dead && Date.now() -
 function markClog() { if (!inFight()) return; try { save(); const sv = JSON.parse(localStorage.getItem(SAVE)); sv.clog = 1; localStorage.setItem(SAVE, JSON.stringify(sv)); if (window.__NET) window.__NET.flushSave(); } catch (e) {} }
 addEventListener('beforeunload', markClog); addEventListener('pagehide', markClog);
 function checkClog() { if (!window.__CLOG) return; window.__CLOG = 0; if (P.dead) { save(); return; } // 가방·아이템은 그대로 두고 치료비만 (맞짱이든 아니든)
-  const lost = Math.floor(P.gold * .1); P.gold -= lost; P.duel = null; P.st.die = (P.st.die || 0) + 1; if (P.ride) toggleRide(); [P.x, P.y] = spawnPoint(); P.hp = P.mhp; P.ifr = NOW + 3; P.fightT = 0; save();
+  const lost = Math.floor(P.gold * .1); P.gold -= lost; P.duel = null; P.st.die = (P.st.die || 0) + 1; if (P.ride) toggleRide(); [P.x, P.y] = spawnPoint(); P.hp = P.mhp; P.ifr = NOW + 3; P.fightT = 0; save(); window.__logA('clog', `치료비 ${lost}G`);
   popup('싸우다 나가서 쓰러진 걸로 처리됐어요', `전투 중(맞거나 다른 플레이어를 때린 지 10초 안)에 새로고침하거나 창을 닫으면\n쓰러진 걸로 처리돼요. 치료비 ${lost}G를 내고 부활 지점에서 다시 시작해요.\n가방 속 아이템은 그대로예요.`, 'assets/ach/Death.png'); }
 
 // ───── 안전 지대에 너무 오래 있으면 밖으로 ─────

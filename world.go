@@ -712,6 +712,7 @@ var evText = map[string][2]string{
 }
 
 func (h *Hub) adminCmd(k string, min int, msg string) string {
+	h.logE(nil, "admin", fmt.Sprintf("관리자 명령 %s %d분 %s", k, min, msg), nil)
 	if min < 1 {
 		min = 30
 	}
@@ -847,6 +848,14 @@ func devCmdHandler(h *Hub) http.HandlerFunc {
 		m, _ := strconv.Atoi(q.Get("min"))
 		res := make(chan string, 1)
 		h.post(func() {
+			if q.Get("k") == "logs" { // 개발용: 기록 보기
+				go func() {
+					m, _ := h.st.GetAll("logs/" + q.Get("v"))
+					b, _ := json.Marshal(m)
+					res <- string(b)
+				}()
+				return
+			}
 			if q.Get("k") == "bosshp" {
 				h.wb.Hp, _ = strconv.ParseFloat(q.Get("v"), 64)
 				res <- "ok"

@@ -232,6 +232,7 @@ func (h *Hub) onMarket(c *Client, m *In) {
 		h.mk.F[m.K] = f
 		h.mk.dirty = true
 		u.gain["g"] += math.Round(total)
+		h.logE(c, "sell", fmt.Sprintf("상인에게 팖 → %.0fG", total), map[string]float64{m.K: float64(m.N)})
 		c.reply(m.Rid, true, map[string]any{"g": int(math.Round(total)), "pr": h.mkPrices()})
 
 	case "mk_tsell": // 무역소에 팔기
@@ -311,6 +312,7 @@ func (h *Hub) onMarket(c *Client, m *In) {
 		l := &Listing{ID: fmt.Sprintf("%s_%d_%d", c.pid, time.Now().UnixMilli()%1e9, h.mk.seq), By: c.pid, K: m.K, N: m.N, T: m.Tt, P: m.Pr, At: time.Now().UnixMilli()}
 		h.mk.L = append(h.mk.L, l)
 		h.mk.dirty = true
+		h.logE(c, "list", fmt.Sprintf("장터에 올림 %dG", m.Pr), map[string]float64{m.K: float64(m.N)})
 		c.reply(m.Rid, true, map[string]any{"list": h.mkListCopy()})
 
 	case "mk_buy":
@@ -337,6 +339,7 @@ func (h *Hub) onMarket(c *Client, m *In) {
 			u.allow["g"] -= price
 			u.gain[l.K] += float64(l.N)
 			h.payTo(l.By, l.P, nil, "장터에 올린 물건이 팔렸어요!")
+			h.logE(c, "buy", fmt.Sprintf("장터에서 삼 %dG · 판 사람 %s", l.P, h.nameByPid(l.By)), map[string]float64{l.K: float64(l.N)})
 			c.reply(m.Rid, true, map[string]any{"list": h.mkListCopy()})
 			return
 		}

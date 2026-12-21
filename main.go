@@ -53,6 +53,8 @@ type Client struct {
 	lastOre        time.Time
 	storeSub       string
 	lastPres       time.Time
+	joinAt, logAt  time.Time
+	logN           int
 	jumpAt         time.Time
 	razeAt, warAt  time.Time
 	wbAt           time.Time
@@ -201,6 +203,7 @@ func main() {
 		}
 	}
 	h := NewHub(st, obsz)
+	h.startLogger()
 	go h.Run()
 
 	pub := os.Getenv("PUBLIC_DIR")
