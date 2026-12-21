@@ -110,7 +110,7 @@ func (h *Hub) saveWorld() {
 
 func (h *Hub) worldMsg() map[string]any {
 	w := &h.w
-	m := map[string]any{"t": "world", "now": nowMs(), "ev": w.ev, "xg": w.xg, "xgoal": xgGoal(w.xgDone)}
+	m := map[string]any{"t": "world", "now": nowMs(), "ev": w.ev, "xg": w.xg, "xgoal": xgGoal(w.xgDone), "rules": h.rulesCopy()}
 	if w.dis != nil {
 		m["dis"] = w.dis
 	}
@@ -166,7 +166,7 @@ func (h *Hub) tickWorld() {
 	// 자연재해: 30분마다 1/5 확률, 1분 전에 경보, 5분 동안
 	if s := n / 1800000; s != w.disSlot {
 		w.disSlot = s
-		if on > 0 && w.dis == nil && rand.Intn(5) == 0 {
+		if on > 0 && w.dis == nil && h.ruleOn("dis") && rand.Intn(5) == 0 {
 			h.startDis("", 5)
 		}
 	}
@@ -177,7 +177,7 @@ func (h *Hub) tickWorld() {
 	// 암상인: 10분마다 새 자리, 7분 동안
 	if s := n / 600000; s != w.merSlot {
 		w.merSlot = s
-		if on > 0 {
+		if on > 0 && h.ruleOn("merchant") {
 			h.startMer(7)
 		}
 	}
@@ -257,7 +257,7 @@ func (h *Hub) tickBounty() {
 		return
 	}
 	k := time.Now().In(kst)
-	if k.Hour() >= 19 && k.Hour() < 23 && w.btyDay != k.Format("2006-01-02") && time.Since(w.lastBty) > 30*time.Second {
+	if h.ruleOn("bounty") && k.Hour() >= 19 && k.Hour() < 23 && w.btyDay != k.Format("2006-01-02") && time.Since(w.lastBty) > 30*time.Second {
 		w.lastBty = time.Now()
 		if h.startBounty(15) {
 			w.btyDay = k.Format("2006-01-02")
@@ -420,7 +420,7 @@ func (h *Hub) tickBoss() {
 	w := &h.wb
 	night, t := gameDay()
 	if !w.On {
-		if t >= .63 && t < .70 && w.Night != night && len(h.clients) > 0 {
+		if t >= .63 && t < .70 && w.Night != night && len(h.clients) > 0 && h.ruleOn("boss") {
 			h.startBoss((night*1200 + 1170) * 1000) // 아침 되기 직전까지
 		}
 		return
@@ -872,6 +872,8 @@ func (h *Hub) pollCmd() {
 				var r string
 				if c.K == "give" {
 					r = h.adminGive(c.Uid, c.L)
+				} else if c.K == "rule" || c.K == "rules" || c.K == "rulereset" {
+					r = h.adminRule(c.K, c.Msg)
 				} else if c.K == "lock" || c.K == "unlock" || c.K == "lockmsg" || c.K == "ban" || c.K == "unban" {
 					r = h.adminLock(c.K, c.Uid, c.Msg)
 				} else {
@@ -900,6 +902,10 @@ func devCmdHandler(h *Hub) http.HandlerFunc {
 			}
 			if k := q.Get("k"); k == "lock" || k == "unlock" || k == "lockmsg" || k == "ban" || k == "unban" {
 				res <- h.adminLock(k, q.Get("v"), q.Get("msg"))
+				return
+			}
+			if k := q.Get("k"); k == "rule" || k == "rules" || k == "rulereset" {
+				res <- h.adminRule(k, q.Get("msg"))
 				return
 			}
 			if q.Get("k") == "logs" { // 개발용: 기록 보기

@@ -102,6 +102,7 @@ type TStore struct {
 
 type Hub struct {
 	st       Store
+	rules    map[string]float64
 	ev       chan func()
 	clients  map[*Client]bool
 	users    map[string]*User
@@ -151,6 +152,7 @@ func NewHub(st Store, obsz map[string][3]int) *Hub {
 	}
 	h.lock = h.readLock()
 	go h.pollLock()
+	h.loadRules()
 	h.w = newWorld(h)
 	go h.pollCmd()
 	return h
