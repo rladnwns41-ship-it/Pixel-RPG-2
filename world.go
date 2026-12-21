@@ -872,6 +872,8 @@ func (h *Hub) pollCmd() {
 				var r string
 				if c.K == "give" {
 					r = h.adminGive(c.Uid, c.L)
+				} else if c.K == "lock" || c.K == "unlock" || c.K == "lockmsg" || c.K == "ban" || c.K == "unban" {
+					r = h.adminLock(c.K, c.Uid, c.Msg)
 				} else {
 					r = h.adminCmd(c.K, c.Min, clipRunes(strings.TrimSpace(c.Msg), 200))
 				}
@@ -894,6 +896,10 @@ func devCmdHandler(h *Hub) http.HandlerFunc {
 				var l []GiveIt
 				_ = json.Unmarshal([]byte(q.Get("msg")), &l)
 				res <- h.adminGive(q.Get("v"), l)
+				return
+			}
+			if k := q.Get("k"); k == "lock" || k == "unlock" || k == "lockmsg" || k == "ban" || k == "unban" {
+				res <- h.adminLock(k, q.Get("v"), q.Get("msg"))
 				return
 			}
 			if q.Get("k") == "logs" { // 개발용: 기록 보기

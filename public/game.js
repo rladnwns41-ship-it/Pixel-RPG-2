@@ -2040,7 +2040,7 @@ const seoulNow = () => { const d = new Date(Date.now() + 9 * 3600000); return { 
 let LOCK = { on: false, msg: '' }, lockSub = false;
 const schoolLock = () => LOCK.on;
 window.__G = window.__G || {};
-window.__G.setLock = (on, msg) => { LOCK = { on: !!on, msg: String(msg || '').slice(0, 200) }; { const el = document.getElementById('lockscr'); if (el) el.classList.toggle('hidden', !LOCK.on); }; if (!LOCK.on) { const m = $('gatemsg'); if (m && /운영자/.test(m.textContent)) m.classList.add('hidden'); } };
+window.__G.setLock = (on, msg) => { LOCK = { on: !!on, msg: String(msg || '').slice(0, 200) }; { const el = document.getElementById('lockscr'); if (el) { el.classList.toggle('hidden', !LOCK.on); const t = LOCK.msg.trim() || 'LOCK'; el.textContent = t; el.classList.toggle('long', t.length > 6); } }; if (!LOCK.on) { const m = $('gatemsg'); if (m && /운영자/.test(m.textContent)) m.classList.add('hidden'); } };
 if (window.__LOCK) window.__G.setLock(window.__LOCK.on, window.__LOCK.msg);
 function banInfo() { try { const b = JSON.parse(localStorage.getItem(LS_BAN) || 'null'); if (b && b.until > Date.now()) return b; } catch (e) {} return null; }
 function banFor(min, why) { const b = { until: Date.now() + min * 60000, why }; try { localStorage.setItem(LS_BAN, JSON.stringify(b)); } catch (e) {} return b; }

@@ -10,6 +10,7 @@ import (
 	"context"
 	"crypto/subtle"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -19,9 +20,10 @@ import (
 )
 
 type LockState struct {
-	On    bool            `json:"on"`
-	Msg   string          `json:"msg"`
-	Allow map[string]bool `json:"allow"`
+	On    bool              `json:"on"`
+	Msg   string            `json:"msg"`
+	Allow map[string]bool   `json:"allow"`
+	Ban   map[string]string `json:"ban"` // 정지된 계정(브라우저) uid → 화면에 띄울 글
 }
 
 func (h *Hub) readLock() LockState {
@@ -52,7 +54,7 @@ func (h *Hub) pollLock() {
 }
 
 func (h *Hub) setLock(l LockState) {
-	changed := l.On != h.lock.On || l.Msg != h.lock.Msg
+	changed := l.On != h.lock.On || l.Msg != h.lock.Msg || fmt.Sprint(l.Ban) != fmt.Sprint(h.lock.Ban)
 	h.lock = l
 	if !changed {
 		return
@@ -63,10 +65,80 @@ func (h *Hub) setLock(l LockState) {
 	}
 }
 
-func (h *Hub) locked(c *Client) bool { return h.lock.On && !h.lock.Allow[c.uid] }
+func (h *Hub) banned(c *Client) bool { return c.uid != "" && h.lock.Ban[c.uid] != "" }
+
+func (h *Hub) locked(c *Client) bool { return h.banned(c) || (h.lock.On && !h.lock.Allow[c.uid]) }
 
 func (h *Hub) lockMsg(c *Client) map[string]any {
+	if h.banned(c) {
+		return map[string]any{"t": "lock", "on": true, "msg": h.lock.Ban[c.uid], "ban": true}
+	}
 	return map[string]any{"t": "lock", "on": h.locked(c), "msg": h.lock.Msg}
+}
+
+// 관리자 파일(config/cmd)에서: 잠금 글 바꾸기 · 잠그기/풀기 · 정지/정지 풀기
+func (h *Hub) adminLock(k, uid, msg string) string {
+	l := h.lock
+	ban := map[string]string{}
+	for u, m := range l.Ban {
+		ban[u] = m
+	}
+	l.Ban = ban
+	msg = clipRunes(strings.TrimSpace(msg), 200)
+	switch k {
+	case "lock":
+		l.On = true
+		if msg != "" {
+			l.Msg = msg
+		}
+	case "unlock":
+		l.On = false
+	case "lockmsg":
+		l.Msg = msg
+	case "ban":
+		if uid == "" || len(uid) > 128 {
+			return "실패: uid가 비었어요"
+		}
+		if msg == "" {
+			msg = "정지된 계정이에요"
+		}
+		ban[uid] = msg
+	case "unban":
+		if ban[uid] == "" {
+			return "실패: 정지된 uid가 아니에요"
+		}
+		delete(ban, uid)
+	}
+	h.setLock(l)
+	cp := l
+	manualLock.Store(&cp)
+	if fb, ok := h.st.(*FBStore); ok {
+		go func() {
+			ctx, c := context.WithTimeout(context.Background(), 10*time.Second)
+			defer c()
+			if err := fb.db.NewRef("config/lock").Update(ctx, map[string]any{"on": l.On, "msg": l.Msg, "ban": l.Ban}); err != nil {
+				logf("잠금 저장 실패: %v", err)
+			}
+		}()
+	}
+	h.logE(nil, "admin", fmt.Sprintf("관리자 %s %s %s", k, uid, msg), nil)
+	switch k {
+	case "lock":
+		return "서버를 잠갔어요 · 화면 글: " + l.Msg
+	case "unlock":
+		return "잠금을 풀었어요"
+	case "lockmsg":
+		return "잠금 화면 글을 바꿨어요: " + l.Msg
+	case "ban":
+		n := 0
+		for c := range h.clients {
+			if c.uid == uid {
+				n++
+			}
+		}
+		return fmt.Sprintf("정지했어요 (지금 접속 중 %d개 창)", n)
+	}
+	return "정지를 풀었어요"
 }
 
 // ───────── 관리자 즉시 잠금 (/admin/lock) ─────────
@@ -103,7 +175,7 @@ func adminLockHandler(h *Hub) http.HandlerFunc {
 			}
 			msg := clipRunes(strings.TrimSpace(in.Msg), 200)
 			h.post(func() {
-				l := LockState{On: in.On, Msg: msg, Allow: h.lock.Allow}
+				l := LockState{On: in.On, Msg: msg, Allow: h.lock.Allow, Ban: h.lock.Ban}
 				h.setLock(l)
 				cp := l
 				manualLock.Store(&cp)
