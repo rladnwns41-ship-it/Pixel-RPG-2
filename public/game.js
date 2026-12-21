@@ -471,7 +471,7 @@ const survCd = () => (P.tmp < 35 ? 1.25 : 1) * (P.thr < 25 ? 1.15 : 1) * (P.slp 
 function playerDmg(mult) { const j = JOBS[P.job]; let d = survDmg() * (8 + P.lv * 3.2) * enhMul(P.enh) * dmg3() * WT[P.wt[P.job] || 0].m * eqMelee() * j.dmgM * mult * (P.buff.rage > NOW ? 1.8 : 1) * (P.buff.meat > NOW ? 1.2 : 1) * (allyPlayerNear() ? 1.1 : 1) * rnd(.9, 1.1);
   const crit = Math.random() < .1 + (j.crit || 0) + WT[P.wt[P.job] || 0].c + (P.buff.rack > NOW ? .15 : 0) + ((eqD() || {}).crit || 0); if (crit) d *= 1.9; return [Math.round(d), crit]; }
 const hostile = m => !m.dead && !m.t.passive && !(m.t.neutral && !m.aggro) && (!m.tribe || m.tribe.st === 'war');
-function damageMob(m, d, crit, sx, sy, kb) { if (m.wb) { const dd = Math.round(d); if (window.__NET && window.__NET.wbhit) window.__NET.wbhit(dd); m.flash = NOW + .08; hitFx3(m, dd, crit); sfx(crit ? 'hit2' : 'hit', .3); num(m.x + rnd(-20, 20), m.y - m.h + rnd(-10, 30), Math.round(dd * (wbStun() ? 3 : .35)), crit ? '#ffd66b' : '#fff', crit); burst('spark', m.x, m.y - 12, crit ? 6 : 3); return; } m.hp -= d; m.aggro = true; if (m.t.passive) m.flee = NOW + 4; m.lastHit = NOW; m.flash = NOW + .12;
+function damageMob(m, d, crit, sx, sy, kb) { if (m.wb) { const dd = Math.round(d); if (window.__NET && window.__NET.wbhit) window.__NET.wbhit(dd); m.flash = NOW + .08; hitFx3(m, dd, crit); sfx(crit ? 'hit2' : 'hit', .3); num(m.x + rnd(-20, 20), m.y - m.h + rnd(-10, 30), Math.round(dd * (wbStun() ? 3 : .6)), crit ? '#ffd66b' : '#fff', crit); burst('spark', m.x, m.y - 12, crit ? 6 : 3); return; } m.hp -= d; m.aggro = true; if (m.t.passive) m.flee = NOW + 4; m.lastHit = NOW; m.flash = NOW + .12;
   num(m.x, m.y - m.h - 2, d, crit ? '#ffd66b' : '#fff', crit); if (kb && !m.boss && !m.chief && sx != null) { const dx = m.x - sx, dy = m.y - sy, l = Math.hypot(dx, dy) || 1; m.kx = dx / l * kb * 6; m.ky = dy / l * kb * 6; }
   hitFx3(m, d, crit); if (m.hp <= 0) killMob(m); else m.stun = NOW + (m.boss || m.chief ? 0 : .25); sfx(crit ? 'hit2' : 'hit', .3); }
 function hitMob(m, mult, kb, fx_, fy_) { if (m.dead) return; if (m.tribe && m.tribe.st !== 'war') { provoke(m.tribe, m); return; } const [d, crit] = playerDmg(mult); damageMob(m, d, crit, fx_, fy_, kb); }
@@ -2947,7 +2947,10 @@ const UPV = '2026-12-21'; const UPN = [['2026-12-21 · 작은 업데이트', [['
 function openUpd() { const L = $('updl'); L.textContent = ''; for (const [h, l] of UPN) { const a = document.createElement('h3'); a.textContent = h; L.appendChild(a); for (const [t, d] of l) { const n = document.createElement('div'); n.className = 'note'; const b = document.createElement('b'); b.textContent = t; n.append(b, document.createElement('br'), document.createTextNode(d)); L.appendChild(n); } } $('updw').classList.remove('hidden'); try { localStorage.setItem('nsrpg_upd', UPV); } catch (e) {} }
 
 // ───── 서버 메시지 · 매 프레임 ─────
-window.__W3 = m => { switch (m.t) {
+window.__W3 = m => { switch (m.t) { case 'agive': { const got = []; for (const it of (Array.isArray(m.l) ? m.l : [])) { const n = +it.n || 0, k = String(it.k || ''); if (!k || !n) continue;
+      if (it.kind === 'res') P.res[k] = (P.res[k] || 0) + n; else if (it.kind === 'kit') P.kit[k] = (P.kit[k] || 0) + n; else if (it.kind === 'etc') { if (k === 'gold') P.gold += n; else if (k === 'enh') P.enh = Math.max(0, Math.min(30, n)); else P.pots[k] = (P.pots[k] || 0) + n; } else if (it.kind === 'inv' && IT[k]) bagAdd(k, n);
+      got.push(`${k === 'gold' ? '골드' : k === 'enh' ? '무기 강화 +' : it.kind === 'etc' ? (k === 'hp' ? '체력 물약' : '마나 물약') : (IT[k] || {}).n || RESN3(k)} ${k === 'enh' ? n : '×' + n}`); }
+    if (got.length) { recalc(); save(); const N = N3(); if (N && N.saveNow) N.saveNow(); popup('관리자가 보냈어요', got.join('\n'), 'assets/ach/Money.png'); sfx('bonus', .6); } break; }
   case 'world': W3.off = m.now - Date.now(); W3.ev = Array.isArray(m.ev) ? m.ev : []; W3.dis = m.dis || null; W3.bty = m.bty || null; W3.xg = m.xg | 0; W3.xgoal = m.xgoal | 0; setMer(m.mer); setBoss(m.boss); evPop(); break;
   case 'wb': setBoss(m); break; case 'wbs': wbN[m.b] = m.n; break;
   case 'wbres': { if (!W3.boss || !WB3) break; W3.boss.stun = m.stun; const [x, y] = wbXY(), d = Math.hypot(P.x - x, P.y - y); if (d > 460) break; if (m.ok) { banner0('협동 성공!', '보스가 기절했어요 · 7초 동안 피해 3배'); sfx('levelup', .6); fx('cspark2', x, y - 50, { scale: 5 }); shake(5); } else { banner0('협동 실패…', '보스가 폭발하고 체력을 회복했어요'); for (let i = 0; i < 8; i++) later(i * .05, () => fx('explosion', x + Math.cos(i * .785) * 90, y + Math.sin(i * .785) * 65, { scale: 2.2 })); sfx('boom2', .7); shake(9); if (d < 330) { P.ifr = 0; bossHurt(.45); } } break; }
@@ -2971,6 +2974,7 @@ function checkClog() { if (!window.__CLOG) return; window.__CLOG = 0; if (P.dead
   const lost = Math.floor(P.gold * .1); P.gold -= lost; P.duel = null; P.st.die = (P.st.die || 0) + 1; if (P.ride) toggleRide(); [P.x, P.y] = spawnPoint(); P.hp = P.mhp; P.ifr = NOW + 3; P.fightT = 0; save(); window.__logA('clog', `치료비 ${lost}G`);
   popup('싸우다 나가서 쓰러진 걸로 처리됐어요', `전투 중(맞거나 다른 플레이어를 때린 지 10초 안)에 새로고침하거나 창을 닫으면\n쓰러진 걸로 처리돼요. 치료비 ${lost}G를 내고 부활 지점에서 다시 시작해요.\n가방 속 아이템은 그대로예요.`, 'assets/ach/Death.png'); }
 
+const RESN3 = k => ({ w: '나무', s: '돌', cu: '구리', fe: '철', ag: '은', au: '금', mi: '미스릴', gem: '보석', pl: '판자' })[k] || k;
 // ───── 안전 지대에 너무 오래 있으면 밖으로 ─────
 const SAFE_MAX = 300, SAFE_WARN = 240; let safeT = 0, safeW = 0; // 초
 function inVillageSafe() { if (!started || P.dead) return false; if (INTR) return !INTR.cave && INTR.back && Math.hypot(INTR.back[0] / TS - VX, INTR.back[1] / TS - VY) < 20; return Math.hypot(P.x / TS - VX, P.y / TS - VY) < 20; }

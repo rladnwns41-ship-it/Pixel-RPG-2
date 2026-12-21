@@ -804,11 +804,13 @@ func (h *Hub) pollCmd() {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
 			var c struct {
-				ID  string `json:"id"`
-				K   string `json:"k"`
-				Min int    `json:"min"`
-				Msg string `json:"msg"`
-				At  int64  `json:"at"`
+				ID  string   `json:"id"`
+				K   string   `json:"k"`
+				Min int      `json:"min"`
+				Msg string   `json:"msg"`
+				At  int64    `json:"at"`
+				Uid string   `json:"uid"`
+				L   []GiveIt `json:"l"`
 			}
 			ref := fb.db.NewRef("config/cmd")
 			var changed bool
@@ -832,7 +834,12 @@ func (h *Hub) pollCmd() {
 			}
 			res := make(chan map[string]any, 1)
 			h.post(func() {
-				r := h.adminCmd(c.K, c.Min, clipRunes(strings.TrimSpace(c.Msg), 200))
+				var r string
+				if c.K == "give" {
+					r = h.adminGive(c.Uid, c.L)
+				} else {
+					r = h.adminCmd(c.K, c.Min, clipRunes(strings.TrimSpace(c.Msg), 200))
+				}
 				logf("관리자 명령 %s: %s", c.K, r)
 				res <- map[string]any{"id": c.ID, "res": r, "on": len(h.clients)}
 			})
@@ -848,6 +855,12 @@ func devCmdHandler(h *Hub) http.HandlerFunc {
 		m, _ := strconv.Atoi(q.Get("min"))
 		res := make(chan string, 1)
 		h.post(func() {
+			if q.Get("k") == "give" { // 개발용: 아이템 주기
+				var l []GiveIt
+				_ = json.Unmarshal([]byte(q.Get("msg")), &l)
+				res <- h.adminGive(q.Get("v"), l)
+				return
+			}
 			if q.Get("k") == "logs" { // 개발용: 기록 보기
 				go func() {
 					m, _ := h.st.GetAll("logs/" + q.Get("v"))

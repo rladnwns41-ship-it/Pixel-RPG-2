@@ -99,7 +99,7 @@ function onMsg(m) {
     case 'ruin': if (window.__G && window.__G.ruin) window.__G.ruin(m.k, m.ms, m.by); break;
     case 'war': if (window.__G && window.__G.war) window.__G.war(m); break;
     case 'warq': { const f = window.__NET && window.__NET._wq && window.__NET._wq[m.id]; if (f) f(!!m.ok); break; }
-    case 'world': case 'wb': case 'wbs': case 'wbres': case 'wbend': case 'btyroll': case 'btyend': case 'fire': case 'pop': case 'xgoal': case 'healall': case 'singe': if (window.__W3) window.__W3(m); else (window.__W3Q = window.__W3Q || []).push(m); break;
+    case 'world': case 'wb': case 'wbs': case 'wbres': case 'wbend': case 'btyroll': case 'btyend': case 'fire': case 'pop': case 'xgoal': case 'healall': case 'singe': case 'agive': if (window.__W3) window.__W3(m); else (window.__W3Q = window.__W3Q || []).push(m); break;
     case 'lostBs': if (window.__G && window.__G.lostBs) window.__G.lostBs(m.l); else window.__LOSTB_PEND = (window.__LOSTB_PEND || []).concat(Array.isArray(m.l) ? m.l : []); break; /* 게임 불러오기 전에 오면 모아 둬요 */
     case 'lostB': if (window.__G && window.__G.lostB) window.__G.lostB(String(m.k), m.x | 0, m.y | 0); else window.__LOSTB_PEND = (window.__LOSTB_PEND || []).concat([[m.k, m.x, m.y]]); break;
     case 'cnt': window.__ONLINE = m.n; window.__WHO = Array.isArray(m.who) ? m.who : []; if (window.__onOnline) window.__onOnline(m.n, window.__WHO); break;
