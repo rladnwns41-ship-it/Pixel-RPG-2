@@ -334,6 +334,7 @@ func (h *Hub) onBtyKill(victim, killer *Client) {
 	if math.Hypot(victim.x-killer.x, victim.y-killer.y) > 1400 || victim.pl != killer.pl {
 		return
 	}
+	h.logE(killer, "bounty", "현상범 "+nameOf(victim.user)+" 처치", nil)
 	h.w.bty = nil
 	h.payTo(killer.pid, 2500+b.Lv*50, []any{"gem", 4}, "현상범을 잡았다! 현상금")
 	wp := []string{"c_void", "c_frost", "c_star", "c_flame"}[rand.Intn(4)]
@@ -559,7 +560,6 @@ func (h *Hub) onWBHit(c *Client, d int) {
 func (h *Hub) bossDead() {
 	w := &h.wb
 	w.On, w.Hp = false, 0
-	id := fmt.Sprintf("wb%d", w.Night)
 	type kv struct {
 		pid string
 		d   float64
@@ -569,40 +569,62 @@ func (h *Hub) bossDead() {
 		top = append(top, kv{p, d})
 	}
 	sort.Slice(top, func(i, j int) bool { return top[i].d > top[j].d })
-	for i, t := range top { // 참가상은 모두에게
-		if t.d/w.Max >= .01 {
-			h.payTo(t.pid, 500+int(math.Min(2500, t.d/w.Max*4000)), []any{"scale", 1, nowMs()}, fmt.Sprintf("월드 보스 참가 보상 · 피해 %d위", i+1))
+	// 전리품은 바닥에 떨어뜨리지 않고 기여도(준 피해) 순서대로 바로 가방에 넣어줘요
+	var all, tot float64
+	for _, t := range top {
+		all += t.d
+	}
+	var who []kv
+	for _, t := range top {
+		if all > 0 && t.d/all >= .01 { // 전체 피해의 1% 넘게 준 사람만
+			who = append(who, t)
+			tot += t.d
 		}
 	}
-	// 전리품은 바닥에 쏟아져요 → 먼저 줍는 사람이 임자, 한 사람은 3개까지만
-	pool := []Drop{{K: "gem", N: 3}, {K: "mi", N: 2}, {K: "au", N: 4}, {K: "scale", N: 2}, {K: "dcore", N: 2}, {K: "pl", N: 25}, {K: "scale", N: 1}, {K: "gem", N: 2}}
-	n := min(16, 4+len(top)*2)
-	var l []Drop
-	l = append(l, Drop{K: []string{"c_dragon", "c_void", "c_frost", "c_star", "c_flame"}[rand.Intn(5)], N: 1})
-	for i := 1; i < n; i++ {
-		l = append(l, pool[(i-1)%len(pool)])
-	}
-	cx, cy := chunkOf(w.X, w.Y)
-	bx, by := float64(w.X*TS), float64(w.Y*TS)
-	seed := rand.Intn(1 << 20)
-	for dy := -1; dy <= 1; dy++ {
-		for dx := -1; dx <= 1; dx++ {
-			h.ensureChunk(h.chunk(cx+dx, cy+dy), nil)
+	pool := []GiveIt{{"res", "gem", 3}, {"res", "mi", 2}, {"res", "au", 4}, {"inv", "scale", 2}, {"inv", "dcore", 2}, {"res", "pl", 25}, {"inv", "scale", 1}, {"res", "gem", 2}}
+	n := min(16, 4+len(who)*2)
+	share := make([][]GiveIt, len(who))
+	if len(who) > 0 {
+		// 1등에게 보스 무기 (기여도가 클수록 확률↑: 1등 고정)
+		share[0] = append(share[0], GiveIt{"inv", []string{"c_dragon", "c_void", "c_frost", "c_star", "c_flame"}[rand.Intn(5)], 1})
+		// 나머지 꾸러미는 기여도 비율만큼 (최대 나머지 비율이 큰 사람부터)
+		left := n - 1
+		cnt := make([]int, len(who))
+		rem := make([]float64, len(who))
+		given := 0
+		for i, t := range who {
+			f := t.d / tot * float64(left)
+			cnt[i] = int(f)
+			rem[i] = f - float64(cnt[i])
+			given += cnt[i]
+		}
+		for given < left {
+			bi := 0
+			for i := range rem {
+				if rem[i] > rem[bi] {
+					bi = i
+				}
+			}
+			cnt[bi]++
+			rem[bi] = -1
+			given++
+		}
+		pi := 0
+		for i := range who {
+			for k := 0; k < cnt[i]; k++ {
+				share[i] = append(share[i], pool[pi%len(pool)])
+				pi++
+			}
 		}
 	}
-	for i := range l {
-		d := l[i]
-		a := float64(i) / float64(len(l)) * 2 * math.Pi
-		d.X, d.Y = bx+math.Cos(a)*(40+float64(i%3)*18), by+math.Sin(a)*(30+float64(i%3)*12)
-		d.T, d.At, d.By = float64(nowMs()), float64(nowMs()), "boss"
-		ccx, ccy := chunkOf(int(d.X)/TS, int(d.Y)/TS)
-		ch := h.chunk(ccx, ccy)
-		nd := d
-		did := fmt.Sprintf("%s_%x_%d", id, seed, i)
-		h.ensureChunk(ch, func() { ch.D[did] = &nd; ch.vd++; ch.dirty = true; h.dropVer++ })
+	for i, t := range who {
+		g := 500 + int(math.Min(2500, t.d/w.Max*4000))
+		l := append([]GiveIt{{"etc", "gold", float64(g)}, {"inv", "scale", 1}}, share[i]...)
+		h.giveTo(t.pid, l, fmt.Sprintf("월드 보스 보상 · 기여도 %d위 (%.0f%%)", i+1, t.d/tot*100))
 	}
+	h.logE(nil, "boss", fmt.Sprintf("월드 보스 처치 · %d명 보상", len(who)), nil)
 	logf("월드 보스 처치! 참여 %d명", len(top))
-	h.toAuthed(map[string]any{"t": "wbend", "win": true, "x": w.X, "y": w.Y, "n": len(l)})
+	h.toAuthed(map[string]any{"t": "wbend", "win": true, "x": w.X, "y": w.Y})
 	h.worldCast()
 }
 
@@ -634,6 +656,7 @@ func (h *Hub) onIgnite(c *Client, x, y int) {
 		return
 	}
 	c.fireAt = time.Now()
+	h.logE(c, "fire", fmt.Sprintf("라이터로 불 붙임 (%d,%d)", x, y), nil)
 	h.w.fires[fmt.Sprintf("%d,%d", x, y)] = &WFire{x: x, y: y, until: time.Now().Add(20 * time.Second), by: c.pid}
 	h.castNear(x, y, map[string]any{"t": "fire", "x": x, "y": y, "ms": 20000})
 }
@@ -685,6 +708,7 @@ func (h *Hub) onGift(c *Client, n int) {
 		return
 	}
 	c.user.allow["xgift"] -= float64(n)
+	h.logE(c, "xmas", fmt.Sprintf("트리에 선물 %d개", n), nil)
 	h.w.xg += n
 	if h.w.xg >= xgGoal(h.w.xgDone) {
 		h.w.xgDone++

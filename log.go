@@ -114,7 +114,8 @@ func (h *Hub) logDiff(c *Client, old, nw map[string]float64) {
 	}
 }
 
-var clientLogK = map[string]string{"eat": "먹기", "use": "사용", "die": "죽음", "clog": "싸우다 나감", "job": "변신", "build": "건설", "enh": "강화", "kill": "처치"}
+var clientLogK = map[string]string{"eat": "먹기", "use": "사용", "die": "죽음", "clog": "싸우다 나감", "job": "변신", "build": "건설", "enh": "강화", "kill": "처치",
+	"lvup": "레벨업", "quest": "퀘스트", "tame": "길들이기", "chest": "보물상자", "fish": "낚시", "craft": "제작", "cave": "동굴", "tribe": "부족", "merchant": "암상인", "boat": "배"}
 
 func (h *Hub) onClientLog(c *Client, k, s string) {
 	if _, ok := clientLogK[k]; !ok {
@@ -187,6 +188,11 @@ func applyGive(s map[string]any, l []GiveIt) {
 				s["gold"] = num(s["gold"]) + it.N
 			case "enh":
 				s["enh"] = math.Max(0, math.Min(30, it.N))
+			case "lv":
+				s["lv"] = math.Max(1, math.Min(200, it.N))
+				s["exp"] = 0.0
+			case "exp":
+				s["exp"] = math.Max(0, num(s["exp"])+it.N)
 			default:
 				r := mp("pots")
 				r[it.K] = num(r[it.K]) + it.N
@@ -223,7 +229,7 @@ func (h *Hub) adminGive(uid string, l []GiveIt) string {
 				u.gain["g"] += it.N
 			}
 		}
-		c.msg(map[string]any{"t": "agive", "l": l})
+		c.msg(map[string]any{"t": "agive", "l": l, "m": "관리자가 보냈어요"})
 		h.logE(c, "admin", "관리자가 줌 "+string(b), nil)
 		return "접속 중이라 게임 화면으로 바로 보냈어요"
 	}
@@ -234,4 +240,38 @@ func (h *Hub) adminGive(uid string, l []GiveIt) string {
 	h.flushUser(u, true)
 	h.logE(nil, "admin", nameOf(u)+"에게 줌 "+string(b), nil)
 	return "서버가 들고 있던 기록에 넣고 저장했어요"
+}
+
+// 게임 보상: 접속 중이면 화면으로, 서버가 들고 있으면 기록에 (관리자 주기와 같은 길)
+func (h *Hub) giveTo(pid string, l []GiveIt, m string) {
+	l = giveOK(l)
+	if len(l) == 0 {
+		return
+	}
+	b, _ := json.Marshal(l)
+	for c := range h.clients {
+		if c.pid == pid && c.user != nil {
+			for _, it := range l {
+				if it.Kind == "res" {
+					c.user.gain[it.K] += it.N
+				} else if it.Kind == "etc" && it.K == "gold" {
+					c.user.gain["g"] += it.N
+				}
+			}
+			c.msg(map[string]any{"t": "agive", "l": l, "m": m})
+			h.logE(c, "reward", m+" "+string(b), nil)
+			return
+		}
+	}
+	for _, u := range h.users {
+		if u.pid == pid && u.hasSave {
+			applyGive(u.save, l)
+			u.saveRaw = string(mj(u.save))
+			u.counts = countsOf(u.save)
+			u.dirty = true
+			h.flushUser(u, true)
+			h.logE(nil, "reward", nameOf(u)+" (나가 있음) "+m+" "+string(b), nil)
+			return
+		}
+	}
 }
