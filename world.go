@@ -396,23 +396,7 @@ func (h *Hub) wbMsg() map[string]any {
 }
 
 func (h *Hub) startBoss(end int64) {
-	var lv []int
-	for c := range h.clients {
-		if c.authed {
-			lv = append(lv, max(1, c.lv))
-		}
-	}
-	sort.Sort(sort.Reverse(sort.IntSlice(lv)))
-	if len(lv) > 5 {
-		lv = lv[:5]
-	}
-	for len(lv) < 2 { // 혼자서는 시간 안에 절대 못 잡는 체력
-		lv = append(lv, 10)
-	}
-	hp := 0.0
-	for _, l := range lv {
-		hp += (8 + float64(l)*3.2) * 950
-	}
+	hp := 50000.0 // 고정 체력 5만
 	night, _ := gameDay()
 	p := bossSpots[rand.Intn(len(bossSpots))]
 	h.wb = WorldBoss{On: true, Kind: rand.Intn(6), X: p[0], Y: p[1], Seed: rand.Int31(), Hp: hp, Max: hp, T0: nowMs() + 10000, End: end, Night: night, Contrib: map[string]float64{}, cyc: -1}
@@ -452,9 +436,12 @@ func (h *Hub) tickBoss() {
 		if cyc != w.cyc {
 			w.cyc, w.ended = cyc, false
 			w.part = len(h.wbNear())
-			w.need = 2
-			if w.part >= 5 {
-				w.need = int(math.Ceil(float64(w.part) * .4))
+			w.need = 1 // 적게 있으면 혼자서도 박자 성공 가능
+			if w.part >= 3 {
+				w.need = 2
+			}
+			if w.part >= 7 {
+				w.need = int(math.Ceil(float64(w.part) * .3))
 			}
 			for i := range w.sync {
 				w.sync[i] = map[string]bool{}
@@ -474,7 +461,7 @@ func (h *Hub) tickBoss() {
 					good++
 				}
 			}
-			h.wbResult(good >= 3)
+			h.wbResult(good >= 2)
 		}
 	}
 	if w.dirty && time.Since(w.lastSend) > 200*time.Millisecond {
@@ -486,11 +473,11 @@ func (h *Hub) tickBoss() {
 // 기둥 자리 (game.js wbPillars 와 같게!)
 func wbPillars(seed int32, cyc, part int) [][2]float64 {
 	n := part
-	if n < 2 {
-		n = 2
+	if n < 1 {
+		n = 1
 	}
-	if n > 4 {
-		n = 4
+	if n > 3 {
+		n = 3
 	}
 	a0 := ih(seed, int32(cyc), 9) * 2 * math.Pi
 	var out [][2]float64
@@ -507,7 +494,7 @@ func (h *Hub) pillarsHeld() bool {
 	for _, p := range wbPillars(w.Seed, w.cyc, w.part) {
 		ok := false
 		for _, c := range h.wbNear() {
-			if !used[c.pid] && math.Hypot(c.x-float64(w.X*TS)-p[0], c.y-float64(w.Y*TS)-p[1]) < 36 {
+			if !used[c.pid] && math.Hypot(c.x-float64(w.X*TS)-p[0], c.y-float64(w.Y*TS)-p[1]) < 46 {
 				used[c.pid], ok = true, true
 				break
 			}
@@ -522,9 +509,7 @@ func (h *Hub) pillarsHeld() bool {
 func (h *Hub) wbResult(ok bool) {
 	w := &h.wb
 	if ok {
-		w.stun = nowMs() + 7000
-	} else {
-		w.Hp = math.Min(w.Max, w.Hp+w.Max*.02)
+		w.stun = nowMs() + 9000
 	}
 	h.toAuthed(map[string]any{"t": "wbres", "ok": ok, "cyc": w.cyc, "stun": w.stun})
 	w.dirty = true
@@ -559,7 +544,7 @@ func (h *Hub) onWBHit(c *Client, d int) {
 	if d > lim {
 		d = lim
 	}
-	dd := float64(d) * .35
+	dd := float64(d) * .6
 	if nowMs() < w.stun {
 		dd = float64(d) * 3
 	}
