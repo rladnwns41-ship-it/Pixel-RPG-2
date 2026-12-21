@@ -2800,7 +2800,7 @@ Object.assign(SK, {
     atk: { n: '불꽃베기', ic: 'Cut', cd: .38, mp: 0, run: c => { swing(c, .2); melee(c, 14, .9, 'slashc', 'slash'); const [x, y] = ahead(c, 12); fx('flam', x, y - 8, { scale: .6, fps: 20 }); } },
     q: { n: '화염 돌진', ic: 'Fireball', cd: 5, mp: 12, run: c => { swing(c, .3); for (let k = 0; k < 4; k++) later(k * .06, () => fx('flam', c.e.x, c.e.y - 8, { scale: .8, fps: 18 })); dash(c, 76, .25, 1.8, 'cut'); sfx('fire', .5); } },
     e: { n: '불 수리검', ic: 'BookFire', cd: 5, mp: 15, run: c => { swing(c, .3); for (let k = -1; k <= 1; k++) proj(c, 'fireball', 230, 1.5, { pierce: true, spread: k * .2, end: 'flam' }); sfx('fireball', .45); } },
-    r: { n: '화염 폭풍', ic: 'OrbFire', cd: 26, mp: 40, run: c => { swing(c, .8); for (let k = 0; k < 8; k++) later(.1 + k * .12, () => { const a = k / 8 * 6.28, x = c.e.x + Math.cos(a) * 30, y = c.e.y + Math.sin(a) * 20; fx('flam', x, y - 10, { scale: 1.4, fps: 16 }); aoe(c, x, y, 28, 1.5, 14); sfx('fire', .25); }); later(1.1, () => { fx('explosion', c.e.x, c.e.y - 10, { scale: 2.2 }); aoe(c, c.e.x, c.e.y, 46, 3, 30); shake(4); sfx('boom', .5); }); } },
+    r: { n: '화염 폭풍', ic: 'OrbFire', cd: 26, mp: 40, run: c => { swing(c, .8); for (let k = 0; k < 8; k++) later(.1 + k * .12, () => { const a = k / 8 * 6.28, x = c.e.x + Math.cos(a) * 30, y = c.e.y + Math.sin(a) * 20; fx('flam', x, y - 10, { scale: 1.4, fps: 16 }); aoe(c, x, y, 28, .12, 14); sfx('fire', .25); }); later(1.1, () => { fx('explosion', c.e.x, c.e.y - 10, { scale: 2.2 }); aoe(c, c.e.x, c.e.y, 46, .25, 30); shake(4); sfx('boom', .5); }); } },
   },
   shaman: {
     atk: { n: '정령탄', ic: 'OrbPlant', cd: .55, mp: 0, run: c => { swing(c, .25); proj(c, 'energy', 190, 1.05, { end: 'spiritb' }); sfx('magic', .25, 1.2); } },
