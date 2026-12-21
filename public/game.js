@@ -1148,7 +1148,7 @@ function canPlace(k, tx, ty) { if (/^i_/.test(k)) return canPlaceF(k, tx, ty); c
   const ccx = Math.floor(tx + w / 2), ccy = ty + h - 1, own = terrAt(ccx, ccy);
   if (campNear(ccx, ccy, 20)) return '떠돌이 부족 땅이에요';
   if (own && own !== P.tribe) return `${(TRB.get(own) || {}).name || '다른 부족'} 땅이에요`;
-  const free3 = (P.flagCarry && !isWallB(k) && !isFlat(k)) || (homeLost() && myT().leader === MYID); // 이사 중이거나 땅을 잃었으면 빈 땅 어디든
+  const free3 = (P.flagCarry && !isWallB(k) && !isFlat(k)) || (homeLost() && myT().leader === MYID) || isleAt(ccx, ccy); // 외딴섬은 부족 영토와 상관없이 지을 수 있어요 · 이사 중이거나 땅을 잃었으면 빈 땅 어디든
   if (!isFlagB(k) && !free3) { const mt = myT(); if (mt && tribeBuilds(P.tribe) > 0 && Math.hypot(ccx - mt.cx, ccy - mt.cy) > TER(P.tribe)) return `영토 밖이에요 (반경 ${TER(P.tribe)}m) — 경계 밖 몬스터를 처치하면 땅이 넓어져요`; }
   if (P.tribe && !own && tribeBuilds(P.tribe) > 0 && !isFlagB(k) && !free3) return '우리 부족 땅 밖이에요 (경계 밖 몬스터를 처치하면 땅이 넓어져요)';
   if (!own && Math.hypot(ccx - VX, ccy - VY) < 24) return '환장리와 너무 가까워요. 조금 더 나가서 터를 잡으세요';
@@ -2558,7 +2558,7 @@ SFX.push('storm', 'wave', 'boom2', 'splash', 'hit3', 'impact2', 'siren');
 
 // ───── 새 아이템 ─────
 Object.assign(IT, {
-  sherb: { n: '섬 약초', ic: 'it/sherb', life: 600 * MIN, rot: 200 * MIN, d: '바다 건너 외딴섬에서만 자라는 약초 · 양조 솥의 핵심 재료' },
+  sherb: { n: '섬 약초', ic: 'it/sherb', life: 600 * MIN, rot: 200 * MIN, d: '바다 건너 외딴섬에서만 자라는 약초 · 암상인과 물물교환' },
   frost: { n: '서리 결정', ic: 'it/frost', d: '눈 덮인 땅에서 나와요' }, sunst: { n: '태양석', ic: 'it/GemYellow', d: '사막의 나무·바위·수정에서 나와요' }, vcrystal: { n: '독 결정', ic: 'it/vcrystal', d: '보랏빛 늪에서 나와요' },
   honey: { n: '꿀', ic: 'it/Honey', life: 180 * MIN, rot: 60 * MIN, food: [25, 12], heal: .1, d: '짙은 숲의 나무에서 나와요' }, nut: { n: '벚꽃 열매', ic: 'it/Nut', life: 180 * MIN, rot: 60 * MIN, food: [22, 0], d: '벚꽃 땅의 나무에서 나와요' },
   dcore: { n: '재해의 핵', ic: 'it/GemPurple', d: '자연재해 때 몬스터를 잡으면 가끔 나와요 · 암상인이 탐내요' }, scale: { n: '보스의 비늘', ic: 'it/BarPurple', d: '월드 보스의 증표 · 암상인과 거래해요' },
@@ -2575,7 +2575,7 @@ Object.assign(IT, {
 for (const k of ['sherb', 'frost', 'sunst', 'vcrystal', 'honey', 'nut', 'dcore', 'scale', 'lighter', 'boat', 'xgift', 'p_rage', 'p_swift', 'p_fish', 'p_warm', 'c_void', 'c_frost', 'c_flame', 'c_dragon', 'c_star']) { IMGS['ic_' + k] = IT[k].ic; if (/^c_/.test(k)) Object.assign(IT[k], { life: 720 * MIN, rot: 1440 * MIN, deg: 1 }); }
 IMGS.w_Star = 'fx/bigshu'; WNAMES.add('Star'); GUNS.add('Star');
 Object.assign(GET, { pl: '벌목장(B)에서 통나무 2개 → 판자 1개', sherb: '배를 타고 바다 건너 외딴섬에서 F로 뽑기', frost: '북쪽 눈 땅의 나무·바위·수정', sunst: '동쪽 사막의 나무·바위·수정', vcrystal: '보랏빛 늪의 나무·바위·수정', honey: '짙은 숲의 나무', nut: '벚꽃 땅의 나무', dcore: '자연재해 중 바깥 몬스터 사냥 · 현상범 생존', scale: '월드 보스 처치', lighter: '화로·모루: 철 1 + 구리 1 → 5번', boat: '벌목장에서 판자 30 + 철 4', xgift: '크리스마스 이벤트 중 몬스터 사냥' });
-Object.assign(USE, { pl: '집·건물 짓기 · 배 만들기 · 마구간', sherb: '양조 솥 (모든 물약)', frost: '암상인 · 마구간 · 재료', sunst: '저항 물약 · 암상인 · 마구간', vcrystal: '물숨 물약 · 암상인', honey: '분노 물약 · 먹기', nut: '신속 물약 · 먹기', dcore: '암상인 무기', scale: '암상인 무기', lighter: 'L 키로 불 놓기', boat: '물가에서 V' });
+Object.assign(USE, { pl: '집·건물 짓기 · 배 만들기 · 마구간', sherb: '암상인 물물교환', frost: '암상인 · 마구간 · 재료', sunst: '저항 물약 · 암상인 · 마구간', vcrystal: '물숨 물약 · 암상인', honey: '분노 물약 · 먹기', nut: '신속 물약 · 먹기', dcore: '암상인 무기', scale: '암상인 무기', lighter: 'L 키로 불 놓기', boat: '물가에서 V' });
 RECIPES.push(['lighter', { fe: 1, cu: 1 }, 5]);
 RESL.splice(2, 0, ['pl', '판자', null]); ORN.pl = '판자'; P.res.pl = 0; P.boat = null; P.stn = {}; P.stab = {};
 
@@ -2712,7 +2712,7 @@ function openStable() { const L = $('stabl'); L.textContent = ''; $('stabg').tex
 // ───── 작업대: 칸에 재료를 올려서 만들기 (요리 · 양조 · 벌목장) ─────
 const STNK = {
   cook: { n: '요리 솥', t: 4, fuel: 1, ic: 'ach/Cook', r: [[{ grain: 2 }, 'meal', 1], [{ rawmeat: 1 }, 'meat', 1], [{ fish: 1 }, 'cfish', 1], [{ rwater: 1 }, 'water', 1], [{ meal: 1, meat: 1 }, 'ration', 2], [{ meal: 1, cfish: 1 }, 'ration', 2], [{ grain: 2, water: 1 }, 'btea', 2], [{ herb: 2, water: 1 }, 'htea', 1], [{ grain: 1, milk: 1, water: 1 }, 'sikhye', 2]] },
-  brew: { n: '양조 솥', t: 8, fuel: 1, ic: 'ach/Alchemy', r: [[{ sherb: 1, herb: 2, water: 1 }, '@hp', 3], [{ sherb: 1, herb: 1, water: 2 }, '@mp', 3], [{ sherb: 1, honey: 1, water: 1 }, 'p_rage', 2], [{ sherb: 1, nut: 1, water: 1 }, 'p_swift', 2], [{ sherb: 1, vcrystal: 1, water: 1 }, 'p_fish', 2], [{ sherb: 1, sunst: 1, water: 1 }, 'p_warm', 2]] },
+  brew: { n: '양조 솥', t: 8, fuel: 1, ic: 'ach/Alchemy', r: [[{ herb: 2, water: 1 }, '@hp', 3], [{ herb: 1, water: 2 }, '@mp', 3], [{ honey: 1, water: 1 }, 'p_rage', 2], [{ nut: 1, water: 1 }, 'p_swift', 2], [{ vcrystal: 1, water: 1 }, 'p_fish', 2], [{ sunst: 1, water: 1 }, 'p_warm', 2]] },
   mill: { n: '벌목장 톱', t: 1.6, fuel: 0, ic: 'icon/ToolAxe', r: [[{ w: 2 }, 'pl', 1]] } };
 const outN = k => k === '@hp' ? '체력 물약' : k === '@mp' ? '마나 물약' : IT[k].n, outI = k => 'assets/' + (k === '@hp' ? 'i/LifePot' : k === '@mp' ? 'i/WaterPot' : IT[k].ic) + '.png';
 let stnO = null;
@@ -2894,7 +2894,7 @@ function cards3() { const a = [], L = u => u > NOW ? Math.ceil(u - NOW) : 0, add
   const S = $('sts'), key = a.map(x => x[0] + x[1] + x[2]).join('|'); if (S.dataset.k !== key) { S.dataset.k = key; S.textContent = ''; for (const [ic, n, d, , c] of a) { const e = document.createElement('div'); e.className = 'card ' + c; const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), m = document.createElement('i'); b.textContent = n; s.textContent = d; t.append(b, s); e.append(icoImg(`assets/${ic}.png`, ''), t, m); S.appendChild(e); } } a.forEach((x, i) => { const m = S.children[i] && S.children[i].lastChild; if (m && m.textContent !== x[3]) m.textContent = x[3]; }); }
 
 // ───── 업데이트 노트 (U) ─────
-const UPV = '2026-12-20'; const UPN = [['2026-12-20 · 바다와 재해 대형 업데이트', [['새 세상', '땅마다 기후가 달라요: 짙은 숲(꿀) · 벚꽃 땅(열매) · 독 늪(독 결정) · 사막(태양석) · 눈 땅(서리 결정). 그 땅에서만 나는 재료가 있어요.'], ['바다', '헤엄치기, 돛단배(벌목장에서 제작, 속도 2배), 대포전, 해적선, 외딴섬의 섬 약초.'], ['자연재해', '30분마다 20% 확률로 눈보라·태풍·용암·유성우가 5분 동안. 식량을 모아 두고 집이나 바다로 피하세요. 밖에서 싸우면 보상 1.5배.'], ['월드 보스', '매일 밤(게임 시간) 정해진 자리에 나타나요. 박자 맞추기와 기둥 지키기를 함께 해야 잡을 수 있고, 전리품은 한 사람 3개까지.'], ['현상범', '저녁 7시 이후 하루 한 번 룰렛으로 뽑아요. 잡으면 암흑 무기, 살아남으면 본인이 보상.'], ['암상인', '10분마다 어딘가에 나타나요. 경비를 쓰러뜨리고 재료로 무기를 바꿔요.'], ['마구간', '탈것의 속도·드리프트·자취를 개조해요. 달리면서 Shift로 드리프트!'], ['작업대', '요리·양조·벌목장이 재료를 칸에 올려 만드는 방식으로 바뀌었어요. 물약에는 섬 약초가 필요해요.'], ['건설', '큰 건물은 벌목장에서 켠 판자가 필요해요. 모든 설치물 위에 남은 수명이 보여요. 나무 난간·울타리·참호는 없앴어요.'], ['강화와 아우라', '성공 확률과 공격력이 그대로 보이고, 단계마다 무기 효과가 달라져요. 레벨 10부터 걸을 때 아우라가 나와요.'], ['그 밖에', '세계 지도(M, 시장은 K로 이동) · 라이터(L) · 창고에 아이템 보관 · 침대에 실제로 눕기 · 더 어두운 밤 · 짤린 그림 수리 · 전쟁에서 진 뒤 새 부족을 세우면 예전 땅 표시가 사라져요.']]]];
+const UPV = '2026-12-21'; const UPN = [['2026-12-21 · 작은 업데이트', [['물약', '이제 섬 약초 없이 약초·물·지역 재료만으로 양조 솥에서 물약을 만들 수 있어요.'], ['외딴섬', '바다 건너 외딴섬에는 부족 영토와 상관없이 건물을 지을 수 있어요. 다른 부족 땅만 아니면 돼요.'], ['지도', '지도(M)는 땅 모양과 내 위치만 보여요.']]], ['2026-12-20 · 바다와 재해 대형 업데이트', [['새 세상', '땅마다 기후가 달라요: 짙은 숲(꿀) · 벚꽃 땅(열매) · 독 늪(독 결정) · 사막(태양석) · 눈 땅(서리 결정). 그 땅에서만 나는 재료가 있어요.'], ['바다', '헤엄치기, 돛단배(벌목장에서 제작, 속도 2배), 대포전, 해적선, 외딴섬(부족 건물을 지을 수 있어요).'], ['자연재해', '30분마다 20% 확률로 눈보라·태풍·용암·유성우가 5분 동안. 식량을 모아 두고 집이나 바다로 피하세요. 밖에서 싸우면 보상 1.5배.'], ['월드 보스', '매일 밤(게임 시간) 정해진 자리에 나타나요. 박자 맞추기와 기둥 지키기를 함께 해야 잡을 수 있고, 전리품은 한 사람 3개까지.'], ['현상범', '저녁 7시 이후 하루 한 번 룰렛으로 뽑아요. 잡으면 암흑 무기, 살아남으면 본인이 보상.'], ['암상인', '10분마다 어딘가에 나타나요. 경비를 쓰러뜨리고 재료로 무기를 바꿔요.'], ['마구간', '탈것의 속도·드리프트·자취를 개조해요. 달리면서 Shift로 드리프트!'], ['작업대', '요리·양조·벌목장이 재료를 칸에 올려 만드는 방식으로 바뀌었어요.'], ['건설', '큰 건물은 벌목장에서 켠 판자가 필요해요. 모든 설치물 위에 남은 수명이 보여요. 나무 난간·울타리·참호는 없앴어요.'], ['강화와 아우라', '성공 확률과 공격력이 그대로 보이고, 단계마다 무기 효과가 달라져요. 레벨 10부터 걸을 때 아우라가 나와요.'], ['그 밖에', '세계 지도(M, 시장은 K로 이동) · 라이터(L) · 창고에 아이템 보관 · 침대에 실제로 눕기 · 더 어두운 밤 · 짤린 그림 수리 · 전쟁에서 진 뒤 새 부족을 세우면 예전 땅 표시가 사라져요.']]]];
 function openUpd() { const L = $('updl'); L.textContent = ''; for (const [h, l] of UPN) { const a = document.createElement('h3'); a.textContent = h; L.appendChild(a); for (const [t, d] of l) { const n = document.createElement('div'); n.className = 'note'; const b = document.createElement('b'); b.textContent = t; n.append(b, document.createElement('br'), document.createTextNode(d)); L.appendChild(n); } } $('updw').classList.remove('hidden'); try { localStorage.setItem('nsrpg_upd', UPV); } catch (e) {} }
 
 // ───── 서버 메시지 · 매 프레임 ─────
