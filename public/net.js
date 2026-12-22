@@ -134,7 +134,7 @@ function boot(save) {
   box.remove(); gameLoaded = true;
   const s = document.createElement('script'); s.src = 'game.js?v=' + Date.now().toString(36).slice(0, 5); document.body.appendChild(s);
   const iv = setInterval(() => { if (!window.__ready) return; clearInterval(iv); const nk = $('nick'), has = !!localStorage.getItem(SAVE);
-    if (has && nk.value) { nk.readOnly = true; nk.title = '닉네임은 계정에 묶여 있어요'; }
+    if (has) { nk.readOnly = true; nk.title = '닉네임은 계정에 묶여 있어요'; }
     const b = document.createElement('button'); b.type = 'button'; b.id = 'logoutBtn'; b.className = 'btn'; b.textContent = '로그아웃';
     b.addEventListener('click', async () => { flushSave(); try { await fbAuth.signOut(auth); } catch (e) {} kicked = true; if (ws) ws.close(); location.reload(); });
     $('rulesBtn').after(b); }, 200); }

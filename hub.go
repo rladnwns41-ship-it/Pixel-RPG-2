@@ -58,6 +58,9 @@ const chunkKeep = 30 * time.Minute
 
 type User struct {
 	uid, pid  string
+	mail      []MailIt // 관리자·보상 우편함: 받았다는 확인(agiveok)이 올 때까지 서버가 들고 있어요
+	bad       bool     // 저장 기록이 있는데 읽지 못함 → 접속을 막아서 새 캐릭터로 덮어쓰지 않게
+	lvOK      bool     // 관리자가 레벨을 낮췄을 때 한 번 허용
 	save      map[string]any
 	saveRaw   string
 	hasSave   bool
@@ -248,35 +251,12 @@ func (h *Hub) loadUser(c *Client, uid string) {
 				h.attach(c, u)
 				return
 			}
-			u := &User{uid: uid, pid: pidOf(uid), counts: map[string]float64{}, allow: map[string]float64{}, gain: map[string]float64{}, budT: time.Now(), budRaw: 60, budGem: 3, budBar: 10, budGold: 3000}
-			if ok {
-				var rec struct {
-					Save     string             `json:"save"`
-					PB       string             `json:"pb"`
-					Gain     map[string]float64 `json:"gain"`
-					TradeRev int                `json:"tradeRev"`
-				}
-				if json.Unmarshal([]byte(raw), &rec) == nil {
-					u.tradeRev = rec.TradeRev
-					if rec.Save != "" {
-						var m map[string]any
-						if json.Unmarshal([]byte(rec.Save), &m) == nil {
-							u.save, u.saveRaw, u.hasSave = m, rec.Save, true
-							u.counts = countsOf(m)
-						}
-					}
-					if rec.PB != "" {
-						var pb PB
-						if json.Unmarshal([]byte(rec.PB), &pb) == nil {
-							u.pb = pb
-							u.builds = parseBuilds(pb.L)
-							h.dropRazed(u)
-						}
-					}
-					for k, v := range rec.Gain {
-						u.gain[k] = v
-					}
-				}
+			u := h.userFromRaw(uid, raw, ok)
+			if u.bad {
+				logf("기록을 읽지 못해 접속을 막았어요 %s", uid)
+				c.msg(map[string]any{"t": "err", "m": "저장 기록을 읽지 못했어요. 기록이 지워지지 않게 접속을 막았어요 · 잠시 후 다시 시도하거나 운영자에게 알려 주세요"})
+				c.kill()
+				return
 			}
 			h.users[uid] = u
 			h.attach(c, u)
@@ -439,6 +419,13 @@ func (h *Hub) handle(c *Client, m *In) {
 		h.onWarDie(c, m.ID)
 	case "log":
 		h.onClientLog(c, m.K, m.S)
+	case "mailreq":
+		h.sendMail(c)
+	case "agiveok":
+		var ids []string
+		if json.Unmarshal(m.D, &ids) == nil {
+			h.mailAck(c, ids)
+		}
 	case "ping":
 		c.msg(map[string]any{"t": "pong", "rid": m.Rid})
 	}
@@ -1482,6 +1469,19 @@ func (h *Hub) onSave(c *Client, s string) {
 	if json.Unmarshal([]byte(s), &m) != nil {
 		return
 	}
+	// 기록 보호: 레벨이 내려간 저장(새 캐릭터로 덮어쓰기 등)은 받지 않아요. 관리자가 레벨을 낮춘 경우만 한 번 허용
+	if u.hasSave {
+		if olv, nlv := num(u.save["lv"]), num(m["lv"]); olv >= 2 && nlv < olv {
+			if !u.lvOK {
+				logf("기록 보호: %s 레벨 %v → %v 저장을 막았어요", u.uid, olv, nlv)
+				h.logE(c, "admin", fmt.Sprintf("기록 보호: 레벨 %v → %v 저장 막음", olv, nlv), nil)
+				c.msg(map[string]any{"t": "kick", "m": "기록 보호: 원래보다 레벨이 낮은 기록으로 덮어쓰려 해서 막았어요. 새로고침하면 원래 기록으로 이어져요."})
+				c.kill()
+				return
+			}
+			u.lvOK = false
+		}
+	}
 	now := time.Now()
 	nc := countsOf(m)
 	fix := map[string]float64{}
@@ -1619,7 +1619,7 @@ func (h *Hub) flushUser(u *User, drop bool) {
 		if pb.L == nil {
 			pb.L = []json.RawMessage{}
 		}
-		rec := string(mj(map[string]any{"save": u.saveRaw, "pb": string(mj(pb)), "gain": u.gain, "tradeRev": u.tradeRev, "at": time.Now().UnixMilli()}))
+		rec := string(mj(map[string]any{"save": u.saveRaw, "pb": string(mj(pb)), "gain": u.gain, "tradeRev": u.tradeRev, "mail": u.mail, "at": time.Now().UnixMilli()}))
 		uid := u.uid
 		go func() {
 			if err := h.st.Set("users/"+uid, rec); err != nil {

@@ -833,11 +833,16 @@ func (h *Hub) pollCmd() {
 		return
 	}
 	last, etag := "", ""
+	var alive time.Time
 	for {
 		time.Sleep(4 * time.Second)
 		func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
+			if time.Since(alive) > 30*time.Second { // give_pip.py 가 「서버가 깨어 있는지」 보는 표시
+				alive = time.Now()
+				_ = fb.db.NewRef("config/alive").Set(ctx, nowMs())
+			}
 			var c struct {
 				ID  string   `json:"id"`
 				K   string   `json:"k"`
@@ -935,3 +940,4 @@ func devCmdHandler(h *Hub) http.HandlerFunc {
 		w.Write([]byte(<-res))
 	}
 }
+func timeNow() time.Time { return time.Now() }

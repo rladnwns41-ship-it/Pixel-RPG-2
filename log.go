@@ -159,6 +159,10 @@ func giveOK(l []GiveIt) []GiveIt {
 		switch it.Kind {
 		case "res", "etc", "inv", "kit":
 			out = append(out, it)
+		case "pet":
+			if petKinds[it.K] && it.N >= 1 && it.N <= maxPet {
+				out = append(out, it)
+			}
 		}
 	}
 	return out
@@ -207,71 +211,18 @@ func applyGive(s map[string]any, l []GiveIt) {
 				inv = append(inv, []any{it.K, it.N, now, 0.0})
 			}
 			s["inv"] = inv
+		case "pet":
+			pets, _ := s["pets"].([]any)
+			for i := 0; i < int(it.N) && len(pets) < maxPet; i++ {
+				pets = append(pets, []any{it.K, 100.0, 100.0, 0.0})
+			}
+			s["pets"] = pets
 		}
 	}
 }
 
-func (h *Hub) adminGive(uid string, l []GiveIt) string {
-	l = giveOK(l)
-	u := h.users[uid]
-	if len(l) == 0 {
-		return "실패: 줄 것이 없어요"
-	}
-	b, _ := json.Marshal(l)
-	if u == nil || !u.hasSave {
-		return "offline"
-	}
-	if c := u.client; c != nil {
-		for _, it := range l {
-			if it.Kind == "res" {
-				u.gain[it.K] += it.N
-			} else if it.Kind == "etc" && it.K == "gold" {
-				u.gain["g"] += it.N
-			}
-		}
-		c.msg(map[string]any{"t": "agive", "l": l, "m": "관리자가 보냈어요"})
-		h.logE(c, "admin", "관리자가 줌 "+string(b), nil)
-		return "접속 중이라 게임 화면으로 바로 보냈어요"
-	}
-	applyGive(u.save, l)
-	u.saveRaw = string(mj(u.save))
-	u.counts = countsOf(u.save)
-	u.dirty = true
-	h.flushUser(u, true)
-	h.logE(nil, "admin", nameOf(u)+"에게 줌 "+string(b), nil)
-	return "서버가 들고 있던 기록에 넣고 저장했어요"
-}
+// 관리자가 줄 수 있는 펫 (게임의 길들일 수 있는 동물과 같아요)
+const maxPet = 3
 
-// 게임 보상: 접속 중이면 화면으로, 서버가 들고 있으면 기록에 (관리자 주기와 같은 길)
-func (h *Hub) giveTo(pid string, l []GiveIt, m string) {
-	l = giveOK(l)
-	if len(l) == 0 {
-		return
-	}
-	b, _ := json.Marshal(l)
-	for c := range h.clients {
-		if c.pid == pid && c.user != nil {
-			for _, it := range l {
-				if it.Kind == "res" {
-					c.user.gain[it.K] += it.N
-				} else if it.Kind == "etc" && it.K == "gold" {
-					c.user.gain["g"] += it.N
-				}
-			}
-			c.msg(map[string]any{"t": "agive", "l": l, "m": m})
-			h.logE(c, "reward", m+" "+string(b), nil)
-			return
-		}
-	}
-	for _, u := range h.users {
-		if u.pid == pid && u.hasSave {
-			applyGive(u.save, l)
-			u.saveRaw = string(mj(u.save))
-			u.counts = countsOf(u.save)
-			u.dirty = true
-			h.flushUser(u, true)
-			h.logE(nil, "reward", nameOf(u)+" (나가 있음) "+m+" "+string(b), nil)
-			return
-		}
-	}
-}
+var petKinds = map[string]bool{"horse": true, "horseb": true, "donkey": true, "cow": true, "pig": true, "chicken": true, "dog": true, "boar": true,
+	"monkey": true, "hyena": true, "lion": true, "croc": true, "eagle": true, "parrot": true, "frog": true}
