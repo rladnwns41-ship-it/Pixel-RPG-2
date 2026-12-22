@@ -1824,12 +1824,12 @@ function toggleRide(p) { if (P.ride) { const r = P.ride; P.ride = null; r.x = P.
   if (!p) { let bd = 30; for (const q of P.pets) { const d = Math.hypot(q.x - P.x, q.y - P.y); if (AN[q.sp].ride && d < bd) { bd = d; p = q; } } if (!p) { toast('가까이에 탈 수 있는 동물이 없어요'); return; } }
   P.rv = [0, 0]; if (!AN[p.sp].ride) { toast('이 동물은 탈 수 없어요'); return; } if (INTR) { toast('안에서는 탈 수 없어요'); return; } if (p.hun < 5 || p.thr < 5) { toast(`${p.nm}가 너무 지쳤어요. 먹이와 물부터!`); return; }
   P.ride = p; p.stay = 0; P.x = p.x; P.y = p.y; P.st.ride = (P.st.ride || 0) + 1; sfx('jump', .4, .8); later(.1, () => sfx('voice2', .3, .6)); toast(AN[p.sp].fly ? `${p.nm} 타고 하늘로! 나무·강·바다 위로 날아가요 (건물·성벽은 못 넘어요 · V로 내리기)` : `${p.nm} 타기! (V로 내리기)`); sendFx('ride'); }
-function updPets(dt) { if (!P.trail) P.trail = []; if (!INTR && (!P.trail.length || Math.hypot(P.x - P.trail[P.trail.length - 1][0], P.y - P.trail[P.trail.length - 1][1]) > 4)) { P.trail.push([P.x, P.y]); if (P.trail.length > 80) P.trail.shift(); }
+function updPets(dt) { if (!P.trail) P.trail = []; if (P._trI !== INTR) { P._trI = INTR; P.trail = []; } if ((!INTR || INTR.cave) && (!P.trail.length || Math.hypot(P.x - P.trail[P.trail.length - 1][0], P.y - P.trail[P.trail.length - 1][1]) > 4)) { P.trail.push([P.x, P.y]); if (P.trail.length > 80) P.trail.shift(); }
   let fi = 0; for (let i = P.pets.length - 1; i >= 0; i--) { const p = P.pets[i], a = AN[p.sp], riding = P.ride === p;
     const k = riding && P.moving ? 1.6 : 1; p.hun = Math.max(0, p.hun - dt / 15 * k); p.thr = Math.max(0, p.thr - dt / 11 * k);
     if (p.hun <= 0 || p.thr <= 0) { p.zero += dt; if (p.zero > 300) { if (riding) P.ride = null; P.pets.splice(i, 1); banner(`${p.nm}가 떠났어요…`, '배고프고 목말라서 야생으로 돌아갔습니다'); sfx('cancel', .5); save(); continue; } } else p.zero = 0;
     if (riding) { p.x = P.x; p.y = P.y; p.dir = P.dir; if (P.dir === 2) p.hf = -1; else if (P.dir === 3) p.hf = 1; p.moving = P.moving; if (p.moving) p.walk += dt; continue; }
-    if (INTR) continue; p.moving = false; const weak = p.hun < 15 || p.thr < 15;
+    if (INTR && !INTR.cave) continue; p.moving = false; const weak = p.hun < 15 || p.thr < 15;
     if (p.thr < 90) { const tx = Math.floor(p.x / TS), ty = Math.floor(p.y / TS); let w = false; for (let dy = -1; dy <= 1 && !w; dy++) for (let dx = -1; dx <= 1; dx++) { const c = TCH.get(K2((tx + dx) >> 5, (ty + dy) >> 5)); if (c && c.wm[li(tx + dx, ty + dy)]) { w = true; break; } }
       if (w) { p.thr = Math.min(100, p.thr + 10 * dt); if (Math.random() < dt * .8) fx('water', p.x + rnd(-4, 4), p.y - 4, { scale: .35 }); } }
     let tg = null; if (a.atk && !weak && !p.stay) { let bd = 120; for (const m of mobs) { if (!hostile(m)) continue; const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd && Math.hypot(m.x - P.x, m.y - P.y) < 180) { bd = d; tg = m; } } }
@@ -2182,6 +2182,7 @@ addEventListener('keydown', e => { if (!started) return;
   if (k === 'b') { if (placing) { placing = null; return; } toggleWin('buildw', openBuild); return; }
   if (k === 't') { toggleWin('tribew', openTribes); return; }
   if (k === 'y') { toggleWin('achw', openAch); return; }
+  if (k === 'c' && INTR && INTR.dg && !dlgOpen) { dgHint(); return; }
   if (k === 'n') { toggleWin('notew', openNote); return; }
   if (k === 'k') { toggleWin('mktw', () => openMarket()); return; }
   if (k === 'm') { toggleWin('wmapw', openMap); return; }
@@ -2361,7 +2362,7 @@ function sepBlock(mx, my) { const R = (P.ride ? 13 : 10); const near = []; for (
   for (const [x, y, r] of near) { const dx = x - P.x, dy = y - P.y, d = Math.hypot(dx, dy); if (d >= r + 2 || d < .01) continue; const nx = dx / d, ny = dy / d, dot = mx * nx + my * ny; if (dot > 0) { mx -= nx * dot; my -= ny * dot; } } return [mx, my]; }
 // 몬스터·동물·펫끼리 밀어내기 (화면 근처만, 살살)
 function sepCrowd(dt) { const L = []; const vx0 = cam.x - 40, vx1 = cam.x + VWp + 40, vy0 = cam.y - 40, vy1 = cam.y + VHp + 40;
-  for (const m of mobs) if (!m.dead && !m.boss && m.x > vx0 && m.x < vx1 && m.y > vy0 && m.y < vy1) L.push([m, (m.r || 6) + 1]); if (!INTR) for (const p of P.pets) if (p !== P.ride) L.push([p, 6]);
+  for (const m of mobs) if (!m.dead && !m.boss && m.x > vx0 && m.x < vx1 && m.y > vy0 && m.y < vy1) L.push([m, (m.r || 6) + 1]); if (!INTR || INTR.cave) for (const p of P.pets) if (p !== P.ride) L.push([p, 6]);
   if (L.length > 80) L.length = 80; const pr = [P.x, P.y, P.ride ? 12 : 8];
   for (let i = 0; i < L.length; i++) { const [a, ra] = L[i]; let px = 0, py = 0;
     for (let j = 0; j < L.length; j++) { if (i === j) continue; const [b, rb] = L[j]; if (!!(a.t && a.t.fly) !== !!(b.t && b.t.fly)) continue; const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy), rr = ra + rb - 2; if (d >= rr) continue; if (d < .01) { px += (i < j ? 1 : -1); continue; } const k = (rr - d) / rr; px += dx / d * k; py += dy / d * k; }
@@ -2412,7 +2413,7 @@ function render() {
   for (const m of mobs) if (m.x > vx0 && m.x < vx1 && m.y > vy0 && m.y < vy1) L.push([m.y, 3, m]);
   for (const [, o] of others) { L.push([o.y, 4, o]); if (o.pc) for (const q of o.pc) L.push([q.y, 11, q]); }
   for (const a of allies) L.push([a.y, 6, a]);
-  if (!INTR) { for (const p of P.pets) if (p !== P.ride) L.push([p.y, 10, p]); for (const e of drawFarmDemo()) L.push(e); }
+  if (!INTR || INTR.cave) for (const p of P.pets) if (p !== P.ride) L.push([p.y, 10, p]); if (!INTR) for (const e of drawFarmDemo()) L.push(e);
   if (started) L.push([P.y, 5, P]);
   { const v = (x, y) => Math.abs(x - P.x) < VWp && Math.abs(y - P.y) < VHp; for (const g of GI) if (v(g.x, g.y)) L.push([g.y - .5, 12, g]); for (const [, g] of GD) if (v(g.x, g.y) && !!INTR === g.x < (IOX + 400) * TS) L.push([g.y - .5, 13, g]); for (const c of coins) L.push([c.y - .5, 14, c]); }
   L.sort((a, b) => a[0] - b[0]);
@@ -3048,9 +3049,9 @@ const evScale3 = () => hasEv('giant') ? 1.6 : hasEv('tiny') ? .6 : 1;
 // ───── 고대 유적 (퀴즈·퍼즐 던전) ─────
 // 환장리 공동묘지 한가운데 입구 → 층마다 방이 이어지고, 방마다 퍼즐(석상 퀴즈·기억 오브·불 켜기·발판·색 암호)을 풀어야 다음 문이 열려요
 Object.assign(OB, {
-  dgate: ['RD', 0, 7, 3, 3, 2, 0, 2], dg_gate: ['DG', 0, 0, 1, 1, 1, 0, 0], dg_ped0: ['DG', 2, 3, 1, 1, 1, 0, 0], dg_ped1: ['DG', 2, 2, 1, 1, 1, 0, 0],
+  dgate: ['RD', 0, 7, 3, 3, 2, 0, 2], dg_gate: ['DG', 7, 3, 1, 1, 1, 0, 0], dg_ped0: ['DG', 2, 3, 1, 1, 1, 0, 0], dg_ped1: ['DG', 2, 2, 1, 1, 1, 0, 0],
   dg_o0: ['DG', 3, 2, 1, 1, 1, 0, 0], dg_or: ['DG', 6, 2, 1, 1, 1, 0, 0], dg_ob: ['DG', 4, 2, 1, 1, 1, 0, 0], dg_ow: ['DG', 5, 2, 1, 1, 1, 0, 0], dg_oo: ['DG', 7, 2, 1, 1, 1, 0, 0],
-  dg_pl0: ['DG', 0, 1, 1, 1, 0, 0, 0], dg_pl1: ['DG', 1, 1, 1, 1, 0, 0, 0], dg_sp1: ['DG', 4, 1, 1, 1, 0, 0, 0], dg_sp0: ['DG', 3, 1, 1, 1, 0, 0, 0],
+  dg_pl0: ['DG', 0, 1, 1, 1, 0, 0, 0], dg_pl1: ['DG', 1, 1, 1, 1, 0, 0, 0], dg_sp1: ['DG', 4, 1, 1, 1, 0, 0, 0], dg_sp0: ['DG', 5, 1, 1, 1, 0, 0, 0],
   dg_crate: ['DG', 2, 1, 1, 1, 1, 0, 0], dg_block: ['DG', 8, 3, 1, 1, 1, 0, 0], dg_skull: ['RD', 2, 0, 1, 1, 1, 0, 0] });
 for (const k of ['dg_pl0', 'dg_pl1', 'dg_sp1', 'dg_sp0']) GROUNDK.add(k);
 ENTERX.add('dgate');
@@ -3128,22 +3129,20 @@ function dgMake(b, dp) {
   const z = dgZone(dp), seed = (Math.imul(dp, 2654435761) ^ 0x5bd1e995) | 0; let ri = 0; const R = () => hash2(seed, ri++, 913);
   const C = dp >= 11 ? 4 : 3, RW = dp >= 21 ? 4 : 3, CWd = 22, CHt = 17, W = C * CWd + 4, H = RW * CHt + 12;
   const g = new Uint8Array(W * H).fill(1), at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 1 : g[y * W + x];
-  const rooms = []; for (let cy = 0; cy < RW; cy++) for (let cx = 0; cx < C; cx++) { const w = 12 + Math.floor(R() * 5), h = 8 + Math.floor(R() * 4), ox = 2 + cx * CWd, oy = 2 + cy * CHt;
-    const x = ox + 2 + Math.floor(R() * (CWd - 4 - w + 1)), y = oy + 4 + Math.floor(R() * (CHt - 6 - h + 1)); rooms.push({ cx, cy, x, y, w, h, i: rooms.length }); }
+  // 방은 가로·세로 모두 홀수 → 장치가 정확히 가운데 칸에 와요
+  const rooms = []; for (let cy = 0; cy < RW; cy++) for (let cx = 0; cx < C; cx++) { const w = 11 + 2 * Math.floor(R() * 3), h = 9 + 2 * Math.floor(R() * 2), ox = 2 + cx * CWd, oy = 2 + cy * CHt;
+    const x = ox + 2 + Math.floor(R() * (CWd - 4 - w + 1)), y = oy + 4 + Math.floor(R() * (CHt - 6 - h + 1)); rooms.push({ cx, cy, x, y, w, h, i: rooms.length, mx: x + (w - 1) / 2, my: y + (h - 1) / 2 }); }
   const cell = (cx, cy) => rooms[cy * C + cx];
-  // 길: 입구 방(아래 가운데)에서 시작하는 겹치지 않는 경로
   const L = Math.min(C * RW - 2, 4 + Math.floor(dp / 3)); let path = null;
   const dfs = (p, seen) => { if (p.length === L) return p; const c = p[p.length - 1], nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, bb]) => [c.cx + a, c.cy + bb]).filter(([x, y]) => x >= 0 && y >= 0 && x < C && y < RW && !seen.has(y * C + x));
     for (let i = nb.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [nb[i], nb[j]] = [nb[j], nb[i]]; }
     for (const [x, y] of nb) { seen.add(y * C + x); const r = dfs([...p, cell(x, y)], seen); if (r) return r; seen.delete(y * C + x); } return null; };
   { const s = cell(Math.floor(C / 2), RW - 1); path = dfs([s], new Set([s.i])) || [s]; }
-  { const lr = path[path.length - 1]; if (lr.w % 2 === 0) lr.w--; } // 끝 방은 폭을 홀수로 → 계단이 정확히 가운데
   const onPath = new Set(path.map(r => r.i)), sides = [];
   { const maxS = Math.min(3, 1 + Math.floor(dp / 6)); const cand = path.slice(0, -1).map((r, i) => [r, i]); for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
     for (const [r, pi] of cand) { if (sides.length >= maxS) break; for (const [a, bb] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const x = r.cx + a, y = r.cy + bb; if (x < 0 || y < 0 || x >= C || y >= RW) continue; const s = cell(x, y); if (onPath.has(s.i) || sides.some(q => q.r === s)) continue; sides.push({ r: s, par: r, pi }); break; } } }
   const used = [...path, ...sides.map(s => s.r)];
   for (const r of used) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) g[y * W + x] = 0;
-  const cor = []; // 통로 칸
   const link = (A, B, gate) => { const out = { cells: [], gate: [] }; if (A.cy === B.cy) { const y0 = Math.max(A.y, B.y) + 1, y1 = Math.min(A.y + A.h, B.y + B.h) - 3, yy = Math.floor((y0 + y1) / 2), [Lr, Rr] = A.x < B.x ? [A, B] : [B, A];
       for (let x = Lr.x + Lr.w; x < Rr.x; x++) for (let y = yy; y <= yy + 1; y++) { g[y * W + x] = 0; out.cells.push([x, y]); }
       const x0 = Lr.x + Lr.w, x1 = Rr.x - 1, xm = Math.floor((x0 + x1) / 2); if (gate) out.gate = [[xm, yy], [xm, yy + 1]]; out.dir = 'h'; out.mid = [xm, yy];
@@ -3152,26 +3151,22 @@ function dgMake(b, dp) {
       for (let y = T.y + T.h; y < Bo.y; y++) for (let x = xx; x <= xx + 1; x++) { g[y * W + x] = 0; out.cells.push([x, y]); }
       const y0 = T.y + T.h, y1 = Bo.y - 1, ym = Math.floor((y0 + y1) / 2); if (gate) out.gate = [[xx, ym], [xx + 1, ym]]; out.dir = 'v'; out.mid = [xx, ym];
       const ys = A.y < B.y ? Math.floor((ym + 1 + y1) / 2) : Math.floor((y0 + ym - 1) / 2); out.spk = Math.abs(ys - ym) >= 1 ? [[xx, ys], [xx + 1, ys]] : []; }
-    for (const c of out.cells) cor.push(c); return out; };
+    return out; };
   const links = []; for (let i = 0; i < path.length - 1; i++) links.push(link(path[i], path[i + 1], true)); for (const s of sides) link(s.par, s.r, false);
-  const st = path[0], dx = st.x + Math.floor(st.w / 2) - 1; for (let y = st.y + st.h; y < H; y++) for (let x = dx; x <= dx + 1; x++) { g[y * W + x] = 0; cor.push([x, y]); }
-  // 바닥 그림
+  const st = path[0], dx = st.mx - 1; for (let y = st.y + st.h; y < H; y++) for (let x = dx; x <= dx + 2; x++) g[y * W + x] = 0; // 입구 통로 3칸: 방 가운데와 딱 맞게
   const cv2 = document.createElement('canvas'); cv2.width = W * TS; cv2.height = H * TS; const gc = cv2.getContext('2d'); gc.imageSmoothingEnabled = false;
   const tile = (im, sx, sy, x, y) => im && gc.drawImage(im, sx * TS, sy * TS, TS, TS, x * TS, y * TS, TS, TS);
   const inRoom = (x, y) => used.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (at(x, y)) continue; const r = inRoom(x, y);
     if (r) { const i = x === r.x ? 0 : x === r.x + r.w - 1 ? 2 : 1, j = y === r.y ? 0 : y === r.y + r.h - 1 ? 2 : 1; tile(IMG.FLR, z.fl[0] + i, z.fl[1] + j, x, y); }
-    else { tile(IMG.FLR, z.co[0] + (hash2(x, y, seed) < .5 ? 0 : 1), z.co[1] + (hash2(y, x, seed) < .5 ? 0 : 1), x, y); } }
-  // 방 장식: 큰 방은 가운데에 무늬 바닥, 군데군데 이끼·금 간 돌
-  const lastR = path[path.length - 1];
-  for (const r of used) { if (r === lastR) { const hx = r.x + (r.w - 3) / 2, hy = r.y + Math.max(1, Math.floor((r.h - 3) / 2) - 1); for (let y = hy + 3; y < r.y + r.h - 1; y++) for (let x = hx - 1; x <= hx + 3; x++) tile(IMG.FLR, z.co[0] + ((x + y) & 1), z.co[1] + (y & 1), x, y); continue; }
-    if (r.w >= 8 && r.h >= 8) { const ox = r.x + Math.floor((r.w - 4) / 2), oy = r.y + Math.floor((r.h - 4) / 2); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) tile(IMG.FLR, z.fl[0] + 4 + i, z.fl[1] + j, ox + i, oy + j); }
-    for (let y = r.y + 1; y < r.y + r.h - 1; y++) for (let x = r.x + 1; x < r.x + r.w - 1; x++) { const h = hash2(x * 3, y * 7, seed); if (z.dec.length && h < .06) { const d = z.dec[Math.floor(h / .06 * z.dec.length)]; tile(IMG.FLR, d[0], d[1], x, y); } } }
+    else tile(IMG.FLR, z.co[0] + ((x + (y >> 1)) & 1), z.co[1] + (y & 1), x, y); }
   const faceRow = (x, y) => !at(x, y) ? -1 : !at(x, y + 1) ? 7 : at(x, y + 1) && !at(x, y + 2) ? 6 : at(x, y + 1) && at(x, y + 2) && !at(x, y + 3) ? 5 : -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = faceRow(x, y); if (r < 0) continue; const rr = z.wr + (r - 5), Lf = faceRow(x - 1, y) === r, Rf = faceRow(x + 1, y) === r;
     if (Lf && Rf) tile(IMG.RL, 5, rr, x, y); else if (Rf) tile(IMG.RL, 4, rr, x, y); else if (Lf) tile(IMG.RL, 6, rr, x, y); else { gc.drawImage(IMG.RL, 4 * TS, rr * TS, 8, TS, x * TS, y * TS, 8, TS); gc.drawImage(IMG.RL, 6 * TS + 8, rr * TS, 8, TS, x * TS + 8, y * TS, 8, TS); } }
-  if (IMG.RD) { const y0 = (H - 1) * TS; gc.drawImage(IMG.RD, 5 * TS, 3 * TS, 4, TS, dx * TS, y0, 4, TS); gc.drawImage(IMG.RD, 5 * TS + 4, 3 * TS, 8, TS, dx * TS + 4, y0, 24, TS); gc.drawImage(IMG.RD, 5 * TS + 12, 3 * TS, 4, TS, dx * TS + 28, y0, 4, TS); }
-  const fl = { b, f: 'mine', W, H, grid: null, g, objs: [], chests: [], cv: cv2, dx, cave: true, dg: true, spawns: [], top: 0, dp, hole: null, mine: false, rooms: used, path, sides, links, dgi: [], puz: [], plates: [], spikes: [], zone: z, seedR: R };
+  if (IMG.RD) { const y0 = (H - 1) * TS, x0 = dx * TS; gc.drawImage(IMG.RD, 5 * TS, 3 * TS, 4, TS, x0, y0, 4, TS); gc.drawImage(IMG.RD, 5 * TS + 4, 3 * TS, 8, TS, x0 + 4, y0, 40, TS); gc.drawImage(IMG.RD, 5 * TS + 12, 3 * TS, 4, TS, x0 + 44, y0, 4, TS); }
+  // 깔개(무늬 단): 장치 자리를 테두리 있는 판으로 표시해요 (홀수 크기, 가운데 기준)
+  const rug = (mx, my, hw, hh) => { for (let y = my - hh; y <= my + hh; y++) for (let x = mx - hw; x <= mx + hw; x++) { const i = x === mx - hw ? 0 : x === mx + hw ? 2 : 1, j = y === my - hh ? 0 : y === my + hh ? 2 : 1; tile(IMG.FLR, z.fl[0] + i, z.fl[1] + j, x, y); } };
+  const fl = { b, f: 'mine', W, H, grid: null, g, objs: [], chests: [], cv: cv2, dx: dx, cave: true, dg: true, spawns: [], top: 0, dp, hole: null, mine: false, rooms: used, path, sides, links, dgi: [], puz: [], plates: [], spikes: [], crates: [], zone: z, seedR: R, rug };
   return dgFill(fl);
 }
 function dgFill(fl) {
@@ -3180,55 +3175,85 @@ function dgFill(fl) {
   const put = (k, x, y, ex) => { const d = OB[k]; if (!free(x, y, d[3], d[4])) return null; for (let j = y; j < y + d[4]; j++) for (let i = x; i < x + d[3]; i++) occ[j * W + i] = 1; const o = mkObj(k, IOX + x, y, ex); o.forced = false; fl.objs.push(o);
     for (let j = y + d[4] - d[5]; j < y + d[4]; j++) for (let i = x + d[6]; i <= x + d[7]; i++) g[j * W + i] = 2; return o; };
   const keep = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < W && y < H) occ[y * W + x] = 1; };
-  const IA = (o, k, p, pr, ex) => { const it = Object.assign({ o, k, p, pr, ix: (o.tx + o.w / 2) * TS, iy: (o.ty + o.h) * TS + 6 }, ex || {}); fl.dgi.push(it); return it; };
-  // 통로 입구는 비워둬요 (막히지 않게)
-  for (const r of fl.rooms) { keep(r.x, r.y, r.x + r.w - 1, r.y); }
-  for (const lk of links) { for (const [x, y] of lk.cells) occ[y * W + x] = 1; }
-  for (const r of fl.rooms) { // 방 가장자리 한 칸은 통로와 이어질 수 있으니 비워둬요
-    for (let x = r.x; x < r.x + r.w; x++) { occ[r.y * W + x] = 1; occ[(r.y + r.h - 1) * W + x] = 1; } for (let y = r.y; y < r.y + r.h; y++) { occ[y * W + r.x] = 1; occ[y * W + r.x + r.w - 1] = 1; } }
-  // 봉인문
-  links.forEach((lk, i) => { const gs = []; for (const [x, y] of lk.gate) { occ[y * W + x] = 0; const o = put('dg_gate', x, y); if (o) gs.push(o); } lk.gates = gs; lk.room = path[i]; });
+  const IA = (o, k, p, ex) => { const it = Object.assign({ o, k, p, ix: (o.tx + o.w / 2) * TS, iy: (o.ty + o.h) * TS + 6 }, ex || {}); fl.dgi.push(it); return it; };
+  const T = { put, keep, IA, free, occ };
+  for (const lk of links) for (const [x, y] of lk.cells) occ[y * W + x] = 1;
+  for (const r of fl.rooms) { for (let x = r.x; x < r.x + r.w; x++) { occ[r.y * W + x] = 1; occ[(r.y + r.h - 1) * W + x] = 1; } for (let y = r.y; y < r.y + r.h; y++) { occ[y * W + r.x] = 1; occ[y * W + r.x + r.w - 1] = 1; } }
+  // 봉인 수정 (통로 한가운데)
+  links.forEach((lk, i) => { const gs = []; for (const [x, y] of lk.gate) { occ[y * W + x] = 0; const o = put('dg_gate', x, y); if (o) gs.push(o); } lk.gates = gs; });
+  // 등불: 방 위쪽 양 모서리 (대칭)
   for (const r of fl.rooms) { put('lantern', r.x + 1, r.y + 1); put('lantern', r.x + r.w - 2, r.y + 1); }
-  // 함정 가시 (지하 3층부터 통로에)
   if (dp >= 3) for (const lk of links) { if (R() > .6 || !lk.spk.length) continue; const ph = R() * 3;
     for (const [x, y] of lk.spk) { if (lk.gate.some(([a, bb]) => a === x && bb === y)) continue; const o = mkObj('dg_sp0', IOX + x, y); o.forced = false; fl.objs.push(o); fl.spikes.push({ o, x, y, ph }); } }
-  // 퍼즐 종류 정하기 (적어도 한 번은 석상 퀴즈)
-  const pool = ['quiz', 'simon', 'plates']; if (dp >= 2) pool.push('lights'); if (dp >= 3) pool.push('code');
-  const types = []; for (let i = 0; i < path.length - 1; i++) { let t; for (let k = 0; k < 8; k++) { t = pool[Math.floor(Math.random() * pool.length)]; if (t !== types[i - 1]) break; } types.push(t); }
-  if (types.length && !types.includes('quiz')) types[Math.floor(Math.random() * types.length)] = 'quiz';
-  path.slice(0, -1).forEach((r, i) => { const p = { t: types[i], r, gates: links[i].gates, done: false, i }; fl.puz.push(p); dgPuzzle(fl, p, put, IA, keep, free); });
-  // 마지막 방: 아래로 내려가는 계단(구멍)
-  { const r = path[path.length - 1], hx = r.x + (r.w - 3) / 2, hy = r.y + Math.max(1, Math.floor((r.h - 3) / 2) - 1); for (let y = hy - 1; y < hy + 4; y++) for (let x = hx - 2; x <= hx + 4; x++) occ[y * W + x] = 0;
+  // 퍼즐 종류: 깊을수록 종류가 늘고, 같은 종류가 연달아 나오지 않게
+  const pool = ['quiz', 'simon', 'plates', 'ox']; if (dp >= 2) pool.push('lights', 'push', 'slay'); if (dp >= 3) pool.push('code'); if (dp >= 4) pool.push('math'); if (dp >= 2) pool.push('pairs');
+  const types = []; for (let i = 0; i < path.length - 1; i++) { let t; for (let k = 0; k < 12; k++) { t = pool[Math.floor(Math.random() * pool.length)]; if (t !== types[i - 1] && !(types.filter(x => x === t).length >= 2)) break; } types.push(t); }
+  if (window.__dgForce) types.forEach((t, i) => { types[i] = window.__dgForce[i % window.__dgForce.length]; });
+  if (types.length && !window.__dgForce && !types.some(t => t === 'quiz' || t === 'ox' || t === 'math')) types[Math.floor(Math.random() * types.length)] = 'quiz';
+  path.slice(0, -1).forEach((r, i) => { const p = { t: types[i], r, gates: links[i].gates, done: false, i }; fl.puz.push(p); dgPuzzle(fl, p, T); });
+  // 끝 방: 계단 (가운데), 양옆 등불, 아래로 돌길
+  { const r = path[path.length - 1], hx = r.mx - 1, hy = r.y + Math.max(1, Math.floor((r.h - 3) / 2) - 1); for (let y = hy - 1; y < hy + 4; y++) for (let x = hx - 2; x <= hx + 4; x++) occ[y * W + x] = 0;
+    fl.rug(r.mx, hy + 2 + Math.floor((r.y + r.h - 2 - hy - 2) / 2), 2, Math.floor((r.y + r.h - 2 - hy - 2) / 2));
     put('lantern', hx - 2, hy + 1); put('lantern', hx + 4, hy + 1); if (dp % 5) fl.hole = put('dgate', hx, hy, { hole: 1 }); keep(hx - 2, hy, hx + 4, r.y + r.h - 2);
-    if (dp % 5 === 0) { fl.holeAt = [hx, hy]; fl.boss = { type: 'Boss', boss: true, x: (IOX + hx + 1.5) * TS, y: (hy + 5.5) * TS, lv: dgLv(dp) + 6, mob: null, respawn: 0 }; fl.spawns.push(fl.boss); fl.arena = r; }
- }
-  // 곁방: 보물상자 + 단서
-  for (const s of sides) { const r = s.r, cx = r.x + Math.floor(r.w / 2), cy = r.y + Math.floor(r.h / 2); if (free(cx, cy, 1, 1)) { const tier = dp >= 10 ? 2 : dp >= 4 ? (R() < .5 ? 2 : 1) : (R() < .4 ? 1 : 0); fl.chests.push({ x: (IOX + cx) * TS + 8, y: cy * TS + 14, d: 20 + dp * 6, tier, open: 0 }); occ[cy * W + cx] = 1; g[cy * W + cx] = 2; } }
-  // 장식: 상자 · 돌덩이 · 해골 (가장자리 쪽에만)
-  for (const r of fl.rooms) for (let i = 0; i < 2 + Math.floor(R() * 3); i++) { const x = r.x + 1 + Math.floor(R() * (r.w - 2)), y = r.y + 1 + Math.floor(R() * (r.h - 2)); if (x > r.x + 2 && x < r.x + r.w - 3 && y > r.y + 2 && y < r.y + r.h - 3) continue; put(pick(['dg_crate', 'dg_block', 'dg_skull', 'c_peb', 'c_peb2']), x, y); }
-  // 몬스터
+    if (dp % 5 === 0) { fl.holeAt = [hx, hy]; fl.boss = { type: 'Boss', boss: true, x: (IOX + r.mx + .5) * TS, y: (hy + 5.5) * TS, lv: dgLv(dp) + 6, mob: null, respawn: 0 }; fl.spawns.push(fl.boss); fl.arena = r; } }
+  // 곁방: 가운데 보물상자 + 깔개, 아래 양 모서리 나무상자
+  for (const s of sides) { const r = s.r; fl.rug(r.mx, r.my, 1, 1); if (free(r.mx, r.my, 1, 1)) { const tier = dp >= 10 ? 2 : dp >= 4 ? (R() < .5 ? 2 : 1) : (R() < .4 ? 1 : 0); fl.chests.push({ x: (IOX + r.mx) * TS + 8, y: r.my * TS + 14, d: 20 + dp * 6, tier, open: 0 }); occ[r.my * W + r.mx] = 1; g[r.my * W + r.mx] = 2; }
+    put('dg_crate', r.x + 1, r.y + r.h - 2); put('dg_crate', r.x + r.w - 2, r.y + r.h - 2); }
+  // 단서 표지판 (색 암호용): 앞쪽 곁방이나 방 아래 가운데
+  for (const p of fl.puz) { if (p.t !== 'code') continue; const cand = fl.sides.filter(s => s.pi < p.i).map(s => [s.r, s.r.y + 1]).concat(path.slice(0, p.i).map(r => [r, r.y + r.h - 3])).concat([[p.r, p.r.y + p.r.h - 3]]);
+    for (const [rr, y] of cand) { const o = put('signpost', rr.mx, y); if (o) { IA(o, 'clue', p); break; } } }
+  // 큰 방 아래 양 모서리 돌기둥 (대칭)
+  for (const r of path) { put('dg_block', r.x + 1, r.y + r.h - 2); put('dg_block', r.x + r.w - 2, r.y + r.h - 2); }
+  // 몬스터: 대화형 퍼즐 방은 조용하게, 곁방은 많이
   const types2 = z.mob, lv = dgLv(dp), elite = Math.min(.4, dp * .025);
-  for (const r of fl.rooms) { if (r === path[0]) continue; const side = sides.some(s => s.r === r), n = Math.min(6, (side ? 2 : 1) + Math.floor(R() * 2) + Math.floor(dp / 4));
+  for (const r of fl.rooms) { if (r === path[0]) continue; const side = sides.some(s => s.r === r), pz = fl.puz.find(p => p.r === r); if (pz && (pz.t === 'quiz' || pz.t === 'ox' || pz.t === 'math' || pz.t === 'slay')) continue;
+    const n = Math.min(6, side ? 2 + Math.floor(dp / 4) : Math.floor(R() * 2) + Math.floor(dp / 6));
     for (let k = 0, tries = 0; k < n && tries < 60; tries++) { const x = r.x + 2 + Math.floor(R() * (r.w - 4)), y = r.y + 2 + Math.floor(R() * (r.h - 4)); if (!free(x, y, 1, 1)) continue; fl.spawns.push({ type: types2[Math.floor(R() * types2.length)], x: (IOX + x) * TS + 8, y: y * TS + 8, lv: lv + Math.floor(R() * 3), elite: R() < elite, mob: null, respawn: 0 }); k++; } }
   const grid = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) grid[i] = g[i] ? 1 : 0; fl.grid = grid; if (fl.arena) fl.arenaGates = (links[links.length - 1].gates || []).slice(); delete fl.g; delete fl.seedR; return fl; }
 const dgLv = dp => clamp(8 + dp * 4, 8, 199);
-function dgPuzzle(fl, p, put, IA, keep, free) {
-  const r = p.r, cx = r.x + Math.floor(r.w / 2), cy = r.y + Math.floor(r.h / 2), dp = fl.dp;
-  if (p.t === 'quiz') { const o = put('statue_eye', cx - 1, r.y + 1); keep(cx - 2, r.y + 1, cx + 2, r.y + 5); p.need = Math.min(3, 1 + Math.floor(dp / 8)); p.got = 0; p.cd = 0; if (o) IA(o, 'quiz', p, '', { iy: (o.ty + 3) * TS + 6 }); }
-  else if (p.t === 'simon') { const ped = put('dg_ped0', cx, r.y + 2); p.ped = ped; p.len = Math.min(8, 3 + Math.floor(dp / 4)); p.orbs = []; p.st = 'idle'; keep(cx - 1, r.y + 3, cx + 1, r.y + 3);
-    for (let i = 0; i < 4; i++) { const o = put('dg_o0', cx - 3 + i * 2, cy + 1); if (o) { o.ci = i; p.orbs.push(o); IA(o, 'simon', p, '', { oi: i }); } } if (ped) IA(ped, 'simonst', p, ''); }
-  else if (p.t === 'lights') { const n = dp >= 12 && r.h >= 10 ? 4 : 3, sx = cx - (n - 1), sy = r.y + 2; p.n = n; p.orbs = []; p.on = [];
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = put('dg_o0', sx + i * 2, sy + j * 2); p.orbs.push(o); p.on.push(1); if (o) IA(o, 'lights', p, '', { li: j * n + i }); }
-    const k = Math.min(n * n - 2, 3 + Math.floor(dp / 5)), cells = dgShuf([...Array(n * n).keys()]).slice(0, k); for (const c of cells) dgLtog(p, c); if (p.on.every(v => v)) dgLtog(p, 0); dgLdraw(p); }
-  else if (p.t === 'plates') { const n = Math.min(7, 3 + Math.floor(dp / 5)); p.pl = []; p.t0 = 0; p.T = Math.max(7, 9 + n * 2.6 - dp * .2);
-    for (let k = 0, tries = 0; k < n && tries < 200; tries++) { const x = r.x + 2 + Math.floor(Math.random() * (r.w - 4)), y = r.y + 2 + Math.floor(Math.random() * (r.h - 4)); if (!free(x, y, 1, 1) || p.pl.some(q => Math.abs(q.x - x) + Math.abs(q.y - y) < 3)) continue;
-      const o = mkObj('dg_pl0', IOX + x, y); o.forced = false; fl.objs.push(o); keep(x, y, x, y); p.pl.push({ o, x, y, on: 0 }); k++; } fl.plates.push(p); }
-  else if (p.t === 'code') { const n = dp >= 12 ? 4 : 3; p.ans = Array.from({ length: n }, () => Math.floor(Math.random() * 4)); p.cur = Array(n).fill(-1); p.orbs = [];
-    for (let i = 0; i < n; i++) { const o = put('dg_o0', cx - (n - 1) + i * 2, cy); if (o) { p.orbs.push(o); IA(o, 'code', p, '', { ci: i }); } }
-    // 단서 비석: 앞쪽 방이나 곁방 구석에
-    const before = fl.path.slice(0, p.i).concat(fl.sides.filter(s => s.pi < p.i).map(s => s.r)), cand = before.length ? before : [r];
-    p.clue = p.ans.map(c => pick(DGW[c])); for (let t = 0; t < 30; t++) { const rr = pick(cand), x = rr.x + 2 + Math.floor(Math.random() * (rr.w - 5)), y = rr.y + 2 + Math.floor(Math.random() * (rr.h - 4)); const o = put('moss_statue', x, y); if (o) { IA(o, 'clue', p, 'F  비석 읽기 (불꽃의 순서)'); break; } } }
+function dgPuzzle(fl, p, T) {
+  const { put, keep, IA, free, occ } = T, r = p.r, cx = r.mx, cy = r.my, dp = fl.dp, hw = Math.min(4, (r.w - 5) / 2);
+  if (p.t === 'quiz' || p.t === 'ox' || p.t === 'math') { // 제단: 석상 둘 + 가운데 받침대
+    const sk = p.t === 'quiz' ? 'statue_eye' : p.t === 'ox' ? 'moss_statue' : 'buddha', sh = OB[sk][4]; fl.rug(cx, r.y + 3, 3, 2);
+    put(sk, cx - 2, r.y + 4 - sh); put(sk, cx + 1, r.y + 4 - sh); const ped = put('dg_ped1', cx, r.y + 3); keep(cx - 3, r.y + 1, cx + 3, r.y + 6);
+    p.need = p.t === 'quiz' ? Math.min(2, 1 + Math.floor(dp / 12)) : p.t === 'ox' ? Math.min(3, 2 + Math.floor(dp / 12)) : Math.min(3, 1 + Math.floor(dp / 6)); p.got = 0; p.cd = 0; if (ped) IA(ped, p.t, p); }
+  else if (p.t === 'simon') { fl.rug(cx, cy, hw, 2); const ped = put('dg_ped0', cx, cy - 1); p.ped = ped; p.len = Math.min(7, 3 + Math.floor(dp / 6)); p.orbs = []; p.st = 'idle'; keep(cx - 1, cy, cx + 1, cy);
+    for (let i = 0; i < 4; i++) { const o = put('dg_o0', cx - 3 + i * 2, cy + 1); if (o) { o.ci = i; p.orbs.push(o); IA(o, 'simon', p, { oi: i }); } } if (ped) IA(ped, 'simonst', p); }
+  else if (p.t === 'lights') { const n = dp >= 12 && r.h >= 11 ? 4 : 3, sx = cx - (n - 1), sy = cy - (n - 1); fl.rug(cx, cy, n, n); p.n = n; p.orbs = []; p.on = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = put('dg_o0', sx + i * 2, sy + j * 2); p.orbs.push(o); p.on.push(1); if (o) IA(o, 'lights', p, { li: j * n + i }); }
+    const k = Math.min(n * n - 3, 2 + Math.floor(dp / 6)), cells = dgShuf([...Array(n * n).keys()]).slice(0, k); for (const c of cells) dgLtog(p, c); if (p.on.every(v => v)) dgLtog(p, 0); dgLdraw(p); }
+  else if (p.t === 'plates') { const ax = Math.min(4, (r.w - 1) / 2 - 2), ay = Math.min(2, (r.h - 1) / 2 - 2), pairs = [[[-ax, -ay], [ax, -ay]], [[-ax, ay], [ax, ay]], [[-2, 0], [2, 0]], [[0, -ay - 1], [0, ay + 1]]];
+    const np = Math.min(4, 2 + Math.floor(dp / 6)); p.pl = []; p.t0 = 0; fl.rug(cx, cy, 1, 1); const core = put('dg_ped0', cx, cy); p.ped = core;
+    for (const pr of pairs.slice(0, np)) for (const [ox, oy] of pr) { const x = cx + ox, y = cy + oy; if (!free(x, y, 1, 1)) continue; const o = mkObj('dg_pl0', IOX + x, y); o.forced = false; fl.objs.push(o); keep(x, y, x, y); p.pl.push({ o, x, y, on: 0 }); }
+    p.T = Math.max(9, 10 + p.pl.length * 2.5 - dp * .15); fl.plates.push(p); }
+  else if (p.t === 'code') { const n = dp >= 12 ? 4 : 3; fl.rug(cx, cy, n, 1); p.ans = Array.from({ length: n }, () => Math.floor(Math.random() * 4)); p.cur = Array(n).fill(-1); p.orbs = []; p.clue = p.ans.map(c => pick(DGW[c]));
+    for (let i = 0; i < n; i++) { const o = put('dg_o0', cx - (n - 1) + i * 2, cy); if (o) { p.orbs.push(o); IA(o, 'code', p, { ci: i }); } } }
+  else if (p.t === 'push') { // 상자 밀기: 발판 위에서 시작해 거꾸로 끌어당겨 섞으니 항상 풀 수 있어요
+    const k = dp >= 9 ? 3 : 2, aw = Math.min(3, hw), x0 = cx - aw, x1 = cx + aw, y0 = cy - 2, y1 = cy + 2; fl.rug(cx, cy, aw, 2);
+    const goals = k === 3 ? [[cx - 2, cy], [cx, cy], [cx + 2, cy]] : [[cx - 2, cy], [cx + 2, cy]], cr = goals.map(([x, y]) => [x, y]), inA = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1, busy = (x, y, i) => cr.some(([a, b], j) => j !== i && a === x && b === y);
+    for (let it = 0; it < 400; it++) { const i = Math.floor(Math.random() * k), [d0, d1] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]), [x, y] = cr[i];
+      if (inA(x + d0, y + d1) && inA(x + 2 * d0, y + 2 * d1) && !busy(x + d0, y + d1, i) && !busy(x + 2 * d0, y + 2 * d1, i)) cr[i] = [x + d0, y + d1]; }
+    if (cr.some(([x, y]) => goals.some(([a, b]) => a === x && b === y))) { for (let i = 0; i < k; i++) { const [x, y] = goals[i]; cr[i] = [x, y + (y - 1 >= y0 ? -1 : 1) * (i % 2 ? 1 : -1)]; } }
+    p.goals = goals.map(([x, y]) => { const o = mkObj('dg_pl0', IOX + x, y); o.forced = false; fl.objs.push(o); return { o, x, y }; }); p.home = cr.map(([x, y]) => [x, y]); p.crates = [];
+    for (let i = 0; i < k; i++) { const [x, y] = cr[i]; occ[y * fl.W + x] = 0; const o = put('dg_crate', x, y); if (o) { o.cx = x; o.cy = y; p.crates.push(o); IA(o, 'crate', p, { crate: 1, ix: (o.tx + .5) * TS, iy: (o.ty + .5) * TS }); } }
+    for (const q of p.goals) keep(q.x, q.y, q.x, q.y); const rs = put('dg_ped1', cx, r.y + 1); if (rs) IA(rs, 'reset', p); keep(x0 - 1, y0 - 1, x1 + 1, y1 + 1); p.area = [r.x + 1, r.y + 1, r.x + r.w - 2, r.y + r.h - 2]; }
+  else if (p.t === 'pairs') { const cols = 4, rows = dp >= 12 && r.h >= 11 ? 3 : 2, n = cols * rows, sx = cx - 3, sy = cy - (rows - 1); fl.rug(cx, cy, 4, rows);
+    const cl = dgShuf(Array.from({ length: n }, (_, i) => Math.floor(i / 2) % 4)); p.col = cl; p.open = Array(n).fill(0); p.sel = []; p.orbs = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const o = put('dg_o0', sx + i * 2, sy + j * 2), k = j * cols + i; p.orbs.push(o); if (o) IA(o, 'pairs', p, { pi: k }); } }
+  else if (p.t === 'slay') { const n = Math.min(8, 3 + Math.floor(dp / 4)), types2 = fl.zone.mob, lv = dgLv(dp); fl.rug(cx, cy, 1, 1); p.ped = put('dg_ped0', cx, cy); if (p.ped) IA(p.ped, 'slay', p); p.sps = [];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, x = Math.round(cx + Math.cos(a) * Math.min(4, hw + 1)), y = Math.round(cy + Math.sin(a) * 2.5); const sp = { type: types2[i % types2.length], x: (IOX + x) * TS + 8, y: y * TS + 8, lv: lv + 1, elite: i === 0 || Math.random() < .2, mob: null, respawn: 0 }; p.sps.push(sp); fl.spawns.push(sp); } }
 }
+const DGOX = [['태양은 스스로 빛을 내는 별이다.', 1], ['달은 스스로 빛을 낸다.', 0], ['물은 섭씨 100도에서 언다.', 0], ['고래는 아가미로 숨을 쉰다.', 0], ['박쥐는 포유류다.', 1], ['거미는 곤충이다.', 0],
+  ['지구는 태양 둘레를 돈다.', 1], ['소리는 진공 속에서도 들린다.', 0], ['토마토는 식물학적으로 열매(과일)다.', 1], ['펭귄은 날 수 있는 새다.', 0], ['한라산은 제주도에 있다.', 1], ['한글은 세종대왕 때 만들어졌다.', 1],
+  ['1킬로미터는 100미터다.', 0], ['삼각형의 세 각을 더하면 180도다.', 1], ['가장 작은 소수는 1이다.', 0], ['얼음은 물에 뜬다.', 1], ['식물은 광합성으로 산소를 만든다.', 1], ['금성은 태양에서 가장 가까운 행성이다.', 0],
+  ['피는 심장이 온몸으로 보낸다.', 1], ['번개가 친 뒤에 천둥소리가 들리는 건 빛이 소리보다 빨라서다.', 1], ['독도는 서해에 있다.', 0], ['정사각형은 네 변의 길이가 모두 같다.', 1], ['개미는 다리가 8개다.', 0], ['자석의 같은 극끼리는 서로 끌어당긴다.', 0],
+  ['1바이트는 8비트다.', 1], ['이진수 10은 십진수 2다.', 1], ['광복절은 10월 9일이다.', 0], ['사하라는 아프리카에 있는 사막이다.', 1], ['문어의 다리는 10개다.', 0], ['원의 둘레를 지름으로 나누면 약 3.14다.', 1],
+  ['환장리 촌장의 이름은 김환장이다.', 1], ['이 게임에서 배를 타려면 V를 누른다.', 1], ['월드 보스는 낮에만 나타난다.', 0], ['원석은 화로에서 주괴로 만든다.', 1], ['현상범은 동굴에 숨을 수 있다.', 0], ['2의 5제곱은 32다.', 1]];
+function dgMathQ(dp) { const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); let q, a;
+  if (dp < 6) { const x = ri(12, 89), y = ri(11, 59); if (Math.random() < .5) { q = `${x} + ${y}`; a = x + y; } else { const m = Math.max(x, y), n = Math.min(x, y); q = `${m} − ${n}`; a = m - n; } }
+  else if (dp < 12) { const x = ri(6, 19), y = ri(3, 12); if (Math.random() < .5) { q = `${x} × ${y}`; a = x * y; } else { const z = ri(10, 60); q = `${x} × ${y} − ${z}`; a = x * y - z; } }
+  else { const x = ri(11, 25), y = ri(4, 15), z = ri(2, 9); const t = ri(0, 2); if (t === 0) { q = `${x} × ${y} + ${z * 7}`; a = x * y + z * 7; } else if (t === 1) { q = `${x}²`; a = x * x; } else { q = `(${x} + ${z}) × ${y}`; a = (x + z) * y; } }
+  const opts = new Set([a]); while (opts.size < 4) { const d = pick([-10, -2, -1, 1, 2, 10, -9, 9, 11, -11]) * (Math.random() < .5 ? 1 : 2); if (a + d >= 0) opts.add(a + d); } return { q, a, opts: dgShuf([...opts]) }; }
 function dgLtog(p, c) { const n = p.n, x = c % n, y = Math.floor(c / n); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = x + a, j = y + b; if (i < 0 || j < 0 || i >= n || j >= n) continue; p.on[j * n + i] ^= 1; } }
 function dgLdraw(p) { p.orbs.forEach((o, i) => { if (!o) return; const k = p.on[i] ? 'dg_ob' : 'dg_o0'; o.key = k; o.d = OB[k]; }); }
 const dgSet = (o, k) => { if (o) { o.key = k; o.d = OB[k]; } };
@@ -3236,12 +3261,12 @@ const dgSet = (o, k) => { if (o) { o.key = k; o.d = OB[k]; } };
 // ───── 들어가기 ─────
 function dgEnter(dp, up) { const b = TOWN.find(o => o.key === 'dgate'); if (!b) return; if (isBty(MYID)) { toast('현상범은 유적에 숨을 수 없어요!'); sfx('cancel', .4); return; }
   closeDlg(); if (P.ride) toggleRide(); const prev = INTR && INTR.cave ? INTR : null; if (prev) clearCave();
-  const fl = dgMake(b, dp); fl.back = prev ? prev.back : doorOf(b); fl.key = 'dg'; fl.skey = 'dg,' + dp; fl.tb = ''; INTR = fl;
+  const fl = dgMake(b, dp); fl.hints = 3; fl.back = prev ? prev.back : doorOf(b); fl.key = 'dg'; fl.skey = 'dg,' + dp; fl.tb = ''; INTR = fl;
   P.x = (IOX + fl.dx + 1) * TS; P.y = (fl.H - 3) * TS + 4; P.dir = 1; cam.x = P.x - VWp / 2; cam.y = P.y - VHp / 2;
   sfx('move', .4, .6); later(.15, () => sfx('impact', .25, .5)); fx('smoke', P.x, P.y - 6, { scale: .8, add: false }); if (window.__NET) window.__NET.cave('', 0);
   window.__logA && window.__logA('cave', `고대 유적 지하 ${dp}층`); P.st.dgmax = Math.max(P.st.dgmax || 0, dp);
   banner0(`고대 유적 · 지하 ${dp}층`, `${fl.zone.n} · 방 ${fl.path.length}개 · 퍼즐 ${fl.puz.length}개${dp % 5 === 0 ? ' · ⚠ 수호자의 방' : ''}`);
-  later(1.2, () => hint3('유적 안내: 방마다 석상·오브·발판 같은 장치가 있어요. 퍼즐을 풀면 다음 방으로 가는 봉인문이 열려요 (F로 조사)')); save(); }
+  later(1.2, () => hint3('유적 안내: 방마다 장치가 있어요. 퍼즐을 풀면 봉인 수정이 깨지고 다음 방으로 가요 (F 조사 · 막히면 C로 힌트, 층마다 3번 무료)')); save(); }
 function dgGateMenu() { const best = P.st.dgclr || 0, opts = [], face = IMG.f_Master;
   const cps = [1]; for (let f = 6; f <= best + 1; f += 5) cps.push(f);
   for (const f of cps.slice(-3)) opts.push([f === 1 ? '지하 1층부터 들어가기' : `지하 ${f}층 야영지에서 시작`, () => dgEnter(f)]);
@@ -3251,33 +3276,71 @@ const DGSHOP = [['gem', 3, 5, '보석 3개'], ['mi', 2, 8, '미스릴 주괴 2�
 function dgShop() { const have = bag('relic'), opts = DGSHOP.map(([k, n, c, t]) => [`${t} ← 조각 ${c}개`, () => { if (bag('relic') < c) { toast(`유적 조각이 모자라요 (${bag('relic')}/${c})`); sfx('cancel', .4); return; }
     if (k === 'enh' && P.enh >= 30) { toast('이미 +30이에요'); return; } bagTake('relic', c); if (k === 'enh') P.enh++; else bagAdd(k, n); sfx('bonus', .6); burst('spark', P.x, P.y - 14, 10, { up0: 40, up1: 110 });
     toast(`유적 조각 ${c}개 → ${t}`); window.__logA && window.__logA('craft', `유적 조각 ${c}개 → ${t}`); save(); dgShop(); }]);
-  opts.push(['뒤로', dgGateMenu]); showDlg({ x: P.x, y: P.y, free: true }, '유적 조각 교환', IMG.f_Master, `유적 조각 ${have}개를 가지고 있어요. 무엇으로 바꿀까요?`, opts); }
+  opts.push(['⚔ 고대 무기 보기', dgWShop]);   opts.push(['뒤로', dgGateMenu]); showDlg({ x: P.x, y: P.y, free: true }, '유적 조각 교환', IMG.f_Master, `유적 조각 ${have}개를 가지고 있어요. 무엇으로 바꿀까요?`, opts); }
 
 // ───── 퍼즐 조작 ─────
-function dgOpen(p) { if (p.done) return; p.done = true; const r = INTR; if (!r || !r.dg) return;
+function dgOpen(p) { if (p.done) return; p.done = true; const r = INTR; if (!r || !r.dg) return; if (p.ped) dgSet(p.ped, 'dg_ped1');
   for (const o of p.gates || []) { const i = r.objs.indexOf(o); if (i >= 0) r.objs.splice(i, 1); r.grid[o.ty * r.W + (o.tx - IOX)] = 0; fx('smoke', (o.tx + .5) * TS, (o.ty + .7) * TS, { scale: .9, add: false }); burst('rockg', (o.tx + .5) * TS, (o.ty + .8) * TS, 4, { up0: 40, up1: 90 }); }
   sfx('accept', .6); later(.25, () => sfx('impact', .4, .5)); shake(3); for (let i = 0; i < 4; i++) later(i * .12, () => fx('pillar', P.x + rnd(-24, 24), P.y - 16 + rnd(-10, 6), { add: false }));
   const gold = Math.round((30 + r.dp * 12) * goldM()); P.gold += gold; gainExp(60 + r.dp * 25); P.st.dgpz = (P.st.dgpz || 0) + 1; const rel = Math.random() < .35 ? 1 : 0; if (rel) bagAdd('relic', 1);
   num(P.x, P.y - 30, `봉인 해제! +${gold}G${rel ? ' · 유적 조각' : ''}`, '#ffe08a', true); toast(`철컥— 봉인문이 열렸어요! +${gold}G${rel ? ' · 유적 조각 1개' : ''}`); window.__logA && window.__logA('cave', `유적 ${r.dp}층 퍼즐 (${DGPN[p.t]})`); save(); }
-const DGPN = { quiz: '석상 퀴즈', simon: '기억의 오브', lights: '불 켜기', plates: '발판', code: '색 암호' };
-function dgWrong(p, f = .1) { sfx('cancel', .6); later(.1, () => sfx('hit2', .4, .6)); shake(2); hurtEnv(f + INTR.dp * .004); fx('rockspike', P.x, P.y - 4, { add: false }); }
+const DGPN = { pairs: '짝 맞추기', quiz: '석상 퀴즈', ox: 'O/X 석판', math: '셈 제단', simon: '기억의 오브', lights: '불 켜기', plates: '발판', code: '색 암호', push: '상자 밀기', slay: '토벌' };
+function dgWrong(p, f = .06) { sfx('cancel', .6); later(.1, () => sfx('hit2', .4, .6)); shake(2); hurtEnv(f + INTR.dp * .004); fx('rockspike', P.x, P.y - 4, { add: false }); }
 function dgUse(it) { const p = it.p, r = INTR; if (!r || !r.dg) return;
-  if (it.k === 'clue') { showDlg({ x: P.x, y: P.y, free: true }, '낡은 비석', IMG.f_OldMan3, `이끼를 걷어내니 글씨가 보여요.\n\n「봉인의 불꽃은 왼쪽부터 ${p.clue.join(', ')}의 빛으로 타오르리라.」`, [['기억해 둘게', closeDlg]]); sfx('voice2', .3, .7); return; }
+  if (it.k === 'clue') { showDlg({ x: P.x, y: P.y, free: true }, '낡은 표지판', IMG.f_OldMan3, `먼지를 털어내니 글씨가 보여요.\n\n「봉인의 불꽃은 왼쪽부터 ${p.clue.join(', ')}의 빛으로 타오르리라.」`, [['기억해 둘게', closeDlg]]); sfx('voice2', .3, .7); return; }
   if (p.done) { toast('이미 풀린 장치예요'); return; }
-  if (it.k === 'quiz') { if (NOW < p.cd) { toast(`석상이 눈을 감고 있어요… ${Math.ceil(p.cd - NOW)}초 뒤 다시 물어봐요`); return; } dgQuiz(p); return; }
+  if (it.k === 'quiz' || it.k === 'ox' || it.k === 'math') { if (NOW < p.cd) { toast(`제단이 잠잠해요… ${Math.ceil(p.cd - NOW)}초 뒤 다시`); return; } (it.k === 'quiz' ? dgQuiz : it.k === 'ox' ? dgOX : dgMath)(p); return; }
+  if (it.k === 'slay') { const left = p.sps.filter(s => !s.killed).length; toast(`봉인석: 이 방의 몬스터 ${left}마리를 더 쓰러뜨리면 문이 열려요`); return; }
+  if (it.k === 'reset') { p.crates.forEach((o, i) => { const [x, y] = p.home[i]; dgMoveCrate(o, x, y, true); }); toast('상자가 처음 자리로 돌아갔어요'); sfx('magic', .3, .7); return; }
+  if (it.k === 'crate') { const ccx = (it.o.tx + .5) * TS, ccy = (it.o.ty + .5) * TS, ddx = ccx - P.x, ddy = ccy - (P.y - 6), [d0, d1] = Math.abs(ddx) > Math.abs(ddy) ? [Math.sign(ddx), 0] : [0, Math.sign(ddy)], nx = it.o.cx + d0, ny = it.o.cy + d1, a = p.area;
+    if (nx < a[0] || ny < a[1] || nx > a[2] || ny > a[3] || r.grid[ny * r.W + nx] || p.crates.some(o => o.cx === nx && o.cy === ny)) { toast('그쪽으로는 밀 수 없어요'); sfx('cancel', .3); return; }
+    dgMoveCrate(it.o, nx, ny); sfx('impact', .3, .8); burst('rockg', ccx, ccy + 6, 3, { up0: 20, up1: 50 });
+    const on = p.goals.filter(g => p.crates.some(o => o.cx === g.x && o.cy === g.y)); for (const g of p.goals) dgSet(g.o, on.includes(g) ? 'dg_pl1' : 'dg_pl0');
+    if (on.length === p.goals.length) later(.3, () => dgOpen(p)); return; }
   if (it.k === 'simonst') { if (p.st === 'show') return; p.seq = Array.from({ length: p.len }, () => Math.floor(Math.random() * 4)); p.st = 'show'; p.idx = 0; dgSet(p.ped, 'dg_ped0'); toast(`오브가 빛나는 순서를 기억하세요! (${p.len}번)`);
     p.seq.forEach((c, i) => { later(.8 + i * .7, () => dgFlash(p.orbs[c], c)); }); later(.8 + p.len * .7 + .2, () => { if (p.done) return; p.st = 'input'; dgSet(p.ped, 'dg_ped1'); toast('이제 같은 순서로 오브를 만지세요 (F)'); sfx('magic', .3, 1.3); }); return; }
   if (it.k === 'simon') { if (p.st !== 'input') { toast(p.st === 'show' ? '오브가 빛나는 걸 끝까지 보세요' : '먼저 받침대(F)를 만져 오브를 깨우세요'); return; } dgFlash(it.o, it.oi);
     if (p.seq[p.idx] === it.oi) { p.idx++; if (p.idx >= p.seq.length) { p.st = 'done'; later(.4, () => dgOpen(p)); } } else { p.st = 'idle'; dgSet(p.ped, 'dg_ped0'); toast('틀렸어요! 받침대를 다시 만져 처음부터'); dgWrong(p, .06); } return; }
+  if (it.k === 'pairs') { const k = it.pi; if (p.open[k] || p.sel.includes(k) || p.sel.length >= 2) return; p.sel.push(k); dgSet(it.o, DGO[p.col[k]]); sfx('magic', .3, [.8, 1, 1.2, 1.45][p.col[k]]);
+    if (p.sel.length === 2) { const [a, b] = p.sel; if (p.col[a] === p.col[b]) { p.open[a] = p.open[b] = 1; p.sel = []; burst('spark', it.ix, it.iy - 14, 5, { up0: 30, up1: 80 }); sfx('accept', .35, 1.2); if (p.open.every(v => v)) later(.4, () => dgOpen(p)); }
+      else later(.7, () => { for (const q of p.sel) dgSet(p.orbs[q], 'dg_o0'); p.sel = []; sfx('cancel', .2, 1.3); }); } return; }
   if (it.k === 'lights') { dgLtog(p, it.li); dgLdraw(p); sfx('magic', .25, .9 + (p.on.filter(v => v).length / p.on.length) * .6); burst('spark', it.ix, it.iy - 14, 3, { up0: 20, up1: 60 });
     if (p.on.every(v => v)) later(.3, () => dgOpen(p)); return; }
   if (it.k === 'code') { p.cur[it.ci] = (p.cur[it.ci] + 1) % 4; dgSet(it.o, DGO[p.cur[it.ci]]); sfx('magic', .25, .8 + p.cur[it.ci] * .15); num(it.ix, it.iy - 26, DGC[p.cur[it.ci]], DGCC[p.cur[it.ci]]);
     if (p.cur.every((c, i) => c === p.ans[i])) later(.4, () => dgOpen(p)); return; } }
+function dgMoveCrate(o, x, y, quiet) { const r = INTR; r.grid[o.cy * r.W + o.cx] = 0; o.cx = x; o.cy = y; o.tx = IOX + x; o.ty = y; o.y = (y + 1) * TS; r.grid[y * r.W + x] = 1; if (!quiet) o.shake = NOW + .15;
+  const it = r.dgi.find(t => t.o === o); if (it) { it.ix = (o.tx + .5) * TS; it.iy = (o.ty + .5) * TS; } }
+function dgOX(p) { const q = pick(DGOX), face = IMG.f_SorcererBlack, t0 = NOW;
+  const ans = v => () => { closeDlg(); if (v === q[1]) { p.got++; sfx('accept', .5); burst('spark', P.x, P.y - 16, 6, { up0: 40, up1: 90 }); if (p.got >= p.need) { toast('석판: 「진실을 아는 자여, 지나가라.」'); dgOpen(p); } else { toast(`맞았어요! (${p.got}/${p.need})`); later(.4, () => dgOX(p)); } }
+    else { p.got = 0; p.cd = NOW + 4; toast(`틀렸어요! 「${q[0]}」 는 ${q[1] ? 'O (맞음)' : 'X (틀림)'}`); dgWrong(p, .1); } };
+  const h = p.help > 0 && p.help--; showDlg({ x: P.x, y: P.y, free: true }, `O/X 석판 (${p.got + 1}/${p.need})`, face, q[0], [[`O  맞다${h && q[1] ? ' ✔' : ''}`, ans(1)], [`X  틀리다${h && !q[1] ? ' ✔' : ''}`, ans(0)]]); sfx('voice2', .4, .7); }
+function dgMath(p) { const q = dgMathQ(INTR.dp), h = p.help > 0 && p.help--; if (h) q.opts = dgShuf([q.a, pick(q.opts.filter(v => v !== q.a))]); const lim = Math.max(9, 15 - INTR.dp * .15) * (h ? 2 : 1), t0 = NOW, face = IMG.f_Master;
+  const opts = q.opts.map(v => [String(v), () => { closeDlg(); const slow = NOW - t0 > lim; if (v === q.a && !slow) { p.got++; sfx('accept', .5); if (p.got >= p.need) { toast('제단: 「셈이 빠르구나. 지나가라.」'); dgOpen(p); } else { toast(`정답! (${p.got}/${p.need})`); later(.4, () => dgMath(p)); } }
+    else { p.got = 0; p.cd = NOW + 4; toast(slow ? `너무 느려요! ${Math.round(lim)}초 안에 답해야 해요 (정답 ${q.a})` : `틀렸어요! ${q.q} = ${q.a}`); dgWrong(p, .1); } }]);
+  showDlg({ x: P.x, y: P.y, free: true }, `셈 제단 (${p.got + 1}/${p.need}) · ${Math.round(lim)}초 안에!`, face, `${q.q} = ?`, opts); sfx('voice2', .4, .9); }
+// 힌트 (C 키): 층마다 3번 무료, 그 뒤로는 유적 조각 1개
+function dgHint() { const r = INTR; if (!r || !r.dg) return; const ptx = Math.floor(P.x / TS) - IOX, pty = Math.floor(P.y / TS), p = r.puz.find(q => !q.done && ptx >= q.r.x && ptx < q.r.x + q.r.w && pty >= q.r.y && pty < q.r.y + q.r.h);
+  if (!p) { toast('힌트를 볼 퍼즐이 없어요 (퍼즐 방 안에서 C)'); return; } if (r.hints <= 0) { if (bag('relic') < 1) { toast('무료 힌트를 다 썼어요 · 유적 조각 1개로 힌트를 볼 수 있어요'); sfx('cancel', .3); return; } bagTake('relic', 1); toast('유적 조각 1개를 써서 힌트를 봤어요'); } else r.hints--;
+  sfx('magic', .4, 1.4); const mark = (o, t, c = '#9ff0b8') => { if (!o) return; num((o.tx + .5) * TS, o.ty * TS - 4, t, c, true); burst('spark', (o.tx + .5) * TS, o.ty * TS + 4, 6, { up0: 30, up1: 80 }); }; const say = t => showDlg({ x: P.x, y: P.y, free: true }, '💡 유적의 속삭임', IMG.f_OldMan3, t, [['고마워', closeDlg]]);
+  if (p.t === 'quiz' || p.t === 'ox' || p.t === 'math') { p.help = (p.help || 0) + 1; say(p.t === 'quiz' ? '다음 질문에서 틀린 보기 두 개가 지워져요.' : p.t === 'ox' ? '다음 문제의 정답에 ✔ 표시가 붙어요.' : '다음 문제에서 틀린 보기 두 개가 지워지고, 시간도 넉넉해져요.'); }
+  else if (p.t === 'simon') { if (p.st !== 'input' || !p.seq) { say('먼저 받침대를 만져 오브를 깨우세요. 빛나는 순서를 외운 뒤, 같은 순서로 오브를 만지면 돼요.'); return; } p.seq.forEach((c, i) => later(i * .6, () => mark(p.orbs[c], i + 1 + '번'))); say(`순서를 다시 보여 줄게요 (${p.idx}번째까지 맞췄어요). 숫자 순서대로 만지세요.`); }
+  else if (p.t === 'lights') { const n = p.n, N = n * n; let sol = null; for (let m = 0; m < (1 << N) && !sol; m++) { const on = p.on.slice(); for (let c = 0; c < N; c++) if (m >> c & 1) { const x = c % n, y = Math.floor(c / n); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = x + a, j = y + b; if (i >= 0 && j >= 0 && i < n && j < n) on[j * n + i] ^= 1; } } if (on.every(v => v)) sol = m; }
+    if (sol != null) { const cs = []; for (let c = 0; c < N; c++) if (sol >> c & 1) cs.push(c); cs.forEach((c, i) => later(i * .25, () => mark(p.orbs[c], '여기'))); say(`표시된 오브 ${cs.length}개를 한 번씩 만지면 모두 켜져요. 순서는 상관없어요.`); } }
+  else if (p.t === 'plates') { p.T += 5; for (const q of p.pl) if (!q.on) num((IOX + q.x + .5) * TS, q.y * TS, '밟기', '#ffe08a', true); say(`안 눌린 발판을 표시했어요. 제한 시간도 5초 늘었어요 (${Math.round(p.T)}초).`); }
+  else if (p.t === 'code') { const i = p.cur.findIndex((c, j) => c !== p.ans[j]); if (i >= 0) { mark(p.orbs[i], DGC[p.ans[i]], DGCC[p.ans[i]]); say(`${i + 1}번째 불꽃은 「${DGC[p.ans[i]]}」이에요. 단어와 색: 용암·딸기=빨강, 바다·하늘=파랑, 눈·구름=하양, 노을·귤=주황.`); } }
+  else if (p.t === 'pairs') { const k = p.open.findIndex((v, i) => !v && !p.sel.includes(i)); if (k >= 0) { const j = p.col.findIndex((c, i) => i !== k && !p.open[i] && c === p.col[k]); for (const q of [k, j]) if (q >= 0) { dgSet(p.orbs[q], DGO[p.col[q]]); mark(p.orbs[q], '짝'); } later(1.6, () => { for (const q of [k, j]) if (q >= 0 && !p.open[q] && !p.sel.includes(q)) dgSet(p.orbs[q], 'dg_o0'); }); say('짝 하나를 잠깐 보여 줄게요.'); } }
+  else if (p.t === 'push') { const st = p.crates.map(o => [o.cx, o.cy]), goals = p.goals.map(g => g.x + ',' + g.y), A = p.area, key = c => c.map(a => a.join(',')).sort().join('|'), okc = (x, y, c) => x >= A[0] && y >= A[1] && x <= A[2] && y <= A[3] && !r.grid[y * r.W + x] || c.some(a => a[0] === x && a[1] === y) && false;
+    const free2 = (x, y, c) => x >= A[0] && y >= A[1] && x <= A[2] && y <= A[3] && !c.some(a => a[0] === x && a[1] === y) && (!r.grid[y * r.W + x] || p.crates.some(o => o.cx === x && o.cy === y));
+    const q = [[st, null]], seen = new Set([key(st)]); let found = null; for (let qi = 0; qi < q.length && qi < 20000 && !found; qi++) { const [c, first] = q[qi]; if (c.every(a => goals.includes(a.join(',')))) { found = first; break; }
+      c.forEach(([x, y], i) => { for (const [d0, d1] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (!free2(x + d0, y + d1, c) || !free2(x - d0, y - d1, c)) continue; const nc = c.map(a => a.slice()); nc[i] = [x + d0, y + d1]; const k2 = key(nc); if (seen.has(k2)) continue; seen.add(k2); q.push([nc, first || [i, d0, d1]]); } }); }
+    if (found) { const [i, d0, d1] = found; mark(p.crates[i], ['→', '←', '↓', '↑'][[[1, 0], [-1, 0], [0, 1], [0, -1]].findIndex(([a, b]) => a === d0 && b === d1)]); say('표시된 상자를 화살표 방향으로 밀어 보세요. 막히면 위쪽 받침대로 처음 자리로 돌릴 수 있어요.'); }
+    else say('상자가 막힌 것 같아요. 위쪽 받침대(F)로 처음 자리로 돌린 뒤 다시 해 보세요.'); }
+  else if (p.t === 'slay') { for (const sp of p.sps) if (!sp.killed && sp.mob && !sp.mob.dead) num(sp.mob.x, sp.mob.y - 30, '여기!', '#ff7a6a', true); say(`남은 몬스터 ${p.sps.filter(x => !x.killed).length}마리를 표시했어요.`); } }
 function dgFlash(o, c) { if (!o) return; dgSet(o, DGO[c]); sfx('magic', .35, [.8, 1, 1.2, 1.45][c]); burst('spark', (o.tx + .5) * TS, o.ty * TS + 4, 4, { up0: 30, up1: 70 }); later(.45, () => { if (o.key !== 'dg_o0') dgSet(o, 'dg_o0'); }); }
-function dgQuiz(p) { const q = dgPickQ(INTR.dp), ans = dgShuf(q.slice(2)), face = IMG.f_SkeletonDemon || IMG.f_Skeleton;
+function dgQuiz(p) { const q = dgPickQ(INTR.dp), h = p.help > 0 && p.help--, ans = dgShuf(h ? [q[2], pick(q.slice(3))] : q.slice(2)), face = IMG.f_SkeletonDemon || IMG.f_Skeleton;
   const opts = ans.map(a => [a, () => { closeDlg(); if (a === q[2]) { p.got++; sfx('accept', .5); burst('spark', P.x, P.y - 16, 8, { up0: 40, up1: 100 });
       if (p.got >= p.need) { toast('석상: 「…지혜로운 자여, 지나가라.」'); dgOpen(p); } else { toast(`정답! 석상이 한 번 더 물어요 (${p.got}/${p.need})`); later(.5, () => dgQuiz(p)); } }
-    else { p.got = 0; p.cd = NOW + 8; toast(`땡! 정답은 「${q[2]}」 · 석상이 화가 났어요`); dgWrong(p, .12); } }]);
+    else { p.got = 0; p.cd = NOW + 4; toast(`땡! 정답은 「${q[2]}」 · 석상이 화가 났어요`); dgWrong(p, .12); } }]);
   showDlg({ x: P.x, y: P.y, free: true }, `수호 석상의 질문${p.need > 1 ? ` (${p.got + 1}/${p.need})` : ''}`, face, q[1], opts); sfx('voice2', .4, .6); }
 // 매 프레임: 발판·가시
 function dgUpd() { const r = INTR; if (!r || !r.dg) return; const ptx = Math.floor(P.x / TS) - IOX, pty = Math.floor((P.y - 2) / TS);
@@ -3288,6 +3351,9 @@ function dgUpd() { const r = INTR; if (!r || !r.dg) return; const ptx = Math.flo
       const [hx, hy] = r.holeAt, o = mkObj('dgate', IOX + hx, hy, { hole: 1 }); o.forced = false; r.objs.push(o); r.hole = o; for (let y = hy + 1; y < hy + 3; y++) for (let x = hx; x < hx + 3; x++) r.grid[y * r.W + x] = 1;
       shake(8); sfx('boom', .6, .6); later(.4, () => sfx('levelup', .6)); for (let i = 0; i < 8; i++) later(i * .1, () => fx('pillar', (IOX + hx + 1.5) * TS + rnd(-30, 30), (hy + 2) * TS + rnd(-16, 16), { add: false })); fx('explosion', (IOX + hx + 1.5) * TS, (hy + 2) * TS, { add: false });
       banner0('수호자를 쓰러뜨렸다!', '봉인이 풀리고 아래로 내려가는 계단이 드러났어요'); } }
+  for (const p of r.puz) { if (p.t !== 'slay' || p.done) continue; let nk = 0; for (const s of p.sps) { if (!s.killed && s.mob && s.mob.dead) { s.killed = true; nk++; } if (s.killed) s.respawn = 9e9; }
+    if (nk) { const left = p.sps.filter(s => !s.killed).length; num(P.x, P.y - 34, left ? `남은 적 ${left}` : '토벌 완료!', '#ffe08a'); if (!left) { dgSet(p.ped, 'dg_ped1'); later(.5, () => dgOpen(p)); } }
+    if (!p.told && p.sps.some(s => s.mob && !s.mob.dead)) { p.told = true; toast(`봉인된 방! 몬스터 ${p.sps.length}마리를 모두 쓰러뜨려야 문이 열려요`); sfx('alert', .4); } }
   for (const p of r.plates) { if (p.done) continue; let changed = false;
     for (const q of p.pl) if (!q.on && q.x === ptx && q.y === pty && !P.dead) { q.on = 1; dgSet(q.o, 'dg_pl1'); sfx('impact', .3, 1.4); changed = true; if (!p.t0) { p.t0 = NOW; p.last = -1; toast(`발판이 눌렸어요! ${Math.round(p.T)}초 안에 발판 ${p.pl.length}개를 모두 밟으세요`); } }
     if (p.t0) { const left = Math.ceil(p.T - (NOW - p.t0)); if (left !== p.last && left >= 0) { p.last = left; num(P.x, P.y - 34, `⏱ ${left}`, left <= 3 ? '#ff7a6a' : '#ffe08a'); if (left <= 3) sfx('move', .2, 1.6); }
@@ -3300,20 +3366,23 @@ function dgUpd() { const r = INTR; if (!r || !r.dg) return; const ptx = Math.flo
   const _ec = enterCave; enterCave = function (b, dp, up) { if (b && bk(b) === 'dgate') { dgEnter(dp || 1, up); return; } return _ec(b, dp, up); };
   const _cd = caveDown; caveDown = function () { const r = INTR; if (r && r.dg) { if (r.boss && !r.bossDead) { toast('수호자가 계단을 막고 있어요! 먼저 쓰러뜨리세요'); sfx('cancel', .4); return; }
       if (r.dp > (P.st.dgclr || 0)) { P.st.dgclr = r.dp; const n = 2 + Math.floor(r.dp / 5), g0 = Math.round((150 + r.dp * 60) * goldM()); bagAdd('relic', n); P.gold += g0; gainExp(200 + r.dp * 80);
+        const bw = DGBOSSW[r.dp]; if (bw) { bagAdd(bw, 1); later(4.5, () => { banner0(`전설의 무기: ${IT[bw].n}`, `지하 ${r.dp}층 수호자를 처음 쓰러뜨린 보상이에요`); sfx('bonus', .6); }); window.__logA && window.__logA('cave', `유적 ${r.dp}층 보상 무기 ${IT[bw].n}`); }
         const dp0 = r.dp; later(2.2, () => { banner0(`지하 ${dp0}층 첫 돌파!`, `유적 조각 ${n}개 · ${g0}G${dp0 % 5 === 0 ? ` · 지하 ${dp0 + 1}층 야영지가 열렸어요` : ''}`); sfx('levelup', .6); }); toast(`지하 ${r.dp}층 첫 돌파! 유적 조각 ${n}개 · ${g0}G`); window.__logA && window.__logA('cave', `고대 유적 지하 ${r.dp}층 첫 돌파`); }
       sfx('impact', .4, .5); shake(2); dgEnter(r.dp + 1); return; } return _cd(); };
   const _cu = caveUp; caveUp = function () { if (INTR && INTR.dg) { exitBuilding(); return; } return _cu(); };
   const _uc = updCave; updCave = function () { _uc(); if (INTR && INTR.dg) dgUpd(); };
   const _ni = nearestInteract; nearestInteract = function () { const n = _ni(); if (!INTR || !INTR.dg || (n && (n.exit || n.hole || n.chest || n.gd || n.player))) return n; let best = null, bd = 21;
     for (const it of INTR.dgi) { const d = Math.hypot(it.ix - P.x, it.iy - P.y); if (d < bd) { bd = d; best = it; } } if (!best) return n;
-    const p = best.p; best.pr = best.k === 'clue' ? 'F  비석 읽기 (불꽃의 순서)' : p.done ? '이미 풀린 장치' : best.k === 'quiz' ? `F  수호 석상의 질문에 답하기${p.need > 1 ? ` (연속 ${p.need}문제)` : ''}` : best.k === 'simonst' ? 'F  받침대 만지기 (오브가 빛나는 순서 기억하기)' : best.k === 'simon' ? 'F  오브 만지기 (순서대로)' : best.k === 'lights' ? 'F  오브 만지기 (자기와 위아래양옆이 바뀌어요 · 모두 켜기)' : 'F  불꽃 색 바꾸기 (비석의 단서대로)'; return { dgo: best }; };
+    const p = best.p, K = best.k; best.pr = K === 'clue' ? 'F  표지판 읽기 (불꽃의 순서)' : p.done ? '이미 풀린 장치' : K === 'quiz' ? `F  수호 석상의 질문 (연속 ${p.need}문제)` : K === 'ox' ? `F  O/X 석판 (연속 ${p.need}문제)` : K === 'math' ? `F  셈 제단 (연속 ${p.need}문제 · 시간 제한)` :
+      K === 'simonst' ? 'F  받침대 만지기 (오브가 빛나는 순서 기억하기)' : K === 'simon' ? 'F  오브 만지기 (순서대로)' : K === 'lights' ? 'F  오브 만지기 (자기와 위아래양옆이 바뀌어요 · 모두 켜기)' : K === 'code' ? 'F  불꽃 색 바꾸기 (표지판의 단서대로)' :
+      K === 'crate' ? 'F  상자 밀기 (발판 위에 모두 올리기)' : K === 'reset' ? 'F  상자를 처음 자리로' : K === 'slay' ? 'F  봉인석 살펴보기' : K === 'pairs' ? 'F  오브 뒤집기 (같은 색 짝 맞추기)' : ''; if (!p.done && K !== 'clue') best.pr += `   ·   C  힌트 (${INTR.hints > 0 ? INTR.hints + '번 남음' : '유적 조각 1개'})`; return { dgo: best }; };
   const _ia = interact; interact = function () { if (INTR && INTR.dg && !placing && !P.sail && !P.sleep) { const n = nearestInteract(); if (n && n.dgo) { dgUse(n.dgo); return; } } return _ia(); }; }
 function dgDark() { const r = INTR; if (!r || !r.dg) return; if (!window.__dgc) window.__dgc = document.createElement('canvas'); const nc = window.__dgc, W = Math.ceil(VWp) + 4, H = Math.ceil(VHp) + 4; if (nc.width !== W || nc.height !== H) { nc.width = W; nc.height = H; }
   const g = nc.getContext('2d'), vis = (x, y, rr) => !(x - cam.x < -rr || y - cam.y < -rr || x - cam.x > W + rr || y - cam.y > H + rr); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.fillStyle = `rgba(6,5,14,${Math.min(.86, .62 + r.dp * .008)})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out';
   const hole = (x, y, rr) => { if (!vis(x, y, rr)) return; const gx = x - cam.x + 1, gy = y - cam.y + 1, gr = g.createRadialGradient(gx, gy, rr * .25, gx, gy, rr); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(gx, gy, rr, 0, 7); g.fill(); };
   const lamps = [], glows = [];
   for (const o of r.objs) { const k = o.key, x = (o.tx + o.w / 2) * TS; if (k === 'lantern') { const fl = 1 + Math.sin(NOW * 7 + o.tx * 1.7) * .05 + Math.sin(NOW * 13 + o.ty) * .03; lamps.push([x, (o.ty + .6) * TS, 78 * fl]); }
-    else if (DGO.includes(k) || k === 'dg_ped1') glows.push([x, (o.ty + .4) * TS, 40, DGCC[Math.max(0, DGO.indexOf(k))]]); else if (o.hole) lamps.push([x, (o.ty + 2) * TS, 92]); else if (k === 'dg_gate') glows.push([x, (o.ty + .5) * TS, 22, '#ffb060']); }
+    else if (DGO.includes(k) || k === 'dg_ped1') glows.push([x, (o.ty + .4) * TS, 40, DGCC[Math.max(0, DGO.indexOf(k))]]); else if (o.hole) lamps.push([x, (o.ty + 2) * TS, 92]); else if (k === 'dg_gate') glows.push([x, (o.ty + .5) * TS, 26, '#7fe8ff']); }
   hole(P.x, P.y - 8, 112); for (const [, o] of others) hole(o.x, o.y - 8, 64); for (const L of lamps) hole(L[0], L[1], L[2]); for (const G of glows) hole(G[0], G[1], G[2] + 8); for (const c of r.chests) if (c.open <= NOW) hole(c.x, c.y - 8, 26); for (const m of mobs) if (m.boss && !m.dead) hole(m.x, m.y - 20, 70);
   ctx.drawImage(nc, -1, -1); ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const glow = (x, y, rr, col, a) => { if (!vis(x, y, rr)) return; const gx = x - cam.x, gy = y - cam.y, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, rr); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx, gy, rr, 0, 7); ctx.fill(); };
@@ -3323,6 +3392,31 @@ const canStackT = (k, a, b) => !IT[k] || !IT[k].life || Math.abs(a - b) < Math.m
 function invMerge() { if (!Array.isArray(P.inv)) return; const out = []; for (const e of P.inv) { const d = IT[e.k]; if (d && !d.deg && !e.u) { const f = out.find(o => o.k === e.k && !o.u && canStackT(e.k, o.t, e.t)); if (f) { f.t = Math.round((f.t * f.n + e.t * e.n) / (f.n + e.n)); f.n += e.n; continue; } } out.push(e); }
   if (out.length !== P.inv.length) { P.inv = out; if (!$('invw').classList.contains('hidden')) openInv(true); } }
 window.__dg = () => ({ IOX, I: INTR, dgEnter, dgUse, dgOpen, P, TOWN, nearestInteract });
+// ───── 새 무기: 대장간 4종 + 유적 전용 9종 (에셋 무기 그림을 재질 색으로 다시 칠한 것) ─────
+Object.assign(IT, {
+  c_rapier2: { n: '은빛 레이피어', ic: 'w/RapierSilver', wp: 'RapierSilver', pow: 1.75, crit: .14, d: '가볍게 찌르는 은빛 칼 · 치명타 +14%' },
+  c_lance3: { n: '기사단 창', ic: 'w/LanceKnight', wp: 'LanceKnight', pow: 1.9, d: '길고 단단한 기사의 창' },
+  c_club2: { n: '가시 철퇴', ic: 'w/ClubSpike', wp: 'ClubSpike', pow: 1.7, hfx: 'claw', d: '가시가 박힌 붉은 철퇴' },
+  c_axe2: { n: '용광 도끼', ic: 'w/AxeSun', wp: 'AxeSun', pow: 2.1, hfx: 'flam', d: '태양석을 녹여 벼린 도끼 · 불꽃이 튀어요' },
+  c_r1: { n: '비취 고대검', ic: 'w/SwordJade', wp: 'SwordJade', pow: 2.4, hfx: 'mspark', relic: 1, d: '고대 유적 무기 · 비취로 깎은 왕국의 검' },
+  c_r2: { n: '모래왕의 사이', ic: 'w/SaiSand', wp: 'SaiSand', pow: 2.3, crit: .22, relic: 1, d: '고대 유적 무기 · 치명타 +22%' },
+  c_r3: { n: '수호자의 창', ic: 'w/LanceBronze', wp: 'LanceBronze', pow: 2.6, slow: 1, relic: 1, d: '고대 유적 무기 · 맞은 적이 느려져요' },
+  c_r4: { n: '봉인의 지팡이', ic: 'w/WandSeal', wp: 'WandSeal', pow: 2.5, hfx: 'spirit', relic: 1, d: '고대 유적 무기 · 푸른 혼이 터져요' },
+  c_r5: { n: '망령의 채찍', ic: 'w/WhipGhost', wp: 'WhipGhost', pow: 2.7, crit: .1, hfx: 'spirit2', relic: 1, d: '고대 유적 무기 · 치명타 +10%' },
+  c_r6: { n: '심연의 카타나', ic: 'w/KatanaAbyss', wp: 'KatanaAbyss', pow: 2.9, crit: .15, hfx: 'spirit2', relic: 1, d: '고대 유적 무기 · 지하 10층 수호자의 칼 · 치명타 +15%' },
+  c_r7: { n: '거신의 망치', ic: 'w/HammerTitan', wp: 'HammerTitan', pow: 3.2, hfx: 'rockspike', relic: 1, d: '고대 유적 무기 · 땅이 솟아올라요' },
+  c_r8: { n: '태양의 대검', ic: 'w/BigSwordSun', wp: 'BigSwordSun', pow: 3.5, crit: .1, hfx: 'explosion', relic: 1, d: '고대 유적 무기 · 지하 20층의 전설 · 폭발해요' },
+  c_r9: { n: '고대 왕의 검', ic: 'w/SwordKing', wp: 'SwordKing', pow: 3.9, crit: .12, hfx: 'pillar', relic: 1, d: '고대 유적 무기 · 지하 30층을 처음 돌파한 자만 얻어요 · 가장 강한 검' } });
+const DGWPN = ['c_rapier2', 'c_lance3', 'c_club2', 'c_axe2', 'c_r1', 'c_r2', 'c_r3', 'c_r4', 'c_r5', 'c_r6', 'c_r7', 'c_r8', 'c_r9'];
+for (const k of DGWPN) { const w = IT[k].wp; IMGS['w_' + w] = 'i/w_' + w; WNAMES.add(w); IMGS['ic_' + k] = IT[k].ic; Object.assign(IT[k], { life: 720 * MIN, rot: 1440 * MIN, deg: 1 }); GET[k] = IT[k].relic ? '고대 유적에서만 얻어요 (유적 조각 교환 · 수호자 첫 처치 · 황금 상자)' : '대장간(화로·모루)에서 만들기'; }
+for (const w of ['SwordFire', 'SwordIce', 'KatanaThunder', 'NinjakuShadow', 'BigSwordMithril']) WNAMES.add(w);
+RECIPES.push(['c_rapier2', { ag: 5, fe: 2 }, 1], ['c_lance3', { fe: 6, ag: 1, w: 3 }, 1], ['c_club2', { fe: 5, s: 6 }, 1], ['c_axe2', { fe: 5, au: 2, sunst: 3 }, 1]);
+const DGWSHOP = [['c_r1', 40], ['c_r2', 45], ['c_r3', 55], ['c_r4', 60], ['c_r5', 70], ['c_r6', 90], ['c_r7', 110], ['c_r8', 150]];
+const DGBOSSW = { 5: 'c_r1', 10: 'c_r6', 15: 'c_r7', 20: 'c_r8', 25: 'c_r5', 30: 'c_r9' };
+function dgWShop() { const opts = DGWSHOP.map(([k, c]) => [`${IT[k].n} (공격 ×${IT[k].pow}) ← 조각 ${c}개`, () => { if (bag('relic') < c) { toast(`유적 조각이 모자라요 (${bag('relic')}/${c})`); sfx('cancel', .4); return; }
+    bagTake('relic', c); bagAdd(k, 1); sfx('levelup', .5); burst('spark', P.x, P.y - 14, 14, { up0: 50, up1: 130 }); toast(`고대 무기 「${IT[k].n}」을(를) 얻었어요!`); window.__logA && window.__logA('craft', `유적 조각 ${c}개 → ${IT[k].n}`); save(); dgWShop(); }]);
+  opts.push(['뒤로', dgShop]); showDlg({ x: P.x, y: P.y, free: true }, '고대 무기 교환', IMG.f_Master, `유적 조각 ${bag('relic')}개 · 고대 무기는 유적에서만 얻을 수 있어요.\n「고대 왕의 검」은 지하 30층을 처음 돌파해야만 얻어요.`, opts); }
+{ const _oc = openChest; openChest = function (c) { _oc(c); if (INTR && INTR.dg && c.tier >= 1 && Math.random() < (c.tier === 2 ? .08 : .03)) { const k = pick(['c_r1', 'c_r2', 'c_r3', 'c_r4', 'c_r5']); dropLocal(k, 1, c.x, c.y + 2); banner0('고대 무기 발견!', `상자 안에 「${IT[k].n}」이(가) 들어 있었어요`); sfx('levelup', .5); } }; }
 
 
 // ───── 시작 ─────
