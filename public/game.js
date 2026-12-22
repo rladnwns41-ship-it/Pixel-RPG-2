@@ -3001,23 +3001,31 @@ function openUpd() { const L = $('updl'); L.textContent = ''; for (const [h, l] 
 // ───── 서버 메시지 · 매 프레임 ─────
 // ───── 우편함 받기: 관리자 지급·보상. 받은 것만 서버에 확인(agiveok) → 확인 못 받은 건 서버가 다시 보내요 ─────
 let mailPend = [], mailMsg = '';
-function mailRecv(m) { const list = Array.isArray(m.l) ? m.l : []; if (m.m) mailMsg = m.m; P.st.agot = Array.isArray(P.st.agot) ? P.st.agot : [];
+function mailRecv(m) { const list = Array.isArray(m.l) ? m.l : []; if (m.m) mailMsg = m.m; P.st.agot = Array.isArray(P.st.agot) ? P.st.agot : []; P.st.apart = P.st.apart && typeof P.st.apart === 'object' ? P.st.apart : {};
   const ids = [], got = [], pend = [];
-  for (const it of list) { const id = String(it.id || ''), n = +it.n || 0, k = String(it.k || ''); if (id && P.st.agot.includes(id)) { ids.push(id); continue; } if (!k || !n) { if (id) ids.push(id); continue; }
-    if (it.kind === 'inv' && IT[k] && !isRes(k)) { const need = IT[k].deg ? n : (P.inv.some(e => e.k === k && !e.u) ? 0 : 1); if (P.inv.length + need > MAXSLOT) { pend.push(it); continue; } }
-    if (it.kind === 'pet') { if (!AN[k] || AN[k].notame) { if (id) ids.push(id); continue; } if (P.pets.length + n > MAXPET) { pend.push(it); continue; } }
-    if (it.kind === 'res') P.res[k] = (P.res[k] || 0) + n; else if (it.kind === 'kit') P.kit[k] = (P.kit[k] || 0) + n;
-    else if (it.kind === 'etc') { if (k === 'gold') P.gold += n; else if (k === 'enh') P.enh = Math.max(0, Math.min(30, n)); else if (k === 'lv') { P.lv = Math.max(1, Math.min(200, n)); P.exp = 0; recalc(); P.hp = P.mhp; P.mp = P.mmp; } else if (k === 'exp') gainExp(n); else P.pots[k] = (P.pots[k] || 0) + n; }
-    else if (it.kind === 'inv') { if (!IT[k]) { if (id) ids.push(id); continue; } bagAdd(k, n, Date.now(), true); }
-    else if (it.kind === 'pet') { for (let i = 0; i < n; i++) P.pets.push({ u: ++uidSeq, sp: k, x: P.x + rnd(-16, 16), y: P.y + rnd(4, 14), hun: 100, thr: 100, zero: 0, stay: 0, dir: 0, walk: 0, moving: false, hf: 1, cd: 0, atk: 0, nm: AN[k].n }); fx('circle', P.x, P.y - 6, { scale: 1.4 }); }
-    got.push(`${it.kind === 'pet' ? '펫 ' + AN[k].n : k === 'gold' ? '골드' : k === 'enh' ? '무기 강화 +' : k === 'lv' ? '레벨 → Lv.' : k === 'exp' ? '경험치' : it.kind === 'etc' ? (k === 'hp' ? '체력 물약' : '마나 물약') : (IT[k] || {}).n || RESN3(k)} ${k === 'enh' || k === 'lv' ? n : '×' + n}`);
-    if (id) { ids.push(id); P.st.agot.push(id); } }
+  for (const it of list) { const id = String(it.id || ''), k = String(it.k || ''), done = Math.max(+it.done || 0, +(P.st.apart[id] || 0)), total = +it.n || 0; let n = total - done;
+    if (id && P.st.agot.includes(id)) { ids.push(id); continue; } if (!k || n <= 0) { if (id) { ids.push(id); P.st.agot.push(id); delete P.st.apart[id]; } continue; }
+    // 들어갈 자리만큼만 지금 받고, 나머지는 우편함에 남겨요 (무기는 한 칸에 하나, 펫은 최대 3마리)
+    let room = n;
+    if (it.kind === 'inv' && IT[k] && !isRes(k)) room = IT[k].deg ? Math.max(0, MAXSLOT - P.inv.length) : (P.inv.some(e => e.k === k && !e.u) || P.inv.length < MAXSLOT ? n : 0);
+    if (it.kind === 'pet') { if (!AN[k] || AN[k].notame) { if (id) ids.push(id); continue; } room = Math.max(0, MAXPET - P.pets.length); }
+    if (it.kind === 'inv' && !IT[k]) { if (id) ids.push(id); continue; }
+    const g = Math.min(n, room); if (g <= 0) { pend.push(it); continue; }
+    if (it.kind === 'res') P.res[k] = (P.res[k] || 0) + g; else if (it.kind === 'kit') P.kit[k] = (P.kit[k] || 0) + g;
+    else if (it.kind === 'etc') { if (k === 'gold') P.gold += g; else if (k === 'enh') P.enh = Math.max(0, Math.min(30, g)); else if (k === 'lv') { P.lv = Math.max(1, Math.min(200, g)); P.exp = 0; recalc(); P.hp = P.mhp; P.mp = P.mmp; } else if (k === 'exp') gainExp(g); else P.pots[k] = (P.pots[k] || 0) + g; }
+    else if (it.kind === 'inv') bagAdd(k, g, Date.now(), true);
+    else if (it.kind === 'pet') { for (let i = 0; i < g; i++) P.pets.push({ u: ++uidSeq, sp: k, x: P.x + rnd(-16, 16), y: P.y + rnd(4, 14), hun: 100, thr: 100, zero: 0, stay: 0, dir: 0, walk: 0, moving: false, hf: 1, cd: 0, atk: 0, nm: AN[k].n }); fx('circle', P.x, P.y - 6, { scale: 1.4 }); }
+    const nm = it.kind === 'pet' ? '펫 ' + AN[k].n : k === 'gold' ? '골드' : k === 'enh' ? '무기 강화 +' : k === 'lv' ? '레벨 → Lv.' : k === 'exp' ? '경험치' : it.kind === 'etc' ? (k === 'hp' ? '체력 물약' : '마나 물약') : (IT[k] || {}).n || RESN3(k);
+    got.push(`${nm} ${k === 'enh' || k === 'lv' ? g : '×' + g}${g < n ? ` (남은 ${n - g}개는 우편함에서 기다려요)` : ''}`);
+    if (!id) continue; if (g < n) { P.st.apart[id] = done + g; ids.push([id, done + g]); pend.push(it); } else { ids.push(id); P.st.agot.push(id); delete P.st.apart[id]; } }
   P.st.agot = P.st.agot.slice(-300);
   if (got.length) { recalc(); popup(mailMsg || '관리자가 보냈어요', got.join('\n'), 'assets/ach/Money.png'); sfx('bonus', .6); }
   if (ids.length) { save(); const N = N3(); if (N && N.saveNow) N.saveNow(); if (N && N.raw) N.raw({ t: 'agiveok', d: ids }); }
-  const was = mailPend.length; mailPend = pend; if (pend.length && (!was || got.length)) toast(`가방(또는 펫 자리)이 꽉 차서 선물 ${pend.length}개를 아직 못 받았어요 · 자리를 비우면 자동으로 받아요`); }
+  const was = mailPend.length; mailPend = pend;
+  if (pend.length && (!was || got.length)) { const names = pend.map(it => { const left = (+it.n || 0) - Math.max(+it.done || 0, +(P.st.apart[it.id] || 0)); return `${it.kind === 'pet' ? '펫 ' + ((AN[it.k] || {}).n || it.k) : (IT[it.k] || {}).n || it.k} ${left}개`; }).join(', ');
+    toast(`우편함에 남은 선물: ${names} · ${pend.some(it => it.kind === 'pet') ? '펫은 최대 ' + MAXPET + '마리, ' : ''}무기는 한 칸에 하나라 가방 칸이 비면 자동으로 이어서 받아요`); } }
 setInterval(() => { if (!started) return; const N = N3(); if (!N || !N.raw) return; if (!window.__mailAsk) { window.__mailAsk = 1; N.raw({ t: 'mailreq' }); }
-  if (mailPend.length) { const fits = mailPend.some(it => it.kind === 'pet' ? P.pets.length + (+it.n || 0) <= MAXPET : P.inv.length < MAXSLOT || P.inv.some(e => e.k === it.k && !e.u)); if (fits) mailRecv({ l: mailPend }); } }, 3000);
+  if (mailPend.length) { const fits = mailPend.some(it => it.kind === 'pet' ? P.pets.length < MAXPET : P.inv.length < MAXSLOT || P.inv.some(e => e.k === it.k && !e.u)); if (fits) mailRecv({ l: mailPend }); } }, 3000);
 window.__W3 = m => { switch (m.t) { case 'agive': mailRecv(m); break;
   case 'world': W3.off = m.now - Date.now(); W3.ev = Array.isArray(m.ev) ? m.ev : []; W3.rules = m.rules && typeof m.rules === 'object' ? m.rules : {}; W3.dis = m.dis || null; W3.bty = m.bty || null; W3.xg = m.xg | 0; W3.xgoal = m.xgoal | 0; setMer(m.mer); setBoss(m.boss); evPop(); break;
   case 'wb': setBoss(m); break; case 'wbs': wbN[m.b] = m.n; break;
@@ -3407,7 +3415,7 @@ function dgDark() { const r = INTR; if (!r || !r.dg) return; if (!window.__dgc) 
 const canStackT = (k, a, b) => !IT[k] || !IT[k].life || Math.abs(a - b) < Math.max(3 * MIN, IT[k].life * .25);
 function invMerge() { if (!Array.isArray(P.inv)) return; const out = []; for (const e of P.inv) { const d = IT[e.k]; if (d && !d.deg && !e.u) { const f = out.find(o => o.k === e.k && !o.u && canStackT(e.k, o.t, e.t)); if (f) { f.t = Math.round((f.t * f.n + e.t * e.n) / (f.n + e.n)); f.n += e.n; continue; } } out.push(e); }
   if (out.length !== P.inv.length) { P.inv = out; if (!$('invw').classList.contains('hidden')) openInv(true); } }
-window.__dg = () => ({ mp: mailPend, st: started, openShop, IOX, I: INTR, dgEnter, dgUse, dgOpen, P, TOWN, nearestInteract });
+window.__dg = () => ({ mr: mailRecv, mp: mailPend, st: started, openShop, IOX, I: INTR, dgEnter, dgUse, dgOpen, P, TOWN, nearestInteract });
 // ───── 새 무기: 대장간 4종 + 유적 전용 9종 (에셋 무기 그림을 재질 색으로 다시 칠한 것) ─────
 Object.assign(IT, {
   c_rapier2: { n: '은빛 레이피어', ic: 'w/RapierSilver', wp: 'RapierSilver', pow: 1.75, crit: .14, d: '가볍게 찌르는 은빛 칼 · 치명타 +14%' },

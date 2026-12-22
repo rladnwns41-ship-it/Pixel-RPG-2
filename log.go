@@ -160,7 +160,7 @@ func giveOK(l []GiveIt) []GiveIt {
 		case "res", "etc", "inv", "kit":
 			out = append(out, it)
 		case "pet":
-			if petKinds[it.K] && it.N >= 1 && it.N <= maxPet {
+			if petKinds[it.K] && it.N >= 1 && it.N <= 50 {
 				out = append(out, it)
 			}
 		}

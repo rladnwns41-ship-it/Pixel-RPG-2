@@ -11,7 +11,8 @@ import (
 type MailIt struct {
 	ID string `json:"id"`
 	GiveIt
-	M string `json:"m,omitempty"`
+	M    string  `json:"m,omitempty"`
+	Done float64 `json:"done,omitempty"` // 일부만 받았을 때 받은 개수 (가방이 꽉 찬 경우)
 }
 
 var mailSeq int64
@@ -97,14 +98,25 @@ func (h *Hub) sendMail(c *Client) {
 	c.msg(map[string]any{"t": "agive", "l": u.mail, "m": u.mail[len(u.mail)-1].M})
 }
 
-func (h *Hub) mailAck(c *Client, ids []string) {
+// ids: "id" = 다 받음, ["id", 받은 개수] = 일부만 받음 (나머지는 우편함에 남아요)
+func (h *Hub) mailAck(c *Client, ids []json.RawMessage) {
 	u := c.user
 	if u == nil || len(ids) == 0 {
 		return
 	}
-	done := map[string]bool{}
-	for _, id := range ids {
-		done[id] = true
+	done, part := map[string]bool{}, map[string]float64{}
+	for _, raw := range ids {
+		var id string
+		if json.Unmarshal(raw, &id) == nil {
+			done[id] = true
+			continue
+		}
+		var pr []any
+		if json.Unmarshal(raw, &pr) == nil && len(pr) == 2 {
+			if id, ok := pr[0].(string); ok {
+				part[id] = num(pr[1])
+			}
+		}
 	}
 	keep := u.mail[:0]
 	n := 0
@@ -112,6 +124,14 @@ func (h *Hub) mailAck(c *Client, ids []string) {
 		if done[it.ID] {
 			n++
 			continue
+		}
+		if d, ok := part[it.ID]; ok && d > it.Done {
+			it.Done = d
+			u.dirty = true
+			if it.Done >= it.N {
+				n++
+				continue
+			}
 		}
 		keep = append(keep, it)
 	}

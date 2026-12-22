@@ -425,7 +425,7 @@ func (h *Hub) handle(c *Client, m *In) {
 	case "mailreq":
 		h.sendMail(c)
 	case "agiveok":
-		var ids []string
+		var ids []json.RawMessage
 		if json.Unmarshal(m.D, &ids) == nil {
 			h.mailAck(c, ids)
 		}
