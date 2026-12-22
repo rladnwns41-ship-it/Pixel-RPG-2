@@ -19,7 +19,7 @@ function fbm(x, y, s) { let t = 0, a = .5, f = 1; for (let i = 0; i < 4; i++) { 
 
 // ───── 에셋 ─────
 const IMG = {}, IMGS = {
-  N: 't/TilesetNature', F: 't/TilesetFloor', HO: 't/TilesetHouse', WA: 't/TilesetWater', FD: 't/TilesetFloorDetail', AB: 't/TilesetVillageAbandoned', CA: 't/tileset_camp', TW: 't/TilesetTowers', EL: 't/TilesetElement', WM: 'anim/Watermill', FLR: 't/TilesetInteriorFloor', WS: 't/TilesetWallSimple', BD: 't/tileset_bed', FI: 't/TilesetField',
+  DG: 't/TilesetDungeon', N: 't/TilesetNature', F: 't/TilesetFloor', HO: 't/TilesetHouse', WA: 't/TilesetWater', FD: 't/TilesetFloorDetail', AB: 't/TilesetVillageAbandoned', CA: 't/tileset_camp', TW: 't/TilesetTowers', EL: 't/TilesetElement', WM: 'anim/Watermill', FLR: 't/TilesetInteriorFloor', WS: 't/TilesetWallSimple', BD: 't/tileset_bed', FI: 't/TilesetField',
   RL: 't/TilesetRelief', RD: 't/TilesetReliefDetail', ch0: 'it/LittleTreasureChest', ch1: 'it/BigTreasureChest', p_Leaf: 'p/Leaf', p_LeafPink: 'p/LeafPink', p_Wood: 'p/Wood', p_Rock: 'p/Rock', p_RockGray: 'p/RockGray', p_Grass: 'p/Grass', p_Bamboo: 'p/Bamboo', p_Spark: 'p/Spark',
   shadow: 'c/Shadow', chest: 'i/BigTreasureChest', coin: 'i/GoldCoin', lifepot: 'i/LifePot', waterpot: 'i/WaterPot', heart: 'i/Heart',
   boss_idle: 'm/Boss_Idle', boss_walk: 'm/Boss_Walk', boss_hit: 'm/Boss_Hit', boss_f: 'm/Boss_Faceset', emo: 'ui/emote1', emo2: 'ui/emote4', bub: 'ui/bubble', ch72: 'it/chest',
@@ -208,7 +208,7 @@ function placeTown() {
   // 산적단
   ao('tent1', 53, 5); ao('tent2', 58, 4); ao('tent3', 64, 5); ao('fire1', 59, 11); ao('barrel', 54, 13); ao('logs', 65, 13); ao('banner_r', 62, 9); ao('banner_r', 56, 9);
   // 공동묘지
-  ao('graves', 12, 42); ao('graves', 22, 42); ao('graves', 12, 52); ao('graves', 22, 52); ao('ruin', 7, 37); ao('ruin2', 23, 37); ao('moss_house', 6, 50); ao('moss_statue', 17, 41); ao('moss_pillar', 15, 44); ao('moss_pillar', 21, 44);
+  ao('graves', 12, 42); ao('graves', 22, 42); ao('graves', 12, 52); ao('graves', 22, 52); ao('ruin', 7, 37); ao('ruin2', 23, 37); ao('moss_house', 6, 50); ao('moss_statue', 17, 41); ao('moss_pillar', 15, 44); ao('moss_pillar', 21, 44); ao('dgate', 17, 46); ao('lantern', 16, 47); ao('lantern', 20, 47);
   // 대나무 숲 사당
   ao('torii', 98, 36); ao('statue_eye', 99, 39);
   // 시범 농장 자리 (길이 비켜가게) · 환장 폐광
@@ -930,7 +930,7 @@ function updVillagers(dt) { for (const v of VILLS) { if (Math.abs(v.x - P.x) > 5
 // ───── 건물 실내 (먼 서쪽 바다 좌표에 방을 만들어 들어감) ─────
 const IOX = -60000; let INTR = null;
 const ENTERF = new Set(['home', 'store', 'shop', 'chief', 'mine', 'smithy', 'brew', 'kitchen']);
-const bk = b => b.k || b.key, bName = b => (bdef(bk(b)) || {}).n || ({ tent1: '천막', tent2: '천막', tent3: '천막', bigtent: '족장 대천막' })[bk(b)] || '건물';
+const bk = b => b.k || b.key, bName = b => (bdef(bk(b)) || {}).n || ({ dgate: '고대 유적', tent1: '천막', tent2: '천막', tent3: '천막', bigtent: '족장 대천막' })[bk(b)] || '건물';
 const ENTERX = new Set(['tower', 'tow_wood', 'watertower', 'moss_watch', 'tent1', 'tent2', 'tent3', 'bigtent']);
 const canEnter = b => !isWallB(bk(b)) && b.w >= 3 && (ENTERF.has((bdef(bk(b)) || {}).f) || ENTERX.has(bk(b)));
 const roomKind = b => { const k = bk(b); if (TOWERS[k]) return 'tower'; if (k === 'watermill') return 'mill'; if (/^tent\d$/.test(k)) return 'tent'; return (bdef(k) || {}).f || 'home'; };
@@ -2474,7 +2474,7 @@ function render() {
     const [px, py] = SC(P.x, P.y - 18); if (chatMsg && Date.now() - chatAt < 7000) bubble(chatMsg, px, py - 6 * DPR);
     const pr = $('prompt');
     if (placing) { const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); pr.classList.remove('hidden'); st('prompt', `${placing.b.n}: ${why || 'F·클릭 = 설치'} · Esc 취소 · 나무 ${P.res.w} 돌 ${P.res.s}`); }
-    else { const ni = nearestInteract(); if (P.sail && !P.dead) { pr.classList.remove('hidden'); st('prompt', 'J  대포 · V  배에서 내리기'); } else if (ni && !dlgOpen && !P.dead) { pr.classList.remove('hidden'); st('prompt', ni.fire3 ? `F  물 뿌려서 불 끄기 (물 ${bag('water') + bag('rwater')})` : ni.npc ? `F  ${ni.npc.n}에게 말 걸기` : ni.chest ? `F  ${CT[ni.chest.tier].n} 열기` : ni.chief ? `F  ${ni.chief.tribe.name} 족장과 대화` : ni.herb ? 'F  꽃 뽑기 (약초)' : ni.water ? 'F  물 뜨기' : ni.cookf ? `F  모닥불에 밥 짓기·고기 굽기 (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ni.gd ? (ni.gd.k === 'pack' ? `F  ${P.pack && P.pack.id === ni.gd.id ? '내 배낭 되찾기' : '떨어진 배낭 털기'} (${Object.keys(ni.gd.c || {}).length}종)` : `F  ${IT[ni.gd.k].n} ${ni.gd.n}개 줍기`) : ni.pet ? `F  ${ni.pet.nm} 돌보기 (배부름 ${Math.round(ni.pet.hun)} · 수분 ${Math.round(ni.pet.thr)})${AN[ni.pet.sp].ride ? ' · V 타기' : ''}` : ni.tame ? `F  ${AN[ni.tame.t.sp].n} 길들이기 (먹이: ${AN[ni.tame.t.sp].food.map(k => IT[k].n).join('/')} ♥${ni.tame.tp || 0}/${AN[ni.tame.t.sp].tame})` : ni.cart ? `F  광석 수레 비우기 (${prodReady(INTR.b)}개 쌓임)` : ni.build ? `F  ${USEN[ni.f]}${PRODF[ni.f] ? ` (${prodReady(ni.build)}개 쌓임)` : ni.f === 'fire' ? (fireLit(ni.build) ? ` (🔥 ${Math.ceil(fireLeft(ni.build) / 60000)}분 · 장작 넣기·요리)` : ' (꺼짐 · 장작 넣기)') : ni.f === 'bake' ? ` (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ''}` : ni.door ? `F  ${bName(ni.door)} 들어가기` : ni.ibed ? 'F  침대에서 푹 자기 (피로 완전 회복)' : ni.station ? (ni.station.station === 'forge' ? 'F  화로·모루 (원석 굽기 · 무기 만들기)' : ni.station.station === 'brew' ? 'F  양조 솥 (물약 빚기)' : 'F  화덕 (밥·구운 고기·구운 생선)') : ni.iobj ? (ni.iobj.looted ? '이미 털린 곳' : canStash(ni.iobj) ? 'F  저장고 열기 (음식 보관 · 얼음/풀로 오래)' : INTR && INTR.mine && INTR.f === 'store' && ni.iobj.key === 'i_chest' ? 'F  부족 창고 열기' : 'F  뒤지기') : ni.exit ? (INTR && INTR.cave && INTR.dp > 1 ? `F  위층(지하 ${INTR.dp - 1}층)으로 올라가기` : 'F  밖으로 나가기') : ni.hole ? `F  더 깊이 내려가기 (지하 ${INTR.dp + 1}층 · 더 좋은 광석, 더 센 몬스터)` : ni.vill ? `F  ${ni.vill.name}와 수다` : `F  ${ni.player.tb}에게 말 걸기`); } else pr.classList.add('hidden'); }
+    else { const ni = nearestInteract(); if (P.sail && !P.dead) { pr.classList.remove('hidden'); st('prompt', 'J  대포 · V  배에서 내리기'); } else if (ni && !dlgOpen && !P.dead) { pr.classList.remove('hidden'); st('prompt', ni.dgo ? ni.dgo.pr : ni.fire3 ? `F  물 뿌려서 불 끄기 (물 ${bag('water') + bag('rwater')})` : ni.npc ? `F  ${ni.npc.n}에게 말 걸기` : ni.chest ? `F  ${CT[ni.chest.tier].n} 열기` : ni.chief ? `F  ${ni.chief.tribe.name} 족장과 대화` : ni.herb ? 'F  꽃 뽑기 (약초)' : ni.water ? 'F  물 뜨기' : ni.cookf ? `F  모닥불에 밥 짓기·고기 굽기 (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ni.gd ? (ni.gd.k === 'pack' ? `F  ${P.pack && P.pack.id === ni.gd.id ? '내 배낭 되찾기' : '떨어진 배낭 털기'} (${Object.keys(ni.gd.c || {}).length}종)` : `F  ${IT[ni.gd.k].n} ${ni.gd.n}개 줍기`) : ni.pet ? `F  ${ni.pet.nm} 돌보기 (배부름 ${Math.round(ni.pet.hun)} · 수분 ${Math.round(ni.pet.thr)})${AN[ni.pet.sp].ride ? ' · V 타기' : ''}` : ni.tame ? `F  ${AN[ni.tame.t.sp].n} 길들이기 (먹이: ${AN[ni.tame.t.sp].food.map(k => IT[k].n).join('/')} ♥${ni.tame.tp || 0}/${AN[ni.tame.t.sp].tame})` : ni.cart ? `F  광석 수레 비우기 (${prodReady(INTR.b)}개 쌓임)` : ni.build ? `F  ${USEN[ni.f]}${PRODF[ni.f] ? ` (${prodReady(ni.build)}개 쌓임)` : ni.f === 'fire' ? (fireLit(ni.build) ? ` (🔥 ${Math.ceil(fireLeft(ni.build) / 60000)}분 · 장작 넣기·요리)` : ' (꺼짐 · 장작 넣기)') : ni.f === 'bake' ? ` (곡식 ${bag('grain')} · 날고기 ${bag('rawmeat')})` : ''}` : ni.door ? `F  ${bName(ni.door)} 들어가기` : ni.ibed ? 'F  침대에서 푹 자기 (피로 완전 회복)' : ni.station ? (ni.station.station === 'forge' ? 'F  화로·모루 (원석 굽기 · 무기 만들기)' : ni.station.station === 'brew' ? 'F  양조 솥 (물약 빚기)' : 'F  화덕 (밥·구운 고기·구운 생선)') : ni.iobj ? (ni.iobj.looted ? '이미 털린 곳' : canStash(ni.iobj) ? 'F  저장고 열기 (음식 보관 · 얼음/풀로 오래)' : INTR && INTR.mine && INTR.f === 'store' && ni.iobj.key === 'i_chest' ? 'F  부족 창고 열기' : 'F  뒤지기') : ni.exit ? (INTR && INTR.cave && !INTR.dg && INTR.dp > 1 ? `F  위층(지하 ${INTR.dp - 1}층)으로 올라가기` : 'F  밖으로 나가기') : ni.hole ? INTR.dg ? `F  계단으로 내려가기 (지하 ${INTR.dp + 1}층 · 더 어려운 퍼즐)` : `F  더 깊이 내려가기 (지하 ${INTR.dp + 1}층 · 더 좋은 광석, 더 센 몬스터)` : ni.vill ? `F  ${ni.vill.name}와 수다` : `F  ${ni.player.tb}에게 말 걸기`); } else pr.classList.add('hidden'); }
   }
   for (const n of nums) { const [x, y] = SC(n.x, n.y - n.t * 18); ctx.globalAlpha = n.t > .7 ? (1 - n.t) / .3 : 1; ctx.font = `${(n.big ? 22 : 11) * Math.max(1, Math.round(DPR))}px Galmuri11`; text(n.s, x, y, n.c, 4); ctx.globalAlpha = 1; }
 }
@@ -2510,7 +2510,7 @@ function drawMob(m) { { const f = mobFace(m); m.fdir = f; } if (m.t.s === 'a') {
 
 // ───── 메인 루프 ─────
 let last = performance.now(), titleT = 0, zoneName = '';
-function zoneAt() { if (INTR && INTR.cave) return [`${INTR.b.pub ? '환장 폐광' : '광산 갱도'} · 지하 ${INTR.dp}층`, 'ruins']; if (INTR) { const t = TRB.get(INTR.tb); return [`${t ? t.name : INTR.camp ? INTR.camp.name : INTR.mine ? '우리' : '환장리'} ${bName(INTR.b)} 안`, INTR.enemy ? 'boss' : 'village']; } for (const k in ZONES) { const z = ZONES[k]; if (Math.hypot(P.x / TS - z.x, P.y / TS - z.y) < (k === 'village' ? 13 : 16)) return [z.name, z.music]; }
+function zoneAt() { if (INTR && INTR.dg) return [`고대 유적 · 지하 ${INTR.dp}층`, 'dungeon']; if (INTR && INTR.cave) return [`${INTR.b.pub ? '환장 폐광' : '광산 갱도'} · 지하 ${INTR.dp}층`, 'ruins']; if (INTR) { const t = TRB.get(INTR.tb); return [`${t ? t.name : INTR.camp ? INTR.camp.name : INTR.mine ? '우리' : '환장리'} ${bName(INTR.b)} 안`, INTR.enemy ? 'boss' : 'village']; } for (const k in ZONES) { const z = ZONES[k]; if (Math.hypot(P.x / TS - z.x, P.y / TS - z.y) < (k === 'village' ? 13 : 16)) return [z.name, z.music]; }
   const T = nearbyTribes(1)[0]; if (T && Math.hypot(T.x - P.x, T.y - P.y) < 17 * TS) return [T.name, T.st === 'war' ? 'boss' : 'village'];
   const own = terrAt(Math.floor(P.x / TS), Math.floor(P.y / TS)); if (own) { const t = TRB.get(own); return [`${t ? t.name : '어느 부족'} ${TLV[tribeLv(own)][1]}${own === P.tribe ? ' (우리 땅)' : ' · T에서 침략 가능'}`, INV ? 'boss' : 'village']; }
   const tx = P.x / TS, ty = P.y / TS, lv = Math.round(6 + Math.hypot(tx - VX, ty - VY) / 6); const dir = ty < 0 && tx > W ? '북동쪽' : ty < 0 ? '북쪽' : tx > W ? '동쪽' : '';
@@ -2975,6 +2975,9 @@ function drawMap() { const w = $('wmapw'); if (w.classList.contains('hidden')) r
     if (!out) { g.strokeStyle = `rgba(255,214,107,${1 - pr})`; g.lineWidth = 3; g.beginPath(); g.arc(mx2, my2, 10 + pr * 24, 0, 7); g.stroke(); }
     g.fillStyle = 'rgba(30,20,40,.8)'; g.fillRect(Math.round(ex - 15), Math.round(ey - 15), 30, 30); if (fi) g.drawImage(fi, 0, 0, fi === IMG.f_Sultan ? fi.width : 16, fi === IMG.f_Sultan ? fi.height : 16, Math.round(ex - 13), Math.round(ey - 13), 26, 26); g.strokeStyle = '#ffd66b'; g.lineWidth = 2; g.strokeRect(Math.round(ex - 15), Math.round(ey - 15), 30, 30);
     g.font = 'bold 12px Galmuri11'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const t = `암상인 · ${fmtLeft(W3.mer.until)}${out ? ' ' + arrow(mx2 - ex, my2 - ey) : ''}`; g.lineWidth = 4; g.strokeStyle = 'rgb(59,54,67)'; g.strokeText(t, ex, ey + 25); g.fillStyle = '#ffd66b'; g.fillText(t, ex, ey + 25); }
+  { const dg = TOWN.find(o => o.key === 'dgate'); if (dg) { const gx = X(dg.tx + 1.5), gy = Y(dg.ty + 3), ex = clamp(gx, 26, W2 - 26), ey = clamp(gy, 26, H2 - 44), out = ex !== gx || ey !== gy, ic = IMG.ic_relic; // 고대 유적 입구
+    g.fillStyle = 'rgba(20,40,30,.85)'; g.fillRect(Math.round(ex - 14), Math.round(ey - 14), 28, 28); if (ic) g.drawImage(ic, Math.round(ex - 10), Math.round(ey - 10), 20, 20); g.strokeStyle = '#7ce0a0'; g.lineWidth = 2; g.strokeRect(Math.round(ex - 14), Math.round(ey - 14), 28, 28);
+    g.font = 'bold 12px Galmuri11'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const t = `고대 유적${P.st.dgclr ? ` · ${P.st.dgclr}층 돌파` : ''}${out ? ' ' + arrow(gx - ex, gy - ey) : ''}`; g.lineWidth = 4; g.strokeStyle = 'rgb(59,54,67)'; g.strokeText(t, ex, ey + 24); g.fillStyle = '#9ff0b8'; g.fillText(t, ex, ey + 24); } }
   if (pend) requestAnimationFrame(drawMap); }
 { const c = $('wmapc'); let dr = null; c.addEventListener('pointerdown', e => { dr = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); }); c.addEventListener('pointermove', e => { if (!dr) return; const s = 2 * mapV.z; mapV.x -= (e.clientX - dr[0]) / s; mapV.y -= (e.clientY - dr[1]) / s; dr = [e.clientX, e.clientY]; drawMap(); }); c.addEventListener('pointerup', () => { dr = null; });
   c.addEventListener('wheel', e => { e.preventDefault(); const r = c.getBoundingClientRect(), s0 = 2 * mapV.z, px = e.clientX - r.left - r.width / 2, py = e.clientY - r.top - r.height / 2, wx = mapV.x + px / s0, wy = mapV.y + py / s0; mapV.z = clamp(mapV.z * (e.deltaY < 0 ? 1.25 : .8), .5, 4); const s1 = 2 * mapV.z; mapV.x = wx - px / s1; mapV.y = wy - py / s1; drawMap(); }, { passive: false }); setInterval(drawMap, 500); }
@@ -2991,7 +2994,7 @@ function cards3() { const a = [], L = u => u > NOW ? Math.ceil(u - NOW) : 0, add
   const S = $('sts'), key = a.map(x => x[0] + x[1] + x[2]).join('|'); if (S.dataset.k !== key) { S.dataset.k = key; S.textContent = ''; for (const [ic, n, d, , c] of a) { const e = document.createElement('div'); e.className = 'card ' + c; const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), m = document.createElement('i'); b.textContent = n; s.textContent = d; t.append(b, s); e.append(icoImg(`assets/${ic}.png`, ''), t, m); S.appendChild(e); } } a.forEach((x, i) => { const m = S.children[i] && S.children[i].lastChild; if (m && m.textContent !== x[3]) m.textContent = x[3]; }); }
 
 // ───── 업데이트 노트 (U) ─────
-const UPV = '2026-12-22'; const UPN = [['2026-12-22 · 작은 업데이트', [['지도에 암상인', '암상인이 나와 있으면 지도(K)에 위치와 남은 시간이 떠요.'], ['운영자 규칙', '운영자가 죽을 때 가방이 떨어지는지, 치료비, 경험치·골드 배율, 밤·배고픔 등을 바꿀 수 있게 됐어요.']]], ['2026-12-21 · 작은 업데이트', [['새 이벤트', '🎅 산타 도둑단 · 🎁 선물 비 · ❄ 화이트 크리스마스 · 🦌 루돌프 썰매 · 🗿 거인의 날 · 🐜 꼬마의 날 · 🍀 행운의 시간 · 🎣 낚시 대회 · 🐔 닭 대소동이 가끔 열려요.'], ['새 검 8종', '대장간(화로·모루)에서 닌자도 · 쌍갈래 사이 · 기사의 장검 · 화염검 · 서리검 · 번개 카타나 · 그림자 닌자도 · 미스릴 대검을 만들 수 있어요.'], ['보스 보상', '월드 보스 전리품은 바닥에 떨어지지 않고 기여도에 따라 가방으로 바로 들어가요.'], ['물약', '이제 섬 약초 없이 약초·물·지역 재료만으로 양조 솥에서 물약을 만들 수 있어요.'], ['외딴섬', '바다 건너 외딴섬에는 부족 영토와 상관없이 건물을 지을 수 있어요. 다른 부족 땅만 아니면 돼요.'], ['지도', '지도(M)는 땅 모양과 내 위치만 보여요.'], ['물', '바다·호수에서 F로 뜬 물을 끓이지 않고 바로 마실 수 있어요.'], ['보스', '월드 보스 체력이 5만으로 줄고 훨씬 쉬워졌어요. 혼자 와도 박자 맞추기와 기둥이 가능해요.'], ['새 직업', '변신의 신전에서 물닌자(느려지게 하는 물 기술) · 불닌자(불꽃 연타) · 주술사(정령탄과 치유) · 황금기사(무적 방패와 황금 심판)로 변신할 수 있어요.'], ['알림 창', '보스·이벤트 알림은 다른 창이 닫힌 뒤에 하나씩 차례로 떠요.'], ['안전 지대', '환장리 안전 지대(광장·마을 건물 안)에 5분 넘게 있으면 경고 뒤 밖으로 옮겨져요. 나가 있으면 시간이 다시 줄어요.'], ['도망 금지', '싸우는 중(맞거나 플레이어를 때린 지 10초 안)에 F5나 창 닫기로 나가면 치료비 10%를 내고 부활 지점에서 다시 시작해요. 아이템은 잃지 않아요.']]], ['2026-12-20 · 바다와 재해 대형 업데이트', [['새 세상', '땅마다 기후가 달라요: 짙은 숲(꿀) · 벚꽃 땅(열매) · 독 늪(독 결정) · 사막(태양석) · 눈 땅(서리 결정). 그 땅에서만 나는 재료가 있어요.'], ['바다', '헤엄치기, 돛단배(벌목장에서 제작, 속도 2배), 대포전, 해적선, 외딴섬(부족 건물을 지을 수 있어요).'], ['자연재해', '30분마다 20% 확률로 눈보라·태풍·용암·유성우가 5분 동안. 식량을 모아 두고 집이나 바다로 피하세요. 밖에서 싸우면 보상 1.5배.'], ['월드 보스', '매일 밤(게임 시간) 정해진 자리에 나타나요. 박자 맞추기와 기둥 지키기를 함께 하면 쉬워요. 전리품은 기여도에 따라 가방으로 바로 들어가요.'], ['현상범', '저녁 7시 이후 하루 한 번 룰렛으로 뽑아요. 잡으면 암흑 무기, 살아남으면 본인이 보상.'], ['암상인', '10분마다 어딘가에 나타나요. 경비를 쓰러뜨리고 재료로 무기를 바꿔요.'], ['마구간', '탈것의 속도·드리프트·자취를 개조해요. 달리면서 Shift로 드리프트!'], ['작업대', '요리·양조·벌목장이 재료를 칸에 올려 만드는 방식으로 바뀌었어요.'], ['건설', '큰 건물은 벌목장에서 켠 판자가 필요해요. 모든 설치물 위에 남은 수명이 보여요. 나무 난간·울타리·참호는 없앴어요.'], ['강화와 아우라', '성공 확률과 공격력이 그대로 보이고, 단계마다 무기 효과가 달라져요. 레벨 10부터 걸을 때 아우라가 나와요.'], ['그 밖에', '세계 지도(M, 시장은 K로 이동) · 라이터(L) · 창고에 아이템 보관 · 침대에 실제로 눕기 · 더 어두운 밤 · 짤린 그림 수리 · 전쟁에서 진 뒤 새 부족을 세우면 예전 땅 표시가 사라져요.']]]];
+const UPV = '2026-12-22b'; const UPN = [['2026-12-22 · 고대 유적', [['고대 유적 열림', '환장리 서쪽 공동묘지 한가운데에 지하 유적 입구가 생겼어요 (지도 M에 표시). 층마다 방이 이어지고, 수호 석상의 퀴즈·기억의 오브·불 켜기·발판·색 암호 퍼즐을 풀어야 봉인문이 열려요.'], ['끝없는 지하', '깊이 내려갈수록 퍼즐이 어려워지고 10층마다 유적 모습이 바뀌어요. 5층마다 수호자가 지키고, 돌파하면 그 층에 야영지가 생겨 다음엔 거기서 시작해요.'], ['유적 조각', '퍼즐을 풀거나 새 층을 처음 돌파하면 유적 조각이 나와요. 유적 입구에서 보석·미스릴·재해의 핵·무기 강화·보스의 비늘로 바꿀 수 있어요.']]], ['2026-12-22 · 작은 업데이트', [['지도에 암상인', '암상인이 나와 있으면 지도(M)에 위치와 남은 시간이 떠요.'], ['운영자 규칙', '운영자가 죽을 때 가방이 떨어지는지, 치료비, 경험치·골드 배율, 밤·배고픔 등을 바꿀 수 있게 됐어요.']]], ['2026-12-21 · 작은 업데이트', [['새 이벤트', '🎅 산타 도둑단 · 🎁 선물 비 · ❄ 화이트 크리스마스 · 🦌 루돌프 썰매 · 🗿 거인의 날 · 🐜 꼬마의 날 · 🍀 행운의 시간 · 🎣 낚시 대회 · 🐔 닭 대소동이 가끔 열려요.'], ['새 검 8종', '대장간(화로·모루)에서 닌자도 · 쌍갈래 사이 · 기사의 장검 · 화염검 · 서리검 · 번개 카타나 · 그림자 닌자도 · 미스릴 대검을 만들 수 있어요.'], ['보스 보상', '월드 보스 전리품은 바닥에 떨어지지 않고 기여도에 따라 가방으로 바로 들어가요.'], ['물약', '이제 섬 약초 없이 약초·물·지역 재료만으로 양조 솥에서 물약을 만들 수 있어요.'], ['외딴섬', '바다 건너 외딴섬에는 부족 영토와 상관없이 건물을 지을 수 있어요. 다른 부족 땅만 아니면 돼요.'], ['지도', '지도(M)는 땅 모양과 내 위치만 보여요.'], ['물', '바다·호수에서 F로 뜬 물을 끓이지 않고 바로 마실 수 있어요.'], ['보스', '월드 보스 체력이 5만으로 줄고 훨씬 쉬워졌어요. 혼자 와도 박자 맞추기와 기둥이 가능해요.'], ['새 직업', '변신의 신전에서 물닌자(느려지게 하는 물 기술) · 불닌자(불꽃 연타) · 주술사(정령탄과 치유) · 황금기사(무적 방패와 황금 심판)로 변신할 수 있어요.'], ['알림 창', '보스·이벤트 알림은 다른 창이 닫힌 뒤에 하나씩 차례로 떠요.'], ['안전 지대', '환장리 안전 지대(광장·마을 건물 안)에 5분 넘게 있으면 경고 뒤 밖으로 옮겨져요. 나가 있으면 시간이 다시 줄어요.'], ['도망 금지', '싸우는 중(맞거나 플레이어를 때린 지 10초 안)에 F5나 창 닫기로 나가면 치료비 10%를 내고 부활 지점에서 다시 시작해요. 아이템은 잃지 않아요.']]], ['2026-12-20 · 바다와 재해 대형 업데이트', [['새 세상', '땅마다 기후가 달라요: 짙은 숲(꿀) · 벚꽃 땅(열매) · 독 늪(독 결정) · 사막(태양석) · 눈 땅(서리 결정). 그 땅에서만 나는 재료가 있어요.'], ['바다', '헤엄치기, 돛단배(벌목장에서 제작, 속도 2배), 대포전, 해적선, 외딴섬(부족 건물을 지을 수 있어요).'], ['자연재해', '30분마다 20% 확률로 눈보라·태풍·용암·유성우가 5분 동안. 식량을 모아 두고 집이나 바다로 피하세요. 밖에서 싸우면 보상 1.5배.'], ['월드 보스', '매일 밤(게임 시간) 정해진 자리에 나타나요. 박자 맞추기와 기둥 지키기를 함께 하면 쉬워요. 전리품은 기여도에 따라 가방으로 바로 들어가요.'], ['현상범', '저녁 7시 이후 하루 한 번 룰렛으로 뽑아요. 잡으면 암흑 무기, 살아남으면 본인이 보상.'], ['암상인', '10분마다 어딘가에 나타나요. 경비를 쓰러뜨리고 재료로 무기를 바꿔요.'], ['마구간', '탈것의 속도·드리프트·자취를 개조해요. 달리면서 Shift로 드리프트!'], ['작업대', '요리·양조·벌목장이 재료를 칸에 올려 만드는 방식으로 바뀌었어요.'], ['건설', '큰 건물은 벌목장에서 켠 판자가 필요해요. 모든 설치물 위에 남은 수명이 보여요. 나무 난간·울타리·참호는 없앴어요.'], ['강화와 아우라', '성공 확률과 공격력이 그대로 보이고, 단계마다 무기 효과가 달라져요. 레벨 10부터 걸을 때 아우라가 나와요.'], ['그 밖에', '세계 지도(M, 시장은 K로 이동) · 라이터(L) · 창고에 아이템 보관 · 침대에 실제로 눕기 · 더 어두운 밤 · 짤린 그림 수리 · 전쟁에서 진 뒤 새 부족을 세우면 예전 땅 표시가 사라져요.']]]];
 function openUpd() { const L = $('updl'); L.textContent = ''; for (const [h, l] of UPN) { const a = document.createElement('h3'); a.textContent = h; L.appendChild(a); for (const [t, d] of l) { const n = document.createElement('div'); n.className = 'note'; const b = document.createElement('b'); b.textContent = t; n.append(b, document.createElement('br'), document.createTextNode(d)); L.appendChild(n); } } $('updw').classList.remove('hidden'); try { localStorage.setItem('nsrpg_upd', UPV); } catch (e) {} }
 
 // ───── 서버 메시지 · 매 프레임 ─────
@@ -3041,6 +3044,257 @@ function updEv3(dt) { if (!started) return; evT3 -= dt; evT3b -= dt;
   if (hasEv('giftrain') && evT3b <= 0 && started && !P.dead && !INTR) { evT3b = 12; const a = Math.random() * 6.28, d = rnd(30, 80), x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d * .7; fx('spirit2', x, y - 30, { scale: 1.2 }); later(.35, () => { burst('spark', x, y - 6, 12, { up0: 40, up1: 120 }); sfx('bonus', .35, 1.4); dropLocal(Math.random() < .5 ? 'xgift' : pick(['meal', 'honey', 'nut', 'band', 'htea']), 1, x, y); }); } }
 function onKillEv3(m) { if (m.santa) { dropLocal('xgift', 2, m.x, m.y); const g = 80 + Math.round(P.lv * 4); P.gold += g; num(m.x, m.y - 26, `🎅 +${g}G`, '#ffd66b', true); fx('spirit2', m.x, m.y - 10, { scale: 1.3 }); } if (m.ckn && Math.random() < .35) dropLocal(pick(['meal', 'honey']), 1, m.x, m.y); }
 const evScale3 = () => hasEv('giant') ? 1.6 : hasEv('tiny') ? .6 : 1;
+
+// ───── 고대 유적 (퀴즈·퍼즐 던전) ─────
+// 환장리 공동묘지 한가운데 입구 → 층마다 방이 이어지고, 방마다 퍼즐(석상 퀴즈·기억 오브·불 켜기·발판·색 암호)을 풀어야 다음 문이 열려요
+Object.assign(OB, {
+  dgate: ['RD', 0, 7, 3, 3, 2, 0, 2], dg_gate: ['DG', 0, 0, 1, 1, 1, 0, 0], dg_ped0: ['DG', 2, 3, 1, 1, 1, 0, 0], dg_ped1: ['DG', 2, 2, 1, 1, 1, 0, 0],
+  dg_o0: ['DG', 3, 2, 1, 1, 1, 0, 0], dg_or: ['DG', 6, 2, 1, 1, 1, 0, 0], dg_ob: ['DG', 4, 2, 1, 1, 1, 0, 0], dg_ow: ['DG', 5, 2, 1, 1, 1, 0, 0], dg_oo: ['DG', 7, 2, 1, 1, 1, 0, 0],
+  dg_pl0: ['DG', 0, 1, 1, 1, 0, 0, 0], dg_pl1: ['DG', 1, 1, 1, 1, 0, 0, 0], dg_sp1: ['DG', 4, 1, 1, 1, 0, 0, 0], dg_sp0: ['DG', 3, 1, 1, 1, 0, 0, 0],
+  dg_crate: ['DG', 2, 1, 1, 1, 1, 0, 0], dg_block: ['DG', 8, 3, 1, 1, 1, 0, 0], dg_skull: ['RD', 2, 0, 1, 1, 1, 0, 0] });
+for (const k of ['dg_pl0', 'dg_pl1', 'dg_sp1', 'dg_sp0']) GROUNDK.add(k);
+ENTERX.add('dgate');
+IT.relic = { n: '유적 조각', ic: 'it/GemGreen', d: '고대 유적에서 퍼즐을 풀거나 새 층을 돌파하면 나와요 · 유적 입구에서 좋은 물건으로 바꿔요' }; IMGS.ic_relic = IT.relic.ic;
+GET.relic = '고대 유적(환장리 공동묘지)에서 퍼즐 풀기 · 새 층 돌파'; USE.relic = '유적 입구에서 보석·미스릴·강화·비늘로 교환';
+const DGO = ['dg_or', 'dg_ob', 'dg_ow', 'dg_oo'], DGC = ['빨강', '파랑', '하양', '주황'], DGCC = ['#ff6a5a', '#6ab8ff', '#f4f4ff', '#ffa94a'];
+const DGW = [['용암', '딸기', '불꽃', '사과', '피'], ['바다', '하늘', '호수', '물'], ['눈', '구름', '우유', '소금'], ['노을', '귤', '호박', '당근']];
+const DGZ = [{ n: '이끼 낀 회랑', fl: [11, 6], co: [16, 13], wr: 0, dec: [[11, 10], [14, 11]], mob: ['Skeleton', 'Spirit', 'Eye', 'Slime2', 'Mole'] },
+  { n: '모래빛 신전', fl: [11, 0], co: [5, 13], wr: 5, dec: [[11, 4]], mob: ['Skull', 'SkeletonDemon', 'Spirit', 'Eye', 'NinjaDark'] },
+  { n: '붉은 벽돌 지하궁', fl: [0, 6], co: [16, 13], wr: 5, dec: [], mob: ['Cyclope', 'SkeletonDemon', 'NinjaDark', 'Skull', 'Spirit'] }];
+const dgZone = dp => DGZ[Math.floor((dp - 1) / 10) % 3];
+// 퀴즈: [난이도, 질문, 정답, 오답…]
+const DGQ = [
+  [1, '무지개 색은 보통 몇 가지라고 할까요?', '7가지', '5가지', '6가지', '8가지'], [1, '윤년이 아닌 해, 1년은 며칠일까요?', '365일', '360일', '364일', '366일'],
+  [1, '대한민국의 수도는?', '서울', '부산', '인천', '대전'], [1, '물이 어는 온도는 섭씨 몇 도?', '0도', '10도', '-10도', '4도'],
+  [1, '거미의 다리는 몇 개?', '8개', '6개', '10개', '4개'], [1, '곤충의 다리는 몇 개?', '6개', '8개', '4개', '10개'],
+  [1, '태양계에서 가장 큰 행성은?', '목성', '토성', '지구', '해왕성'], [1, '지구에서 가장 가까운 별은?', '태양', '북극성', '시리우스', '베가'],
+  [1, '1시간은 몇 분?', '60분', '100분', '30분', '120분'], [1, '한글(훈민정음)을 만든 왕은?', '세종대왕', '태조', '정조', '광개토대왕'],
+  [1, '세계에서 가장 넓은 바다는?', '태평양', '대서양', '인도양', '북극해'], [1, '7 × 8 = ?', '56', '54', '48', '63'],
+  [1, '12 × 12 = ?', '144', '124', '132', '156'], [1, '식물이 햇빛으로 양분을 만드는 일은?', '광합성', '호흡', '증발', '발효'],
+  [1, '누에가 뽑는 실로 만드는 천은?', '비단', '면', '양모', '나일론'], [1, '삼각형 세 각의 합은?', '180도', '90도', '270도', '360도'],
+  [1, '독도는 어느 바다에 있을까요?', '동해', '서해', '남해', '지중해'], [1, '고래는 어떤 동물일까요?', '포유류', '어류', '양서류', '파충류'],
+  [1, '박쥐는 어떤 동물일까요?', '포유류', '조류', '곤충', '파충류'], [1, '개구리는 어떤 동물일까요?', '양서류', '파충류', '어류', '포유류'],
+  [1, '땅 위에서 가장 빠른 동물은?', '치타', '사자', '말', '타조'], [1, '북극곰이 사는 곳은?', '북극', '남극', '사막', '열대 우림'],
+  [1, '물의 화학식은?', 'H₂O', 'CO₂', 'O₂', 'NaCl'], [1, '컴퓨터에서 계산을 맡는 「두뇌」 부품은?', 'CPU', '모니터', '키보드', '스피커'],
+  [1, '자석에 잘 붙는 금속은?', '철', '구리', '알루미늄', '금'], [1, '정육면체의 면은 몇 개?', '6개', '4개', '8개', '12개'],
+  [1, '일주일은 며칠?', '7일', '5일', '6일', '10일'], [1, '우리나라 돈의 단위는?', '원', '엔', '위안', '달러'],
+  [1, '환장리 촌장의 이름은?', '김환장', '박환장', '이환장', '최환장'], [1, '이 게임에서 지도를 여는 키는?', 'M', 'K', 'T', 'I'],
+  [1, '이 게임에서 건설 창을 여는 키는?', 'B', 'T', 'I', 'V'], [1, '원석을 구워 주괴로 만드는 곳은?', '화로', '우물', '밭', '마구간'],
+  [1, '바다를 건너려면 무엇을 타야 할까요?', '배', '말', '수레', '썰매'], [1, '월드 보스가 나타나는 때는?', '밤', '아침', '비 올 때', '낚시할 때'],
+  [2, '남한에서 가장 높은 산은?', '한라산', '지리산', '설악산', '북한산'], [2, '세계에서 가장 높은 산은?', '에베레스트', 'K2', '킬리만자로', '몽블랑'],
+  [2, '세계에서 가장 넓은 나라는?', '러시아', '캐나다', '중국', '미국'], [2, '극지방을 빼고 세계에서 가장 넓은 사막은?', '사하라', '고비', '칼라하리', '아타카마'],
+  [2, '빛의 삼원색은?', '빨강·초록·파랑', '빨강·노랑·파랑', '노랑·초록·보라', '하양·검정·회색'], [2, '피를 온몸으로 보내는 기관은?', '심장', '간', '폐', '위'],
+  [2, '숨을 쉬어 산소를 받아들이는 기관은?', '폐', '심장', '간', '콩팥'], [2, '사람 몸속 장기 중 가장 큰 것은?', '간', '심장', '폐', '위'],
+  [2, '2의 10제곱은?', '1024', '1000', '512', '2048'], [2, '원주율 π에 가장 가까운 값은?', '3.14', '2.71', '1.41', '1.73'],
+  [2, '거북선으로 왜군을 물리친 장군은?', '이순신', '강감찬', '을지문덕', '김유신'], [2, '살수대첩에서 수나라를 물리친 장군은?', '을지문덕', '이순신', '강감찬', '권율'],
+  [2, '귀주대첩에서 거란을 물리친 장군은?', '강감찬', '을지문덕', '이순신', '최영'], [2, '고려를 세운 사람은?', '왕건', '이성계', '궁예', '견훤'],
+  [2, '조선을 세운 사람은?', '이성계', '왕건', '세종', '정도전'], [2, '3·1 운동이 일어난 해는?', '1919년', '1910년', '1945년', '1950년'],
+  [2, '광복절은 언제일까요?', '8월 15일', '3월 1일', '10월 9일', '6월 6일'], [2, '한글날은 언제일까요?', '10월 9일', '8월 15일', '10월 3일', '5월 5일'],
+  [2, '개천절은 언제일까요?', '10월 3일', '10월 9일', '3월 1일', '6월 25일'], [2, '태양계 행성은 모두 몇 개?', '8개', '9개', '7개', '10개'],
+  [2, '「붉은 행성」이라 불리는 행성은?', '화성', '금성', '목성', '수성'], [2, '고리가 가장 뚜렷하게 보이는 행성은?', '토성', '목성', '천왕성', '화성'],
+  [2, '태양에서 가장 가까운 행성은?', '수성', '금성', '화성', '지구'], [2, '전기가 잘 통하는 물질은?', '구리', '고무', '나무', '유리'],
+  [2, '1기압에서 물이 끓는 온도는?', '섭씨 100도', '섭씨 90도', '섭씨 80도', '섭씨 120도'], [2, '소리가 가장 잘 전달되지 않는 곳은?', '진공(우주)', '물속', '쇠막대', '공기'],
+  [2, '『어린 왕자』를 쓴 작가는?', '생텍쥐페리', '안데르센', '톨스토이', '셰익스피어'], [2, '셰익스피어가 쓴 작품은?', '햄릿', '레 미제라블', '돈키호테', '어린 왕자'],
+  [2, '보통 피아노 건반은 몇 개?', '88개', '76개', '61개', '100개'], [2, '축구 경기에서 한 팀은 몇 명이 뛸까요?', '11명', '9명', '10명', '12명'],
+  [2, '농구 경기에서 한 팀은 몇 명이 뛸까요?', '5명', '6명', '7명', '11명'], [2, '올림픽 오륜기의 고리는 몇 개?', '5개', '4개', '6개', '7개'],
+  [2, '0과 1만으로 수를 나타내는 방법은?', '2진법', '10진법', '8진법', '16진법'], [2, '10을 2진수로 쓰면?', '1010', '1001', '1100', '0110'],
+  [2, '1바이트는 몇 비트일까요?', '8비트', '4비트', '16비트', '10비트'], [2, '가장 작은 소수(素數)는?', '2', '1', '3', '0'],
+  [2, '시계가 정확히 3시일 때 두 바늘 사이 각은?', '90도', '30도', '45도', '180도'], [2, '현상범이 숨어 들어갈 수 없는 곳은?', '건물과 동굴', '바다', '숲', '사막'],
+  [2, '팔만대장경이 보관된 절은?', '해인사', '불국사', '송광사', '부석사'], [2, '석굴암이 있는 도시는?', '경주', '부여', '공주', '전주'],
+  [3, '훈민정음을 반포한 해는?', '1446년', '1392년', '1592년', '1910년'], [3, '태양계에서 가장 뜨거운 행성은?', '금성', '수성', '화성', '목성'],
+  [3, '정육면체의 모서리는 몇 개?', '12개', '6개', '8개', '10개'], [3, '원소 기호 Au는 무엇일까요?', '금', '은', '구리', '알루미늄'],
+  [3, '원소 기호 Ag는 무엇일까요?', '은', '금', '수은', '아연'], [3, '원소 기호 Fe는 무엇일까요?', '철', '불소', '납', '주석'],
+  [3, '주기율표 1번 원소는?', '수소', '헬륨', '산소', '탄소'], [3, '어른 몸의 뼈는 대략 몇 개?', '206개', '186개', '226개', '300개'],
+  [3, '빛의 속도는 대략 얼마일까요?', '초속 30만 km', '초속 3만 km', '초속 300 km', '초속 300만 km'], [3, '지구에서 달까지 거리는 대략?', '38만 km', '3만 8천 km', '380만 km', '3800만 km'],
+  [3, 'DNA 이중 나선 구조를 밝힌 사람들은?', '왓슨과 크릭', '뉴턴과 라이프니츠', '퀴리 부부', '다윈과 월리스'], [3, '만유인력의 법칙을 세운 사람은?', '뉴턴', '아인슈타인', '갈릴레이', '케플러'],
+  [3, '상대성 이론을 세운 사람은?', '아인슈타인', '뉴턴', '보어', '호킹'], [3, '『종의 기원』을 쓴 사람은?', '다윈', '멘델', '파스퇴르', '뉴턴'],
+  [3, '처음으로 남극점에 도착한 탐험가는?', '아문센', '스콧', '콜럼버스', '마젤란'], [3, '삼국 통일을 마무리한 신라의 왕은?', '문무왕', '진흥왕', '법흥왕', '선덕여왕'],
+  [3, '조선 시대 최고 교육 기관은?', '성균관', '향교', '서당', '서원'], [3, '6·25 전쟁이 일어난 해는?', '1950년', '1945년', '1953년', '1948년'],
+  [3, '2진수 1111을 10진수로 바꾸면?', '15', '16', '14', '11'], [3, '16진수 FF를 10진수로 바꾸면?', '255', '256', '160', '1515'],
+  [3, '1, 1, 2, 3, 5, 8 다음 수는?', '13', '11', '12', '16'], [3, '1부터 10까지 모두 더하면?', '55', '45', '50', '100'],
+  [3, '2, 3, 5, 7, 11 다음 소수는?', '13', '12', '15', '17'], [3, '정다면체는 모두 몇 종류?', '5가지', '4가지', '6가지', '8가지'],
+  [3, '반지름이 r인 원의 넓이는?', 'πr²', '2πr', 'πr', 'r²'], [3, '정렬된 목록을 절반씩 나눠 찾는 방법은?', '이진 탐색', '선형 탐색', '너비 우선 탐색', '깊이 우선 탐색'],
+  [3, '먼저 넣은 것이 먼저 나오는 자료 구조는?', '큐', '스택', '트리', '힙'], [3, '나중에 넣은 것이 먼저 나오는 자료 구조는?', '스택', '큐', '그래프', '해시'],
+  [3, '세계에서 가장 큰 섬은?', '그린란드', '마다가스카르', '보르네오', '뉴기니'], [3, '화씨 212도는 섭씨 몇 도?', '100도', '90도', '112도', '212도'],
+  [3, '공기 중 소리의 속도는 대략 초속 몇 m?', '340m', '34m', '3400m', '34000m'], [3, '지구 대기에서 가장 많은 기체는?', '질소', '산소', '이산화탄소', '아르곤'],
+  [3, '식물 세포에만 있고 동물 세포에는 없는 것은?', '엽록체', '핵', '세포막', '미토콘드리아'], [3, 'ABO식 혈액형은 몇 가지?', '4가지', '3가지', '2가지', '8가지'],
+];
+const dgShuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const dgSeen = [];
+function dgPickQ(dp) { const tier = Math.min(3, 1 + Math.floor((dp - 1) / 6)), pool = DGQ.filter(q => q[0] <= tier && (q[0] === tier || Math.random() < .35) && !dgSeen.includes(q)); const q = pick(pool.length ? pool : DGQ.filter(q => q[0] <= tier)); dgSeen.push(q); if (dgSeen.length > 40) dgSeen.shift(); return q; }
+
+// ───── 층 만들기 ─────
+function dgMake(b, dp) {
+  const z = dgZone(dp), seed = (Math.imul(dp, 2654435761) ^ 0x5bd1e995) | 0; let ri = 0; const R = () => hash2(seed, ri++, 913);
+  const C = dp >= 11 ? 4 : 3, RW = dp >= 21 ? 4 : 3, CWd = 22, CHt = 17, W = C * CWd + 4, H = RW * CHt + 12;
+  const g = new Uint8Array(W * H).fill(1), at = (x, y) => x < 0 || y < 0 || x >= W || y >= H ? 1 : g[y * W + x];
+  const rooms = []; for (let cy = 0; cy < RW; cy++) for (let cx = 0; cx < C; cx++) { const w = 12 + Math.floor(R() * 5), h = 8 + Math.floor(R() * 4), ox = 2 + cx * CWd, oy = 2 + cy * CHt;
+    const x = ox + 2 + Math.floor(R() * (CWd - 4 - w + 1)), y = oy + 4 + Math.floor(R() * (CHt - 6 - h + 1)); rooms.push({ cx, cy, x, y, w, h, i: rooms.length }); }
+  const cell = (cx, cy) => rooms[cy * C + cx];
+  // 길: 입구 방(아래 가운데)에서 시작하는 겹치지 않는 경로
+  const L = Math.min(C * RW - 2, 4 + Math.floor(dp / 3)); let path = null;
+  const dfs = (p, seen) => { if (p.length === L) return p; const c = p[p.length - 1], nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, bb]) => [c.cx + a, c.cy + bb]).filter(([x, y]) => x >= 0 && y >= 0 && x < C && y < RW && !seen.has(y * C + x));
+    for (let i = nb.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [nb[i], nb[j]] = [nb[j], nb[i]]; }
+    for (const [x, y] of nb) { seen.add(y * C + x); const r = dfs([...p, cell(x, y)], seen); if (r) return r; seen.delete(y * C + x); } return null; };
+  { const s = cell(Math.floor(C / 2), RW - 1); path = dfs([s], new Set([s.i])) || [s]; }
+  const onPath = new Set(path.map(r => r.i)), sides = [];
+  { const maxS = Math.min(3, 1 + Math.floor(dp / 6)); const cand = path.slice(0, -1).map((r, i) => [r, i]); for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+    for (const [r, pi] of cand) { if (sides.length >= maxS) break; for (const [a, bb] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const x = r.cx + a, y = r.cy + bb; if (x < 0 || y < 0 || x >= C || y >= RW) continue; const s = cell(x, y); if (onPath.has(s.i) || sides.some(q => q.r === s)) continue; sides.push({ r: s, par: r, pi }); break; } } }
+  const used = [...path, ...sides.map(s => s.r)];
+  for (const r of used) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) g[y * W + x] = 0;
+  const cor = []; // 통로 칸
+  const link = (A, B, gate) => { const out = { cells: [], gate: [] }; if (A.cy === B.cy) { const y0 = Math.max(A.y, B.y) + 1, y1 = Math.min(A.y + A.h, B.y + B.h) - 3, yy = Math.floor((y0 + y1) / 2), [Lr, Rr] = A.x < B.x ? [A, B] : [B, A];
+      for (let x = Lr.x + Lr.w; x < Rr.x; x++) for (let y = yy; y <= yy + 1; y++) { g[y * W + x] = 0; out.cells.push([x, y]); }
+      if (gate) { const gx = A.x < B.x ? A.x + A.w : A.x - 1; out.gate = [[gx, yy], [gx, yy + 1]]; } out.dir = 'h'; out.mid = [Math.floor((Lr.x + Lr.w + Rr.x) / 2), yy]; }
+    else { const x0 = Math.max(A.x, B.x) + 1, x1 = Math.min(A.x + A.w, B.x + B.w) - 3, xx = Math.floor((x0 + x1) / 2), [T, Bo] = A.y < B.y ? [A, B] : [B, A];
+      for (let y = T.y + T.h; y < Bo.y; y++) for (let x = xx; x <= xx + 1; x++) { g[y * W + x] = 0; out.cells.push([x, y]); }
+      if (gate) { const gy = A.y < B.y ? A.y + A.h : A.y - 1; out.gate = [[xx, gy], [xx + 1, gy]]; } out.dir = 'v'; out.mid = [xx, Math.floor((T.y + T.h + Bo.y) / 2)]; }
+    for (const c of out.cells) cor.push(c); return out; };
+  const links = []; for (let i = 0; i < path.length - 1; i++) links.push(link(path[i], path[i + 1], true)); for (const s of sides) link(s.par, s.r, false);
+  const st = path[0], dx = st.x + Math.floor(st.w / 2) - 1; for (let y = st.y + st.h; y < H; y++) for (let x = dx; x <= dx + 1; x++) { g[y * W + x] = 0; cor.push([x, y]); }
+  // 바닥 그림
+  const cv2 = document.createElement('canvas'); cv2.width = W * TS; cv2.height = H * TS; const gc = cv2.getContext('2d'); gc.imageSmoothingEnabled = false;
+  const tile = (im, sx, sy, x, y) => im && gc.drawImage(im, sx * TS, sy * TS, TS, TS, x * TS, y * TS, TS, TS);
+  const inRoom = (x, y) => used.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (at(x, y)) continue; const r = inRoom(x, y);
+    if (r) { const i = x === r.x ? 0 : x === r.x + r.w - 1 ? 2 : 1, j = y === r.y ? 0 : y === r.y + r.h - 1 ? 2 : 1; tile(IMG.FLR, z.fl[0] + i, z.fl[1] + j, x, y); }
+    else { tile(IMG.FLR, z.co[0] + (hash2(x, y, seed) < .5 ? 0 : 1), z.co[1] + (hash2(y, x, seed) < .5 ? 0 : 1), x, y); } }
+  // 방 장식: 큰 방은 가운데에 무늬 바닥, 군데군데 이끼·금 간 돌
+  for (const r of used) { if (r.w >= 8 && r.h >= 8) { const ox = r.x + Math.floor((r.w - 4) / 2), oy = r.y + Math.floor((r.h - 4) / 2); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) tile(IMG.FLR, z.fl[0] + 4 + i, z.fl[1] + j, ox + i, oy + j); }
+    for (let y = r.y + 1; y < r.y + r.h - 1; y++) for (let x = r.x + 1; x < r.x + r.w - 1; x++) { const h = hash2(x * 3, y * 7, seed); if (z.dec.length && h < .06) { const d = z.dec[Math.floor(h / .06 * z.dec.length)]; tile(IMG.FLR, d[0], d[1], x, y); } } }
+  const faceRow = (x, y) => !at(x, y) ? -1 : !at(x, y + 1) ? 7 : at(x, y + 1) && !at(x, y + 2) ? 6 : at(x, y + 1) && at(x, y + 2) && !at(x, y + 3) ? 5 : -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = faceRow(x, y); if (r < 0) continue; const rr = z.wr + (r - 5), Lf = faceRow(x - 1, y) === r, Rf = faceRow(x + 1, y) === r;
+    if (Lf && Rf) tile(IMG.RL, 5, rr, x, y); else if (Rf) tile(IMG.RL, 4, rr, x, y); else if (Lf) tile(IMG.RL, 6, rr, x, y); else { gc.drawImage(IMG.RL, 4 * TS, rr * TS, 8, TS, x * TS, y * TS, 8, TS); gc.drawImage(IMG.RL, 6 * TS + 8, rr * TS, 8, TS, x * TS + 8, y * TS, 8, TS); } }
+  if (IMG.RD) { const y0 = (H - 1) * TS; gc.drawImage(IMG.RD, 5 * TS, 3 * TS, 4, TS, dx * TS, y0, 4, TS); gc.drawImage(IMG.RD, 5 * TS + 4, 3 * TS, 8, TS, dx * TS + 4, y0, 24, TS); gc.drawImage(IMG.RD, 5 * TS + 12, 3 * TS, 4, TS, dx * TS + 28, y0, 4, TS); }
+  const fl = { b, f: 'mine', W, H, grid: null, g, objs: [], chests: [], cv: cv2, dx, cave: true, dg: true, spawns: [], top: 0, dp, hole: null, mine: false, rooms: used, path, sides, links, dgi: [], puz: [], plates: [], spikes: [], zone: z, seedR: R };
+  return dgFill(fl);
+}
+function dgFill(fl) {
+  const { W, H, g, dp, path, sides, links, zone: z } = fl, R = fl.seedR, occ = new Uint8Array(W * H);
+  const free = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i < 0 || j < 0 || i >= W || j >= H || g[j * W + i] || occ[j * W + i]) return false; return true; };
+  const put = (k, x, y, ex) => { const d = OB[k]; if (!free(x, y, d[3], d[4])) return null; for (let j = y; j < y + d[4]; j++) for (let i = x; i < x + d[3]; i++) occ[j * W + i] = 1; const o = mkObj(k, IOX + x, y, ex); o.forced = false; fl.objs.push(o);
+    for (let j = y + d[4] - d[5]; j < y + d[4]; j++) for (let i = x + d[6]; i <= x + d[7]; i++) g[j * W + i] = 2; return o; };
+  const keep = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x >= 0 && y >= 0 && x < W && y < H) occ[y * W + x] = 1; };
+  const IA = (o, k, p, pr, ex) => { const it = Object.assign({ o, k, p, pr, ix: (o.tx + o.w / 2) * TS, iy: (o.ty + o.h) * TS + 6 }, ex || {}); fl.dgi.push(it); return it; };
+  // 통로 입구는 비워둬요 (막히지 않게)
+  for (const r of fl.rooms) { keep(r.x, r.y, r.x + r.w - 1, r.y); }
+  for (const lk of links) { for (const [x, y] of lk.cells) occ[y * W + x] = 1; }
+  for (const r of fl.rooms) { // 방 가장자리 한 칸은 통로와 이어질 수 있으니 비워둬요
+    for (let x = r.x; x < r.x + r.w; x++) { occ[r.y * W + x] = 1; occ[(r.y + r.h - 1) * W + x] = 1; } for (let y = r.y; y < r.y + r.h; y++) { occ[y * W + r.x] = 1; occ[y * W + r.x + r.w - 1] = 1; } }
+  // 봉인문
+  links.forEach((lk, i) => { const gs = []; for (const [x, y] of lk.gate) { occ[y * W + x] = 0; const o = put('dg_gate', x, y); if (o) gs.push(o); } lk.gates = gs; lk.room = path[i]; });
+  for (const r of fl.rooms) { put('lantern', r.x + 1, r.y + 1); put('lantern', r.x + r.w - 2, r.y + 1); }
+  // 함정 가시 (지하 3층부터 통로에)
+  if (dp >= 3) for (const lk of links.concat([])) { if (R() > .55 || lk.cells.length < 4) continue; const [mx, my] = lk.mid, cells = lk.dir === 'h' ? [[mx, my], [mx, my + 1]] : [[mx, my], [mx + 1, my]], ph = R() * 3;
+    for (const [x, y] of cells) { if (lk.gate.some(([a, bb]) => a === x && bb === y)) continue; const o = mkObj('dg_sp0', IOX + x, y); o.forced = false; fl.objs.push(o); fl.spikes.push({ o, x, y, ph }); } }
+  // 퍼즐 종류 정하기 (적어도 한 번은 석상 퀴즈)
+  const pool = ['quiz', 'simon', 'plates']; if (dp >= 2) pool.push('lights'); if (dp >= 3) pool.push('code');
+  const types = []; for (let i = 0; i < path.length - 1; i++) { let t; for (let k = 0; k < 8; k++) { t = pool[Math.floor(Math.random() * pool.length)]; if (t !== types[i - 1]) break; } types.push(t); }
+  if (types.length && !types.includes('quiz')) types[Math.floor(Math.random() * types.length)] = 'quiz';
+  path.slice(0, -1).forEach((r, i) => { const p = { t: types[i], r, gates: links[i].gates, done: false, i }; fl.puz.push(p); dgPuzzle(fl, p, put, IA, keep, free); });
+  // 마지막 방: 아래로 내려가는 계단(구멍)
+  { const r = path[path.length - 1], cx = r.x + Math.floor(r.w / 2); for (let y = r.y; y < r.y + 4; y++) for (let x = cx - 2; x <= cx + 2; x++) occ[y * W + x] = 0; fl.hole = put('dgate', cx - 1, r.y + 1, { hole: 1 }); put('lantern', cx - 3, r.y + 2); put('lantern', cx + 3, r.y + 2); keep(cx - 3, r.y + 3, cx + 3, r.y + 6);
+    if (dp % 5 === 0) fl.spawns.push({ type: 'Boss', boss: true, x: (IOX + cx + .5) * TS, y: (r.y + r.h - 3) * TS, lv: dgLv(dp) + 6, mob: null, respawn: 0 }); }
+  // 곁방: 보물상자 + 단서
+  for (const s of sides) { const r = s.r, cx = r.x + Math.floor(r.w / 2), cy = r.y + Math.floor(r.h / 2); if (free(cx, cy, 1, 1)) { const tier = dp >= 10 ? 2 : dp >= 4 ? (R() < .5 ? 2 : 1) : (R() < .4 ? 1 : 0); fl.chests.push({ x: (IOX + cx) * TS + 8, y: cy * TS + 14, d: 20 + dp * 6, tier, open: 0 }); occ[cy * W + cx] = 1; g[cy * W + cx] = 2; } }
+  // 장식: 상자 · 돌덩이 · 해골 (가장자리 쪽에만)
+  for (const r of fl.rooms) for (let i = 0; i < 2 + Math.floor(R() * 3); i++) { const x = r.x + 1 + Math.floor(R() * (r.w - 2)), y = r.y + 1 + Math.floor(R() * (r.h - 2)); if (x > r.x + 2 && x < r.x + r.w - 3 && y > r.y + 2 && y < r.y + r.h - 3) continue; put(pick(['dg_crate', 'dg_block', 'dg_skull', 'c_peb', 'c_peb2']), x, y); }
+  // 몬스터
+  const types2 = z.mob, lv = dgLv(dp), elite = Math.min(.4, dp * .025);
+  for (const r of fl.rooms) { if (r === path[0]) continue; const side = sides.some(s => s.r === r), n = Math.min(6, (side ? 2 : 1) + Math.floor(R() * 2) + Math.floor(dp / 4));
+    for (let k = 0, tries = 0; k < n && tries < 60; tries++) { const x = r.x + 2 + Math.floor(R() * (r.w - 4)), y = r.y + 2 + Math.floor(R() * (r.h - 4)); if (!free(x, y, 1, 1)) continue; fl.spawns.push({ type: types2[Math.floor(R() * types2.length)], x: (IOX + x) * TS + 8, y: y * TS + 8, lv: lv + Math.floor(R() * 3), elite: R() < elite, mob: null, respawn: 0 }); k++; } }
+  const grid = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) grid[i] = g[i] ? 1 : 0; fl.grid = grid; delete fl.g; delete fl.seedR; return fl; }
+const dgLv = dp => clamp(8 + dp * 4, 8, 199);
+function dgPuzzle(fl, p, put, IA, keep, free) {
+  const r = p.r, cx = r.x + Math.floor(r.w / 2), cy = r.y + Math.floor(r.h / 2), dp = fl.dp;
+  if (p.t === 'quiz') { const o = put('statue_eye', cx - 1, r.y + 1); keep(cx - 2, r.y + 1, cx + 2, r.y + 5); p.need = Math.min(3, 1 + Math.floor(dp / 8)); p.got = 0; p.cd = 0; if (o) IA(o, 'quiz', p, '', { iy: (o.ty + 3) * TS + 6 }); }
+  else if (p.t === 'simon') { const ped = put('dg_ped0', cx, r.y + 2); p.ped = ped; p.len = Math.min(8, 3 + Math.floor(dp / 4)); p.orbs = []; p.st = 'idle'; keep(cx - 1, r.y + 3, cx + 1, r.y + 3);
+    for (let i = 0; i < 4; i++) { const o = put('dg_o0', cx - 3 + i * 2, cy + 1); if (o) { o.ci = i; p.orbs.push(o); IA(o, 'simon', p, '', { oi: i }); } } if (ped) IA(ped, 'simonst', p, ''); }
+  else if (p.t === 'lights') { const n = dp >= 12 && r.h >= 10 ? 4 : 3, sx = cx - (n - 1), sy = r.y + 2; p.n = n; p.orbs = []; p.on = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const o = put('dg_o0', sx + i * 2, sy + j * 2); p.orbs.push(o); p.on.push(1); if (o) IA(o, 'lights', p, '', { li: j * n + i }); }
+    const k = Math.min(n * n - 2, 3 + Math.floor(dp / 5)), cells = dgShuf([...Array(n * n).keys()]).slice(0, k); for (const c of cells) dgLtog(p, c); if (p.on.every(v => v)) dgLtog(p, 0); dgLdraw(p); }
+  else if (p.t === 'plates') { const n = Math.min(7, 3 + Math.floor(dp / 5)); p.pl = []; p.t0 = 0; p.T = Math.max(7, 9 + n * 2.6 - dp * .2);
+    for (let k = 0, tries = 0; k < n && tries < 200; tries++) { const x = r.x + 2 + Math.floor(Math.random() * (r.w - 4)), y = r.y + 2 + Math.floor(Math.random() * (r.h - 4)); if (!free(x, y, 1, 1) || p.pl.some(q => Math.abs(q.x - x) + Math.abs(q.y - y) < 3)) continue;
+      const o = mkObj('dg_pl0', IOX + x, y); o.forced = false; fl.objs.push(o); keep(x, y, x, y); p.pl.push({ o, x, y, on: 0 }); k++; } fl.plates.push(p); }
+  else if (p.t === 'code') { const n = dp >= 12 ? 4 : 3; p.ans = Array.from({ length: n }, () => Math.floor(Math.random() * 4)); p.cur = Array(n).fill(-1); p.orbs = [];
+    for (let i = 0; i < n; i++) { const o = put('dg_o0', cx - (n - 1) + i * 2, cy); if (o) { p.orbs.push(o); IA(o, 'code', p, '', { ci: i }); } }
+    // 단서 비석: 앞쪽 방이나 곁방 구석에
+    const before = fl.path.slice(0, p.i).concat(fl.sides.filter(s => s.pi < p.i).map(s => s.r)), cand = before.length ? before : [r];
+    p.clue = p.ans.map(c => pick(DGW[c])); for (let t = 0; t < 30; t++) { const rr = pick(cand), x = rr.x + 2 + Math.floor(Math.random() * (rr.w - 5)), y = rr.y + 2 + Math.floor(Math.random() * (rr.h - 4)); const o = put('moss_statue', x, y); if (o) { IA(o, 'clue', p, 'F  비석 읽기 (불꽃의 순서)'); break; } } }
+}
+function dgLtog(p, c) { const n = p.n, x = c % n, y = Math.floor(c / n); for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const i = x + a, j = y + b; if (i < 0 || j < 0 || i >= n || j >= n) continue; p.on[j * n + i] ^= 1; } }
+function dgLdraw(p) { p.orbs.forEach((o, i) => { if (!o) return; const k = p.on[i] ? 'dg_ob' : 'dg_o0'; o.key = k; o.d = OB[k]; }); }
+const dgSet = (o, k) => { if (o) { o.key = k; o.d = OB[k]; } };
+
+// ───── 들어가기 ─────
+function dgEnter(dp, up) { const b = TOWN.find(o => o.key === 'dgate'); if (!b) return; if (isBty(MYID)) { toast('현상범은 유적에 숨을 수 없어요!'); sfx('cancel', .4); return; }
+  closeDlg(); if (P.ride) toggleRide(); const prev = INTR && INTR.cave ? INTR : null; if (prev) clearCave();
+  const fl = dgMake(b, dp); fl.back = prev ? prev.back : doorOf(b); fl.key = 'dg'; fl.skey = 'dg,' + dp; fl.tb = ''; INTR = fl;
+  P.x = (IOX + fl.dx + 1) * TS; P.y = (fl.H - 3) * TS + 4; P.dir = 1; cam.x = P.x - VWp / 2; cam.y = P.y - VHp / 2;
+  sfx('move', .4, .6); later(.15, () => sfx('impact', .25, .5)); fx('smoke', P.x, P.y - 6, { scale: .8, add: false }); if (window.__NET) window.__NET.cave('', 0);
+  window.__logA && window.__logA('cave', `고대 유적 지하 ${dp}층`); P.st.dgmax = Math.max(P.st.dgmax || 0, dp);
+  banner0(`고대 유적 · 지하 ${dp}층`, `${fl.zone.n} · 방 ${fl.path.length}개 · 퍼즐 ${fl.puz.length}개${dp % 5 === 0 ? ' · ⚠ 수호자의 방' : ''}`);
+  later(1.2, () => hint3('유적 안내: 방마다 석상·오브·발판 같은 장치가 있어요. 퍼즐을 풀면 다음 방으로 가는 봉인문이 열려요 (F로 조사)')); save(); }
+function dgGateMenu() { const best = P.st.dgclr || 0, opts = [], face = IMG.f_Master;
+  const cps = [1]; for (let f = 6; f <= best + 1; f += 5) cps.push(f);
+  for (const f of cps.slice(-3)) opts.push([f === 1 ? '지하 1층부터 들어가기' : `지하 ${f}층 야영지에서 시작`, () => dgEnter(f)]);
+  opts.push([`유적 조각 바꾸기 (가진 것 ${bag('relic')}개)`, dgShop]); opts.push(['닫기', closeDlg]);
+  showDlg({ x: P.x, y: P.y, free: true }, '고대 유적 입구', face, `오래전 무너진 왕국의 지하 유적이에요. 층마다 석상의 질문과 고대 장치 퍼즐이 길을 막고 있어요.\n퍼즐을 풀면 봉인문이 열리고, 끝 방의 계단으로 더 깊이 내려가요. 5층마다 수호자가 지켜요.\n\n내 기록: ${best ? `지하 ${best}층까지 돌파` : '아직 돌파한 층이 없어요'} · 5층마다 야영지가 생겨서 거기서부터 시작할 수 있어요.`, opts); }
+const DGSHOP = [['gem', 3, 5, '보석 3개'], ['mi', 2, 8, '미스릴 주괴 2개'], ['dcore', 2, 12, '재해의 핵 2개'], ['enh', 1, 15, '무기 강화 +1 (최대 +30)'], ['scale', 1, 20, '보스의 비늘 1개']];
+function dgShop() { const have = bag('relic'), opts = DGSHOP.map(([k, n, c, t]) => [`${t} ← 조각 ${c}개`, () => { if (bag('relic') < c) { toast(`유적 조각이 모자라요 (${bag('relic')}/${c})`); sfx('cancel', .4); return; }
+    if (k === 'enh' && P.enh >= 30) { toast('이미 +30이에요'); return; } bagTake('relic', c); if (k === 'enh') P.enh++; else bagAdd(k, n); sfx('bonus', .6); burst('spark', P.x, P.y - 14, 10, { up0: 40, up1: 110 });
+    toast(`유적 조각 ${c}개 → ${t}`); window.__logA && window.__logA('craft', `유적 조각 ${c}개 → ${t}`); save(); dgShop(); }]);
+  opts.push(['뒤로', dgGateMenu]); showDlg({ x: P.x, y: P.y, free: true }, '유적 조각 교환', IMG.f_Master, `유적 조각 ${have}개를 가지고 있어요. 무엇으로 바꿀까요?`, opts); }
+
+// ───── 퍼즐 조작 ─────
+function dgOpen(p) { if (p.done) return; p.done = true; const r = INTR; if (!r || !r.dg) return;
+  for (const o of p.gates || []) { const i = r.objs.indexOf(o); if (i >= 0) r.objs.splice(i, 1); r.grid[o.ty * r.W + (o.tx - IOX)] = 0; fx('smoke', (o.tx + .5) * TS, (o.ty + .7) * TS, { scale: .9, add: false }); burst('rockg', (o.tx + .5) * TS, (o.ty + .8) * TS, 4, { up0: 40, up1: 90 }); }
+  sfx('accept', .6); later(.25, () => sfx('impact', .4, .5)); shake(3); for (let i = 0; i < 4; i++) later(i * .12, () => fx('pillar', P.x + rnd(-24, 24), P.y - 16 + rnd(-10, 6), { add: false }));
+  const gold = Math.round((30 + r.dp * 12) * goldM()); P.gold += gold; gainExp(60 + r.dp * 25); P.st.dgpz = (P.st.dgpz || 0) + 1; const rel = Math.random() < .35 ? 1 : 0; if (rel) bagAdd('relic', 1);
+  num(P.x, P.y - 30, `봉인 해제! +${gold}G${rel ? ' · 유적 조각' : ''}`, '#ffe08a', true); toast(`철컥— 봉인문이 열렸어요! +${gold}G${rel ? ' · 유적 조각 1개' : ''}`); window.__logA && window.__logA('cave', `유적 ${r.dp}층 퍼즐 (${DGPN[p.t]})`); save(); }
+const DGPN = { quiz: '석상 퀴즈', simon: '기억의 오브', lights: '불 켜기', plates: '발판', code: '색 암호' };
+function dgWrong(p, f = .1) { sfx('cancel', .6); later(.1, () => sfx('hit2', .4, .6)); shake(2); hurtEnv(f + INTR.dp * .004); fx('rockspike', P.x, P.y - 4, { add: false }); }
+function dgUse(it) { const p = it.p, r = INTR; if (!r || !r.dg) return;
+  if (it.k === 'clue') { showDlg({ x: P.x, y: P.y, free: true }, '낡은 비석', IMG.f_OldMan3, `이끼를 걷어내니 글씨가 보여요.\n\n「봉인의 불꽃은 왼쪽부터 ${p.clue.join(', ')}의 빛으로 타오르리라.」`, [['기억해 둘게', closeDlg]]); sfx('voice2', .3, .7); return; }
+  if (p.done) { toast('이미 풀린 장치예요'); return; }
+  if (it.k === 'quiz') { if (NOW < p.cd) { toast(`석상이 눈을 감고 있어요… ${Math.ceil(p.cd - NOW)}초 뒤 다시 물어봐요`); return; } dgQuiz(p); return; }
+  if (it.k === 'simonst') { if (p.st === 'show') return; p.seq = Array.from({ length: p.len }, () => Math.floor(Math.random() * 4)); p.st = 'show'; p.idx = 0; dgSet(p.ped, 'dg_ped0'); toast(`오브가 빛나는 순서를 기억하세요! (${p.len}번)`);
+    p.seq.forEach((c, i) => { later(.8 + i * .7, () => dgFlash(p.orbs[c], c)); }); later(.8 + p.len * .7 + .2, () => { if (p.done) return; p.st = 'input'; dgSet(p.ped, 'dg_ped1'); toast('이제 같은 순서로 오브를 만지세요 (F)'); sfx('magic', .3, 1.3); }); return; }
+  if (it.k === 'simon') { if (p.st !== 'input') { toast(p.st === 'show' ? '오브가 빛나는 걸 끝까지 보세요' : '먼저 받침대(F)를 만져 오브를 깨우세요'); return; } dgFlash(it.o, it.oi);
+    if (p.seq[p.idx] === it.oi) { p.idx++; if (p.idx >= p.seq.length) { p.st = 'done'; later(.4, () => dgOpen(p)); } } else { p.st = 'idle'; dgSet(p.ped, 'dg_ped0'); toast('틀렸어요! 받침대를 다시 만져 처음부터'); dgWrong(p, .06); } return; }
+  if (it.k === 'lights') { dgLtog(p, it.li); dgLdraw(p); sfx('magic', .25, .9 + (p.on.filter(v => v).length / p.on.length) * .6); burst('spark', it.ix, it.iy - 14, 3, { up0: 20, up1: 60 });
+    if (p.on.every(v => v)) later(.3, () => dgOpen(p)); return; }
+  if (it.k === 'code') { p.cur[it.ci] = (p.cur[it.ci] + 1) % 4; dgSet(it.o, DGO[p.cur[it.ci]]); sfx('magic', .25, .8 + p.cur[it.ci] * .15); num(it.ix, it.iy - 26, DGC[p.cur[it.ci]], DGCC[p.cur[it.ci]]);
+    if (p.cur.every((c, i) => c === p.ans[i])) later(.4, () => dgOpen(p)); return; } }
+function dgFlash(o, c) { if (!o) return; dgSet(o, DGO[c]); sfx('magic', .35, [.8, 1, 1.2, 1.45][c]); burst('spark', (o.tx + .5) * TS, o.ty * TS + 4, 4, { up0: 30, up1: 70 }); later(.45, () => { if (o.key !== 'dg_o0') dgSet(o, 'dg_o0'); }); }
+function dgQuiz(p) { const q = dgPickQ(INTR.dp), ans = dgShuf(q.slice(2)), face = IMG.f_SkeletonDemon || IMG.f_Skeleton;
+  const opts = ans.map(a => [a, () => { closeDlg(); if (a === q[2]) { p.got++; sfx('accept', .5); burst('spark', P.x, P.y - 16, 8, { up0: 40, up1: 100 });
+      if (p.got >= p.need) { toast('석상: 「…지혜로운 자여, 지나가라.」'); dgOpen(p); } else { toast(`정답! 석상이 한 번 더 물어요 (${p.got}/${p.need})`); later(.5, () => dgQuiz(p)); } }
+    else { p.got = 0; p.cd = NOW + 8; toast(`땡! 정답은 「${q[2]}」 · 석상이 화가 났어요`); dgWrong(p, .12); } }]);
+  showDlg({ x: P.x, y: P.y, free: true }, `수호 석상의 질문${p.need > 1 ? ` (${p.got + 1}/${p.need})` : ''}`, face, q[1], opts); sfx('voice2', .4, .6); }
+// 매 프레임: 발판·가시
+function dgUpd() { const r = INTR; if (!r || !r.dg) return; const ptx = Math.floor(P.x / TS) - IOX, pty = Math.floor((P.y - 2) / TS);
+  for (const p of r.plates) { if (p.done) continue; let changed = false;
+    for (const q of p.pl) if (!q.on && q.x === ptx && q.y === pty && !P.dead) { q.on = 1; dgSet(q.o, 'dg_pl1'); sfx('impact', .3, 1.4); changed = true; if (!p.t0) { p.t0 = NOW; p.last = -1; toast(`발판이 눌렸어요! ${Math.round(p.T)}초 안에 발판 ${p.pl.length}개를 모두 밟으세요`); } }
+    if (p.t0) { const left = Math.ceil(p.T - (NOW - p.t0)); if (left !== p.last && left >= 0) { p.last = left; num(P.x, P.y - 34, `⏱ ${left}`, left <= 3 ? '#ff7a6a' : '#ffe08a'); if (left <= 3) sfx('move', .2, 1.6); }
+      if (p.pl.every(q => q.on)) { p.t0 = 0; dgOpen(p); } else if (NOW - p.t0 > p.T) { p.t0 = 0; for (const q of p.pl) { q.on = 0; dgSet(q.o, 'dg_pl0'); } toast('시간 초과! 발판이 다시 올라왔어요'); sfx('cancel', .5); } }
+    if (changed && p.pl.every(q => q.on)) { p.t0 = 0; dgOpen(p); } }
+  for (const s of r.spikes) { const up = ((NOW + s.ph) % 3) < 1.3; if (up !== s.up) { s.up = up; dgSet(s.o, up ? 'dg_sp1' : 'dg_sp0'); if (up && Math.hypot((IOX + s.x + .5) * TS - P.x, (s.y + .5) * TS - P.y) < 120) sfx('slash', .15, 1.6); }
+    if (up && s.x === ptx && s.y === pty && !P.dead && NOW > (r.spT || 0)) { r.spT = NOW + .9; hurtEnv(.07 + r.dp * .003); num(P.x, P.y - 24, '가시!', '#ff7a6a'); } } }
+// ───── 기존 흐름에 끼우기 ─────
+{ const _eb = enterBuilding; enterBuilding = function (b) { if (b && bk(b) === 'dgate') { dgGateMenu(); return; } return _eb(b); };
+  const _ec = enterCave; enterCave = function (b, dp, up) { if (b && bk(b) === 'dgate') { dgEnter(dp || 1, up); return; } return _ec(b, dp, up); };
+  const _cd = caveDown; caveDown = function () { const r = INTR; if (r && r.dg) { if (r.spawns.some(s => s.boss && (s.mob ? !s.mob.dead : NOW >= s.respawn))) { toast('수호자가 계단을 막고 있어요! 먼저 쓰러뜨리세요'); sfx('cancel', .4); return; }
+      if (r.dp > (P.st.dgclr || 0)) { P.st.dgclr = r.dp; const n = 2 + Math.floor(r.dp / 5), g0 = Math.round((150 + r.dp * 60) * goldM()); bagAdd('relic', n); P.gold += g0; gainExp(200 + r.dp * 80);
+        const dp0 = r.dp; later(2.2, () => { banner0(`지하 ${dp0}층 첫 돌파!`, `유적 조각 ${n}개 · ${g0}G${dp0 % 5 === 0 ? ` · 지하 ${dp0 + 1}층 야영지가 열렸어요` : ''}`); sfx('levelup', .6); }); toast(`지하 ${r.dp}층 첫 돌파! 유적 조각 ${n}개 · ${g0}G`); window.__logA && window.__logA('cave', `고대 유적 지하 ${r.dp}층 첫 돌파`); }
+      sfx('impact', .4, .5); shake(2); dgEnter(r.dp + 1); return; } return _cd(); };
+  const _cu = caveUp; caveUp = function () { if (INTR && INTR.dg) { exitBuilding(); return; } return _cu(); };
+  const _uc = updCave; updCave = function () { _uc(); if (INTR && INTR.dg) dgUpd(); };
+  const _ni = nearestInteract; nearestInteract = function () { const n = _ni(); if (!INTR || !INTR.dg || (n && (n.exit || n.hole || n.chest || n.gd || n.player))) return n; let best = null, bd = 21;
+    for (const it of INTR.dgi) { const d = Math.hypot(it.ix - P.x, it.iy - P.y); if (d < bd) { bd = d; best = it; } } if (!best) return n;
+    const p = best.p; best.pr = best.k === 'clue' ? 'F  비석 읽기 (불꽃의 순서)' : p.done ? '이미 풀린 장치' : best.k === 'quiz' ? `F  수호 석상의 질문에 답하기${p.need > 1 ? ` (연속 ${p.need}문제)` : ''}` : best.k === 'simonst' ? 'F  받침대 만지기 (오브가 빛나는 순서 기억하기)' : best.k === 'simon' ? 'F  오브 만지기 (순서대로)' : best.k === 'lights' ? 'F  오브 만지기 (자기와 위아래양옆이 바뀌어요 · 모두 켜기)' : 'F  불꽃 색 바꾸기 (비석의 단서대로)'; return { dgo: best }; };
+  const _ia = interact; interact = function () { if (INTR && INTR.dg && !placing && !P.sail && !P.sleep) { const n = nearestInteract(); if (n && n.dgo) { dgUse(n.dgo); return; } } return _ia(); }; }
+window.__dg = () => ({ IOX, I: INTR, dgEnter, dgUse, dgOpen, P, TOWN, nearestInteract });
 
 
 // ───── 시작 ─────

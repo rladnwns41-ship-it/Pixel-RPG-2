@@ -78,7 +78,7 @@ var tradeItems = map[string]float64{
 	"c_sniper": 90, "c_auto": 90,
 	// 바다·재해·보스 업데이트로 생긴 물건 (0 = 상해서 사라지지 않음으로 취급)
 	"sherb": 0, "frost": 0, "sunst": 0, "vcrystal": 0, "honey": 0, "nut": 0,
-	"dcore": 0, "scale": 0, "lighter": 0, "boat": 0, "xgift": 0,
+	"dcore": 0, "scale": 0, "relic": 0, "lighter": 0, "boat": 0, "xgift": 0,
 	"p_rage": 0, "p_swift": 0, "p_fish": 0, "p_warm": 0,
 	"c_void": 90, "c_frost": 90, "c_flame": 90, "c_dragon": 90, "c_star": 90,
 	"c_ninjaku": 90, "c_sai": 90, "c_sword2": 90, "c_fire": 90, "c_ice": 90, "c_thunder": 90, "c_shadow": 90, "c_mithril": 90,
