@@ -1633,14 +1633,14 @@ let uidSeq = Date.now() % 1e6;
 function bag(k) { if (isRes(k)) return P.res[k] || 0; let n = 0; for (const e of P.inv) if (e.k === k && itQ(e) > 0) n += e.n; return n; }
 function bagAdd(k, n, t = Date.now(), quiet) { if (IT[k]) dexAdd('i', k); if (!IT[k] || n <= 0) return true; if (isRes(k)) { P.res[k] = (P.res[k] || 0) + n; return true; }
   if (IT[k].deg) { let ok = true; for (let i = 0; i < n; i++) { if (P.inv.length >= MAXSLOT) { dropLocal(k, 1, P.x, P.y, t); ok = false; continue; } P.inv.push({ k, n: 1, t, u: ++uidSeq }); } if (!ok && !quiet) toast('가방이 꽉 차서 바닥에 떨어뜨렸어요'); return ok; }
-  const e = P.inv.find(e => e.k === k && Math.abs(e.t - t) < 3 * MIN); if (e) { e.t = Math.round((e.t * e.n + t * n) / (e.n + n)); e.n += n; return true; }
+  const e = P.inv.find(e => e.k === k && !e.u && canStackT(k, e.t, t)); if (e) { e.t = Math.round((e.t * e.n + t * n) / (e.n + n)); e.n += n; return true; }
   if (P.inv.length >= MAXSLOT) { dropLocal(k, n, P.x, P.y, t); if (!quiet) toast('가방이 꽉 차서 바닥에 떨어뜨렸어요'); return false; } P.inv.push({ k, n, t }); return true; }
 function bagTake(k, n) { if (isRes(k)) { const v = Math.min(n, P.res[k] || 0); P.res[k] -= v; return { n: v, q: 1, t: Date.now() }; }
   const list = P.inv.filter(e => e.k === k && itQ(e) > 0).sort((a, b) => a.t - b.t); let got = 0, qs = 0, t = Date.now();
   for (const e of list) { if (got >= n) break; const v = Math.min(n - got, e.n); e.n -= v; got += v; qs += itQ(e) * v; t = Math.min(t, e.t); }
   P.inv = P.inv.filter(e => e.n > 0); if (P.eq && !P.inv.some(e => e.u === P.eq)) P.eq = 0; return { n: got, q: got ? qs / got : 0, t }; }
 let spoilT = 0;
-function invClean() { if (!Array.isArray(P.inv)) P.inv = []; if (NOW < spoilT) return; spoilT = NOW + 1; const gone = {}; P.inv = P.inv.filter(e => { if (itQ(e) > 0) return true; gone[e.k] = (gone[e.k] || 0) + e.n; return false; }); if (gone.ice) { const n = gone.ice; delete gone.ice; bagAdd('water', n, Date.now(), true); toast(`얼음 ${n}개가 녹아 물이 됐어요 · 얼음은 집 저장고에 넣어야 오래가요`); hint('ice'); }
+function invClean() { if (!Array.isArray(P.inv)) P.inv = []; if (NOW < spoilT) return; spoilT = NOW + 1; invMerge(); const gone = {}; P.inv = P.inv.filter(e => { if (itQ(e) > 0) return true; gone[e.k] = (gone[e.k] || 0) + e.n; return false; }); if (gone.ice) { const n = gone.ice; delete gone.ice; bagAdd('water', n, Date.now(), true); toast(`얼음 ${n}개가 녹아 물이 됐어요 · 얼음은 집 저장고에 넣어야 오래가요`); hint('ice'); }
   const g = Object.entries(gone); if (g.length) { hint('spoiled'); for (const [k, n] of g) { const d = IT[k]; toast(d.deg ? `${d.n}이(가) 녹슬어 부서졌어요` : `${d.n} ${n}개가 ${d.ammo ? '못 쓰게 돼서' : '상해서'} 버렸어요`); } if (P.eq && !P.inv.some(e => e.u === P.eq)) { P.eq = 0; buildBar(); } sfx('cancel', .25); save(); if (!$('invw').classList.contains('hidden')) openInv(true); } }
 const fmtMin = ms => ms >= 60 * MIN ? `${Math.floor(ms / 60 / MIN)}시간 ${Math.round(ms / MIN % 60)}분` : ms >= MIN ? `${Math.ceil(ms / MIN)}분` : `${Math.ceil(ms / 1000)}초`;
 function freshTxt(e) { const d = IT[e.k]; if (!d.life) return d.res ? '썩지 않아요' : ''; const age = Date.now() - e.t, q = itQ(e);
@@ -3137,6 +3137,7 @@ function dgMake(b, dp) {
     for (let i = nb.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [nb[i], nb[j]] = [nb[j], nb[i]]; }
     for (const [x, y] of nb) { seen.add(y * C + x); const r = dfs([...p, cell(x, y)], seen); if (r) return r; seen.delete(y * C + x); } return null; };
   { const s = cell(Math.floor(C / 2), RW - 1); path = dfs([s], new Set([s.i])) || [s]; }
+  { const lr = path[path.length - 1]; if (lr.w % 2 === 0) lr.w--; } // 끝 방은 폭을 홀수로 → 계단이 정확히 가운데
   const onPath = new Set(path.map(r => r.i)), sides = [];
   { const maxS = Math.min(3, 1 + Math.floor(dp / 6)); const cand = path.slice(0, -1).map((r, i) => [r, i]); for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
     for (const [r, pi] of cand) { if (sides.length >= maxS) break; for (const [a, bb] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const x = r.cx + a, y = r.cy + bb; if (x < 0 || y < 0 || x >= C || y >= RW) continue; const s = cell(x, y); if (onPath.has(s.i) || sides.some(q => q.r === s)) continue; sides.push({ r: s, par: r, pi }); break; } } }
@@ -3162,7 +3163,9 @@ function dgMake(b, dp) {
     if (r) { const i = x === r.x ? 0 : x === r.x + r.w - 1 ? 2 : 1, j = y === r.y ? 0 : y === r.y + r.h - 1 ? 2 : 1; tile(IMG.FLR, z.fl[0] + i, z.fl[1] + j, x, y); }
     else { tile(IMG.FLR, z.co[0] + (hash2(x, y, seed) < .5 ? 0 : 1), z.co[1] + (hash2(y, x, seed) < .5 ? 0 : 1), x, y); } }
   // 방 장식: 큰 방은 가운데에 무늬 바닥, 군데군데 이끼·금 간 돌
-  for (const r of used) { if (r.w >= 8 && r.h >= 8) { const ox = r.x + Math.floor((r.w - 4) / 2), oy = r.y + Math.floor((r.h - 4) / 2); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) tile(IMG.FLR, z.fl[0] + 4 + i, z.fl[1] + j, ox + i, oy + j); }
+  const lastR = path[path.length - 1];
+  for (const r of used) { if (r === lastR) { const hx = r.x + (r.w - 3) / 2, hy = r.y + Math.max(1, Math.floor((r.h - 3) / 2) - 1); for (let y = hy + 3; y < r.y + r.h - 1; y++) for (let x = hx - 1; x <= hx + 3; x++) tile(IMG.FLR, z.co[0] + ((x + y) & 1), z.co[1] + (y & 1), x, y); continue; }
+    if (r.w >= 8 && r.h >= 8) { const ox = r.x + Math.floor((r.w - 4) / 2), oy = r.y + Math.floor((r.h - 4) / 2); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) tile(IMG.FLR, z.fl[0] + 4 + i, z.fl[1] + j, ox + i, oy + j); }
     for (let y = r.y + 1; y < r.y + r.h - 1; y++) for (let x = r.x + 1; x < r.x + r.w - 1; x++) { const h = hash2(x * 3, y * 7, seed); if (z.dec.length && h < .06) { const d = z.dec[Math.floor(h / .06 * z.dec.length)]; tile(IMG.FLR, d[0], d[1], x, y); } } }
   const faceRow = (x, y) => !at(x, y) ? -1 : !at(x, y + 1) ? 7 : at(x, y + 1) && !at(x, y + 2) ? 6 : at(x, y + 1) && at(x, y + 2) && !at(x, y + 3) ? 5 : -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = faceRow(x, y); if (r < 0) continue; const rr = z.wr + (r - 5), Lf = faceRow(x - 1, y) === r, Rf = faceRow(x + 1, y) === r;
@@ -3195,9 +3198,10 @@ function dgFill(fl) {
   if (types.length && !types.includes('quiz')) types[Math.floor(Math.random() * types.length)] = 'quiz';
   path.slice(0, -1).forEach((r, i) => { const p = { t: types[i], r, gates: links[i].gates, done: false, i }; fl.puz.push(p); dgPuzzle(fl, p, put, IA, keep, free); });
   // 마지막 방: 아래로 내려가는 계단(구멍)
-  { const r = path[path.length - 1], cx = r.x + Math.floor((r.w - 3) / 2) + 1; for (let y = r.y; y < r.y + 4; y++) for (let x = cx - 2; x <= cx + 2; x++) occ[y * W + x] = 0; put('lantern', cx - 3, r.y + 2); put('lantern', cx + 3, r.y + 2);
-    if (dp % 5 === 0) { fl.holeAt = [cx - 1, r.y + 1]; keep(cx - 2, r.y + 1, cx + 2, r.y + 6); fl.boss = { type: 'Boss', boss: true, x: (IOX + cx + .5) * TS, y: (r.y + Math.floor(r.h / 2) + 1) * TS, lv: dgLv(dp) + 6, mob: null, respawn: 0 }; fl.spawns.push(fl.boss); fl.arena = r; }
-    else { fl.hole = put('dgate', cx - 1, r.y + 1, { hole: 1 }); keep(cx - 3, r.y + 3, cx + 3, r.y + 6); } }
+  { const r = path[path.length - 1], hx = r.x + (r.w - 3) / 2, hy = r.y + Math.max(1, Math.floor((r.h - 3) / 2) - 1); for (let y = hy - 1; y < hy + 4; y++) for (let x = hx - 2; x <= hx + 4; x++) occ[y * W + x] = 0;
+    put('lantern', hx - 2, hy + 1); put('lantern', hx + 4, hy + 1); if (dp % 5) fl.hole = put('dgate', hx, hy, { hole: 1 }); keep(hx - 2, hy, hx + 4, r.y + r.h - 2);
+    if (dp % 5 === 0) { fl.holeAt = [hx, hy]; fl.boss = { type: 'Boss', boss: true, x: (IOX + hx + 1.5) * TS, y: (hy + 5.5) * TS, lv: dgLv(dp) + 6, mob: null, respawn: 0 }; fl.spawns.push(fl.boss); fl.arena = r; }
+ }
   // 곁방: 보물상자 + 단서
   for (const s of sides) { const r = s.r, cx = r.x + Math.floor(r.w / 2), cy = r.y + Math.floor(r.h / 2); if (free(cx, cy, 1, 1)) { const tier = dp >= 10 ? 2 : dp >= 4 ? (R() < .5 ? 2 : 1) : (R() < .4 ? 1 : 0); fl.chests.push({ x: (IOX + cx) * TS + 8, y: cy * TS + 14, d: 20 + dp * 6, tier, open: 0 }); occ[cy * W + cx] = 1; g[cy * W + cx] = 2; } }
   // 장식: 상자 · 돌덩이 · 해골 (가장자리 쪽에만)
@@ -3314,6 +3318,10 @@ function dgDark() { const r = INTR; if (!r || !r.dg) return; if (!window.__dgc) 
   ctx.drawImage(nc, -1, -1); ctx.save(); ctx.globalCompositeOperation = 'lighter';
   const glow = (x, y, rr, col, a) => { if (!vis(x, y, rr)) return; const gx = x - cam.x, gy = y - cam.y, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, rr); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx, gy, rr, 0, 7); ctx.fill(); };
   for (const L of lamps) glow(L[0], L[1], L[2] * .7, '#ff9a3a', .16); for (const G of glows) glow(G[0], G[1], G[2], G[3], .22); ctx.restore(); ctx.globalAlpha = 1; }
+// 가방: 같은 물건은 한 칸으로 (썩는 음식은 신선도가 비슷할 때만)
+const canStackT = (k, a, b) => !IT[k] || !IT[k].life || Math.abs(a - b) < Math.max(3 * MIN, IT[k].life * .25);
+function invMerge() { if (!Array.isArray(P.inv)) return; const out = []; for (const e of P.inv) { const d = IT[e.k]; if (d && !d.deg && !e.u) { const f = out.find(o => o.k === e.k && !o.u && canStackT(e.k, o.t, e.t)); if (f) { f.t = Math.round((f.t * f.n + e.t * e.n) / (f.n + e.n)); f.n += e.n; continue; } } out.push(e); }
+  if (out.length !== P.inv.length) { P.inv = out; if (!$('invw').classList.contains('hidden')) openInv(true); } }
 window.__dg = () => ({ IOX, I: INTR, dgEnter, dgUse, dgOpen, P, TOWN, nearestInteract });
 
 
