@@ -2449,7 +2449,7 @@ function render() {
       const g = nc.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.fillStyle = `rgba(7,9,32,${.88 * nk})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out';
       const hole = (x, y, r) => { const gx = x - cam.x + 1, gy = y - cam.y + 1; if (gx < -r || gy < -r || gx > W + r || gy > H + r) return; const gr = g.createRadialGradient(gx, gy, r * .2, gx, gy, r); gr.addColorStop(0, 'rgba(0,0,0,.95)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(gx, gy, r, 0, 7); g.fill(); };
       if (started) hole(P.x, P.y - 8, 62); for (const [, f] of FIRE3) hole(f.x * TS + 8, f.y * TS, 52); if (W3.boss) hole(W3.boss.x * TS, W3.boss.y * TS - 40, 150); if (disOn() === 'lava') hole(P.x, P.y, 190); for (const [, o] of others) hole(o.x, o.y - 8, 46); for (const n of NPCS) hole(n.x, n.y - 8, 30);
-      for (const L of LIGHTS) hole(L[0], L[1], L[2]); ctx.drawImage(nc, -1, -1); } }
+      for (const L of LIGHTS) hole(L[0], L[1], L[2]); ctx.drawImage(nc, -1, -1); } if (INTR && INTR.dg) dgDark(); }
   // 이모트 (머리 위)
   const emoAt = (em, x, y) => { if (!em || NOW > em.t) return; const im = IMG['emo' + EMO[em.i]]; if (!im) return; const b = 0; ctx.drawImage(im, Math.round(x - 7 - cam.x), Math.round(y - 36 + b - cam.y)); };
   if (started) emoAt(P.emo, P.x, P.y); for (const [, o] of others) emoAt(o.emo, o.x, o.y); for (const v of VILLS) emoAt(v.emo, v.x, v.y);
@@ -3145,10 +3145,12 @@ function dgMake(b, dp) {
   const cor = []; // 통로 칸
   const link = (A, B, gate) => { const out = { cells: [], gate: [] }; if (A.cy === B.cy) { const y0 = Math.max(A.y, B.y) + 1, y1 = Math.min(A.y + A.h, B.y + B.h) - 3, yy = Math.floor((y0 + y1) / 2), [Lr, Rr] = A.x < B.x ? [A, B] : [B, A];
       for (let x = Lr.x + Lr.w; x < Rr.x; x++) for (let y = yy; y <= yy + 1; y++) { g[y * W + x] = 0; out.cells.push([x, y]); }
-      if (gate) { const gx = A.x < B.x ? A.x + A.w : A.x - 1; out.gate = [[gx, yy], [gx, yy + 1]]; } out.dir = 'h'; out.mid = [Math.floor((Lr.x + Lr.w + Rr.x) / 2), yy]; }
+      const x0 = Lr.x + Lr.w, x1 = Rr.x - 1, xm = Math.floor((x0 + x1) / 2); if (gate) out.gate = [[xm, yy], [xm, yy + 1]]; out.dir = 'h'; out.mid = [xm, yy];
+      const xs = A.x < B.x ? Math.floor((xm + 1 + x1) / 2) : Math.floor((x0 + xm - 1) / 2); out.spk = Math.abs(xs - xm) >= 1 ? [[xs, yy], [xs, yy + 1]] : []; }
     else { const x0 = Math.max(A.x, B.x) + 1, x1 = Math.min(A.x + A.w, B.x + B.w) - 3, xx = Math.floor((x0 + x1) / 2), [T, Bo] = A.y < B.y ? [A, B] : [B, A];
       for (let y = T.y + T.h; y < Bo.y; y++) for (let x = xx; x <= xx + 1; x++) { g[y * W + x] = 0; out.cells.push([x, y]); }
-      if (gate) { const gy = A.y < B.y ? A.y + A.h : A.y - 1; out.gate = [[xx, gy], [xx + 1, gy]]; } out.dir = 'v'; out.mid = [xx, Math.floor((T.y + T.h + Bo.y) / 2)]; }
+      const y0 = T.y + T.h, y1 = Bo.y - 1, ym = Math.floor((y0 + y1) / 2); if (gate) out.gate = [[xx, ym], [xx + 1, ym]]; out.dir = 'v'; out.mid = [xx, ym];
+      const ys = A.y < B.y ? Math.floor((ym + 1 + y1) / 2) : Math.floor((y0 + ym - 1) / 2); out.spk = Math.abs(ys - ym) >= 1 ? [[xx, ys], [xx + 1, ys]] : []; }
     for (const c of out.cells) cor.push(c); return out; };
   const links = []; for (let i = 0; i < path.length - 1; i++) links.push(link(path[i], path[i + 1], true)); for (const s of sides) link(s.par, s.r, false);
   const st = path[0], dx = st.x + Math.floor(st.w / 2) - 1; for (let y = st.y + st.h; y < H; y++) for (let x = dx; x <= dx + 1; x++) { g[y * W + x] = 0; cor.push([x, y]); }
@@ -3185,16 +3187,17 @@ function dgFill(fl) {
   links.forEach((lk, i) => { const gs = []; for (const [x, y] of lk.gate) { occ[y * W + x] = 0; const o = put('dg_gate', x, y); if (o) gs.push(o); } lk.gates = gs; lk.room = path[i]; });
   for (const r of fl.rooms) { put('lantern', r.x + 1, r.y + 1); put('lantern', r.x + r.w - 2, r.y + 1); }
   // 함정 가시 (지하 3층부터 통로에)
-  if (dp >= 3) for (const lk of links.concat([])) { if (R() > .55 || lk.cells.length < 4) continue; const [mx, my] = lk.mid, cells = lk.dir === 'h' ? [[mx, my], [mx, my + 1]] : [[mx, my], [mx + 1, my]], ph = R() * 3;
-    for (const [x, y] of cells) { if (lk.gate.some(([a, bb]) => a === x && bb === y)) continue; const o = mkObj('dg_sp0', IOX + x, y); o.forced = false; fl.objs.push(o); fl.spikes.push({ o, x, y, ph }); } }
+  if (dp >= 3) for (const lk of links) { if (R() > .6 || !lk.spk.length) continue; const ph = R() * 3;
+    for (const [x, y] of lk.spk) { if (lk.gate.some(([a, bb]) => a === x && bb === y)) continue; const o = mkObj('dg_sp0', IOX + x, y); o.forced = false; fl.objs.push(o); fl.spikes.push({ o, x, y, ph }); } }
   // 퍼즐 종류 정하기 (적어도 한 번은 석상 퀴즈)
   const pool = ['quiz', 'simon', 'plates']; if (dp >= 2) pool.push('lights'); if (dp >= 3) pool.push('code');
   const types = []; for (let i = 0; i < path.length - 1; i++) { let t; for (let k = 0; k < 8; k++) { t = pool[Math.floor(Math.random() * pool.length)]; if (t !== types[i - 1]) break; } types.push(t); }
   if (types.length && !types.includes('quiz')) types[Math.floor(Math.random() * types.length)] = 'quiz';
   path.slice(0, -1).forEach((r, i) => { const p = { t: types[i], r, gates: links[i].gates, done: false, i }; fl.puz.push(p); dgPuzzle(fl, p, put, IA, keep, free); });
   // 마지막 방: 아래로 내려가는 계단(구멍)
-  { const r = path[path.length - 1], cx = r.x + Math.floor(r.w / 2); for (let y = r.y; y < r.y + 4; y++) for (let x = cx - 2; x <= cx + 2; x++) occ[y * W + x] = 0; fl.hole = put('dgate', cx - 1, r.y + 1, { hole: 1 }); put('lantern', cx - 3, r.y + 2); put('lantern', cx + 3, r.y + 2); keep(cx - 3, r.y + 3, cx + 3, r.y + 6);
-    if (dp % 5 === 0) fl.spawns.push({ type: 'Boss', boss: true, x: (IOX + cx + .5) * TS, y: (r.y + r.h - 3) * TS, lv: dgLv(dp) + 6, mob: null, respawn: 0 }); }
+  { const r = path[path.length - 1], cx = r.x + Math.floor((r.w - 3) / 2) + 1; for (let y = r.y; y < r.y + 4; y++) for (let x = cx - 2; x <= cx + 2; x++) occ[y * W + x] = 0; put('lantern', cx - 3, r.y + 2); put('lantern', cx + 3, r.y + 2);
+    if (dp % 5 === 0) { fl.holeAt = [cx - 1, r.y + 1]; keep(cx - 2, r.y + 1, cx + 2, r.y + 6); fl.boss = { type: 'Boss', boss: true, x: (IOX + cx + .5) * TS, y: (r.y + Math.floor(r.h / 2) + 1) * TS, lv: dgLv(dp) + 6, mob: null, respawn: 0 }; fl.spawns.push(fl.boss); fl.arena = r; }
+    else { fl.hole = put('dgate', cx - 1, r.y + 1, { hole: 1 }); keep(cx - 3, r.y + 3, cx + 3, r.y + 6); } }
   // 곁방: 보물상자 + 단서
   for (const s of sides) { const r = s.r, cx = r.x + Math.floor(r.w / 2), cy = r.y + Math.floor(r.h / 2); if (free(cx, cy, 1, 1)) { const tier = dp >= 10 ? 2 : dp >= 4 ? (R() < .5 ? 2 : 1) : (R() < .4 ? 1 : 0); fl.chests.push({ x: (IOX + cx) * TS + 8, y: cy * TS + 14, d: 20 + dp * 6, tier, open: 0 }); occ[cy * W + cx] = 1; g[cy * W + cx] = 2; } }
   // 장식: 상자 · 돌덩이 · 해골 (가장자리 쪽에만)
@@ -3203,7 +3206,7 @@ function dgFill(fl) {
   const types2 = z.mob, lv = dgLv(dp), elite = Math.min(.4, dp * .025);
   for (const r of fl.rooms) { if (r === path[0]) continue; const side = sides.some(s => s.r === r), n = Math.min(6, (side ? 2 : 1) + Math.floor(R() * 2) + Math.floor(dp / 4));
     for (let k = 0, tries = 0; k < n && tries < 60; tries++) { const x = r.x + 2 + Math.floor(R() * (r.w - 4)), y = r.y + 2 + Math.floor(R() * (r.h - 4)); if (!free(x, y, 1, 1)) continue; fl.spawns.push({ type: types2[Math.floor(R() * types2.length)], x: (IOX + x) * TS + 8, y: y * TS + 8, lv: lv + Math.floor(R() * 3), elite: R() < elite, mob: null, respawn: 0 }); k++; } }
-  const grid = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) grid[i] = g[i] ? 1 : 0; fl.grid = grid; delete fl.g; delete fl.seedR; return fl; }
+  const grid = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) grid[i] = g[i] ? 1 : 0; fl.grid = grid; if (fl.arena) fl.arenaGates = (links[links.length - 1].gates || []).slice(); delete fl.g; delete fl.seedR; return fl; }
 const dgLv = dp => clamp(8 + dp * 4, 8, 199);
 function dgPuzzle(fl, p, put, IA, keep, free) {
   const r = p.r, cx = r.x + Math.floor(r.w / 2), cy = r.y + Math.floor(r.h / 2), dp = fl.dp;
@@ -3274,6 +3277,13 @@ function dgQuiz(p) { const q = dgPickQ(INTR.dp), ans = dgShuf(q.slice(2)), face 
   showDlg({ x: P.x, y: P.y, free: true }, `수호 석상의 질문${p.need > 1 ? ` (${p.got + 1}/${p.need})` : ''}`, face, q[1], opts); sfx('voice2', .4, .6); }
 // 매 프레임: 발판·가시
 function dgUpd() { const r = INTR; if (!r || !r.dg) return; const ptx = Math.floor(P.x / TS) - IOX, pty = Math.floor((P.y - 2) / TS);
+  if (r.arena && !r.bossDead) { const a = r.arena, inA = ptx > a.x && ptx < a.x + a.w - 1 && pty > a.y && pty < a.y + a.h - 1, s = r.boss, dead = s.mob ? s.mob.dead : s.respawn > NOW;
+    if (inA && !r.locked && !dead) { r.locked = true; for (const o of r.arenaGates) { if (!r.objs.includes(o)) r.objs.push(o); r.grid[o.ty * r.W + (o.tx - IOX)] = 1; fx('smoke', (o.tx + .5) * TS, (o.ty + .7) * TS, { scale: .8, add: false }); }
+      banner0('⚠ 수호자의 방', `${MT.Boss.n}이(가) 깨어났다! 쓰러뜨려야 문과 계단이 열려요`); sfx('alert', .6); later(.2, () => sfx('impact', .5, .4)); shake(6); }
+    if (dead && (r.locked || s.mob)) { r.bossDead = true; for (const o of r.arenaGates) { const i = r.objs.indexOf(o); if (i >= 0) r.objs.splice(i, 1); r.grid[o.ty * r.W + (o.tx - IOX)] = 0; fx('smoke', (o.tx + .5) * TS, (o.ty + .7) * TS, { scale: .9, add: false }); }
+      const [hx, hy] = r.holeAt, o = mkObj('dgate', IOX + hx, hy, { hole: 1 }); o.forced = false; r.objs.push(o); r.hole = o; for (let y = hy + 1; y < hy + 3; y++) for (let x = hx; x < hx + 3; x++) r.grid[y * r.W + x] = 1;
+      shake(8); sfx('boom', .6, .6); later(.4, () => sfx('levelup', .6)); for (let i = 0; i < 8; i++) later(i * .1, () => fx('pillar', (IOX + hx + 1.5) * TS + rnd(-30, 30), (hy + 2) * TS + rnd(-16, 16), { add: false })); fx('explosion', (IOX + hx + 1.5) * TS, (hy + 2) * TS, { add: false });
+      banner0('수호자를 쓰러뜨렸다!', '봉인이 풀리고 아래로 내려가는 계단이 드러났어요'); } }
   for (const p of r.plates) { if (p.done) continue; let changed = false;
     for (const q of p.pl) if (!q.on && q.x === ptx && q.y === pty && !P.dead) { q.on = 1; dgSet(q.o, 'dg_pl1'); sfx('impact', .3, 1.4); changed = true; if (!p.t0) { p.t0 = NOW; p.last = -1; toast(`발판이 눌렸어요! ${Math.round(p.T)}초 안에 발판 ${p.pl.length}개를 모두 밟으세요`); } }
     if (p.t0) { const left = Math.ceil(p.T - (NOW - p.t0)); if (left !== p.last && left >= 0) { p.last = left; num(P.x, P.y - 34, `⏱ ${left}`, left <= 3 ? '#ff7a6a' : '#ffe08a'); if (left <= 3) sfx('move', .2, 1.6); }
@@ -3284,7 +3294,7 @@ function dgUpd() { const r = INTR; if (!r || !r.dg) return; const ptx = Math.flo
 // ───── 기존 흐름에 끼우기 ─────
 { const _eb = enterBuilding; enterBuilding = function (b) { if (b && bk(b) === 'dgate') { dgGateMenu(); return; } return _eb(b); };
   const _ec = enterCave; enterCave = function (b, dp, up) { if (b && bk(b) === 'dgate') { dgEnter(dp || 1, up); return; } return _ec(b, dp, up); };
-  const _cd = caveDown; caveDown = function () { const r = INTR; if (r && r.dg) { if (r.spawns.some(s => s.boss && (s.mob ? !s.mob.dead : NOW >= s.respawn))) { toast('수호자가 계단을 막고 있어요! 먼저 쓰러뜨리세요'); sfx('cancel', .4); return; }
+  const _cd = caveDown; caveDown = function () { const r = INTR; if (r && r.dg) { if (r.boss && !r.bossDead) { toast('수호자가 계단을 막고 있어요! 먼저 쓰러뜨리세요'); sfx('cancel', .4); return; }
       if (r.dp > (P.st.dgclr || 0)) { P.st.dgclr = r.dp; const n = 2 + Math.floor(r.dp / 5), g0 = Math.round((150 + r.dp * 60) * goldM()); bagAdd('relic', n); P.gold += g0; gainExp(200 + r.dp * 80);
         const dp0 = r.dp; later(2.2, () => { banner0(`지하 ${dp0}층 첫 돌파!`, `유적 조각 ${n}개 · ${g0}G${dp0 % 5 === 0 ? ` · 지하 ${dp0 + 1}층 야영지가 열렸어요` : ''}`); sfx('levelup', .6); }); toast(`지하 ${r.dp}층 첫 돌파! 유적 조각 ${n}개 · ${g0}G`); window.__logA && window.__logA('cave', `고대 유적 지하 ${r.dp}층 첫 돌파`); }
       sfx('impact', .4, .5); shake(2); dgEnter(r.dp + 1); return; } return _cd(); };
@@ -3294,6 +3304,16 @@ function dgUpd() { const r = INTR; if (!r || !r.dg) return; const ptx = Math.flo
     for (const it of INTR.dgi) { const d = Math.hypot(it.ix - P.x, it.iy - P.y); if (d < bd) { bd = d; best = it; } } if (!best) return n;
     const p = best.p; best.pr = best.k === 'clue' ? 'F  비석 읽기 (불꽃의 순서)' : p.done ? '이미 풀린 장치' : best.k === 'quiz' ? `F  수호 석상의 질문에 답하기${p.need > 1 ? ` (연속 ${p.need}문제)` : ''}` : best.k === 'simonst' ? 'F  받침대 만지기 (오브가 빛나는 순서 기억하기)' : best.k === 'simon' ? 'F  오브 만지기 (순서대로)' : best.k === 'lights' ? 'F  오브 만지기 (자기와 위아래양옆이 바뀌어요 · 모두 켜기)' : 'F  불꽃 색 바꾸기 (비석의 단서대로)'; return { dgo: best }; };
   const _ia = interact; interact = function () { if (INTR && INTR.dg && !placing && !P.sail && !P.sleep) { const n = nearestInteract(); if (n && n.dgo) { dgUse(n.dgo); return; } } return _ia(); }; }
+function dgDark() { const r = INTR; if (!r || !r.dg) return; if (!window.__dgc) window.__dgc = document.createElement('canvas'); const nc = window.__dgc, W = Math.ceil(VWp) + 4, H = Math.ceil(VHp) + 4; if (nc.width !== W || nc.height !== H) { nc.width = W; nc.height = H; }
+  const g = nc.getContext('2d'), vis = (x, y, rr) => !(x - cam.x < -rr || y - cam.y < -rr || x - cam.x > W + rr || y - cam.y > H + rr); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.fillStyle = `rgba(6,5,14,${Math.min(.86, .62 + r.dp * .008)})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out';
+  const hole = (x, y, rr) => { if (!vis(x, y, rr)) return; const gx = x - cam.x + 1, gy = y - cam.y + 1, gr = g.createRadialGradient(gx, gy, rr * .25, gx, gy, rr); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(gx, gy, rr, 0, 7); g.fill(); };
+  const lamps = [], glows = [];
+  for (const o of r.objs) { const k = o.key, x = (o.tx + o.w / 2) * TS; if (k === 'lantern') { const fl = 1 + Math.sin(NOW * 7 + o.tx * 1.7) * .05 + Math.sin(NOW * 13 + o.ty) * .03; lamps.push([x, (o.ty + .6) * TS, 78 * fl]); }
+    else if (DGO.includes(k) || k === 'dg_ped1') glows.push([x, (o.ty + .4) * TS, 40, DGCC[Math.max(0, DGO.indexOf(k))]]); else if (o.hole) lamps.push([x, (o.ty + 2) * TS, 92]); else if (k === 'dg_gate') glows.push([x, (o.ty + .5) * TS, 22, '#ffb060']); }
+  hole(P.x, P.y - 8, 112); for (const [, o] of others) hole(o.x, o.y - 8, 64); for (const L of lamps) hole(L[0], L[1], L[2]); for (const G of glows) hole(G[0], G[1], G[2] + 8); for (const c of r.chests) if (c.open <= NOW) hole(c.x, c.y - 8, 26); for (const m of mobs) if (m.boss && !m.dead) hole(m.x, m.y - 20, 70);
+  ctx.drawImage(nc, -1, -1); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const glow = (x, y, rr, col, a) => { if (!vis(x, y, rr)) return; const gx = x - cam.x, gy = y - cam.y, gr = ctx.createRadialGradient(gx, gy, 0, gx, gy, rr); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = a; ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(gx, gy, rr, 0, 7); ctx.fill(); };
+  for (const L of lamps) glow(L[0], L[1], L[2] * .7, '#ff9a3a', .16); for (const G of glows) glow(G[0], G[1], G[2], G[3], .22); ctx.restore(); ctx.globalAlpha = 1; }
 window.__dg = () => ({ IOX, I: INTR, dgEnter, dgUse, dgOpen, P, TOWN, nearestInteract });
 
 
