@@ -88,6 +88,8 @@ function onMsg(m) {
     case 'hello': if (everHello && tradeRevision !== (m.trRev || 0)) { kicked = true; pendSave = null; clearTimeout(saveT); ws.close(); location.reload(); return; }
       pid = m.pid; tradeRevision = m.trRev || 0; setSt(''); window.__ONLINE = m.on || 1; if (window.__onOnline) window.__onOnline(window.__ONLINE); if (!everHello) { everHello = true; boot(m.save || ''); } else resub(); break;
     case 'err': say(m.m); setSt(m.m); break;
+    case 'saved': onSaved(m); break;
+    case 'savefail': if (m.rid === sentQ) lastSent = null; setSt('⚠ ' + m.m); try { window.__H.banner('저장 실패', m.m); } catch (e) {} break;
     case 'kick': kicked = true; setSt(''); try { const H = window.__H; if (H) H.banner('접속 종료', m.m); } catch (e) {} alert(m.m); break;
     case 're': { const f = waits.get(m.rid); if (f) { waits.delete(m.rid); f(m); } break; }
     case 'peers': ROOM.recv(m); break;
@@ -120,16 +122,23 @@ function onMsg(m) {
   } }
 
 // ───── 저장 동기화 (localStorage 저장을 가로채서 서버로) ─────
-let pendSave = null, saveT = 0;
-Storage.prototype.setItem = function (k, v) { rawSet.call(this, k, v); if (this === localStorage && k === SAVE && gameLoaded) { pendSave = v; if (!saveT) saveT = setTimeout(flushSave, 4000); } };
-function flushSave() { clearTimeout(saveT); saveT = 0; if (pendSave && send({ t: 'save', s: pendSave, n: tradeRevision })) pendSave = null; }
+let pendSave = null, saveT = 0, memSave = null, lastSent = null, saveQ = 0, sentQ = 0, migrating = false, saveOkAt = 0;
+const rawGet = Storage.prototype.getItem;
+Storage.prototype.getItem = function (k) { if (this === localStorage && k === SAVE && gameLoaded) return memSave; return rawGet.call(this, k); };
+Storage.prototype.setItem = function (k, v) { if (this === localStorage && k === SAVE && gameLoaded) { memSave = v; pendSave = v; if (!saveT) saveT = setTimeout(flushSave, 2000); return; } rawSet.call(this, k, v); };
+function flushSave() { clearTimeout(saveT); saveT = 0; if (!pendSave) return; const q = ++saveQ; if (send({ t: 'save', s: pendSave, n: tradeRevision, rid: q })) { sentQ = q; lastSent = pendSave; pendSave = null; } }
+function onSaved(m) { if (m.rid !== sentQ) return; lastSent = null; saveOkAt = Date.now(); if (migrating && !m.stale) { migrating = false; localStorage.removeItem(SAVE); localStorage.removeItem('hwanjang2d_v1'); } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
 function saveNow() { try { window.__H.save(); } catch (e) {} flushSave(); }
-addEventListener('pagehide', flushSave); addEventListener('beforeunload', flushSave);
+addEventListener('pagehide', flushSave); addEventListener('beforeunload', e => { flushSave(); if (!kicked && (pendSave || lastSent)) { e.preventDefault(); e.returnValue = '아직 서버에 저장 중이에요'; } });
 
 function boot(save) {
   // 계정마다 따로: 서버 기록이 있으면 그걸로, 없으면 이 컴퓨터의 예전 기록을 (처음 한 번만) 가져와요
-  if (save) { rawSet.call(localStorage, SAVE, save); localStorage.removeItem('hwanjang2d_v1'); }
-  else { const own = localStorage.getItem(OWNER); if (own && own !== uid) { localStorage.removeItem(SAVE); localStorage.removeItem('hwanjang2d_v1'); } }
+  // 게임 기록은 서버(Firebase)가 기준이에요. 서버에 없고 이 브라우저에만 예전 기록이 있으면 딱 한 번 서버로 옮겨요
+  const local = rawGet.call(localStorage, SAVE), own = rawGet.call(localStorage, OWNER);
+  if (save) { memSave = save; localStorage.removeItem(SAVE); localStorage.removeItem('hwanjang2d_v1'); }
+  else if (local && (!own || own === uid)) { memSave = local; migrating = true; }
+  else { memSave = null; localStorage.removeItem(SAVE); if (own && own !== uid) localStorage.removeItem('hwanjang2d_v1'); }
   rawSet.call(localStorage, OWNER, uid); rawSet.call(localStorage, 'hwanjang2d_id', pid);
   box.remove(); gameLoaded = true;
   const s = document.createElement('script'); s.src = 'game.js?v=' + Date.now().toString(36).slice(0, 5); document.body.appendChild(s);
@@ -139,7 +148,7 @@ function boot(save) {
     b.addEventListener('click', async () => { flushSave(); try { await fbAuth.signOut(auth); } catch (e) {} kicked = true; if (ws) ws.close(); location.reload(); });
     $('rulesBtn').after(b); }, 200); }
 
-function resub() { ROOM.resub(); DBS.resub(); if (curCave) send({ t: 'cave', k: curCave, pub: curPub }); if (pendSave) flushSave(); }
+function resub() { ROOM.resub(); DBS.resub(); if (curCave) send({ t: 'cave', k: curCave, pub: curPub }); if (!pendSave && lastSent) pendSave = lastSent; if (pendSave) flushSave(); }
 
 // ───── 실시간 방 (game.js 의 room) ─────
 const ROOM = { cb: null, known: new Set(),

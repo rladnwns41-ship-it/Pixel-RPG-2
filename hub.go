@@ -61,6 +61,7 @@ type User struct {
 	mail      []MailIt // 관리자·보상 우편함: 받았다는 확인(agiveok)이 올 때까지 서버가 들고 있어요
 	bad       bool     // 저장 기록이 있는데 읽지 못함 → 접속을 막아서 새 캐릭터로 덮어쓰지 않게
 	lvOK      bool     // 관리자가 레벨을 낮췄을 때 한 번 허용
+	flushing  int      // Firebase 에 쓰는 중인 횟수
 	save      map[string]any
 	saveRaw   string
 	hasSave   bool
@@ -367,7 +368,9 @@ func (h *Hub) handle(c *Client, m *In) {
 		h.onSub(c, m.C)
 	case "save":
 		if m.N == c.user.tradeRev {
-			h.onSave(c, m.S)
+			h.onSave(c, m.S, m.Rid)
+		} else {
+			c.msg(map[string]any{"t": "saved", "rid": m.Rid, "stale": true})
 		}
 	case "pb":
 		h.onPB(c, m.D)
@@ -1460,13 +1463,16 @@ func countsOf(m map[string]any) map[string]float64 {
 	return out
 }
 
-func (h *Hub) onSave(c *Client, s string) {
+func (h *Hub) onSave(c *Client, s string, rid any) {
 	u := c.user
 	if len(s) > 600000 {
+		logf("저장이 너무 커요 %s (%d)", u.uid, len(s))
+		c.msg(map[string]any{"t": "savefail", "rid": rid, "m": "저장 기록이 너무 커서 서버에 못 올렸어요. 운영자에게 알려 주세요"})
 		return
 	}
 	var m map[string]any
 	if json.Unmarshal([]byte(s), &m) != nil {
+		c.msg(map[string]any{"t": "savefail", "rid": rid, "m": "저장 기록이 깨져서 서버에 못 올렸어요"})
 		return
 	}
 	// 기록 보호: 레벨이 내려간 저장(새 캐릭터로 덮어쓰기 등)은 받지 않아요. 관리자가 레벨을 낮춘 경우만 한 번 허용
@@ -1609,27 +1615,49 @@ func (h *Hub) onSave(c *Client, s string) {
 		h.logDiff(c, u.counts, nc)
 	}
 	u.save, u.saveRaw, u.hasSave, u.counts, u.dirty = m, raw, true, nc, true
+	c.msg(map[string]any{"t": "saved", "rid": rid})
 }
 
 // ───────── 느린 틱: Firebase 쓰기 묶음 · 메모리 비우기 ─────────
+// 유저 기록 한 덩어리 (Firebase users/<uid>)
+func recOf(u *User) string {
+	pb := u.pb
+	if pb.L == nil {
+		pb.L = []json.RawMessage{}
+	}
+	return string(mj(map[string]any{"save": u.saveRaw, "pb": string(mj(pb)), "gain": u.gain, "tradeRev": u.tradeRev, "mail": u.mail, "at": time.Now().UnixMilli()}))
+}
+
+// Firebase 에 저장. 쓰기가 끝나기 전에는 메모리에서 지우지 않아요 → 바로 다시 들어와도 옛 기록을 읽지 않게.
+// 실패하면 다시 메모리에 두고 다음 번에 또 저장해요.
 func (h *Hub) flushUser(u *User, drop bool) {
+	uid := u.uid
 	if u.dirty {
 		u.dirty = false
-		pb := u.pb
-		if pb.L == nil {
-			pb.L = []json.RawMessage{}
-		}
-		rec := string(mj(map[string]any{"save": u.saveRaw, "pb": string(mj(pb)), "gain": u.gain, "tradeRev": u.tradeRev, "mail": u.mail, "at": time.Now().UnixMilli()}))
-		uid := u.uid
+		u.flushing++
+		rec := recOf(u)
 		go func() {
-			if err := h.st.Set("users/"+uid, rec); err != nil {
-				logf("유저 저장 실패 %s: %v", uid, err)
-				h.post(func() { u.dirty = true })
-			}
+			err := h.st.Set("users/"+uid, rec)
+			h.post(func() {
+				u.flushing--
+				if err != nil {
+					logf("유저 저장 실패 %s: %v (다시 시도해요)", uid, err)
+					u.dirty = true
+					if h.users[uid] == nil {
+						h.users[uid] = u
+					}
+					return
+				}
+				u.lastFlush = time.Now()
+				if drop && u.client == nil && !u.dirty && u.flushing == 0 && h.users[uid] == u {
+					delete(h.users, uid)
+				}
+			})
 		}()
+		return
 	}
-	if drop && u.client == nil {
-		delete(h.users, u.uid)
+	if drop && u.client == nil && u.flushing == 0 {
+		delete(h.users, uid)
 	}
 }
 
@@ -1637,7 +1665,7 @@ func (h *Hub) tickSlow() {
 	now := time.Now()
 	nowMs := float64(now.UnixMilli())
 	for _, u := range h.users {
-		if u.dirty && (u.client == nil || now.Sub(u.lastFlush) > 2*time.Minute) {
+		if u.dirty && (u.client == nil || now.Sub(u.lastFlush) > 30*time.Second) {
 			u.lastFlush = now
 			h.flushUser(u, u.client == nil)
 		} else if u.client == nil && !u.dirty {
@@ -1750,12 +1778,10 @@ func (h *Hub) saveChunk(ch *Chunk) {
 func (h *Hub) FlushAll(done chan struct{}) {
 	h.post(func() {
 		for _, u := range h.users {
-			if u.dirty {
-				pb := u.pb
-				if pb.L == nil {
-					pb.L = []json.RawMessage{}
+			if u.dirty || u.flushing > 0 {
+				if err := h.st.Set("users/"+u.uid, recOf(u)); err != nil {
+					logf("종료 저장 실패 %s: %v", u.uid, err)
 				}
-				_ = h.st.Set("users/"+u.uid, string(mj(map[string]any{"save": u.saveRaw, "pb": string(mj(pb)), "gain": u.gain, "at": time.Now().UnixMilli()})))
 			}
 		}
 		for _, ch := range h.chunks {
