@@ -354,7 +354,7 @@ function chunkCanvas(c) { if (c.cv) return c.cv; const cv = document.createEleme
 
 // ───── 캔버스 / 카메라 ─────
 const cv = $('cv'), ctx = cv.getContext('2d'); let BZ = 1, Z = 3, DPR = 1, VWp = 0, VHp = 0;
-function resize() { DPR = SET.hq ? Math.min(devicePixelRatio || 1, 2) : 1; cv.width = Math.floor(innerWidth * DPR); cv.height = Math.floor(innerHeight * DPR); Z = clamp(Math.round(cv.height / (230 * [1.3, 1, .78][SET.zoom] * BZ)), 2, 9); VWp = cv.width / Z; VHp = cv.height / Z; ctx.imageSmoothingEnabled = false; }
+function resize() { DPR = SET.hq ? Math.min(devicePixelRatio || 1, 2) : 1; cv.width = Math.floor(innerWidth * DPR); cv.height = Math.floor(innerHeight * DPR); Z = clamp(Math.round((isTouch() ? Math.min(cv.height, cv.width * .8) : cv.height) / (230 * [1.3, 1, .78][SET.zoom] * BZ)), 2, 9); VWp = cv.width / Z; VHp = cv.height / Z; ctx.imageSmoothingEnabled = false; }
 addEventListener('resize', resize); resize();
 const cam = { x: VX * TS, y: VY * TS };
 
@@ -2086,7 +2086,7 @@ function ruleNext() { if ($('ruleBtn').disabled) return; sfx('move', .3); if (rP
 function titleGate() { const b = banInfo(), msg = $('gatemsg'); if (b) { msg.textContent = `접속 정지 중 · ${fmtMin(b.until - Date.now())} 남음\n${b.why}`; msg.classList.remove('hidden'); return false; }
   if (schoolLock()) { msg.textContent = `운영자가 게임을 잠갔어요${LOCK.msg ? ' · ' + LOCK.msg : ''}`; msg.classList.remove('hidden'); return false; }
   const why = loadSave() ? '' : nickProblem($('nick').value); if (why) { msg.textContent = why; msg.classList.remove('hidden'); sfx('cancel', .3); return false; } msg.classList.add('hidden'); return true; }
-function tryStart() { if (started || MOBILE) return; if (!titleGate()) return; if (!rulesOK()) { showRules(() => { $('title').classList.remove('hidden'); if (titleGate()) start(); }); return; } start(); }
+function tryStart() { if (started) return; if (!titleGate()) return; if (!rulesOK()) { showRules(() => { $('title').classList.remove('hidden'); if (titleGate()) start(); }); return; } start(); }
 // 공용 말풍선 (Ninja Adventure 말풍선 그림을 늘려서)
 function bubble(t, x, y, icon) { ctx.font = FONT(); const im = IMG.bub; const k = Math.max(2, Math.round(Z * .75)), tw = icon ? 9 * k : ctx.measureText(t).width;
   if (!im) return; const aw = Math.max(19, Math.ceil(tw / k) + 9), s = aw - 17, sl = Math.floor(s / 2), sr = s - sl, X = Math.round(x - aw * k / 2), Y = Math.round(y - 16 * k);
@@ -2235,12 +2235,7 @@ function interact() { if (placing) { confirmPlace(); return; } if (P.sail || P.s
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b) setTimeout(() => b.blur(), 0); }, true);
 $('demoBtn').addEventListener('click', () => decoMode() ? removeFurn() : demolish());
 $('colBtn').addEventListener('click', () => { const mt = myT(); if (mt && mt.leader !== MYID) { toast('깃발 색은 족장만 바꿀 수 있어요'); return; } P.col = ((mt ? mt.col : P.col) + 1) % NBAN; if (mt) { mt.col = P.col; P.tribeInfo = mt; saveTribeDoc(mt); } for (const b of P.builds) if (/^(tb|fl)\d$/.test(b.k)) { b.k = b.key = b.k.slice(0, 2) + P.col; b.d = OB[b.k]; } rebuildSets(); savePB(); save(); openBuild(); sfx('move', .3); });
-if (matchMedia('(pointer:coarse)').matches) { const J = $('joy'), K = J.querySelector('i');
-  const jm = e => { const r = J.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; K.style.transform = `translate(${x * 34}px,${y * 34}px)`; };
-  J.addEventListener('pointerdown', e => { joy.on = true; J.setPointerCapture(e.pointerId); jm(e); }); J.addEventListener('pointermove', e => { if (joy.on) jm(e); });
-  const je = () => { joy.on = false; joy.x = joy.y = 0; K.style.transform = ''; }; J.addEventListener('pointerup', je); J.addEventListener('pointercancel', je);
-  $('tbtn').querySelectorAll('button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); const k = b.dataset.k; if (k === 'atk') useSkill('atk'); else if (k === ' ') dodge(); else if (k === 'f') interact();
-    else if (k === 'b') { if (placing) { placing = null; toast('건설 취소'); } else openBuild(); } else if (k === 't') openTribes(); else if (k === 'emo') emote(Math.floor(Math.random() * EMO.length)); else useSkill(k); })); }
+// 터치 조작은 mobInit() (확장)
 
 // ───── HUD ─────
 function buildBar() { const bar = $('bar'); bar.textContent = ''; const lb = { atk: 'J', q: 'Q', e: 'E', r: 'R' };
@@ -3000,7 +2995,7 @@ function cards3() { const a = [], L = u => u > NOW ? Math.ceil(u - NOW) : 0, add
   const S = $('sts'), key = a.map(x => x[0] + x[1] + x[2]).join('|'); if (S.dataset.k !== key) { S.dataset.k = key; S.textContent = ''; for (const [ic, n, d, , c] of a) { const e = document.createElement('div'); e.className = 'card ' + c; const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), m = document.createElement('i'); b.textContent = n; s.textContent = d; t.append(b, s); e.append(icoImg(`assets/${ic}.png`, ''), t, m); S.appendChild(e); } } a.forEach((x, i) => { const m = S.children[i] && S.children[i].lastChild; if (m && m.textContent !== x[3]) m.textContent = x[3]; }); }
 
 // ───── 업데이트 노트 (U) ─────
-const UPV = '2026-12-24'; const UPN = [['2026-12-24 · 작은 수정', [['가방이 꽉 찼을 때', '가방에 못 넣는 물건이 계속 따라오던 문제를 고쳤어요. 이제 바닥에 그대로 있고, 칸을 비우면 주울 수 있어요.'], ['바닥 물건 정리', '떨어진 물건끼리 겹치지 않게 살짝 벌어져요.'], ['크리스마스 트리', '마을뿐 아니라 대륙 곳곳의 빈 풀밭에 트리가 서요. 지도(M)에 트리 위치와 가장 가까운 트리까지 거리가 나오고, 어느 트리에 걸어도 같은 선물 목표가 함께 채워져요.']]], ['2026-12-23 · 저장 방식 개편', [['서버에만 저장', '게임 기록을 더 이상 브라우저(쿠키·로컬 저장소)에 두지 않고, 로그인한 계정의 서버(Firebase)에만 저장해요. 어느 컴퓨터에서 로그인해도 같은 기록이에요.'], ['저장 확인', '서버가 「저장됨」이라고 답할 때까지 다시 보내요. 인터넷이 잠깐 끊겨도 다시 연결되면 마저 저장하고, 저장 중에 창을 닫으려 하면 알려 줘요.'], ['예전 기록 옮기기', '예전에 이 브라우저에만 있던 기록은 처음 로그인할 때 한 번 서버로 옮기고 브라우저에서 지워요.']]], ['2026-12-22 · 계정 보호', [['기록이 초기화되던 문제 수정', '닉네임 칸이 비어 있거나 다른 이름을 적으면 새 캐릭터로 시작해서 원래 기록을 덮어쓰던 문제를 고쳤어요. 이제 기록이 있으면 무조건 그 기록으로 이어하고, 서버도 레벨이 낮아진 기록으로 덮어쓰는 저장은 막아요.'], ['선물 우편함', '운영자 선물·보상은 서버 우편함에 보관되다가, 게임이 받았다고 확인해야 지워져요. 접속이 끊기거나 가방이 꽉 차도 사라지지 않고, 자리가 생기면 자동으로 받아요.']]], ['2026-12-22 · 상점 무기', [['박씨 상점 무기 추가', '환장리 상점에서 대장간·고대 무기 몇 가지를 아주 비싼 값(3만 8천~60만 G)에 살 수 있어요. 비취 고대검·모래왕의 사이도 있어요.']]], ['2026-12-22 · 유적 개편 · 새 무기', [['새 퍼즐 5종', 'O/X 석판 · 셈 제단 · 상자 밀기 · 토벌 방 · 짝 맞추기가 추가돼 모두 9종이에요. 방과 장치가 가운데로 깔끔하게 정렬되고, 봉인문은 빛나는 수정으로 바뀌었어요.'], ['힌트 (C)', '퍼즐 방 안에서 C를 누르면 힌트를 볼 수 있어요. 층마다 3번 무료, 그 뒤로는 유적 조각 1개예요. 전체 난이도도 조금 낮췄어요.'], ['펫 동행', '펫이 동굴과 유적 안까지 따라와서 같이 싸워요.'], ['새 무기 13종', '대장간 무기 4종(은빛 레이피어·기사단 창·가시 철퇴·용광 도끼)과 유적에서만 얻는 고대 무기 9종이 생겼어요. 유적 조각 교환, 5층마다 수호자 첫 처치, 유적 황금 상자에서 얻어요. 「고대 왕의 검」은 지하 30층을 처음 돌파해야만 얻어요.']]], ['2026-12-22 · 고대 유적', [['고대 유적 열림', '환장리 서쪽 공동묘지 한가운데에 지하 유적 입구가 생겼어요 (지도 M에 표시). 층마다 방이 이어지고, 수호 석상의 퀴즈·기억의 오브·불 켜기·발판·색 암호 퍼즐을 풀어야 봉인문이 열려요.'], ['끝없는 지하', '깊이 내려갈수록 퍼즐이 어려워지고 10층마다 유적 모습이 바뀌어요. 5층마다 수호자가 지키고, 돌파하면 그 층에 야영지가 생겨 다음엔 거기서 시작해요.'], ['유적 조각', '퍼즐을 풀거나 새 층을 처음 돌파하면 유적 조각이 나와요. 유적 입구에서 보석·미스릴·재해의 핵·무기 강화·보스의 비늘로 바꿀 수 있어요.']]], ['2026-12-22 · 작은 업데이트', [['지도에 암상인', '암상인이 나와 있으면 지도(M)에 위치와 남은 시간이 떠요.'], ['운영자 규칙', '운영자가 죽을 때 가방이 떨어지는지, 치료비, 경험치·골드 배율, 밤·배고픔 등을 바꿀 수 있게 됐어요.']]], ['2026-12-21 · 작은 업데이트', [['새 이벤트', '🎅 산타 도둑단 · 🎁 선물 비 · ❄ 화이트 크리스마스 · 🦌 루돌프 썰매 · 🗿 거인의 날 · 🐜 꼬마의 날 · 🍀 행운의 시간 · 🎣 낚시 대회 · 🐔 닭 대소동이 가끔 열려요.'], ['새 검 8종', '대장간(화로·모루)에서 닌자도 · 쌍갈래 사이 · 기사의 장검 · 화염검 · 서리검 · 번개 카타나 · 그림자 닌자도 · 미스릴 대검을 만들 수 있어요.'], ['보스 보상', '월드 보스 전리품은 바닥에 떨어지지 않고 기여도에 따라 가방으로 바로 들어가요.'], ['물약', '이제 섬 약초 없이 약초·물·지역 재료만으로 양조 솥에서 물약을 만들 수 있어요.'], ['외딴섬', '바다 건너 외딴섬에는 부족 영토와 상관없이 건물을 지을 수 있어요. 다른 부족 땅만 아니면 돼요.'], ['지도', '지도(M)는 땅 모양과 내 위치만 보여요.'], ['물', '바다·호수에서 F로 뜬 물을 끓이지 않고 바로 마실 수 있어요.'], ['보스', '월드 보스 체력이 5만으로 줄고 훨씬 쉬워졌어요. 혼자 와도 박자 맞추기와 기둥이 가능해요.'], ['새 직업', '변신의 신전에서 물닌자(느려지게 하는 물 기술) · 불닌자(불꽃 연타) · 주술사(정령탄과 치유) · 황금기사(무적 방패와 황금 심판)로 변신할 수 있어요.'], ['알림 창', '보스·이벤트 알림은 다른 창이 닫힌 뒤에 하나씩 차례로 떠요.'], ['안전 지대', '환장리 안전 지대(광장·마을 건물 안)에 5분 넘게 있으면 경고 뒤 밖으로 옮겨져요. 나가 있으면 시간이 다시 줄어요.'], ['도망 금지', '싸우는 중(맞거나 플레이어를 때린 지 10초 안)에 F5나 창 닫기로 나가면 치료비 10%를 내고 부활 지점에서 다시 시작해요. 아이템은 잃지 않아요.']]], ['2026-12-20 · 바다와 재해 대형 업데이트', [['새 세상', '땅마다 기후가 달라요: 짙은 숲(꿀) · 벚꽃 땅(열매) · 독 늪(독 결정) · 사막(태양석) · 눈 땅(서리 결정). 그 땅에서만 나는 재료가 있어요.'], ['바다', '헤엄치기, 돛단배(벌목장에서 제작, 속도 2배), 대포전, 해적선, 외딴섬(부족 건물을 지을 수 있어요).'], ['자연재해', '30분마다 20% 확률로 눈보라·태풍·용암·유성우가 5분 동안. 식량을 모아 두고 집이나 바다로 피하세요. 밖에서 싸우면 보상 1.5배.'], ['월드 보스', '매일 밤(게임 시간) 정해진 자리에 나타나요. 박자 맞추기와 기둥 지키기를 함께 하면 쉬워요. 전리품은 기여도에 따라 가방으로 바로 들어가요.'], ['현상범', '저녁 7시 이후 하루 한 번 룰렛으로 뽑아요. 잡으면 암흑 무기, 살아남으면 본인이 보상.'], ['암상인', '10분마다 어딘가에 나타나요. 경비를 쓰러뜨리고 재료로 무기를 바꿔요.'], ['마구간', '탈것의 속도·드리프트·자취를 개조해요. 달리면서 Shift로 드리프트!'], ['작업대', '요리·양조·벌목장이 재료를 칸에 올려 만드는 방식으로 바뀌었어요.'], ['건설', '큰 건물은 벌목장에서 켠 판자가 필요해요. 모든 설치물 위에 남은 수명이 보여요. 나무 난간·울타리·참호는 없앴어요.'], ['강화와 아우라', '성공 확률과 공격력이 그대로 보이고, 단계마다 무기 효과가 달라져요. 레벨 10부터 걸을 때 아우라가 나와요.'], ['그 밖에', '세계 지도(M, 시장은 K로 이동) · 라이터(L) · 창고에 아이템 보관 · 침대에 실제로 눕기 · 더 어두운 밤 · 짤린 그림 수리 · 전쟁에서 진 뒤 새 부족을 세우면 예전 땅 표시가 사라져요.']]]];
+const UPV = '2026-12-25'; const UPN = [['2026-12-25 · 모바일', [['폰으로도 플레이', '이제 휴대폰·태블릿에서도 그대로 접속해서 같은 계정으로 이어서 할 수 있어요.'], ['터치 조작', '왼쪽 화면 아무 데나 누르고 끌면 이동, 오른쪽 버튼으로 공격·스킬·구르기·줍기·탈것·먹기·마시기. 공격 버튼은 누르고 있으면 계속 때려요.'], ['메뉴', '위쪽에 가방·지도·건설·채팅, ☰ 메뉴에 부족·시장·도전 과제·설정·이모트가 있어요. 창은 오른쪽 위 ✕로 닫아요.'], ['건설·유적', '건물을 놓을 땐 설치/취소 버튼이 뜨고, 유적 안에서는 힌트 버튼이 생겨요. 지도는 두 손가락으로 확대돼요.']]], ['2026-12-24 · 작은 수정', [['가방이 꽉 찼을 때', '가방에 못 넣는 물건이 계속 따라오던 문제를 고쳤어요. 이제 바닥에 그대로 있고, 칸을 비우면 주울 수 있어요.'], ['바닥 물건 정리', '떨어진 물건끼리 겹치지 않게 살짝 벌어져요.'], ['크리스마스 트리', '마을뿐 아니라 대륙 곳곳의 빈 풀밭에 트리가 서요. 지도(M)에 트리 위치와 가장 가까운 트리까지 거리가 나오고, 어느 트리에 걸어도 같은 선물 목표가 함께 채워져요.']]], ['2026-12-23 · 저장 방식 개편', [['서버에만 저장', '게임 기록을 더 이상 브라우저(쿠키·로컬 저장소)에 두지 않고, 로그인한 계정의 서버(Firebase)에만 저장해요. 어느 컴퓨터에서 로그인해도 같은 기록이에요.'], ['저장 확인', '서버가 「저장됨」이라고 답할 때까지 다시 보내요. 인터넷이 잠깐 끊겨도 다시 연결되면 마저 저장하고, 저장 중에 창을 닫으려 하면 알려 줘요.'], ['예전 기록 옮기기', '예전에 이 브라우저에만 있던 기록은 처음 로그인할 때 한 번 서버로 옮기고 브라우저에서 지워요.']]], ['2026-12-22 · 계정 보호', [['기록이 초기화되던 문제 수정', '닉네임 칸이 비어 있거나 다른 이름을 적으면 새 캐릭터로 시작해서 원래 기록을 덮어쓰던 문제를 고쳤어요. 이제 기록이 있으면 무조건 그 기록으로 이어하고, 서버도 레벨이 낮아진 기록으로 덮어쓰는 저장은 막아요.'], ['선물 우편함', '운영자 선물·보상은 서버 우편함에 보관되다가, 게임이 받았다고 확인해야 지워져요. 접속이 끊기거나 가방이 꽉 차도 사라지지 않고, 자리가 생기면 자동으로 받아요.']]], ['2026-12-22 · 상점 무기', [['박씨 상점 무기 추가', '환장리 상점에서 대장간·고대 무기 몇 가지를 아주 비싼 값(3만 8천~60만 G)에 살 수 있어요. 비취 고대검·모래왕의 사이도 있어요.']]], ['2026-12-22 · 유적 개편 · 새 무기', [['새 퍼즐 5종', 'O/X 석판 · 셈 제단 · 상자 밀기 · 토벌 방 · 짝 맞추기가 추가돼 모두 9종이에요. 방과 장치가 가운데로 깔끔하게 정렬되고, 봉인문은 빛나는 수정으로 바뀌었어요.'], ['힌트 (C)', '퍼즐 방 안에서 C를 누르면 힌트를 볼 수 있어요. 층마다 3번 무료, 그 뒤로는 유적 조각 1개예요. 전체 난이도도 조금 낮췄어요.'], ['펫 동행', '펫이 동굴과 유적 안까지 따라와서 같이 싸워요.'], ['새 무기 13종', '대장간 무기 4종(은빛 레이피어·기사단 창·가시 철퇴·용광 도끼)과 유적에서만 얻는 고대 무기 9종이 생겼어요. 유적 조각 교환, 5층마다 수호자 첫 처치, 유적 황금 상자에서 얻어요. 「고대 왕의 검」은 지하 30층을 처음 돌파해야만 얻어요.']]], ['2026-12-22 · 고대 유적', [['고대 유적 열림', '환장리 서쪽 공동묘지 한가운데에 지하 유적 입구가 생겼어요 (지도 M에 표시). 층마다 방이 이어지고, 수호 석상의 퀴즈·기억의 오브·불 켜기·발판·색 암호 퍼즐을 풀어야 봉인문이 열려요.'], ['끝없는 지하', '깊이 내려갈수록 퍼즐이 어려워지고 10층마다 유적 모습이 바뀌어요. 5층마다 수호자가 지키고, 돌파하면 그 층에 야영지가 생겨 다음엔 거기서 시작해요.'], ['유적 조각', '퍼즐을 풀거나 새 층을 처음 돌파하면 유적 조각이 나와요. 유적 입구에서 보석·미스릴·재해의 핵·무기 강화·보스의 비늘로 바꿀 수 있어요.']]], ['2026-12-22 · 작은 업데이트', [['지도에 암상인', '암상인이 나와 있으면 지도(M)에 위치와 남은 시간이 떠요.'], ['운영자 규칙', '운영자가 죽을 때 가방이 떨어지는지, 치료비, 경험치·골드 배율, 밤·배고픔 등을 바꿀 수 있게 됐어요.']]], ['2026-12-21 · 작은 업데이트', [['새 이벤트', '🎅 산타 도둑단 · 🎁 선물 비 · ❄ 화이트 크리스마스 · 🦌 루돌프 썰매 · 🗿 거인의 날 · 🐜 꼬마의 날 · 🍀 행운의 시간 · 🎣 낚시 대회 · 🐔 닭 대소동이 가끔 열려요.'], ['새 검 8종', '대장간(화로·모루)에서 닌자도 · 쌍갈래 사이 · 기사의 장검 · 화염검 · 서리검 · 번개 카타나 · 그림자 닌자도 · 미스릴 대검을 만들 수 있어요.'], ['보스 보상', '월드 보스 전리품은 바닥에 떨어지지 않고 기여도에 따라 가방으로 바로 들어가요.'], ['물약', '이제 섬 약초 없이 약초·물·지역 재료만으로 양조 솥에서 물약을 만들 수 있어요.'], ['외딴섬', '바다 건너 외딴섬에는 부족 영토와 상관없이 건물을 지을 수 있어요. 다른 부족 땅만 아니면 돼요.'], ['지도', '지도(M)는 땅 모양과 내 위치만 보여요.'], ['물', '바다·호수에서 F로 뜬 물을 끓이지 않고 바로 마실 수 있어요.'], ['보스', '월드 보스 체력이 5만으로 줄고 훨씬 쉬워졌어요. 혼자 와도 박자 맞추기와 기둥이 가능해요.'], ['새 직업', '변신의 신전에서 물닌자(느려지게 하는 물 기술) · 불닌자(불꽃 연타) · 주술사(정령탄과 치유) · 황금기사(무적 방패와 황금 심판)로 변신할 수 있어요.'], ['알림 창', '보스·이벤트 알림은 다른 창이 닫힌 뒤에 하나씩 차례로 떠요.'], ['안전 지대', '환장리 안전 지대(광장·마을 건물 안)에 5분 넘게 있으면 경고 뒤 밖으로 옮겨져요. 나가 있으면 시간이 다시 줄어요.'], ['도망 금지', '싸우는 중(맞거나 플레이어를 때린 지 10초 안)에 F5나 창 닫기로 나가면 치료비 10%를 내고 부활 지점에서 다시 시작해요. 아이템은 잃지 않아요.']]], ['2026-12-20 · 바다와 재해 대형 업데이트', [['새 세상', '땅마다 기후가 달라요: 짙은 숲(꿀) · 벚꽃 땅(열매) · 독 늪(독 결정) · 사막(태양석) · 눈 땅(서리 결정). 그 땅에서만 나는 재료가 있어요.'], ['바다', '헤엄치기, 돛단배(벌목장에서 제작, 속도 2배), 대포전, 해적선, 외딴섬(부족 건물을 지을 수 있어요).'], ['자연재해', '30분마다 20% 확률로 눈보라·태풍·용암·유성우가 5분 동안. 식량을 모아 두고 집이나 바다로 피하세요. 밖에서 싸우면 보상 1.5배.'], ['월드 보스', '매일 밤(게임 시간) 정해진 자리에 나타나요. 박자 맞추기와 기둥 지키기를 함께 하면 쉬워요. 전리품은 기여도에 따라 가방으로 바로 들어가요.'], ['현상범', '저녁 7시 이후 하루 한 번 룰렛으로 뽑아요. 잡으면 암흑 무기, 살아남으면 본인이 보상.'], ['암상인', '10분마다 어딘가에 나타나요. 경비를 쓰러뜨리고 재료로 무기를 바꿔요.'], ['마구간', '탈것의 속도·드리프트·자취를 개조해요. 달리면서 Shift로 드리프트!'], ['작업대', '요리·양조·벌목장이 재료를 칸에 올려 만드는 방식으로 바뀌었어요.'], ['건설', '큰 건물은 벌목장에서 켠 판자가 필요해요. 모든 설치물 위에 남은 수명이 보여요. 나무 난간·울타리·참호는 없앴어요.'], ['강화와 아우라', '성공 확률과 공격력이 그대로 보이고, 단계마다 무기 효과가 달라져요. 레벨 10부터 걸을 때 아우라가 나와요.'], ['그 밖에', '세계 지도(M, 시장은 K로 이동) · 라이터(L) · 창고에 아이템 보관 · 침대에 실제로 눕기 · 더 어두운 밤 · 짤린 그림 수리 · 전쟁에서 진 뒤 새 부족을 세우면 예전 땅 표시가 사라져요.']]]];
 function openUpd() { const L = $('updl'); L.textContent = ''; for (const [h, l] of UPN) { const a = document.createElement('h3'); a.textContent = h; L.appendChild(a); for (const [t, d] of l) { const n = document.createElement('div'); n.className = 'note'; const b = document.createElement('b'); b.textContent = t; n.append(b, document.createElement('br'), document.createTextNode(d)); L.appendChild(n); } } $('updw').classList.remove('hidden'); try { localStorage.setItem('nsrpg_upd', UPV); } catch (e) {} }
 
 // ───── 서버 메시지 · 매 프레임 ─────
@@ -3480,6 +3475,61 @@ function drawXtree(T = XTREE) {
   const g = IMG.ic_xgift; if (g) for (const [gx, gy] of [[22, 70], [38, 74], [58, 74], [74, 70]]) ctx.drawImage(g, x + gx - 8, y + gy - 12, 16, 16);
   ctx.imageSmoothingEnabled = sm; }
 
+// ───── 모바일 (터치 조작 · 화면 배치) ─────
+function isTouch() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
+const MOBL = isTouch(); if (MOBL) document.documentElement.classList.add('mob');
+function mkey(code, key) { const o = { code, key, bubbles: true, cancelable: true }; dispatchEvent(new KeyboardEvent('keydown', o)); setTimeout(() => dispatchEvent(new KeyboardEvent('keyup', o)), 70); }
+const MKEY = { i: ['KeyI', 'i'], m: ['KeyM', 'm'], b: ['KeyB', 'b'], t: ['KeyT', 't'], k: ['KeyK', 'k'], y: ['KeyY', 'y'], n: ['KeyN', 'n'], u: ['KeyU', 'u'], o: ['KeyO', 'o'], x: ['KeyX', 'x'], l: ['KeyL', 'l'], c: ['KeyC', 'c'],
+  v: ['KeyV', 'v'], h: ['KeyH', 'h'], g: ['KeyG', 'g'], f: ['KeyF', 'f'], q: ['KeyQ', 'q'], e: ['KeyE', 'e'], r: ['KeyR', 'r'], j: ['KeyJ', 'j'], ' ': ['Space', ' '], '1': ['Digit1', '1'], '2': ['Digit2', '2'], esc: ['Escape', 'Escape'], enter: ['Enter', 'Enter'] };
+function mpress(k) { if (/^e\d$/.test(k)) { mkey('Digit' + '34567890'[+k[1]], '34567890'[+k[1]]); return; } const c = MKEY[k]; if (c) mkey(c[0], c[1]); }
+function mobInit() {
+  document.body.appendChild($('mmenu'));
+  const T = $('touch'), J = $('joy'), K = J.querySelector('i'), Z_ = $('jzone'); let jid = null, cx = 0, cy = 0;
+  const jm = e => { let x = (e.clientX - cx) / 60, y = (e.clientY - cy) / 60; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; K.style.transform = `translate(${x * 34}px,${y * 34}px)`; };
+  const jend = e => { if (e && e.pointerId !== jid) return; jid = null; joy.on = false; joy.x = joy.y = 0; K.style.transform = ''; J.classList.remove('on'); };
+  Z_.addEventListener('pointerdown', e => { if (jid !== null) return; e.preventDefault(); jid = e.pointerId; Z_.setPointerCapture(e.pointerId); cx = e.clientX; cy = e.clientY; J.style.left = (cx - 60) + 'px'; J.style.top = (cy - 60) + 'px'; J.style.bottom = 'auto'; J.classList.add('on'); joy.on = true; jm(e); });
+  Z_.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e); }); Z_.addEventListener('pointerup', jend); Z_.addEventListener('pointercancel', jend);
+  addEventListener('blur', () => jend()); document.addEventListener('visibilitychange', () => jend());
+  // 행동 버튼: 누르는 즉시 (키보드와 똑같이 동작)
+  document.querySelectorAll('#touch [data-c]').forEach(b => {
+    const hold = b.dataset.c === 'j'; let rep = null;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const c = b.dataset.c;
+      if (c === 'menu') { $('mmenu').classList.toggle('hidden'); return; }
+      if (c === 'place') { if (placing) interact(); return; } if (c === 'cancel') { if (placing) { placing = null; toast('건설 취소'); } return; }
+      mpress(c); b.classList.add('dn'); if (hold) { clearInterval(rep); rep = setInterval(() => mpress('j'), 260); } });
+    const up = () => { b.classList.remove('dn'); clearInterval(rep); rep = null; }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); b.addEventListener('contextmenu', e => e.preventDefault()); });
+  // 채팅은 키보드가 떠야 하니 click 으로
+  $('mchat').addEventListener('click', e => { e.preventDefault(); if (!started || chatting) return; mkey('Enter', 'Enter'); });
+  // 메뉴 시트
+  $('mmenu').querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); $('mmenu').classList.add('hidden'); if (b.dataset.m !== 'close') mpress(b.dataset.m); }));
+  // 아래 스킬바도 터치로
+  $('bar').addEventListener('pointerdown', e => { const s = e.target.closest('.sk'); if (!s) return; e.preventDefault(); const k = s.dataset.k; if (k === 'php') mpress('1'); else if (k === 'pmp') mpress('2'); else if (k === 'atk') mpress('j'); else if (k) mpress(k); });
+  // 창마다 닫기 버튼
+  for (const id of WINS) { const w = $(id); if (!w || w.querySelector('.wx')) continue; const x = document.createElement('button'); x.type = 'button'; x.className = 'wx'; x.textContent = '✕'; x.setAttribute('aria-label', '닫기');
+    x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); w.classList.add('hidden'); }); w.appendChild(x); }
+  // 상황 따라 버튼 바꾸기 + 채팅창 위치
+  const ch = $('chat'), lc = $('lcol'), fb = T.querySelector('[data-c="f"]'), pl = $('mplace'), hb = $('mhint');
+  setInterval(() => { if (!started) return; T.classList.toggle('placing', !!placing); hb.classList.toggle('hidden', !(INTR && INTR.dg));
+    const n = nearestInteract && !placing ? nearestInteract() : null; fb.classList.toggle('glow', !!n);
+    const r = lc.getBoundingClientRect(); ch.style.top = Math.round(r.bottom + 4) + 'px'; ch.style.bottom = 'auto';
+    T.classList.toggle('busy', !!(dlgOpen || anyWin())); }, 200);
+  // 지도: 두 손가락으로 확대/축소
+  { const c = $('wmapc'), pts = new Map(); let d0 = 0;
+    const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0][0] - a[1][0], a[0][1] - a[1][1]); };
+    c.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 2) d0 = dist(); }, true);
+    c.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size < 2) return; e.stopImmediatePropagation(); const d = dist(); if (d0 && Math.abs(Math.log(d / d0)) > .22) { const a = [...pts.values()]; c.dispatchEvent(new WheelEvent('wheel', { deltaY: d > d0 ? -1 : 1, clientX: (a[0][0] + a[1][0]) / 2, clientY: (a[0][1] + a[1][1]) / 2, cancelable: true })); d0 = d; } }, true);
+    const pe = e => { pts.delete(e.pointerId); d0 = 0; }; c.addEventListener('pointerup', pe, true); c.addEventListener('pointercancel', pe, true); }
+}
+if (MOBL) {
+  mobInit();
+  // 시작 버튼 누르면 전체 화면 + 가로 고정(되는 기기만)
+  const fs = () => { try { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); } catch (e) {} };
+  $('startBtn').addEventListener('click', fs, true);
+  $('rotgo').addEventListener('click', () => { document.documentElement.classList.add('rotok'); fs(); });
+  $('cin').setAttribute('enterkeyhint', 'send');
+  document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+}
+
 
 // ───── 시작 ─────
 async function main() {
@@ -3495,7 +3545,6 @@ async function main() {
     if (!(n > 0)) { const d = document.createElement('div'); d.className = 'none'; d.textContent = window.NSRPG_ARTIFACT ? '이 버전은 혼자 하는 버전이에요' : '서버에 연결되지 않았어요'; L.appendChild(d); return; }
     for (const [tb, k] of (who || window.__WHO || [])) { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = tb === '떠돌이' ? '떠돌이 모험가' : `${String(tb).slice(0, 16)} 부족`; b.textContent = `${k}명`; d.append(a, b); L.appendChild(d); } };
   if (typeof window.__ONLINE === 'number') window.__onOnline(window.__ONLINE); else if (window.NSRPG_ARTIFACT) window.__onOnline(0); $('ruleBtn').addEventListener('click', ruleNext); $('rulesBtn').addEventListener('click', () => showRules(null)); $('kickBtn').addEventListener('click', () => location.reload());
-  if (MOBILE) { $('nick').classList.add('hidden'); $('startBtn').classList.add('hidden'); $('mobmsg').classList.remove('hidden'); }
   requestAnimationFrame(t => { last = t; loop(t); }); initRoom(); initDB().then(initDrops); window.__ready = true; }
 let VTSEL = '';
 function vtPicker(sv) { const L = $('vtl'); if (!L) return; const nm = ($('nick').value || '').trim().slice(0, 10), fixed = sv && sv.name === nm && VT[sv.vt] ? sv.vt : ''; if (fixed) VTSEL = fixed; else if (VTSEL && sv && sv.name === nm && VT[sv.vt]) VTSEL = sv.vt; L.textContent = '';
@@ -3520,7 +3569,7 @@ function renderSet(L) { if (!L) return; L.textContent = '';
   row('화면 크기', dd('zoom', [[0, '작게'], [1, '보통'], [2, '크게']])); row('화질', dd('hq', [[1, '선명하게'], [0, '가볍게']])); row('데미지 숫자', tog('nums')); }
 document.addEventListener('click', () => { document.querySelectorAll('.dd .ddl').forEach(x => x.classList.add('hidden')); document.querySelectorAll('.dd.open').forEach(x => x.classList.remove('open')); });
 const MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches);
-function start() { if (started || MOBILE || kicked) return; const sv = loadSave(); const nm = (sv && typeof sv.name === 'string' && sv.name.trim()) || ($('nick').value || '').trim().slice(0, 10) || '환장러' + Math.floor(Math.random() * 900 + 100);
+function start() { if (started || kicked) return; const sv = loadSave(); const nm = (sv && typeof sv.name === 'string' && sv.name.trim()) || ($('nick').value || '').trim().slice(0, 10) || '환장러' + Math.floor(Math.random() * 900 + 100);
   if (sv) { Object.assign(P, { lv: sv.lv, exp: sv.exp, gold: sv.gold, enh: sv.enh || 0, pots: sv.pots || P.pots, q: sv.q || 0, qs: sv.qs || 0, qc: sv.qc || 0, kills: sv.kills || 0, col: (sv.col | 0) % NBAN, conq: sv.conq | 0, wins: sv.wins | 0 });
     if (sv.res) for (const k in P.res) P.res[k] = sv.res[k] | 0; if (sv.wt) for (const k in P.wt) P.wt[k] = clamp(sv.wt[k] | 0, k === 'none' ? 0 : 1, 4); if (Array.isArray(sv.pal)) sv.pal.forEach(id => PAL.add(String(id)));
     if (sv.qv === 2) { P.qb = +sv.qb || 0; if (Array.isArray(sv.qdone)) P.qdone = sv.qdone.filter(x => typeof x === 'string').slice(0, 80); if (typeof sv.qid === 'string' && sv.qid && (QUESTS[P.q] || {}).id !== sv.qid) { const i = QUESTS.findIndex(q => q.id === sv.qid); if (i >= 0) P.q = i; } }
@@ -3538,7 +3587,7 @@ function start() { if (started || MOBILE || kicked) return; const sv = loadSave(
   P.name = nm; if (Array.isArray(window.__LOSTB_PEND)) { LOSTB_Q.push(...window.__LOSTB_PEND.filter(e => Array.isArray(e)).map(e => [String(e[0]), e[1] | 0, e[2] | 0])); window.__LOSTB_PEND = null; } if (LOSTB_Q.length) { const q = LOSTB_Q; LOSTB_Q = []; setTimeout(() => applyLost(q, true), 0); } { let mig = 0; for (const b of P.builds) if (b.k === 'fire1' && b.fu == null) { b.fu = Date.now() + 3 * FUEL_PER; mig = 1; } if (mig) setTimeout(savePB, 3000); } rotTick(); rebuildSets(); setHome(); if (P.builds.length && !P.tribe) { const b = P.builds[0]; foundTribe(b.tx, b.ty + b.h - 1, true); rebuildSets(); }
   setJob(sv && sv.name === nm && JOBS[sv.job] ? sv.job : 'none', false); P.hp = P.mhp; P.mp = P.mmp;
   if (P.home) { P.x = P.home.x; P.y = P.home.y; } for (const p of P.pets) { p.x = P.x + rnd(-16, 16); p.y = P.y + rnd(4, 14); }
-  $('title').classList.add('hidden'); $('hud').classList.remove('hidden'); if (matchMedia('(pointer:coarse)').matches) $('touch').classList.remove('hidden');
+  $('title').classList.add('hidden'); $('hud').classList.remove('hidden'); if (MOBL) $('touch').classList.remove('hidden');
   started = true; lastAct = NOW; initAudio(); music('village'); save(); savePB(); if (myT() && myT().leader === MYID) saveTribeDoc(myT()); updOnline(); cam.x = P.x - VWp / 2; cam.y = P.y - VHp / 2;
   log('이름 없는 Survival RPG에 오신 것을 환영합니다! 촌장 김환장에게 말을 걸어보세요 (F)', 'sys'); log('B 건설 · T 부족 · I 가방 · V 타기 · Y 도전 과제 · 나무·바위를 공격하면 재료 · 3~0 이모트', 'sys'); log('새 기능: 환장리 서북쪽 「환장 폐광」 갱도 · 동쪽 농부 할매 시범 농장 · 야생 동물 길들이기(먹이를 들고 F)', 'sys');
   banner(P.home ? tribeName() + ' 기지' : '환장리', P.home ? '돌아온 걸 환영합니다, 부족장님' : '맨주먹 하나로 시작하는 모험'); }
