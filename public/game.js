@@ -3506,7 +3506,7 @@ function mobInit() {
   $('bar').addEventListener('pointerdown', e => { const s = e.target.closest('.sk'); if (!s) return; e.preventDefault(); const k = s.dataset.k; if (k === 'php') mpress('1'); else if (k === 'pmp') mpress('2'); else if (k === 'atk') mpress('j'); else if (k) mpress(k); });
   // 창마다 닫기 버튼
   for (const id of WINS) { const w = $(id); if (!w || w.querySelector('.wx')) continue; const x = document.createElement('button'); x.type = 'button'; x.className = 'wx'; x.textContent = '✕'; x.setAttribute('aria-label', '닫기');
-    x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); w.classList.add('hidden'); }); w.appendChild(x); }
+    x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); w.classList.add('hidden'); }); const h2 = w.querySelector('h2'); (h2 || w).appendChild(x); }
   // 상황 따라 버튼 바꾸기 + 채팅창 위치
   const ch = $('chat'), lc = $('lcol'), fb = T.querySelector('[data-c="f"]'), pl = $('mplace'), hb = $('mhint');
   setInterval(() => { if (!started) return; T.classList.toggle('placing', !!placing); hb.classList.toggle('hidden', !(INTR && INTR.dg));
