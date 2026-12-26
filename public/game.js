@@ -3508,10 +3508,11 @@ function mobInit() {
   for (const id of WINS) { const w = $(id); if (!w || w.querySelector('.wx')) continue; const x = document.createElement('button'); x.type = 'button'; x.className = 'wx'; x.textContent = '✕'; x.setAttribute('aria-label', '닫기');
     x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); w.classList.add('hidden'); }); const h2 = w.querySelector('h2'); (h2 || w).appendChild(x); }
   // 상황 따라 버튼 바꾸기 + 채팅창 위치
-  const ch = $('chat'), lc = $('lcol'), fb = T.querySelector('[data-c="f"]'), pl = $('mplace'), hb = $('mhint');
+  const ch = $('chat'), lc = $('lcol'), fb = T.querySelector('[data-c="f"]'), pl = $('mplace'), hb = $('mhint'), LG = $('log');
   setInterval(() => { if (!started) return; T.classList.toggle('placing', !!placing); hb.classList.toggle('hidden', !(INTR && INTR.dg));
     const n = nearestInteract && !placing ? nearestInteract() : null; fb.classList.toggle('glow', !!n);
-    const r = lc.getBoundingClientRect(); ch.style.top = Math.round(r.bottom + 4) + 'px'; ch.style.bottom = 'auto';
+    const r = lc.getBoundingClientRect(), top = Math.round(r.bottom + 4); ch.style.top = top + 'px'; ch.style.bottom = 'auto';
+    const jt = innerHeight - 30 - 120 - 8, big = innerWidth >= 900 && innerHeight >= 600; LG.style.maxHeight = Math.max(24, Math.min(big ? 120 : 62, jt - top)) + 'px';
     T.classList.toggle('busy', !!(dlgOpen || anyWin())); }, 200);
   // 지도: 두 손가락으로 확대/축소
   { const c = $('wmapc'), pts = new Map(); let d0 = 0;
@@ -3520,6 +3521,7 @@ function mobInit() {
     c.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size < 2) return; e.stopImmediatePropagation(); const d = dist(); if (d0 && Math.abs(Math.log(d / d0)) > .22) { const a = [...pts.values()]; c.dispatchEvent(new WheelEvent('wheel', { deltaY: d > d0 ? -1 : 1, clientX: (a[0][0] + a[1][0]) / 2, clientY: (a[0][1] + a[1][1]) / 2, cancelable: true })); d0 = d; } }, true);
     const pe = e => { pts.delete(e.pointerId); d0 = 0; }; c.addEventListener('pointerup', pe, true); c.addEventListener('pointercancel', pe, true); }
 }
+setInterval(() => document.body.classList.toggle('dlgon', !!dlgOpen), 150);
 if (MOBL) {
   mobInit();
   // 시작 버튼 누르면 전체 화면 + 가로 고정(되는 기기만)

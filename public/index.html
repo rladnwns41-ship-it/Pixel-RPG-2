@@ -93,7 +93,7 @@ html.mob,html.mob body{touch-action:manipulation;-webkit-touch-callout:none;-web
 html.mob #cv,html.mob #touch{touch-action:none}
 html.mob #mobmsg.hidden{display:block!important}html.mob #mobmsg{font-size:12px;line-height:1.6;margin:6px 0 0}html.mob #title .keys,html.mob #title h3:has(+ .keys),html.mob #title .cred{display:none}
 html.mob #title{place-items:start center;padding:6px 0}html.mob #title .tgrid{grid-template-columns:1.2fr 1fr 1fr}html.mob #title .tcol{min-height:0}html.mob #title h1{font-size:30px}
-@media (max-width:640px){html.mob #title .tgrid{grid-template-columns:1fr}}
+@media (max-width:819px){html.mob #title .tgrid{grid-template-columns:1fr 1fr}html.mob #title .tgrid>.tcol:nth-child(2){grid-column:1/-1;order:3}}@media (max-width:560px){html.mob #title .tgrid{grid-template-columns:1fr}}html.mob #nick{font-size:14px}
 #touch #jzone,#touch #mtop,#touch #mplace,html:not(.mob) #mmenu{display:none}
 html.mob #touch #jzone{display:block;position:absolute;left:0;top:30%;bottom:0;width:44%;pointer-events:auto}
 html.mob #touch #joy{left:24px;top:auto;bottom:30px;opacity:.55;pointer-events:none;transition:opacity .15s}html.mob #touch #joy.on{opacity:1}
@@ -124,11 +124,12 @@ html.mob .win>div:last-of-type{-webkit-overflow-scrolling:touch;touch-action:pan
 html.mob .wx{position:static;flex:none;margin-left:auto;width:36px;height:36px;padding:0;border:8px solid transparent;border-image:url(assets/ui/wood/button_normal.png) 3 fill/8px/0 stretch;image-rendering:pixelated;background:none;color:#fff4dc;font:bold 15px/1 Galmuri11,sans-serif;text-shadow:1px 0 0 #4a1c08,-1px 0 0 #4a1c08,0 1px 0 #4a1c08,0 -1px 0 #4a1c08;display:flex;align-items:center;justify-content:center;z-index:3}html.mob .wx:active{border-image-source:url(assets/ui/wood/button_pressed.png);transform:translateY(1px)}
 html.mob #wmapw{height:94vh;height:94dvh}html.mob #wmapc{touch-action:none}
 html.mob #tipw{top:48px;width:min(400px,50vw);min-width:0;font-size:12px;padding:6px 10px}html.mob #combo{right:120px}html.mob #wbbar{top:48px}html.mob #wbcue{top:90px}
-#rot{display:none}
+@media (min-width:900px) and (min-height:600px){html.mob #lcol{zoom:.85}html.mob #rcol{zoom:.8}html.mob #bar{zoom:1;bottom:10px}html.mob #dlg{zoom:1;width:min(620px,62vw)}html.mob #chat{width:300px}html.mob #log{max-height:120px;font-size:12px}html.mob #log .sys,html.mob #log .k,html.mob #log .nt{font-size:12px}html.mob #mtop button{height:42px;min-width:60px;font-size:14px}html.mob #tbtn{grid-template-columns:repeat(4,64px);grid-template-rows:repeat(3,64px);gap:8px}html.mob #tbtn button{width:64px;height:64px;font-size:14px}html.mob #mplace{bottom:236px}html.mob #toast{top:58px}html.mob #prompt{bottom:84px}}
+#rot{display:none}body.dlgon #log{visibility:hidden}
 @media (orientation:portrait){html.mob:not(.rotok) #rot{display:grid;position:fixed;inset:0;z-index:90;place-items:center;background:#1d1a2ae6}
  html.mob #rot .pn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 22px;text-align:center}#rot b{font-size:20px}#rot span{font-size:13px}
  html.mob #tbtn{grid-template-columns:repeat(4,48px);grid-template-rows:repeat(3,48px)}html.mob #tbtn button{width:48px;height:48px;font-size:11px!important}html.mob #mtop{flex-wrap:wrap;justify-content:center;width:96vw}html.mob #mtop button{min-width:0}
- html.mob #rcol{top:86px}html.mob #lcol{top:86px}html.mob #dlg{left:50%;width:94vw}html.mob #bar{bottom:auto;top:auto;bottom:190px}}
+ html.mob #rcol{top:86px}html.mob #lcol{top:86px}html.mob #dlg{left:50%;width:94vw}html.mob #bar{bottom:auto;top:auto;bottom:220px}html.mob #tbtn button{white-space:nowrap;letter-spacing:-.5px;font-size:10px!important}html.mob #tbtn .atk{font-size:15px!important}html.mob #quest{display:block!important}}
 </style>
 </head>
 <body>
