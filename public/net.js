@@ -33,7 +33,7 @@ css.textContent = `#login{position:fixed;inset:0;z-index:70;display:grid;place-i
 #login .note{font-size:11px;color:#5a3a20;margin-top:8px;line-height:1.6}
 #netst{position:fixed;right:8px;bottom:8px;z-index:69;font:11px Galmuri11,sans-serif;color:#fff4dc;background:#000a;padding:2px 8px;border-radius:4px}
 #logoutBtn{margin-top:6px;min-height:32px;font-size:12px}
-#capw{margin-top:4px}#capw .caprow{display:flex;align-items:center;gap:8px;margin:4px 0}#capImg{display:block;height:70px;min-width:120px;max-width:calc(100% - 92px);background:#fff;border-radius:6px;border:2px solid #0003;object-fit:contain}#capNew{min-height:36px;font-size:12px;padding:0 10px;margin:0;flex:none}#capIn{letter-spacing:8px;text-align:center;font-size:20px}.capc{position:absolute!important;left:-9999px!important;top:auto;width:1px;height:1px;overflow:hidden;opacity:0}`;
+#login{overflow-y:auto;place-items:normal;padding:8px 0}#login .box{margin:auto;justify-self:center}#capw{margin-top:4px}#capw .caprow{display:flex;align-items:center;gap:8px;margin:4px 0}#capImg{display:block;flex:1 1 auto;min-width:0;width:100%;max-width:360px;height:auto;aspect-ratio:3/1;image-rendering:pixelated;background:#fff;border-radius:6px;border:2px solid #0003}#capNew{min-height:36px;font-size:12px;padding:0 10px;margin:0;flex:none}#capIn{letter-spacing:8px;text-align:center;font-size:20px}.capc{position:absolute!important;left:-9999px!important;top:auto;width:1px;height:1px;overflow:hidden;opacity:0}`;
 document.head.appendChild(css);
 const box = document.createElement('div'); box.id = 'login';
 box.innerHTML = `<div class="box pn"><h1>이름 없는<br>Survival RPG</h1>
@@ -41,7 +41,7 @@ box.innerHTML = `<div class="box pn"><h1>이름 없는<br>Survival RPG</h1>
 <form id="lform" autocomplete="on"><label for="lid">아이디 (영어 소문자·숫자 4~16자)</label><input id="lid" class="inp" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false">
 <label for="lpw">비밀번호 (6자 이상)</label><input id="lpw" class="inp" type="password" maxlength="64" autocomplete="current-password">
 <div id="pw2w" class="hidden"><label for="lpw2">비밀번호 한 번 더</label><input id="lpw2" class="inp" type="password" maxlength="64" autocomplete="new-password"></div>
-<div id="capw" class="hidden"><label for="capIn">그림 속 숫자 4자리</label><div class="caprow"><img id="capImg" alt="숫자 4자리가 적힌 그림"><button class="btn" type="button" id="capNew">새 그림</button></div><input id="capIn" class="inp" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"><input id="capConfirm" class="capc" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
+<div id="capw" class="hidden"><label for="capIn">그림 속 숫자 4자리</label><div class="caprow"><img id="capImg" width="360" height="120" alt="움직이는 점으로 숫자 4자리가 나타나는 그림"><button class="btn" type="button" id="capNew">새 그림</button></div><input id="capIn" class="inp" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"><input id="capConfirm" class="capc" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
 <button class="btn go" type="submit" id="lgo">로그인</button></form><div class="msg" id="lmsg"></div>
 <div class="note">실명·전화번호·학교 이름은 아이디로 쓰지 마세요.<br>비밀번호를 잊으면 찾을 수 없으니 꼭 기억해 두세요.</div></div>`;
 document.body.appendChild(box);
