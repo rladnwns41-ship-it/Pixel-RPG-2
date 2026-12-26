@@ -24,19 +24,66 @@ type LogE struct {
 var (
 	logQ   = make(chan [2]string, 8000)
 	logSeq int
-	logDay string
 )
 
 func (h *Hub) startLogger() {
 	go func() {
 		for e := range logQ {
-			if e[1] == "" {
-				_ = h.st.Del(e[0])
-			} else {
-				_ = h.st.Set(e[0], e[1])
-			}
+			_ = h.st.Set(e[0], e[1])
 		}
 	}()
+	// 서버가 켜질 때 한 번, 그 뒤 1시간마다 (무료 서버가 자주 꺼져도 밀린 날짜까지 지워요)
+	go func() {
+		for {
+			cleanLogs(h.st, time.Now())
+			time.Sleep(time.Hour)
+		}
+	}()
+}
+
+const logKeepDays = 14
+
+// 기록이 있는 날짜 목록 (내용은 안 읽어요)
+type logDayLister interface {
+	LogDays() ([]string, error)
+}
+
+func (f *FBStore) LogDays() ([]string, error) {
+	ctx, c := cctx()
+	defer c()
+	var v map[string]any
+	if err := f.db.NewRef("logs").GetShallow(ctx, &v); err != nil {
+		return nil, err
+	}
+	out := make([]string, 0, len(v))
+	for k := range v {
+		out = append(out, k)
+	}
+	return out, nil
+}
+
+// 14일 지난 행동 기록만 지워요. logs/<날짜> 말고 다른 경로(계정·가방·건물 등)는 절대 안 건드려요
+func cleanLogs(st Store, now time.Time) {
+	l, ok := st.(logDayLister)
+	if !ok {
+		return
+	}
+	days, err := l.LogDays()
+	if err != nil {
+		logf("오래된 기록 목록 읽기 실패: %v", err)
+		return
+	}
+	cut := now.In(kst).AddDate(0, 0, -logKeepDays).Format("2006-01-02")
+	for _, d := range days {
+		if t, err := time.Parse("2006-01-02", d); err != nil || t.Format("2006-01-02") != d || d > cut {
+			continue // 날짜 모양이 아니거나 아직 14일이 안 됐으면 그대로 둬요
+		}
+		if err := st.Del("logs/" + d); err != nil {
+			logf("오래된 기록 삭제 실패 %s: %v", d, err)
+			continue
+		}
+		logf("오래된 기록 삭제: logs/%s", d)
+	}
 }
 
 func nameOf(u *User) string {
@@ -65,16 +112,6 @@ func (h *Hub) nameByPid(pid string) string {
 func (h *Hub) logE(c *Client, k, d string, cm map[string]float64) {
 	now := time.Now()
 	day := now.In(kst).Format("2006-01-02")
-	if day != logDay {
-		if logDay != "" {
-			old := now.In(kst).AddDate(0, 0, -14).Format("2006-01-02")
-			select {
-			case logQ <- [2]string{"logs/" + old, ""}:
-			default:
-			}
-		}
-		logDay = day
-	}
 	e := LogE{At: now.UnixMilli(), K: k, D: d, C: cm}
 	if c != nil {
 		e.U, e.N = c.uid, nameOf(c.user)
