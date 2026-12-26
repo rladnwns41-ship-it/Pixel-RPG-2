@@ -32,6 +32,7 @@ css.textContent = `#login{position:fixed;inset:0;z-index:70;display:grid;place-i
 #login .go{display:block;width:100%;margin-top:12px;font-size:17px}#login .msg{min-height:20px;margin-top:8px;font-size:13px;color:#b01a10;white-space:pre-line}
 #login .note{font-size:11px;color:#5a3a20;margin-top:8px;line-height:1.6}
 #netst{position:fixed;right:8px;bottom:8px;z-index:69;font:11px Galmuri11,sans-serif;color:#fff4dc;background:#000a;padding:2px 8px;border-radius:4px}
+#login a{color:inherit}#agrw{margin-top:10px;padding-top:4px;border-top:1px solid #0003;text-align:left;font-size:12px;line-height:1.5;color:#3a2412}#login #agrw label{display:inline-flex;align-items:flex-start;gap:6px;font-size:12px;margin:0;padding:5px 0;cursor:pointer}#agrw input{flex:none;width:16px;height:16px;margin:1px 0 0}#agrw .r{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}#agrw .r a{flex:none;padding:5px 0}#agrw .age{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}
 #logoutBtn{margin-top:6px;min-height:32px;font-size:12px}
 #login{overflow-y:auto;place-items:normal;padding:8px 0}#login .box{margin:auto;justify-self:center}#capw{margin-top:4px}#capw .caprow{display:flex;align-items:stretch;gap:8px;margin:4px 0}#capImg{display:block;flex:1 1 auto;min-width:0;width:100%;max-width:360px;height:auto;aspect-ratio:3/1;image-rendering:pixelated;background:#fff;border-radius:6px;border:2px solid #0003}#capNew{flex:0 0 84px;align-self:stretch;height:auto;min-height:0;margin:0;padding:0 6px;font-size:13px;line-height:1.3;white-space:normal}#capIn{letter-spacing:8px;text-align:center;font-size:20px}.capc{position:absolute!important;left:-9999px!important;top:auto;width:1px;height:1px;overflow:hidden;opacity:0}`;
 document.head.appendChild(css);
@@ -42,14 +43,22 @@ box.innerHTML = `<div class="box pn"><h1>이름 없는<br>Survival RPG</h1>
 <label for="lpw">비밀번호 (6자 이상)</label><input id="lpw" class="inp" type="password" maxlength="64" autocomplete="current-password">
 <div id="pw2w" class="hidden"><label for="lpw2">비밀번호 한 번 더</label><input id="lpw2" class="inp" type="password" maxlength="64" autocomplete="new-password"></div>
 <div id="capw" class="hidden"><label for="capIn">그림 속 숫자 4자리</label><div class="caprow"><img id="capImg" width="360" height="120" alt="움직이는 점으로 숫자 4자리가 나타나는 그림"><button class="btn" type="button" id="capNew">새 그림</button></div><input id="capIn" class="inp" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"><input id="capConfirm" class="capc" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
+<div id="agrw" class="hidden"><div class="r"><label><input type="checkbox" id="agTos"><span>[필수] 이용약관 동의</span></label><a href="terms.html#terms" target="_blank" rel="noopener">보기</a></div>
+<div class="r"><label><input type="checkbox" id="agPriv"><span>[필수] 개인정보 수집·이용 및 국외 이전 동의</span></label><a href="terms.html#privacy" target="_blank" rel="noopener">보기</a></div>
+<div class="age" role="radiogroup" aria-label="나이 확인"><span>[필수] 나이 확인</span><label><input type="radio" name="agAge" value="over"><span>만 14세 이상</span></label><label><input type="radio" name="agAge" value="under"><span>만 14세 미만</span></label></div>
+<div id="agGuard" class="r hidden"><label><input type="checkbox" id="agParent"><span>[필수] 법정대리인이 약관 및 개인정보처리방침을 확인하고 가입에 동의하였습니다</span></label><a href="terms.html#guardian" target="_blank" rel="noopener">보기</a></div></div>
 <button class="btn go" type="submit" id="lgo">로그인</button></form><div class="msg" id="lmsg"></div>
-<div class="note">실명·전화번호·학교 이름은 아이디로 쓰지 마세요.<br>비밀번호를 잊으면 찾을 수 없으니 꼭 기억해 두세요.</div></div>`;
+<div class="note">실명·전화번호·학교 이름은 아이디로 쓰지 마세요.<br>비밀번호를 잊으면 찾을 수 없으니 꼭 기억해 두세요.<br><a href="terms.html#terms" target="_blank" rel="noopener">이용약관</a> · <a href="terms.html#privacy" target="_blank" rel="noopener">개인정보처리방침</a></div></div>`;
 document.body.appendChild(box);
 const st = document.createElement('div'); st.id = 'netst'; st.className = 'hidden'; document.body.appendChild(st);
 const setSt = t => { st.textContent = t; st.classList.toggle('hidden', !t); };
 let mode = 'in';
-const setMode = m => { mode = m; $('tabIn').classList.toggle('on', m === 'in'); $('tabUp').classList.toggle('on', m === 'up'); $('pw2w').classList.toggle('hidden', m === 'in'); $('lgo').textContent = m === 'in' ? '로그인' : '가입하고 시작'; $('lpw').autocomplete = m === 'in' ? 'current-password' : 'new-password'; $('lmsg').textContent = ''; };
+const setMode = m => { mode = m; $('tabIn').classList.toggle('on', m === 'in'); $('tabUp').classList.toggle('on', m === 'up'); $('pw2w').classList.toggle('hidden', m === 'in'); $('agrw').classList.toggle('hidden', m === 'in'); $('lgo').textContent = m === 'in' ? '로그인' : '가입하고 시작'; $('lpw').autocomplete = m === 'in' ? 'current-password' : 'new-password'; $('lmsg').textContent = ''; };
 $('tabIn').addEventListener('click', () => setMode('in')); $('tabUp').addEventListener('click', () => setMode('up'));
+const agAge = () => { const r = document.querySelector('input[name=agAge]:checked'); return r ? r.value : ''; };
+document.querySelectorAll('input[name=agAge]').forEach(r => r.addEventListener('change', () => { const u = agAge() === 'under'; $('agGuard').classList.toggle('hidden', !u); if (!u) $('agParent').checked = false; }));
+// 가입 동의 확인: 빠진 항목이 있으면 안내 문구, 없으면 ''
+const agreeMiss = () => !$('agTos').checked ? '이용약관에 동의해야 가입할 수 있습니다' : !$('agPriv').checked ? '개인정보 수집·이용 및 국외 이전에 동의해야 가입할 수 있습니다' : !agAge() ? '나이 확인 항목을 선택해 주세요' : agAge() === 'under' && !$('agParent').checked ? '만 14세 미만은 법정대리인의 동의가 필요합니다' : '';
 const say = t => { $('lmsg').textContent = t; };
 const busy = b => { $('lgo').disabled = b; $('lgo').classList.toggle('off', b); };
 
@@ -81,6 +90,7 @@ $('lform').addEventListener('submit', async e => { e.preventDefault(); const id 
   if (!/^[a-z0-9_]{4,16}$/.test(id)) { say('아이디는 영어 소문자·숫자·_ 4~16자로 해 주세요'); return; }
   if (pw.length < 6) { say('비밀번호는 6자 이상이에요'); return; }
   if (mode === 'up' && pw !== $('lpw2').value) { say('비밀번호 두 개가 달라요'); return; }
+  if (mode === 'up') { const miss = agreeMiss(); if (miss) { say(miss); return; } }
   busy(true); say(mode === 'in' ? '로그인 중…' : '가입 중…');
   try { await initFB(); if (mode === 'in') await fbAuth.signInWithEmailAndPassword(auth, id + ID_DOMAIN, pw); else await signUp(id, pw); }
   catch (err) { say(ERR[err && err.code] || ('로그인하지 못했어요 (' + ((err && err.code) || err) + ')')); busy(false); } });
