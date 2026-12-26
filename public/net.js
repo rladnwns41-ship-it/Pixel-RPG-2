@@ -32,7 +32,8 @@ css.textContent = `#login{position:fixed;inset:0;z-index:70;display:grid;place-i
 #login .go{display:block;width:100%;margin-top:12px;font-size:17px}#login .msg{min-height:20px;margin-top:8px;font-size:13px;color:#b01a10;white-space:pre-line}
 #login .note{font-size:11px;color:#5a3a20;margin-top:8px;line-height:1.6}
 #netst{position:fixed;right:8px;bottom:8px;z-index:69;font:11px Galmuri11,sans-serif;color:#fff4dc;background:#000a;padding:2px 8px;border-radius:4px}
-#logoutBtn{margin-top:6px;min-height:32px;font-size:12px}`;
+#logoutBtn{margin-top:6px;min-height:32px;font-size:12px}
+#capw{margin-top:4px}#capw .caprow{display:flex;align-items:center;gap:8px;margin:4px 0}#capImg{display:block;height:70px;min-width:120px;max-width:calc(100% - 92px);background:#fff;border-radius:6px;border:2px solid #0003;object-fit:contain}#capNew{min-height:36px;font-size:12px;padding:0 10px;margin:0;flex:none}#capIn{letter-spacing:8px;text-align:center;font-size:20px}.capc{position:absolute!important;left:-9999px!important;top:auto;width:1px;height:1px;overflow:hidden;opacity:0}`;
 document.head.appendChild(css);
 const box = document.createElement('div'); box.id = 'login';
 box.innerHTML = `<div class="box pn"><h1>이름 없는<br>Survival RPG</h1>
@@ -40,6 +41,7 @@ box.innerHTML = `<div class="box pn"><h1>이름 없는<br>Survival RPG</h1>
 <form id="lform" autocomplete="on"><label for="lid">아이디 (영어 소문자·숫자 4~16자)</label><input id="lid" class="inp" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false">
 <label for="lpw">비밀번호 (6자 이상)</label><input id="lpw" class="inp" type="password" maxlength="64" autocomplete="current-password">
 <div id="pw2w" class="hidden"><label for="lpw2">비밀번호 한 번 더</label><input id="lpw2" class="inp" type="password" maxlength="64" autocomplete="new-password"></div>
+<div id="capw" class="hidden"><label for="capIn">그림 속 숫자 4자리</label><div class="caprow"><img id="capImg" alt="숫자 4자리가 적힌 그림"><button class="btn" type="button" id="capNew">새 그림</button></div><input id="capIn" class="inp" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"><input id="capConfirm" class="capc" tabindex="-1" autocomplete="off" aria-hidden="true"></div>
 <button class="btn go" type="submit" id="lgo">로그인</button></form><div class="msg" id="lmsg"></div>
 <div class="note">실명·전화번호·학교 이름은 아이디로 쓰지 마세요.<br>비밀번호를 잊으면 찾을 수 없으니 꼭 기억해 두세요.</div></div>`;
 document.body.appendChild(box);
@@ -53,14 +55,34 @@ const busy = b => { $('lgo').disabled = b; $('lgo').classList.toggle('off', b); 
 
 const ERR = { 'auth/invalid-credential': '아이디나 비밀번호가 틀렸어요', 'auth/wrong-password': '아이디나 비밀번호가 틀렸어요', 'auth/user-not-found': '없는 아이디예요. 회원가입을 해 주세요', 'auth/invalid-login-credentials': '아이디나 비밀번호가 틀렸어요',
   'auth/email-already-in-use': '이미 있는 아이디예요', 'auth/weak-password': '비밀번호가 너무 쉬워요 (6자 이상)', 'auth/too-many-requests': '너무 많이 시도했어요. 잠시 뒤에 다시 해 주세요', 'auth/network-request-failed': '인터넷 연결을 확인해 주세요',
-  'auth/operation-not-allowed': '서버 설정이 아직 안 됐어요 (Firebase 이메일 로그인 켜기 필요)', 'auth/configuration-not-found': '서버 설정이 아직 안 됐어요 (Firebase Authentication 시작 필요)' };
+  'auth/operation-not-allowed': '서버 설정이 아직 안 됐어요 (Firebase 이메일 로그인 켜기 필요)', 'auth/configuration-not-found': '서버 설정이 아직 안 됐어요 (Firebase Authentication 시작 필요)',
+  'cap/required': '그림 속 숫자 4자리를 입력해 주세요', 'cap/wrong': '숫자가 틀렸어요. 새 그림으로 다시 해 주세요', 'cap/expired': '시간이 지났어요. 새 그림으로 다시 해 주세요', 'cap/fail': '확인 서버에 문제가 있어요. 잠시 뒤에 다시 해 주세요', 'cap/bad': '아이디나 비밀번호 형식을 확인해 주세요' };
+let cap = { token: '', off: false, loading: false }, capT = 0;
+async function loadCap() { if (cap.off || cap.loading) return; cap.loading = true; cap.token = ''; clearTimeout(capT); const im = $('capImg'); im.removeAttribute('src'); $('capIn').value = '';
+  try { const r = await fetch('/api/captcha', { method: 'POST', credentials: 'same-origin' }); const j = await r.json().catch(() => ({}));
+    if (j.off) { cap.off = true; $('capw').classList.add('hidden'); return; }
+    if (!r.ok || !j.token) { say(j.err === 'limited' ? '너무 자주 눌렀어요. 잠시 뒤에 새 그림을 눌러 주세요' : '확인 그림을 불러오지 못했어요. 새 그림을 눌러 주세요'); return; }
+    cap.token = j.token; im.src = j.image; im.dataset.answer = j.answer == null ? '' : String(j.answer);
+    capT = setTimeout(() => { cap.token = ''; if (mode === 'up') { say('시간이 지나서 새 그림으로 바꿨어요'); loadCap(); } }, Math.max(20, (j.expiresIn || 180) - 5) * 1000);
+  } catch (e) { say('확인 그림을 불러오지 못했어요. 새 그림을 눌러 주세요'); } finally { cap.loading = false; } }
+$('tabUp').addEventListener('click', () => { if (cap.off) return; $('capw').classList.remove('hidden'); if (!cap.token) loadCap(); });
+$('tabIn').addEventListener('click', () => $('capw').classList.add('hidden'));
+$('capNew').addEventListener('click', () => { say(''); loadCap(); });
+$('capIn').addEventListener('input', () => { const v = $('capIn').value.replace(/\D/g, '').slice(0, 4); if (v !== $('capIn').value) $('capIn').value = v; });
+async function signUp(id, pw) { if (cap.off) return fbAuth.createUserWithEmailAndPassword(auth, id + ID_DOMAIN, pw);
+  const ans = $('capIn').value.trim(); if (!/^\d{4}$/.test(ans)) throw { code: 'cap/required' };
+  if (!cap.token) { loadCap(); throw { code: 'cap/expired' }; }
+  let r, j = {}; try { r = await fetch('/api/signup', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, pw, token: cap.token, captcha: ans, confirm: $('capConfirm').value }) }); j = await r.json().catch(() => ({})); } catch (e) { throw { code: 'auth/network-request-failed' }; }
+  if (j.off) { cap.off = true; $('capw').classList.add('hidden'); return fbAuth.createUserWithEmailAndPassword(auth, id + ID_DOMAIN, pw); }
+  if (!r.ok || !j.ok) { const code = j.captcha ? 'cap/' + j.captcha : j.err === 'exists' ? 'auth/email-already-in-use' : j.err === 'limited' ? 'auth/too-many-requests' : j.err === 'bad' ? 'cap/bad' : 'cap/fail'; if (code !== 'cap/required') loadCap(); throw { code }; }
+  cap.token = ''; clearTimeout(capT); return fbAuth.signInWithEmailAndPassword(auth, id + ID_DOMAIN, pw); }
 
 $('lform').addEventListener('submit', async e => { e.preventDefault(); const id = $('lid').value.trim().toLowerCase(), pw = $('lpw').value;
   if (!/^[a-z0-9_]{4,16}$/.test(id)) { say('아이디는 영어 소문자·숫자·_ 4~16자로 해 주세요'); return; }
   if (pw.length < 6) { say('비밀번호는 6자 이상이에요'); return; }
   if (mode === 'up' && pw !== $('lpw2').value) { say('비밀번호 두 개가 달라요'); return; }
   busy(true); say(mode === 'in' ? '로그인 중…' : '가입 중…');
-  try { await initFB(); if (mode === 'in') await fbAuth.signInWithEmailAndPassword(auth, id + ID_DOMAIN, pw); else await fbAuth.createUserWithEmailAndPassword(auth, id + ID_DOMAIN, pw); }
+  try { await initFB(); if (mode === 'in') await fbAuth.signInWithEmailAndPassword(auth, id + ID_DOMAIN, pw); else await signUp(id, pw); }
   catch (err) { say(ERR[err && err.code] || ('로그인하지 못했어요 (' + ((err && err.code) || err) + ')')); busy(false); } });
 
 async function initFB() { if (auth) return; const app = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`); fbAuth = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth.js`);

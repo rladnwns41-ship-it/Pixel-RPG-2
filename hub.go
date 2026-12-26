@@ -242,6 +242,13 @@ func (h *Hub) loadUser(c *Client, uid string) {
 	}
 	go func() {
 		raw, ok, err := h.st.Get("users/" + uid)
+		if err == nil && !ok && !h.newUserAllowed(uid) { // 캡차 없이 몰래 만든 새 계정은 막기
+			h.post(func() {
+				c.msg(map[string]any{"t": "err", "m": "회원가입은 게임 화면에서 자동 확인(숫자 입력)을 거쳐야 해요. 새로고침 후 다시 가입해 주세요"})
+				c.kill()
+			})
+			return
+		}
 		h.post(func() {
 			if err != nil {
 				c.msg(map[string]any{"t": "err", "m": "저장소에 연결하지 못했어요. 잠시 후 다시 시도해 주세요"})
