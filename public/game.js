@@ -2266,7 +2266,7 @@ const RESL = [['w', '나무', 'Branch'], ['s', '돌', 'Rock'], ...ORES];
 for (const [id] of SMELT.map(x => ['o_' + x])) RESL.push([id, IT[id].n, null]);
 function updRes() { const box = $('resrow'); if (!box.children.length) for (const [id, n, f] of RESL) { const s = document.createElement('span'); s.title = n; s.dataset.r = id; s.append(icoImg(f ? `assets/icon/${f}.png` : `assets/${IT[id].ic}.png`, 'ci'), document.createElement('b')); box.appendChild(s); }
   for (const s of box.children) { const v = P.res[s.dataset.r] || 0; s.hidden = !v && !['w', 's', 'pl'].includes(s.dataset.r); if (s.lastChild.textContent !== String(v)) s.lastChild.textContent = v; } }
-let lastBan = -1e9; function log(t, c = '') { if ((c === 'sys' || c === 'k') && performance.now() - lastBan < 30) return; const d = document.createElement('div'); d.className = c; d.textContent = t; const L = $('log'); L.appendChild(d); while (L.children.length > 60) L.firstChild.remove(); L.scrollTop = L.scrollHeight; }
+let lastBan = -1e9; function log(t, c = '') { if ((c === 'sys' || c === 'k') && performance.now() - lastBan < 30) return; const d = document.createElement('div'); d.className = c; d.textContent = t; const L = $('log'), atEnd = L.scrollHeight - L.scrollTop - L.clientHeight < 40; L.appendChild(d); while (L.children.length > 60) L.firstChild.remove(); if (atEnd) L.scrollTop = L.scrollHeight; }
 function toast(t) { log('· ' + t, 'nt'); }
 function toast0(t) { const d = document.createElement('div'); d.className = 'pn'; d.textContent = t; $('toast').appendChild(d); while ($('toast').children.length > 4) $('toast').firstChild.remove(); setTimeout(() => d.remove(), 3100); }
 let bannerT = 0; function banner(a, b = '') { lastBan = -1e9; log(`★ ${a}${b ? ' — ' + b : ''}`, 'sys'); lastBan = performance.now(); }
@@ -2280,7 +2280,7 @@ const otherById = id => { for (const [, o] of others) if (o.id === id) return o;
 const allyPlayerNear = () => { for (const [, o] of others) if (PAL.has(o.id) && Math.hypot(o.x - P.x, o.y - P.y) < 100) return true; return false; };
 function sendFx(k) { fxSeq++; lastFx = [fxSeq, k, Math.round(P.x), Math.round(P.y), P.dir]; }
 function sendChat(t) { t = (t || '').trim().slice(0, 80); if (!t) return; t = chatFilter(t); if (!t) return; chatLine(INTR && !INTR.cave ? '[방] 나' : '나', t, 'me'); chatMsg = t; chatAt = Date.now(); if (window.__NET && window.__NET.chat) window.__NET.chat(t); }
-function chatLine(who, t, cls = '') { const d = document.createElement('div'); d.className = 'ch ' + cls; const b = document.createElement('b'); b.textContent = who; d.append(b, document.createTextNode(t)); const L = $('log'); L.appendChild(d); while (L.children.length > 60) L.firstChild.remove(); L.scrollTop = L.scrollHeight; }
+function chatLine(who, t, cls = '') { const d = document.createElement('div'); d.className = 'ch ' + cls; const b = document.createElement('b'); b.textContent = who; d.append(b, document.createTextNode(t)); const L = $('log'), atEnd = L.scrollHeight - L.scrollTop - L.clientHeight < 40; L.appendChild(d); while (L.children.length > 60) L.firstChild.remove(); if (atEnd) L.scrollTop = L.scrollHeight; }
 /* 플레이어와의 협약 끊기: 내 쪽에서 지우고, 상대에게도 알려요 (상대가 멀리 있거나 접속 중이 아니면 상대 쪽엔 늦게 반영돼요) */
 function breakPal(o) { if (!PAL.has(o.id)) return; PAL.delete(o.id); save(); toast(`${o.tb}과(와)의 협약을 끊었어요`); sfx('cancel', .4); log(`${o.tb}과(와) 협약을 끊었습니다`, 'k');
   if (room) { rqSeq++; P.rq = { to: o.id, k: 'break', s: rqSeq * 1000 + Math.floor(Math.random() * 999), exp: NOW + 8 }; } }
@@ -3502,6 +3502,13 @@ const MKEY = { i: ['KeyI', 'i'], m: ['KeyM', 'm'], b: ['KeyB', 'b'], t: ['KeyT',
 function mpress(k) { if (/^e\d$/.test(k)) { mkey('Digit' + '34567890'[+k[1]], '34567890'[+k[1]]); return; } const c = MKEY[k]; if (c) mkey(c[0], c[1]); }
 function mobInit() {
   document.body.appendChild($('mmenu'));
+  { const C = $('chat'), L0 = $('log'); document.body.appendChild(C);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'wx cx'; x.textContent = '✕'; x.setAttribute('aria-label', '채팅 기록 닫기'); C.prepend(x);
+    const open = () => { if (C.classList.contains('big')) return; C.classList.add('big'); L0.scrollTop = L0.scrollHeight; };
+    window.__chatOpen = open;
+    L0.addEventListener('click', () => { if (!C.classList.contains('big')) open(); });
+    x.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); C.classList.remove('big'); if (chatting) $('cin').blur(); });
+    $('jzone').addEventListener('pointerdown', () => { if (!chatting) C.classList.remove('big'); }, true); }
   const T = $('touch'), J = $('joy'), K = J.querySelector('i'), Z_ = $('jzone'); let jid = null, cx = 0, cy = 0;
   const jm = e => { let x = (e.clientX - cx) / 60, y = (e.clientY - cy) / 60; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } joy.x = x; joy.y = y; K.style.transform = `translate(${x * 34}px,${y * 34}px)`; };
   const jend = e => { if (e && e.pointerId !== jid) return; jid = null; joy.on = false; joy.x = joy.y = 0; K.style.transform = ''; J.classList.remove('on'); };
@@ -3517,7 +3524,7 @@ function mobInit() {
       mpress(c); b.classList.add('dn'); if (hold) { clearInterval(rep); rep = setInterval(() => mpress('j'), 260); } });
     const up = () => { b.classList.remove('dn'); clearInterval(rep); rep = null; }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up); b.addEventListener('contextmenu', e => e.preventDefault()); });
   // 채팅은 키보드가 떠야 하니 click 으로
-  $('mchat').addEventListener('click', e => { e.preventDefault(); if (!started || chatting) return; mkey('Enter', 'Enter'); });
+  $('mchat').addEventListener('click', e => { e.preventDefault(); if (!started || chatting) return; window.__chatOpen && window.__chatOpen(); const L1 = $('log'); L1.scrollTop = L1.scrollHeight; mkey('Enter', 'Enter'); });
   // 메뉴 시트
   $('mmenu').querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); $('mmenu').classList.add('hidden'); if (b.dataset.m !== 'close') mpress(b.dataset.m); }));
   // 아래 스킬바도 터치로
@@ -3529,8 +3536,9 @@ function mobInit() {
   const ch = $('chat'), lc = $('lcol'), fb = T.querySelector('[data-c="f"]'), pl = $('mplace'), hb = $('mhint'), LG = $('log');
   setInterval(() => { if (!started) return; T.classList.toggle('placing', !!placing); hb.classList.toggle('hidden', !(INTR && INTR.dg));
     const n = nearestInteract && !placing ? nearestInteract() : null; fb.classList.toggle('glow', !!n);
-    const r = lc.getBoundingClientRect(), top = Math.round(r.bottom + 4); ch.style.top = top + 'px'; ch.style.bottom = 'auto';
-    const jt = innerHeight - 30 - 120 - 8, big = innerWidth >= 900 && innerHeight >= 600; LG.style.maxHeight = Math.max(24, Math.min(big ? 120 : 62, jt - top)) + 'px';
+    if (ch.classList.contains('big')) { ch.style.top = '48px'; ch.style.bottom = 'auto'; LG.style.maxHeight = Math.max(80, innerHeight - (chatting ? 150 : 100)) + 'px'; }
+    else { const r = lc.getBoundingClientRect(), top = Math.round(r.bottom + 4); ch.style.top = top + 'px'; ch.style.bottom = 'auto';
+    const jt = innerHeight - 30 - 120 - 8, big = innerWidth >= 900 && innerHeight >= 600; LG.style.maxHeight = Math.max(24, Math.min(big ? 120 : 62, jt - top)) + 'px'; }
     T.classList.toggle('busy', !!(dlgOpen || anyWin())); }, 200);
   // 지도: 두 손가락으로 확대/축소
   { const c = $('wmapc'), pts = new Map(); let d0 = 0;
