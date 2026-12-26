@@ -328,6 +328,7 @@ function spawnChunk(c) { const x0 = c.cx * CH, y0 = c.cy * CH;
       lv = clamp(Math.round(6 + dv / 6) + Math.floor(r2 * 5) - 2, 1, 199); } type = bioMon(tx, ty, type, r2);
     const n = hash2(tx, ty, 215) < .12 ? 2 : 1, elite = hash2(tx, ty, 41) < .04;
     for (let j = 0; j < n; j++) c.spawns.push({ type, x: px + j * 10, y: py + j * 6, lv, mob: null, respawn: 0, elite }); }
+  slimeRing(c, x0, y0);
   for (let i = 0; i < 5; i++) { if (hash2(c.cx * 3 + i, c.cy, 220) > .55) continue; const lx = 2 + Math.floor(hash2(c.cx * 19 + i, c.cy, 221) * 28), ly = 2 + Math.floor(hash2(c.cx, c.cy * 23 + i, 222) * 28), k = ly * CH + lx, tx = x0 + lx, ty = y0 + ly;
     if (c.solid[k] || c.occ[k] || c.wm[k]) continue; const dv = Math.hypot(tx - VX, ty - VY); if (dv < 15 || campNear(tx, ty, 22)) continue; const px = tx * TS + 8, py = ty * TS + 8; if (c.spawns.some(s => Math.abs(s.x - px) < 60 && Math.abs(s.y - py) < 60)) continue;
     const type = animalSpawn(tx, ty, hash2(tx, ty, 223), inCore(tx, ty), dv, fbm((tx - OX) * .09, (ty - OY) * .09, 31), fbm(tx * .015, ty * .015, 61)), lv = clamp(Math.round(3 + dv / 7) + Math.floor(hash2(tx, ty, 224) * 4), 1, 199);
@@ -640,7 +641,7 @@ function frontierKill(m) { if (!P.tribe || INTR || m.raider || INV) return; cons
   const gx = Math.floor(tx / 4), gy = Math.floor(ty / 4); let near = false; for (let dy = -4; dy <= 4 && !near; dy++) for (let dx = -4; dx <= 4; dx++) if (TERR.get(K2(gx + dx, gy + dy)) === P.tribe) { near = true; break; } if (!near) return;
   const r0 = TER(P.tribe); P.clr++; savePB(); const left = CLR_STEP - tribeClr(P.tribe) % CLR_STEP;
   if (TER(P.tribe) > r0) { rebuildSets(); banner('영토 확장!', `몬스터를 밀어내고 땅이 넓어졌어요 · 반경 ${TER(P.tribe)}m`); sfx('bonus', .5); } else num(m.x, m.y - m.h - 24, `개척 ${CLR_STEP - left}/${CLR_STEP}`, '#9fe0ff'); }
-function killMob(m) { m.dead = true; m.deadAt = NOW; m.sp.respawn = NOW + (m.boss ? 180 : m.chief ? 90 : m.tribe ? 40 : 45);
+function killMob(m) { m.dead = true; m.deadAt = NOW; m.sp.respawn = NOW + (m.boss ? 180 : m.chief ? 90 : m.tribe ? 40 : m.sp.starter ? 15 : 45);
   const exp = Math.round((8 + m.lv * 6) * (m.elite ? 3 : 1) * (m.boss ? 40 : 1) * (m.chief ? 6 : 1)), gold = Math.round((2.5 + m.lv * 1.9) * rnd(.7, 1.3) * (m.elite ? 3 : 1) * (m.boss ? 30 : 1) * (m.chief ? 5 : 1) * goldM());
   const isA = m.t.s === 'a'; if (isA) { P.st.hunt++; const a = AN[m.t.sp]; for (let k = 0; k < (a.meat || 1); k++) dropLocal(a.drop || 'rawmeat', 1, m.x, m.y); if (m.t.sp === 'chicken' || Math.random() < .3) dropLocal('grass', 1, m.x, m.y); }
   P.gold += isA ? 0 : gold; P.kills++; if (nightK() > .5 && !INTR) P.st.nkill = (P.st.nkill || 0) + 1; dexAdd('m', m.type); onKill3(m); frontierKill(m); if (m.boss) P.st.boss++; gainExp(exp); num(m.x, m.y - m.h - 10, `+${exp} EXP`, '#b6f05a'); log(isA ? `${m.name} 사냥! +${exp} EXP · 날고기` : `${m.name} 처치! +${exp} EXP, +${gold}G`, 'k');
@@ -3474,6 +3475,23 @@ function drawXtree(T = XTREE) {
   if (IMG.orn_y) ctx.drawImage(IMG.orn_y, x + 40, y - 12, 16, 16); // 꼭대기 별
   const g = IMG.ic_xgift; if (g) for (const [gx, gy] of [[22, 70], [38, 74], [58, 74], [74, 70]]) ctx.drawImage(g, x + gx - 8, y + gy - 12, 16, 16);
   ctx.imageSmoothingEnabled = sm; }
+
+// ───── 첫 퀘스트용 슬라임 들판 (마을 둘레 16~30칸에 고르게) ─────
+const SLIME_N = 24;
+function slimeRing(c, x0, y0) {
+  for (let k = 0; k < SLIME_N; k++) {
+    const a = (k + hash2(k, 7, 301) * .5) / SLIME_N * Math.PI * 2, rr = 18 + (k % 3) * 4 + hash2(k, 3, 302) * 2;
+    let tx = Math.round(VX + Math.cos(a) * rr), ty = Math.round(VY + Math.sin(a) * rr);
+    if (tx < x0 || ty < y0 || tx >= x0 + CH || ty >= y0 + CH) continue; // 이 청크 것만
+    if (Math.hypot(tx - ZONES.bandit.x, ty - ZONES.bandit.y) < 18 || Math.hypot(tx - ZONES.grave.x, ty - ZONES.grave.y) < 20 || Math.hypot(tx - ZONES.bamboo.x, ty - ZONES.bamboo.y) < 20 || Math.hypot(tx - ZONES.lake.x, ty - ZONES.lake.y) < 18) continue;
+    let ok = false; // 막힌 자리면 근처 빈칸 찾기
+    for (let t = 0; t < 9 && !ok; t++) { const nx = tx + (t % 3) - 1, ny = ty + Math.floor(t / 3) - 1; if (nx < x0 || ny < y0 || nx >= x0 + CH || ny >= y0 + CH) continue; const kk = (ny - y0) * CH + (nx - x0); if (!c.solid[kk] && !c.occ[kk] && !c.wm[kk]) { tx = nx; ty = ny; ok = true; } }
+    if (!ok || campNear(tx, ty, 10)) continue;
+    const px = tx * TS + 8, py = ty * TS + 8; if (c.spawns.some(s => Math.abs(s.x - px) < 40 && Math.abs(s.y - py) < 40)) continue;
+    const dv = Math.hypot(tx - VX, ty - VY), type = hash2(tx, ty, 303) < .3 ? 'Slime2' : 'Slime';
+    c.spawns.push({ type, x: px, y: py, lv: Math.max(1, 1 + Math.floor((dv - 16) / 6)), mob: null, respawn: 0, elite: false, starter: true });
+  }
+}
 
 // ───── 모바일 (터치 조작 · 화면 배치) ─────
 function isTouch() { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)); }
