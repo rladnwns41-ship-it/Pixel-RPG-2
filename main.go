@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -231,6 +232,13 @@ func main() {
 			w.Header().Set("Cache-Control", "public, max-age=604800")
 		} else {
 			w.Header().Set("Cache-Control", "no-cache")
+		}
+		if r.URL.Path == "/" || r.URL.Path == "/index.html" {
+			w.Header().Set("Vary", "Accept-Language, Cookie")
+			if pickLang(w, r) == "en" {
+				http.ServeFile(w, r, filepath.Join(pub, "index.en.html"))
+				return
+			}
 		}
 		files.ServeHTTP(w, r)
 	}))

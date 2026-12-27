@@ -6,3 +6,4 @@ service-account*.json
 admin_key.txt
 **/admin_key.txt
 __pycache__/
+node_modules/
