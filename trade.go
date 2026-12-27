@@ -80,6 +80,8 @@ var tradeItems = map[string]float64{
 	"sherb": 0, "frost": 0, "sunst": 0, "vcrystal": 0, "honey": 0, "nut": 0,
 	"dcore": 0, "scale": 0, "relic": 0, "lighter": 0, "boat": 0, "xgift": 0,
 	"p_rage": 0, "p_swift": 0, "p_fish": 0, "p_warm": 0,
+	"p_iron": 0, "p_vamp": 0, "p_hawk": 0, "p_wise": 0, "p_regen": 0, "p_giant": 0,
+	"c_bm1": 90, "c_bm2": 90, "c_bm3": 90, "c_bm4": 90, "c_bm5": 90, "c_bm6": 90,
 	"c_void": 90, "c_frost": 90, "c_flame": 90, "c_dragon": 90, "c_star": 90,
 	"c_ninjaku": 90, "c_sai": 90, "c_sword2": 90, "c_fire": 90, "c_ice": 90, "c_thunder": 90, "c_shadow": 90, "c_mithril": 90, "c_rapier2": 90, "c_lance3": 90, "c_club2": 90, "c_axe2": 90, "c_r1": 90, "c_r2": 90, "c_r3": 90, "c_r4": 90, "c_r5": 90, "c_r6": 90, "c_r7": 90, "c_r8": 90, "c_r9": 90,
 }
