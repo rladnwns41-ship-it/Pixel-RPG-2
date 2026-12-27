@@ -1789,7 +1789,7 @@ function drawAnimalAt(sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) 
   const rate = rider ? 10 : 8, fw = im.width / 2, fh = im.height, fr = a.still ? 0 : a.fly ? Math.floor(NOW * 6) % 2 : moving ? Math.floor(walk * rate) % 2 : 0, flip = (useSide || !a.side) ? hf < 0 : false;
   const hop = moving && !a.still && !a.fly ? Math.round(Math.abs(Math.sin(walk * Math.PI * rate)) * (rider ? 2 : 1.5)) : 0; /* 걸음마다 살짝 튀어요 */
   ctx.globalAlpha = alpha * .5; ctx.drawImage(IMG.shadow, Math.round(x - fw * .45 - cam.x), Math.round(y - 4 - cam.y), Math.round(fw * .9), 7); ctx.globalAlpha = alpha;
-  const X = Math.round(x - fw / 2 - cam.x), Y = Math.round(y - fh + 1 - cam.y - (a.fly ? 12 : 0)) - hop; if (a.aqua) ctx.globalAlpha = alpha * .8;
+  const X = Math.round(x - fw / 2 - cam.x), Y = Math.round(y - fh + 1 - cam.y - (a.fly ? 12 : 0)) - hop + anPad(im, fw, fh); if (a.aqua) ctx.globalAlpha = alpha * .8;
   const dr = () => { if (flip) { ctx.save(); ctx.translate(X + fw, Y); ctx.scale(-1, 1); ctx.drawImage(im, fr * fw, 0, fw, fh, 0, 0, fw, fh); ctx.restore(); } else ctx.drawImage(im, fr * fw, 0, fw, fh, X, Y, fw, fh); };
   dr(); if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; dr(); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = 1; return { fw, fh, X, Y, hop }; }
 // 말 탄 사람: 사람 → 말 순서로 그려서 다리가 말 몸통에 가려지게 (앉은 모습)
@@ -2366,17 +2366,21 @@ function dropOther(id) { const o = others.get(id); if (!o) return; others.delete
 // 다른 플레이어 위치: 그 사람 화면에서 실제로 지나간 점들을 순서대로 따라가요 (벽을 가로지르지 않음)
 const NDELAY = .11;
 // 다른 사람 위치: 보낸 쪽 시각(tm)을 내 시계로 맞춰 저장해요. 도착이 들쭉날쭉해도 움직임은 일정해요
-function netTime(o, tm) { if (typeof tm !== 'number' || !isFinite(tm)) return NOW; const d = NOW * 1000 - tm; if (o.toff == null || d < o.toff || Math.abs(d - o.toff) > 2000) o.toff = d; else o.toff += (d - o.toff) * .01; return (tm + o.toff) / 1000; }
+function netTime(o, tm) { if (typeof tm !== 'number' || !isFinite(tm)) return NOW; const d = NOW * 1000 - tm; if (o.toff == null || d < o.toff || Math.abs(d - o.toff) > 2000) o.toff = d; else o.toff += (d - o.toff) * .01;
+  const late = Math.max(0, (d - o.toff) / 1000); o.jd = o.jd == null ? late : o.jd * .92 + late * .08; o.jv = o.jv == null ? 0 : o.jv * .92 + Math.abs(late - o.jd) * .08;
+  if (o.lastTm != null && tm > o.lastTm) { const iv = (tm - o.lastTm) / 1000; if (iv < .2) o.iv = o.iv == null ? iv : o.iv * .9 + iv * .1; } o.lastTm = tm; return (tm + o.toff) / 1000; }
+// 목표 보간 지연 = 보내는 간격 1.5배 + 평균 늦음 + 흔들림 4배 (0.08~0.35초)
+function netDelay(o) { return clamp((o.iv || .05) * 1.5 + (o.jd || 0) + 4 * (o.jv || 0), .08, .35); }
 function netSample(o, x, y, t = NOW) { const b = o.buf || (o.buf = []), l = b[b.length - 1];
-  if (l && Math.hypot(l.x - x, l.y - y) > 96) { b.length = 0; o.x = x; o.y = y; o.sx = x; o.sy = y; } // 순간이동(입장·부활)은 바로
+  if (l && Math.hypot(l.x - x, l.y - y) > 96 + 420 * Math.max(0, t - l.t)) { b.length = 0; o.x = x; o.y = y; o.sx = x; o.sy = y; } // 순간이동(입장·부활)은 바로
   if (l && t <= l.t) { if (t > l.t - .001) { l.x = x; l.y = y; } return; } b.push({ t, x, y }); if (b.length > 40) b.shift(); }
 // 버퍼에서 (지금 - 지연) 시각의 위치. 다음 위치가 늦으면 같은 속도로 0.15초까지만 이어가요
-function netTarget(o) { const b = o.buf; if (!b || !b.length) return null; const rt = NOW - NDELAY; while (b.length > 2 && b[1].t <= rt) b.shift();
+function netTarget(o) { const b = o.buf; if (!b || !b.length) return null; const rt = NOW - (o.nd || NDELAY); while (b.length > 2 && b[1].t <= rt) b.shift();
   if (b.length >= 2 && rt <= b[b.length - 1].t) { let a = b[0], c = b[1]; for (let i = 0; i < b.length - 1; i++) if (b[i].t <= rt && b[i + 1].t >= rt) { a = b[i]; c = b[i + 1]; break; }
     const k = c.t > a.t ? clamp((rt - a.t) / (c.t - a.t), 0, 1) : 1, dt0 = Math.max(.03, c.t - a.t); o.vx = (c.x - a.x) / dt0; o.vy = (c.y - a.y) / dt0; return [a.x + (c.x - a.x) * k, a.y + (c.y - a.y) * k]; }
-  const l = b[b.length - 1], late = Math.min(.15, Math.max(0, rt - l.t)); if (o.mv && o.vx != null && Math.hypot(o.vx, o.vy) < 260) return [l.x + o.vx * late, l.y + o.vy * late]; return [l.x, l.y]; }
+  const l = b[b.length - 1], late = Math.min(.25, Math.max(0, rt - l.t)); if (o.mv && o.vx != null && Math.hypot(o.vx, o.vy) < 260) return [l.x + o.vx * late, l.y + o.vy * late]; return [l.x, l.y]; }
 function netPlace(o, x, y) { if (!blocked(x, y)) { o.x = x; o.y = y; return; } if (!blocked(x, o.y)) { o.x = x; return; } if (!blocked(o.x, y)) o.y = y; }
-function netFollow(e, dt) { const g = netTarget(e); if (!g) return; const d = Math.hypot(g[0] - e.x, g[1] - e.y), k = d > 48 ? 1 : Math.min(1, dt * 22); e.x += (g[0] - e.x) * k; e.y += (g[1] - e.y) * k; }
+function netFollow(e, dt) { const g = netTarget(e); if (!g) return; const d = Math.hypot(g[0] - e.x, g[1] - e.y), k = d > 160 ? 1 : 1 - Math.exp(-dt * 20); e.x += (g[0] - e.x) * k; e.y += (g[1] - e.y) * k; }
 // 캐릭터끼리 안 겹치게: 내 캐릭터를 가까운 사람·주민에게서 살짝 밀어내요 (상대도 자기 화면에서 똑같이 밀려나요)
 // 다른 캐릭터 쪽으로 파고드는 움직임은 빼고, 옆으로 비껴가는 건 그대로
 function sepBlock(mx, my) { const R = (P.ride ? 13 : 10); const near = []; for (const [, o] of others) if (!o.dead) near.push([o.x, o.y, R + (o.rd ? 4 : 0)]); for (const n of NPCS) near.push([n.x, n.y, R]); for (const v of VILLS) near.push([v.x, v.y, R]);
@@ -2393,8 +2397,9 @@ function sepChars(dt) { if (P.moving) return; const R = P.ride ? 13 : 10; let px
   for (const [, o] of others) if (!o.dead) push(o.x, o.y, R + (o.rd ? 4 : 0)); for (const n of NPCS) push(n.x, n.y, R); for (const v of VILLS) push(v.x, v.y, R); for (const a of allies) push(a.x, a.y, R);
   if (px || py) moveEnt(P, clamp(px, -1.5, 1.5) * 90 * dt, clamp(py, -1.5, 1.5) * 90 * dt); }
 function updOthers(dt) { for (const [, o] of others) { { if (!o.buf) o.buf = [{ t: NOW, x: o.tx, y: o.ty }]; const g = netTarget(o);
-      if (g) { const d = Math.hypot(g[0] - o.x, g[1] - o.y); if (d > 64) { o.x = g[0]; o.y = g[1]; o.stuck = 0; } else { const k = Math.min(1, dt * 22), nx = o.x + (g[0] - o.x) * k, ny = o.y + (g[1] - o.y) * k; netPlace(o, nx, ny);
-          if (Math.hypot(o.x - g[0], o.y - g[1]) > 20) { o.stuck = (o.stuck || 0) + dt; if (o.stuck > .6) { o.x = g[0]; o.y = g[1]; o.stuck = 0; } } else o.stuck = 0; } } } if (o.mv) o.walk += dt; if (o.pc) for (const q of o.pc) { netFollow(q, dt); if (q.mv) q.walk += dt; } } }
+      { const tg = netDelay(o); o.nd = o.nd == null ? tg : o.nd + (tg - o.nd) * Math.min(1, dt * (tg > o.nd ? 3 : .4)); } /* 늘릴 땐 빨리, 줄일 땐 천천히 (재생 속도가 눈에 띄게 안 바뀌게) */
+      if (g) { const d = Math.hypot(g[0] - o.x, g[1] - o.y); if (d > 240) { o.x = g[0]; o.y = g[1]; } else { const k = 1 - Math.exp(-dt * 20); o.x += (g[0] - o.x) * k; o.y += (g[1] - o.y) * k; } } } /* 벽 판정 없이 그 사람이 실제로 지나간 길을 그대로 (날거나 헤엄치는 탈것도 안 걸림) */
+    if (o.mv) o.walk += dt; if (o.pc) for (const q of o.pc) { q.nd = o.nd; netFollow(q, dt); if (q.mv) q.walk += dt; } } }
 function pushPresence(moving) { if (!room || NOW - lastPres < (moving || P.moving || NOW - P.combat < 1 ? .05 : .25)) return; lastPres = NOW; if (!P.hs) P.hs = []; if (!P.ha) P.ha = []; if (P.hs.length && NOW - P.combat > 3) P.hs.length = 0; if (P.ha.length && NOW - (P.haT || 0) > 3) P.ha.length = 0;
   if (P.rq && NOW > P.rq.exp) { if (P.rq.k !== 'break') toast("The request expired"); P.rq = null; } if (P.ak && NOW > P.ak.exp) P.ak = null; if (P.lost && NOW - P.lostT > 10) P.lost = null;
   room.presence({ tm: Math.round(performance.now()), v: 4, pl: INTR ? (INTR.cave ? 'c:' + INTR.skey : 'b:' + INTR.b.tx + ',' + INTR.b.ty) : '', wn: eqSprite() || wpnOf(P.job, P.wt[P.job] || 0), rd: P.ride ? P.ride.sp : null, rt: P.ride ? [tuneOf(P.ride).t, tuneOf(P.ride).dt, P.drift ? 1 : 0] : null, bt: P.sail && P.boat ? +(P.boat.hp / boatMax()).toFixed(2) || .01 : 0, sw: P.swim ? 1 : 0, en: P.enh, sl: P.sleep ? [P.sleep.k, Math.round(P.sleep.x), Math.round(P.sleep.y)] : null, pt: INTR ? null : P.pets.filter(p => p !== P.ride).slice(0, 3).map(p => [p.sp, Math.round(p.x), Math.round(p.y), p.dir, p.moving ? 1 : 0]), id: MYID, n: '', tb: tribeName(), j: P.job, x: Math.round(P.x), y: Math.round(P.y), d: P.dir, m: moving ? 1 : 0, l: P.lv, h: +(P.hp / P.mhp).toFixed(2), dd: P.dead ? 1 : 0, c: window.__NET && window.__NET.chat ? null : chatMsg || null, ct: chatAt || null, fx: lastFx,
@@ -2725,6 +2730,14 @@ function layDown(kind, ox, oy) { P.sleep = { k: kind, x: ox, y: oy, t: NOW, unti
 function drawSleeper(ch, s) { const im = IMG['c_' + ch]; if (!im) return; const br = Math.sin(NOW * 2.2) > 0 ? 0 : 1; if (s.k === 1) { const X = s.x - cam.x, Y = s.y - cam.y; ctx.drawImage(im, 0, 6 * 16, 16, 16, Math.round(X + 8), Math.round(Y + 3), 16, 16); ctx.drawImage(IMG.BD, 0, 17, 32, 31, Math.round(X), Math.round(Y + 17 - br), 32, 31 + br); }
   else { ctx.save(); ctx.translate(Math.round(s.x - cam.x), Math.round(s.y - cam.y)); ctx.rotate(-Math.PI / 2); ctx.drawImage(im, 0, 6 * 16, 16, 16, -8, -8, 16, 16 + br); ctx.restore(); }
   const z = (NOW * .8) % 1; ctx.globalAlpha = 1 - z; if (IMG.emo28) ctx.drawImage(IMG.emo28, Math.round((s.k === 1 ? s.x + 18 : s.x + 2) - cam.x), Math.round(s.y - 10 - z * 10 - cam.y)); ctx.globalAlpha = 1; }
+
+// 동물 그림 아래쪽 투명한 줄 수 (프레임 중 가장 작은 값) → 발이 땅에 닿게 내려 그려요
+const ANPAD = new WeakMap();
+function anPad(im, fw, fh) { let v = ANPAD.get(im); if (v !== undefined) return v; v = 0;
+  try { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, im.width, im.height).data; let best = fh;
+    for (let f = 0; f * fw < im.width; f++) { let pad = fh; for (let y = fh - 1; y >= 0; y--) { let any = false; for (let x = f * fw; x < (f + 1) * fw && x < im.width; x++) if (d[(y * im.width + x) * 4 + 3] > 20) { any = true; break; } if (any) { pad = fh - 1 - y; break; } } best = Math.min(best, pad); }
+    v = best >= fh ? 0 : Math.min(best, 8); } catch (e) { v = 0; } ANPAD.set(im, v); return v; }
+window.__dbgNet = () => others;
 
 // ───── 전투 손맛: 멈칫 · 화면 펀치 · 연타 · 무기/레벨 효과 ─────
 let HSTOP = 0, punch = 0, combo = 0, comboT = 0;

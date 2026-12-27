@@ -108,6 +108,7 @@ type Hub struct {
 	st       Store
 	rules    map[string]float64
 	ev       chan func()
+	presQ    []*Client
 	clients  map[*Client]bool
 	users    map[string]*User
 	chunks   map[string]*Chunk
@@ -165,10 +166,13 @@ func NewHub(st Store, obsz map[string][3]int) *Hub {
 func (h *Hub) Run() {
 	fast := time.NewTicker(250 * time.Millisecond)
 	slow := time.NewTicker(5 * time.Second)
+	pres := time.NewTicker(presTick)
 	for {
 		select {
 		case f := <-h.ev:
 			f()
+		case <-pres.C:
+			h.flushPres()
 		case <-fast.C:
 			h.tickVis()
 			h.tickWorld()
@@ -349,6 +353,10 @@ type In struct {
 	Pr  int             `json:"pr"`
 	Tt  float64         `json:"tt"`
 	Ok  bool            `json:"ok"`
+
+	ph *presHead      // 미리 풀어 둔 위치 (prep)
+	pf map[string]any // 미리 풀어 둔 위치 전체
+	sv map[string]any // 미리 풀어 둔 저장
 }
 
 func (h *Hub) handle(c *Client, m *In) {
@@ -370,12 +378,12 @@ func (h *Hub) handle(c *Client, m *In) {
 	}
 	switch m.T {
 	case "pres":
-		h.onPres(c, m.P)
+		h.onPres(c, m.P, m.ph, m.pf)
 	case "sub":
 		h.onSub(c, m.C)
 	case "save":
 		if m.N == c.user.tradeRev {
-			h.onSave(c, m.S, m.Rid)
+			h.onSave(c, m.S, m.Rid, m.sv)
 		} else {
 			c.msg(map[string]any{"t": "saved", "rid": m.Rid, "stale": true})
 		}
@@ -452,19 +460,15 @@ type presHead struct {
 	Dd int      `json:"dd"`
 }
 
-func (h *Hub) onPres(c *Client, raw json.RawMessage) {
-	if len(raw) > 6000 {
+func (h *Hub) onPres(c *Client, raw json.RawMessage, ph *presHead, full map[string]any) {
+	if len(raw) > 6000 || ph == nil || full == nil {
 		return
 	}
-	var p presHead
-	if json.Unmarshal(raw, &p) != nil || p.X == nil || p.Y == nil || p.ID != c.pid {
+	p := *ph
+	if p.X == nil || p.Y == nil || p.ID != c.pid {
 		return
 	}
 	if math.IsNaN(*p.X) || math.IsNaN(*p.Y) || math.Abs(*p.X) > 2e7 || math.Abs(*p.Y) > 2e7 || len(p.Pl) > 40 {
-		return
-	}
-	var full map[string]any
-	if json.Unmarshal(raw, &full) != nil {
 		return
 	}
 	now := time.Now()
@@ -502,10 +506,83 @@ func (h *Hub) onPres(c *Client, raw json.RawMessage) {
 	if c.pl == "" {
 		c.sx, c.sy, c.hasPos = c.x, c.y, true
 	}
-	b := mj(map[string]any{"t": "peers", "add": []map[string]any{{"peer": c.pid, "presence": raw}}})
+	if !c.presDirty {
+		c.presDirty = true
+		h.presQ = append(h.presQ, c)
+	}
+}
+
+// 위치는 바로바로 따로 보내지 않고 presTick마다 받는 사람별로 한 묶음으로 보내요.
+// (사람 수가 많아도 보내는 횟수가 N²이 아니라 N × 초당 30번으로 줄어서 서버가 밀리지 않아요. 보낸 쪽 시각 tm이 들어 있어 화면은 그대로 부드러워요)
+const presTick = 33 * time.Millisecond
+
+func (h *Hub) flushPres() {
+	if len(h.presQ) == 0 {
+		return
+	}
+	q := h.presQ
+	h.presQ = nil
+	type ent struct {
+		pid string
+		b   []byte
+	}
+	ents := make([]ent, 0, len(q))
+	for _, c := range q {
+		c.presDirty = false
+		if c.closed || c.pres == nil {
+			continue
+		}
+		e := []byte(`{"peer":`)
+		e = append(e, mj(c.pid)...)
+		e = append(e, `,"presence":`...)
+		e = append(e, c.pres...)
+		e = append(e, '}')
+		ents = append(ents, ent{c.pid, e})
+	}
+	if len(ents) == 0 {
+		return
+	}
 	for o := range h.clients {
-		if o != c && o.seen[c.pid] {
-			o.out(b)
+		if o.closed {
+			continue
+		}
+		var buf []byte
+		for _, e := range ents {
+			if e.pid == o.pid || !o.seen[e.pid] {
+				continue
+			}
+			if buf == nil {
+				buf = append(make([]byte, 0, 1024), `{"t":"peers","add":[`...)
+			} else {
+				buf = append(buf, ',')
+			}
+			buf = append(buf, e.b...)
+		}
+		if buf != nil {
+			o.out(append(buf, ']', '}'))
+		}
+	}
+}
+
+// prep: 허브로 넘기기 전에 접속별 고루틴에서 무거운 JSON을 미리 풀어 둬요
+func prep(m *In) {
+	switch m.T {
+	case "pres":
+		if len(m.P) == 0 || len(m.P) > 6000 {
+			return
+		}
+		var p presHead
+		var full map[string]any
+		if json.Unmarshal(m.P, &p) == nil && json.Unmarshal(m.P, &full) == nil {
+			m.ph, m.pf = &p, full
+		}
+	case "save":
+		if len(m.S) == 0 || len(m.S) > 600000 {
+			return
+		}
+		var sv map[string]any
+		if json.Unmarshal([]byte(m.S), &sv) == nil {
+			m.sv = sv
 		}
 	}
 }
@@ -1470,15 +1547,15 @@ func countsOf(m map[string]any) map[string]float64 {
 	return out
 }
 
-func (h *Hub) onSave(c *Client, s string, rid any) {
+func (h *Hub) onSave(c *Client, s string, rid any, pre map[string]any) {
 	u := c.user
 	if len(s) > 600000 {
 		logf("저장이 너무 커요 %s (%d)", u.uid, len(s))
 		c.msg(map[string]any{"t": "savefail", "rid": rid, "m": "저장 기록이 너무 커서 서버에 못 올렸어요. 운영자에게 알려 주세요"})
 		return
 	}
-	var m map[string]any
-	if json.Unmarshal([]byte(s), &m) != nil {
+	m := pre
+	if m == nil && json.Unmarshal([]byte(s), &m) != nil {
 		c.msg(map[string]any{"t": "savefail", "rid": rid, "m": "저장 기록이 깨져서 서버에 못 올렸어요"})
 		return
 	}

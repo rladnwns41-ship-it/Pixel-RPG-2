@@ -35,6 +35,7 @@ type Client struct {
 	user     *User
 
 	pres           json.RawMessage
+	presDirty      bool // 다음 묶음 전송 때 보낼 새 위치가 있음
 	x, y, sx, sy   float64
 	hasPos         bool
 	pl             string
@@ -142,6 +143,7 @@ func serveWS(h *Hub, w http.ResponseWriter, r *http.Request) {
 			if json.Unmarshal(data, m) != nil {
 				continue
 			}
+			prep(m) // 무거운 JSON 풀기는 여기(접속마다 따로 도는 곳)에서 → 허브는 가볍게, 위치 전달이 밀리지 않게
 			h.post(func() { h.handle(c, m) })
 		}
 	}()
