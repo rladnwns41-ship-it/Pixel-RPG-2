@@ -3716,7 +3716,7 @@ IMGS.tr_puny = 't/Puny'; IMGS.tr_ripple = 't/Ripple'; FXD.boulder = [16, 16, 8];
 let TG = ctx; // 지금 그리는 곳 (화면 또는 아이콘)
 const PU = (cx, cy, X, Y, w = 16, h = 16, dx = 0, dy = 0) => { const im = IMG.tr_puny; if (im) TG.drawImage(im, 256 + cx * 16, cy, w, h, X + dx, Y + dy, w, h); };
 const NOZ = (X, Y) => PU(0, 16, X, Y);
-function drawTrap(o, T, a, X, Y) { if (X === undefined) { X = Math.round(o.tx * TS - cam.x); Y = Math.round(o.ty * TS - cam.y); } const g = TG, k = o.key, on = o.trT > NOW, el = on ? .8 - (o.trT - NOW) : 0; g.globalAlpha = a;
+function drawTrap(o, T, a, X, Y) { if (X === undefined) { X = Math.round(o.tx * TS - cam.x); Y = Math.round(o.ty * TS - cam.y); } const g = TG, k = o.key, on = o.trT > NOW, el = on ? Math.max(0, .8 - (o.trT - NOW)) : 0; g.globalAlpha = a;
   if (T.sand) { const im = IMG.tr_sand; if (im) g.drawImage(im, (Math.floor(NOW * 8 + (o.tx | 0)) % 8) * 32, 0, 32, 32, X, Y, 32, 32); }
   else if (k === 'tr_belt') { const im = IMG.tr_beltimg; if (im) g.drawImage(im, (Math.floor(NOW * 10) % 2) * 16, 0, 16, 16, X, Y, 16, 16); }
   else if (k === 'tr_spike') PU(on ? Math.min(4, Math.floor(el * 30)) : 0, 112, X, Y);
@@ -3733,7 +3733,7 @@ function drawTrap(o, T, a, X, Y) { if (X === undefined) { X = Math.round(o.tx * 
   else if (k === 'tr_mine') { const im = IMG.tr_bomb, bl = o.fuse > NOW && Math.floor(NOW * 14) % 2; if (im) { g.drawImage(im, X + 3, Y + 3, 10, 10); if (bl) { g.globalCompositeOperation = 'lighter'; g.drawImage(im, X + 3, Y + 3, 10, 10); g.globalCompositeOperation = 'source-over'; } } }
   g.globalAlpha = 1; }
 // 상점·건설 창 아이콘
-function trapIcon(k) { const T = TRAPK[k], c = document.createElement('canvas'), w = (T.w || 1) * 16, h = (T.h || 1) * 16; c.width = c.height = Math.max(w, h, 16); const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const old = TG; TG = g; try { drawTrap({ key: k, tx: 0, ty: 0 }, T, 1, (c.width - w) / 2, c.height - h); } finally { TG = old; } c.className = 'rico'; c.style.imageRendering = 'pixelated'; return c; }
+function trapIcon(k) { const T = TRAPK[k], c = document.createElement('canvas'), w = (T.w || 1) * 16, h = (T.h || 1) * 16; c.width = c.height = Math.max(24, w); /* 위로 솟는 부분(화살·수리검)까지 안 잘리게 아래쪽 맞춤 */ const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const old = TG; TG = g; try { const X = (c.width - w) / 2, Y = c.height - h - (h < 24 ? 1 : 0); if (k === 'tr_fire') { NOZ(X, Y); const im = IMG.tr_puny; if (im) g.drawImage(im, 256 + 2 * 16, 32, 16, 32, X + 2, Y - 9, 12, 24); } else drawTrap({ key: k, tx: 0, ty: 0 }, T, 1, X, Y); } finally { TG = old; } c.className = 'rico'; c.style.imageRendering = 'pixelated'; return c; }
 { const _pv = previewCanvas; previewCanvas = function (k) { return TRAPK[k] ? trapIcon(k) : _pv(k); }; }
 { const _cb = craftB; craftB = function (b) { if (TRAPK[b.k]) { toast('함정은 바가지 상점(박씨)에서만 살 수 있어요'); return; } return _cb(b); }; }
 { const _ob = openBuild; openBuild = function () { for (const b of BUILD) if (b.trap) b.hide = !kitN(b.k); _ob();
@@ -3833,7 +3833,7 @@ function trapCont(t, owner, w, T, x, y) { const hitsMe = trapCanHitMe(owner, w) 
 // 연막: 화면을 연기로 가려요
 function fogOn(sec) { let d = $('trfog'); if (!d) { d = document.createElement('div'); d.id = 'trfog'; d.setAttribute('style', 'position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .4s;background:url(assets/fx/fog.png) center/cover,radial-gradient(circle at 50% 50%,rgba(200,200,200,.35),rgba(120,120,130,.92));image-rendering:pixelated'); document.body.appendChild(d); }
   d.style.opacity = '1'; clearTimeout(fogOn.t); fogOn.t = setTimeout(() => { d.style.opacity = '0'; }, sec * 1000); toast('연막! 앞이 안 보여요'); }
-window.__dbgTrap = () => ({ hostile, trapList, TRAPK, trapChunk, mk: (k, tx, ty) => { const b = mkBuild(k, tx, ty); P.builds.push(b); rebuildSets(); return b; } });
+window.__dbgTrap = () => ({ now: () => NOW, hostile, trapList, TRAPK, trapChunk, mk: (k, tx, ty) => { const b = mkBuild(k, tx, ty); P.builds.push(b); rebuildSets(); return b; } });
 try { for (const k in TRAPK) GROUNDK.add(k); } catch (e) {}
 
 
