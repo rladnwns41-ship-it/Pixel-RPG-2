@@ -3782,7 +3782,7 @@ function drawTrap(o, T, a, X, Y) { if (X === undefined) { X = Math.round(o.tx * 
   else if (k === 'tr_cannon') { if (!on) PU(Math.floor(NOW * 2) % 2 ? 0 : 1, 208, X, Y, 16, 16, 0, -2); }
   else if (k === 'tr_arrow') { sfx('slash2', .35, .8); apply(1, T.r + 2); }
   else if (k === 'tr_blade') { sfx('slash2', .3, 1.5); if (hitsMe && inR(P.x, P.y, T.r)) { trapHurtMe(t, T); const a = Math.atan2(P.y - y, P.x - x); for (let i = 0; i < 4; i++) later(i * .04, () => moveEnt(P, Math.cos(a) * 6, Math.sin(a) * 6)); } if (hitMobs) for (const m of mobs) if (!m.dead && !m.t.passive && inR(m.x, m.y, T.r)) trapHurtMob(m, T); }
-  else if (k === 'tr_bear') { sfx('impact2', .5, 1.6); shake(1.5); if (hitsMe && inR(P.x, P.y, T.r + 2)) { trapHurtMe(t, T); P.moveLock = NOW + T.root; toast("Caught in a bear trap! You can't move for 2 seconds"); } if (hitMobs) for (const m of mobs) if (!m.dead && !m.t.passive && inR(m.x, m.y, T.r + 2)) { trapHurtMob(m, T); m.slow = NOW + T.root; } }
+  else if (k === 'tr_bear') { sfx('impact2', .5, 1.6); shake(1.5); if (hitsMe && inR(P.x, P.y, T.r + 2)) { trapHurtMe(t, T); P.moveLock = NOW + T.root; trapHold("Caught in a bear trap! Mash keys to break free"); } if (hitMobs) for (const m of mobs) if (!m.dead && !m.t.passive && inR(m.x, m.y, T.r + 2)) { trapHurtMob(m, T); m.slow = NOW + T.root; } }
   else if (k === 'tr_geyser') { const im = IMG.tr_ripple; if (im) { g.save(); g.beginPath(); g.ellipse(X + 8, Y + 9, 7, 5.5, 0, 0, 6.29); g.clip(); g.drawImage(im, (Math.floor(NOW * 6 + (o.tx | 0)) % 4) * 16, 0, 16, 16, X, Y, 16, 16); g.restore(); } }
   g.globalAlpha = 1; }
 // 상점·건설 창 아이콘
@@ -3845,10 +3845,10 @@ function trapFire(t, owner, w, T) { const [x, y] = trCtr(t, T), k = t.key; t.trT
   else if (k === 'tr_geyser') { fx('pillar', x, y - 18, { scale: 1.1, fps: 16 }); fx('water', x, y - 6, { scale: .8 }); sfx('splash', .4); const fling = (e, isMe) => { const a = Math.atan2(e.y - y, e.x - x) || rnd(0, 6.28); for (let i = 0; i < 6; i++) later(i * .04, () => moveEnt(e, Math.cos(a) * 14, Math.sin(a) * 14)); if (isMe) { trapHurtMe(t, T); P.moveLock = NOW + .3; } else trapHurtMob(e, T); };
     if (hitsMe && inR(P.x, P.y, T.r + 2)) fling(P, true); if (hitMobs) for (const m of mobs) if (!m.dead && !m.t.passive && inR(m.x, m.y, T.r + 2)) fling(m, false); }
   else if (k === 'tr_thorn') { sfx('slash', .3, .7); const tick = e => { for (let i = 1; i <= 3; i++) later(i * .7, () => { if (e === P) { if (!P.dead) { hurtPlayer(Math.max(1, Math.round(P.mhp * T.pd))); burst('grass', P.x, P.y - 6, 3, { up0: 20, up1: 50 }); } } else if (!e.dead) trapHurtMob(e, T); }); };
-    if (hitsMe && inR(P.x, P.y, T.r + 2)) { P.moveLock = NOW + 1; trapHurtMe(t, T); tick(P); } if (hitMobs) for (const m of mobs) if (!m.dead && !m.t.passive && inR(m.x, m.y, T.r + 2)) { m.slow = NOW + 1.5; trapHurtMob(m, T); tick(m); } }
+    if (hitsMe && inR(P.x, P.y, T.r + 2)) { P.moveLock = NOW + 1; trapHold("Grabbed by a vine hand! Mash keys to shake it off"); trapHurtMe(t, T); tick(P); } if (hitMobs) for (const m of mobs) if (!m.dead && !m.t.passive && inR(m.x, m.y, T.r + 2)) { m.slow = NOW + 1.5; trapHurtMob(m, T); tick(m); } }
   else if (k === 'tr_smoke') { later(.35, () => { for (let i = 0; i < 5; i++) fx('smoke', x + rnd(-12, 12), y - 8 - rnd(0, 14), { add: false, alpha: .9, scale: rnd(1.1, 1.6) }); }); sfx('whoosh', .4, .7);
     if (hitsMe && inR(P.x, P.y, 26)) fogOn(4); if (hitMobs) for (const m of mobs) if (!m.dead && inR(m.x, m.y, 40)) { m.slow = NOW + 3; m.tgt = null; m.aggro = 0; } }
-  else if (k === 'tr_pit') { later(.3, () => fx('smoke', x, y - 4, { add: false, alpha: .6, scale: 1 })); sfx('impact2', .45, .7); if (hitsMe && inR(P.x, P.y, T.r + 2)) { trapHurtMe(t, T); P.moveLock = NOW + 1.2; toast("You fell into a pit! Climbing out…"); } if (hitMobs) for (const m of mobs) if (!m.dead && !m.t.fly && inR(m.x, m.y, T.r + 2)) { trapHurtMob(m, T); m.slow = NOW + 1.5; } }
+  else if (k === 'tr_pit') { later(.3, () => fx('smoke', x, y - 4, { add: false, alpha: .6, scale: 1 })); sfx('impact2', .45, .7); if (hitsMe && inR(P.x, P.y, T.r + 2)) { trapHurtMe(t, T); P.moveLock = NOW + 1.2; trapHold("The floor caved in! Mash keys to climb out"); } if (hitMobs) for (const m of mobs) if (!m.dead && !m.t.fly && inR(m.x, m.y, T.r + 2)) { trapHurtMob(m, T); m.slow = NOW + 1.5; } }
   else if (k === 'tr_plate') { sfx('accept', .35, .8); let n = 0; for (const [u, ow, uw] of trapList()) { if (u === t || ow !== owner || TRAPK[u.key].cont || u.key === 'tr_plate') continue; const [ux, uy] = trCtr(u, TRAPK[u.key]); if (Math.hypot(ux - x, uy - y) > 80) continue; u.cd = 0; u.rearm = 0; u.fuse = 0; later(.08 * n++, () => { u.cd = NOW + TRAPK[u.key].cd; if (TRAPK[u.key].shoot) trapShoot(u, ow, uw, TRAPK[u.key], true); else trapFire(u, ow, uw, TRAPK[u.key]); }); } }
   else if (k === 'tr_sand') { if (hitsMe && inR(P.x, P.y, T.r)) trapHurtMe(t, T); if (hitMobs) for (const m of mobs) if (!m.dead && !m.t.fly && inR(m.x, m.y, T.r)) trapHurtMob(m, T); }
 }
@@ -3886,6 +3886,12 @@ function trapCont(t, owner, w, T, x, y) { const hitsMe = trapCanHitMe(owner, w) 
 // 연막: 화면을 연기로 가려요
 function fogOn(sec) { let d = $('trfog'); if (!d) { d = document.createElement('div'); d.id = 'trfog'; d.setAttribute('style', 'position:fixed;inset:0;pointer-events:none;z-index:9;opacity:0;transition:opacity .4s;background:url(assets/fx/fog.png) center/cover,radial-gradient(circle at 50% 50%,rgba(200,200,200,.35),rgba(120,120,130,.92));image-rendering:pixelated'); document.body.appendChild(d); }
   d.style.opacity = '1'; clearTimeout(fogOn.t); fogOn.t = setTimeout(() => { d.style.opacity = '0'; }, sec * 1000); toast("Smoke! You can't see"); }
+// 묶이는 함정(곰덫·덩굴 손·무너지는 바닥)은 이동·공격 키를 연타하면 빨리 빠져나와요 (폰은 조이스틱·버튼 연타)
+function trapHold(msg) { P.trapHold = true; toast(msg); }
+window.addEventListener('keydown', e => { if (!P || !P.trapHold || e.repeat) return; if (!(NOW < P.moveLock)) { P.trapHold = false; return; }
+  const k = (e.key || '').toLowerCase(); if (!['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'j'].includes(k)) return;
+  P.moveLock -= .22; fx('dust', P.x, P.y - 2, { scale: .6 }); sfx('impact', .15, 1.8);
+  if (P.moveLock <= NOW) { P.moveLock = 0; P.trapHold = false; toast("Escaped!"); sfx('jump', .3); } });
 window.__dbgTrap = () => ({ now: () => NOW, hostile, trapList, TRAPK, trapChunk, mk: (k, tx, ty) => { const b = mkBuild(k, tx, ty); P.builds.push(b); rebuildSets(); return b; } });
 try { for (const k in TRAPK) GROUNDK.add(k); } catch (e) {}
 
