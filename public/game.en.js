@@ -3595,7 +3595,7 @@ function siteChunk(c) { const x0 = c.cx * CH, y0 = c.cy * CH, S = 70, seen = new
 function siteObjs(c, s, x0, y0) { if (s.x + s.R + 6 < x0 || s.x - s.R - 6 > x0 + CH || s.y + s.R + 6 < y0 || s.y - s.R - 6 > y0 + CH) return;
   const P_ = (k, tx, ty) => lmPlace(c, k, Math.round(tx), Math.round(ty)), fl = s.h < .5 ? 1 : -1, ch = (tx, ty, tier) => { if (tx < x0 || ty < y0 || tx >= x0 + CH || ty >= y0 + CH) return; const k = (ty - y0) * CH + (tx - x0); if (c.solid[k] || c.occ[k]) return; c.chests.push({ x: tx * TS + 8, y: ty * TS + 14, d: clamp(Math.round(Math.hypot(tx - VX, ty - VY) / 3), 12, 90), tier, open: 0, lm: 1 }); };
   if (s.t === 'canyon') { const k = s.b === 4 ? 'lm_cliff_o' : 'lm_cliff_g'; for (let u = -12; u < 12; u += 4) { P_(k, s.x + u, s.y - 6); P_(k, s.x + u, s.y + 3); } ch(s.x, s.y, s.h < .4 ? 1 : 0); }
-  else if (s.t === 'mesa') { const k = s.b === 5 ? 'lm_mesa_g' : 'lm_mesa_o'; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + s.h * 3, r = 4 + hash2(s.x + i, s.y, 709) * 4; P_(k, s.x + Math.cos(a) * r - 2, s.y + Math.sin(a) * r - 1); } P_('boulder', s.x - 1, s.y - 1); }
+  else if (s.t === 'mesa') { const ks = s.b === 5 ? ['sn_rock', 'rock_grey', 'rocks_grey', 'sn_rock', 'boulder', 'lm_crystal'] : ['rock_brown', 'rocks_brown', 'boulder', 'rock_brown', 'rocks_brown'], n = 5 + Math.floor(hash2(s.x, s.y, 708) * 4); /* 네모 벽 반복 대신 크기 다른 바위 무더기 */ for (let i = 0; i < n; i++) { const a = hash2(s.x + i, s.y, 707) * 6.283, r = 2 + hash2(s.x + i, s.y, 709) * 6; P_(ks[Math.floor(hash2(s.x, s.y + i, 706) * ks.length)], s.x + Math.cos(a) * r - 1, s.y + Math.sin(a) * r * .8 - 1); } }
   else if (s.t === 'circle') { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; P_('lm_pillar', s.x + Math.cos(a) * 5.4, s.y + Math.sin(a) * 5.4 - 2); } P_(s.b === 5 || s.b === 4 ? 'lm_crystal' : 'lm_statue', s.x - 1, s.y - 1); }
   else if (s.t === 'ruins') { P_('lm_ruin', s.x - 7 * fl - 2, s.y - 6); P_('lm_ruin2', s.x + 3 * fl - 2, s.y - 7); P_('lm_house', s.x + 4 * fl - 1, s.y + 1); P_('lm_graves', s.x - 5 * fl - 1, s.y + 2); P_('lm_well', s.x - 1 * fl, s.y + 5); P_('stump', s.x + 7 * fl, s.y - 2); P_('rock_grey', s.x - 8 * fl, s.y - 1); ch(s.x, s.y - 1, s.h < .3 ? 1 : 0); }
   else if (s.t === 'grove') { const T = BTREE[s.b] ? BTREE[s.b][1] : ['big_round', 'big_light', 'big_light2']; for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + s.h; P_(T[i % T.length], s.x + Math.cos(a) * 8 - 2, s.y + Math.sin(a) * 7.5 - 2); } P_('lm_statue', s.x - 1, s.y - 1); }
@@ -4110,7 +4110,8 @@ function drawDragon(sp, x, y, alpha, rider) { const a = AN[sp], c = DRG[sp], S =
   items.push([y + .3, () => { const H = im('Head'), hx = x, hy = y - lift - bob(0) - 4 * z; if (!H) return;
     if (y - pos[1][1] < -4 * z) { const w = H.width * S, h = H.height * S, B = im('Body1'); ctx.drawImage(H, 0, 0, H.width, Math.round(H.height * .42), Math.round(hx - w / 2 - cam.x), Math.round(hy - h / 2 - cam.y), w, h * .42); /* 멀어질 땐 뒤통수: 뿔만 보이고 얼굴 대신 등 비늘 */
       if (B) { const bw = B.width * S * 1.35, bh = B.height * S * 1.35; ctx.drawImage(B, Math.round(hx - bw / 2 - cam.x), Math.round(hy - bh / 2 + 3 * z - cam.y), bw, bh); } }
-    else blit(H, hx, hy, clamp((x - pos[1][0]) / (12 * z), -1, 1) * .45); }]); /* 옆으로 날 땐 머리를 그쪽으로 기울여요 */
+    else { const vx = x - pos[1][0], vy = y - pos[1][1]; let want = Math.hypot(vx, vy) > 2 * z ? Math.atan2(vy, vx) - Math.PI / 2 : (tr.hr || 0); /* 머리가 날아가는 쪽을 봐요 (얼굴이 아래쪽인 그림을 돌려서) */
+      while (want > Math.PI) want -= 6.283; while (want < -Math.PI) want += 6.283; want = clamp(want, -1.75, 1.75); tr.hr = (tr.hr || 0) + (want - (tr.hr || 0)) * .15; blit(H, hx, hy, tr.hr); } }]); /* 옆으로 날 땐 머리를 그쪽으로 기울여요 */
   items.sort((p, q) => p[0] - q[0]); for (const it of items) it[1](); ctx.globalAlpha = 1; }
 { const _da = drawAnimalAt; drawAnimalAt = function (sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) { const a = AN[sp]; if (a && a.seg) { drawDragon(sp, x, y, alpha, null); return { fw: 30, fh: 30, X: x - 15, Y: y - 44 }; } return _da(sp, x, y, dir, moving, walk, hf, flash, alpha, rider); }; }
 { const _dr = drawRider; drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[sp]; if (!a || !a.seg) return _dr(e, sp, ch, moving, walk, hf, flash, alpha);
@@ -4137,6 +4138,12 @@ function flyZ(k, e) { let sp = null; if (k === 5 || k === 4) sp = e === P ? (P.r
       p.fvx = (p.fvx || 0) + ((tx - p.x) * w * w - 2 * w * (p.fvx || 0)) * dt; p.fvy = (p.fvy || 0) + ((ty - p.y) * w * w - 2 * w * (p.fvy || 0)) * dt;
       const sp = Math.hypot(p.fvx, p.fvy), mx = 260; if (sp > mx) { p.fvx *= mx / sp; p.fvy *= mx / sp; }
       p.x += p.fvx * dt; p.y += p.fvy * dt; p.vx = p.fvx; p.vy = p.fvy; p.moving = sp > 8; if (p.moving) p.walk += dt; }); }; }
+
+// 독수리 그림은 다리 달린 모습이라 땅에서 걷게
+AN.eagle.fly = 0; AN.eagle.big = 1.3; MT.A_eagle.fly = false;
+// 캐릭터에 붙는 효과(아우라·원)는 탈것에 올라탄 높이만큼 올려서 몸 한가운데에
+function rideLift(e) { const sp = e === P ? (P.ride ? P.ride.sp : null) : e.rd, a = sp && AN[sp]; if (!a) return 0; return a.seg ? 30 : a.fly ? 22 : 9; }
+{ const _fx = fx; fx = function (name, x, y, o = {}) { const tg = o.follow || (Math.abs(x - P.x) < 3 && y <= P.y + 2 && y >= P.y - 30 ? P : null); if (tg && (tg === P || tg.rd)) y -= rideLift(tg); return _fx(name, x, y, o); }; }
 
 // ───── 관리자 테스트 계정: 채팅창에 「/admin 관리자키」 → 무적 · 모든 펫 · 무한 자원 · 다른 사람에게 안 보이고 주고받기·공개 기록 막힘 ─────
 // 켜고 끄는 건 서버가 Render 의 ADMIN_KEY 로 확인해요 (키는 코드에 없어요)
