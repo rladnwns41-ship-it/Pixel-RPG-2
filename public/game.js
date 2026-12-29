@@ -4037,14 +4037,14 @@ drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[
   const sc = f => { if (k === 1) return f(); const X = e.x - cam.x, Y = e.y - cam.y; ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); f(); ctx.restore(); };
   const mount = () => sc(() => { /* 위로 갈 때 정면 그림을 잘라 쓰면 벌레처럼 보여서 옆모습으로 */
     drawAnimalAt(sp, e.x, e.y, ms ? dir : (dir === 0 ? 0 : a.side ? 2 : dir), moving, walk, hf, flash, alpha, true); });
-  const rider = (y, cut) => { if (!im) return; const side = dir === 2 || dir === 3, x = e.x - 8 - (side && !ms ? hf * 2 : 0); ctx.globalAlpha = alpha; ctx.drawImage(im, dir * 16, 0, 16, cut, Math.round(x - cam.x), Math.round(y - bob - cam.y), 16, cut); ctx.globalAlpha = 1; };
+  const rider = (y, cut) => { if (!im) return; const side = dir === 2 || dir === 3, x = e.x - 8 - (side ? hf * (ms ? s * .2 : 2) : 0); /* 옆을 볼 땐 머리 말고 등 쪽에 앉아요 */ ctx.globalAlpha = alpha; ctx.drawImage(im, dir * 16, 0, 16, cut, Math.round(x - cam.x), Math.round(y - bob - cam.y), 16, cut); ctx.globalAlpha = 1; };
   if (dir === 0) { rider(mTop + (ms ? s * .38 : 5 * k) - 12, 12); mount(); } // 앞을 볼 때: 사람이 동물 머리 뒤에 앉아요
-  else { mount(); const seat = ms ? mTop + s * .42 : e.y - mH * .6; rider(seat - 11, 11); } };
+  else { mount(); const seat = ms ? mTop + s * .3 : e.y - mH * .6; rider(seat - 11, 11); } };
 AN.eagle.big = 1.6; AN.croc.big = 1.5;
 // ───── 진짜 큰 용: 보스 용 그림(머리·날개·몸통 마디·꼬리)을 이어 붙여, 몸이 뱀처럼 따라오고 날개를 퍼덕여요 ─────
 const DRG = { dragon: 'Green', dragony: 'Blue' };
-for (const k in DRG) { for (const f of ['Head', 'Wing', 'Body1', 'Body2', 'BodyEnd']) IMGS['dr' + DRG[k] + f] = 'dr/' + DRG[k] + f; IMGS['anf_' + k] = 'dr/' + DRG[k] + '_f'; AN[k].seg = 1; AN[k].face = 'dr/' + DRG[k] + '_f'; }
-AN.dragon.n = '초록 용'; AN.dragon.dsc = .5; AN.dragony.n = '푸른 용'; AN.dragony.dsc = .58; MT.A_dragon.n = '야생 초록 용'; MT.A_dragony.n = '야생 푸른 용';
+/* 보스 용 이어붙이기는 앞을 못 봐서 끔 → 4방향 그림이 있는 원래 용(크게)으로 */
+AN.dragon.n = '초록 용'; AN.dragony.n = '황금 용'; AN.dragon.big = 2.1; AN.dragony.big = 2.4; MT.A_dragon.n = '야생 초록 용'; MT.A_dragony.n = '야생 황금 용';
 const DTR = [];
 function dTrail(x, y) { let best = null, bd = 40; for (const t of DTR) { if (t.f === NOW) continue; const d = Math.hypot(t.x - x, t.y - y); if (d < bd) { bd = d; best = t; } }
   if (!best) { best = { x, y, pts: [], f: 0 }; for (let i = 90; i > 0; i -= 3) best.pts.push([x, y - i]); best.pts.push([x, y]); DTR.push(best); }
@@ -4079,9 +4079,9 @@ function drawDragon(sp, x, y, alpha, rider) { const a = AN[sp], c = DRG[sp], S =
 
 // 하늘을 나는 건 땅 위 동물·사람보다 위에 그려요 (큰 용은 나무·지붕보다도 위)
 function flyZ(k, e) { let sp = null; if (k === 5 || k === 4) sp = e === P ? (P.ride ? P.ride.sp : null) : e.rd; else if (k === 10 || k === 11) sp = e.sp; else if (k === 3 && e.t && e.t.s === 'a') sp = e.t.sp;
-  const a = sp && AN[sp]; return !a || !a.fly ? 0 : a.seg ? 1e5 : 24; }
+  const a = sp && AN[sp]; return !a || !a.fly ? 0 : (a.seg || a.big >= 2) ? 1e5 : 24; }
 // 펫끼리 겹치지 않게 살짝 밀어내기 (나는 것끼리, 걷는 것끼리 따로 · 큰 용은 넓게)
-{ const _up = updPets; updPets = function (dt) { _up(dt); if (INTR && !INTR.cave) return; const L = P.pets.filter(p => p !== P.ride), rr = p => AN[p.sp] && AN[p.sp].seg ? 22 : 8, k = Math.min(1, dt * 8);
+{ const _up = updPets; updPets = function (dt) { _up(dt); if (INTR && !INTR.cave) return; const L = P.pets.filter(p => p !== P.ride), rr = p => AN[p.sp] && (AN[p.sp].big || 1) >= 2 ? 16 : 8, k = Math.min(1, dt * 8);
     for (let i = 0; i < L.length; i++) { const a = L[i], fa = !!(AN[a.sp] || {}).fly;
       for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (fa !== !!(AN[b.sp] || {}).fly) continue; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); const r = rr(a) + rr(b); if (d >= r) continue;
         if (d < .01) { dx = rnd(-1, 1); dy = rnd(-1, 1); d = Math.hypot(dx, dy) || 1; } const push = (r - d) * .5 * k; moveEnt(a, -dx / d * push, -dy / d * push); moveEnt(b, dx / d * push, dy / d * push); }
@@ -4092,7 +4092,7 @@ function flyZ(k, e) { let sp = null; if (k === 5 || k === 4) sp = e === P ? (P.r
     let fi = 0; fl.forEach((p, i) => { const a = AN[p.sp];
       if (a.atk && mobs.some(m => !m.dead && hostile(m) && Math.hypot(m.x - p.x, m.y - p.y) < 120 && Math.hypot(m.x - P.x, m.y - P.y) < 180)) return; /* 싸울 땐 원래대로 */
       p.x = keep[i][0]; p.y = keep[i][1]; fi++;
-      const f = DV[P.dir] || [0, 1], side = (fi % 2 ? 1 : -1) * Math.ceil(fi / 2) * (a.seg ? 30 : 16) - (fi % 2 ? 0 : 0), back = a.seg ? 40 : 22, w = a.seg ? 3.2 : 4.2;
+      const f = DV[P.dir] || [0, 1], side = (fi % 2 ? 1 : -1) * Math.ceil(fi / 2) * ((a.big || 1) >= 2 ? 26 : 16) - (fi % 2 ? 0 : 0), back = (a.big || 1) >= 2 ? 32 : 22, w = (a.big || 1) >= 2 ? 3.4 : 4.2;
       const tx = P.x - f[0] * back - f[1] * side, ty = P.y - f[1] * back + f[0] * side;
       if (Math.hypot(tx - p.x, ty - p.y) > 300) { p.x = tx; p.y = ty; p.fvx = p.fvy = 0; }
       p.fvx = (p.fvx || 0) + ((tx - p.x) * w * w - 2 * w * (p.fvx || 0)) * dt; p.fvy = (p.fvy || 0) + ((ty - p.y) * w * w - 2 * w * (p.fvy || 0)) * dt;
@@ -4102,7 +4102,7 @@ function flyZ(k, e) { let sp = null; if (k === 5 || k === 4) sp = e === P ? (P.r
 // 독수리 그림은 다리 달린 모습이라 땅에서 걷게
 AN.eagle.fly = 0; AN.eagle.big = 1.3; MT.A_eagle.fly = false;
 // 캐릭터에 붙는 효과(아우라·원)는 탈것에 올라탄 높이만큼 올려서 몸 한가운데에
-function rideLift(e) { const sp = e === P ? (P.ride ? P.ride.sp : null) : e.rd, a = sp && AN[sp]; if (!a) return 0; return a.seg ? 30 : a.fly ? 22 : 9; }
+function rideLift(e) { const sp = e === P ? (P.ride ? P.ride.sp : null) : e.rd, a = sp && AN[sp]; if (!a) return 0; return a.fly ? ((a.big || 1) >= 2 ? 26 : 22) : 9; }
 { const _fx = fx; fx = function (name, x, y, o = {}) { const tg = o.follow || (Math.abs(x - P.x) < 3 && y <= P.y + 2 && y >= P.y - 30 ? P : null); if (tg && (tg === P || tg.rd)) y -= rideLift(tg); return _fx(name, x, y, o); }; }
 
 // ───── 관리자 테스트 계정: 채팅창에 「/admin 관리자키」 → 무적 · 모든 펫 · 무한 자원 · 다른 사람에게 안 보이고 주고받기·공개 기록 막힘 ─────
