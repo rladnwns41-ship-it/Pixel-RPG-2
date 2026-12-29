@@ -3897,10 +3897,10 @@ try { for (const k in TRAPK) GROUNDK.add(k); } catch (e) {}
 
 // ───── 떠돌이 기마단: 말 탄 떠돌이 부족이 대륙을 휘젓고 다녀요 ─────
 // 빙빙 돌다가 들이받고, 창을 던지고, 금화를 훔쳐 달아나요 · 쫓아가서 잡으면 훔친 금화를 더 얹어 돌려받아요
-MT.HR_Ninja = { n: "Wanderer Rider", s: 'hr', ch: 'NinjaRed', mount: 'horse', spd: 84, r: 7, h: 24, hpM: 1.3 };
-MT.HR_Gray = { n: "Wanderer Lancer", s: 'hr', ch: 'NinjaGray', mount: 'horseb', spd: 92, r: 7, h: 24, hpM: 1.2, spear: 1 };
-MT.HR_Cave = { n: "Wanderer Club Rider", s: 'hr', ch: 'Caveman', mount: 'donkey', spd: 74, r: 7, h: 24, hpM: 1.8 };
-MT.HR_Chief = { n: "Wanderer Rider Chief", s: 'hr', ch: 'Samurai', mount: 'horseb', spd: 88, r: 8, h: 26, hpM: 3.2, spear: 1 };
+MT.HR_Ninja = { n: "Wanderer Rider", s: 'hr', ch: 'NinjaRed', mount: 'horse', spd: 84, r: 7, h: 36, hpM: 1.3 };
+MT.HR_Gray = { n: "Wanderer Lancer", s: 'hr', ch: 'NinjaGray', mount: 'horseb', spd: 92, r: 7, h: 36, hpM: 1.2, spear: 1 };
+MT.HR_Cave = { n: "Wanderer Club Rider", s: 'hr', ch: 'Caveman', mount: 'donkey', spd: 74, r: 7, h: 34, hpM: 1.8 };
+MT.HR_Chief = { n: "Wanderer Rider Chief", s: 'hr', ch: 'Samurai', mount: 'horseb', spd: 88, r: 8, h: 38, hpM: 3.2, spear: 1 };
 var HRB = null, hrNext = 0, hrChk = 0;
 const HR_SAY = ["Hyah!", "Neigh!", "Gimme gold!", "Ha ha ha!", "Out of the way!"];
 function hrOk() { return started && !INTR && !INV && !raid && !P.dead && P.lv >= 3 && !hasEv('peace') && !inSafe(P.x, P.y); }
@@ -4158,6 +4158,9 @@ AN.owl.fly = 0; MT.A_owl.fly = false; // 부엉이도 다리가 있어서 땅에
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ctx.canvas.width, wl + bob); ctx.clip(); const r = _da2(sp, x, y + sink + bob, dir, moving, walk, hf, flash, alpha, rider); ctx.restore();
     const sw = IMG.swimL || IMG.swim; if (sw) { const k = Math.max(1, ((r && r.fw) || 16) / 18), fr = Math.floor(NOW * (moving ? 7 : 3)) % 4; ctx.globalAlpha = alpha; ctx.drawImage(sw, (dir | 0) * 32, fr * 32, 32, 32, Math.round(x - 16 * k - cam.x), Math.round(wl + bob - 21 * k), 32 * k, 32 * k); ctx.globalAlpha = 1; }
     if (moving && Math.random() < .1) burst('drop', x + rnd(-6, 6), y, 1, { up0: 10, up1: 40 }); return r; }; }
+
+// 이름·체력바가 탄 사람·나는 몸에 가리지 않게 머리 위로
+for (const k of FLYK) if (MT['A_' + k]) MT['A_' + k].h = AN[k].seg ? 48 : AN[k].fly ? 28 : 14;
 
 // ───── 관리자 테스트 계정: 채팅창에 「/admin 관리자키」 → 무적 · 모든 펫 · 무한 자원 · 다른 사람에게 안 보이고 주고받기·공개 기록 막힘 ─────
 // 켜고 끄는 건 서버가 Render 의 ADMIN_KEY 로 확인해요 (키는 코드에 없어요)
