@@ -4022,7 +4022,20 @@ const EGG = { dragony: 60000, dragon: 25000, spirit: 9000, owl: 3000, butterfly:
       P.gold -= cost; P.pets.push({ u: ++uidSeq, sp: k, x: P.x - 10, y: P.y + 4, hun: 100, thr: 100, zero: 0, stay: 0, dir: 0, walk: 0, moving: false, hf: 1, cd: 0, atk: 0, nm: a.n });
       burst('spark', P.x, P.y - 12, 14); fx('circle', P.x, P.y - 8, { scale: 1.4 }); sfx('bonus', .5); banner(`${a.n} 부화!`, a.ride ? '가까이 가서 V로 타고 하늘을 날아요' : '하늘을 날며 따라와요'); save(); openShop(); });
     row.append(ic, t, b); box.insertBefore(row, fr); } }; }
-window.__fly = () => ({ openShop, AN });
+window.__fly = () => ({ openShop, AN, drawRider, ctx, cam, IMG });
+// ───── 타는 모습 다시: 동물은 조금 크게, 사람은 다리를 숨기고 등 위에 앉게 · 앞을 볼 땐 사람이 머리 뒤에 ─────
+const RIDE_K = { horse: 1.35, horseb: 1.4, donkey: 1.25, boar: 1.3, lion: 1.3, cow: 1.3, croc: 1.2 };
+drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[sp]; if (!a) return; const im = IMG['c_' + ch], ms = !!a.ms, fly = !!a.fly, dir = e.dir | 0;
+  const k = ms ? 1 : (RIDE_K[sp] || 1.3), bob = moving ? Math.round(Math.abs(Math.sin(walk * Math.PI * (ms ? 7 : 10))) * 1.5) : fly ? Math.round(Math.sin(NOW * 6) + 1) * .5 | 0 : 0;
+  const s = ms ? 16 * (a.big || (fly ? 1.1 : 1.3)) : 0, lift = fly ? 12 : 0, mH = ms ? s : (sp === 'lion' && dir === 0 ? 23 : 16) * k, mTop = e.y - lift - mH;
+  const sc = f => { if (k === 1) return f(); const X = e.x - cam.x, Y = e.y - cam.y; ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); f(); ctx.restore(); };
+  const mount = () => sc(() => { if (!ms && dir === 1 && a.side) { const hm = IMG['an_' + a.im]; if (!hm) return; const fw = hm.width / 2, fh = hm.height, cut = Math.round(fh * .45), fr = moving ? Math.floor(walk * 10) % 2 : 0;
+      ctx.globalAlpha = alpha * .5; ctx.drawImage(IMG.shadow, Math.round(e.x - fw * .45 - cam.x), Math.round(e.y - 4 - cam.y), Math.round(fw * .9), 7); ctx.globalAlpha = alpha; ctx.drawImage(hm, fr * fw, cut, fw, fh - cut, Math.round(e.x - fw / 2 - cam.x), Math.round(e.y - fh + 1 - cam.y) + cut, fw, fh - cut); ctx.globalAlpha = 1; }
+    else drawAnimalAt(sp, e.x, e.y, ms ? dir : (dir === 0 ? 0 : a.side ? 2 : dir), moving, walk, hf, flash, alpha, true); });
+  const rider = (y, cut) => { if (!im) return; const side = dir === 2 || dir === 3, x = e.x - 8 - (side && !ms ? hf * 2 : 0); ctx.globalAlpha = alpha; ctx.drawImage(im, dir * 16, 0, 16, cut, Math.round(x - cam.x), Math.round(y - bob - cam.y), 16, cut); ctx.globalAlpha = 1; };
+  if (dir === 0) { rider(mTop + (ms ? s * .38 : 5 * k) - 12, 12); mount(); } // 앞을 볼 때: 사람이 동물 머리 뒤에 앉아요
+  else { mount(); const seat = ms ? mTop + s * .42 : e.y - mH * (dir === 1 ? .5 : .6); rider(seat - 11, 11); } };
+AN.eagle.big = 1.6; AN.croc.big = 1.5;
 
 
 // ───── 시작 ─────
