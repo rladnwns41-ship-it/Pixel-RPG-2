@@ -4107,6 +4107,7 @@ AN.eagle.fly = 0; AN.eagle.big = 1.3; MT.A_eagle.fly = false;
 // 캐릭터에 붙는 효과(아우라·원)는 탈것에 올라탄 높이만큼 올려서 몸 한가운데에
 function rideLift(e) { const sp = e === P ? (P.ride ? P.ride.sp : null) : e.rd, a = sp && AN[sp]; if (!a) return 0; return a.seg ? 30 : a.fly ? 22 : 9; }
 { const _fx = fx; fx = function (name, x, y, o = {}) { const tg = o.follow || (Math.abs(x - P.x) < 3 && y <= P.y + 2 && y >= P.y - 30 ? P : null); if (tg && (tg === P || tg.rd)) y -= rideLift(tg); return _fx(name, x, y, o); }; }
+AN.owl.fly = 0; MT.A_owl.fly = false; // 부엉이도 다리가 있어서 땅에서 걸어요
 
 // ───── 관리자 테스트 계정: 채팅창에 「/admin 관리자키」 → 무적 · 모든 펫 · 무한 자원 · 다른 사람에게 안 보이고 주고받기·공개 기록 막힘 ─────
 // 켜고 끄는 건 서버가 Render 의 ADMIN_KEY 로 확인해요 (키는 코드에 없어요)
