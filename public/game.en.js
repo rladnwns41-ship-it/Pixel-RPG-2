@@ -3897,15 +3897,15 @@ try { for (const k in TRAPK) GROUNDK.add(k); } catch (e) {}
 
 // ───── 떠돌이 기마단: 말 탄 떠돌이 부족이 대륙을 휘젓고 다녀요 ─────
 // 빙빙 돌다가 들이받고, 창을 던지고, 금화를 훔쳐 달아나요 · 쫓아가서 잡으면 훔친 금화를 더 얹어 돌려받아요
-MT.HR_Ninja = { n: "Wanderer Rider", s: 'hr', ch: 'NinjaRed', mount: 'horse', spd: 84, r: 7, h: 36, hpM: 1.3 };
-MT.HR_Gray = { n: "Wanderer Lancer", s: 'hr', ch: 'NinjaGray', mount: 'horseb', spd: 92, r: 7, h: 36, hpM: 1.2, spear: 1 };
-MT.HR_Cave = { n: "Wanderer Club Rider", s: 'hr', ch: 'Caveman', mount: 'donkey', spd: 74, r: 7, h: 34, hpM: 1.8 };
-MT.HR_Chief = { n: "Wanderer Rider Chief", s: 'hr', ch: 'Samurai', mount: 'horseb', spd: 88, r: 8, h: 38, hpM: 3.2, spear: 1 };
+MT.HR_Ninja = { n: "Wanderer Rider", s: 'hr', ch: 'NinjaRed', mount: 'horse', spd: 84, r: 7, h: 36, hpM: 2.6 };
+MT.HR_Gray = { n: "Wanderer Lancer", s: 'hr', ch: 'NinjaGray', mount: 'horseb', spd: 92, r: 7, h: 36, hpM: 2.4, spear: 1 };
+MT.HR_Cave = { n: "Wanderer Club Rider", s: 'hr', ch: 'Caveman', mount: 'donkey', spd: 74, r: 7, h: 34, hpM: 3.6 };
+MT.HR_Chief = { n: "Wanderer Rider Chief", s: 'hr', ch: 'Samurai', mount: 'horseb', spd: 88, r: 8, h: 38, hpM: 6.5, spear: 1 };
 var HRB = null, hrNext = 0, hrChk = 0;
 const HR_SAY = ["Hyah!", "Neigh!", "Gimme gold!", "Ha ha ha!", "Out of the way!"];
 function hrOk() { return started && !INTR && !INV && !raid && !P.dead && P.lv >= 3 && !hasEv('peace') && !inSafe(P.x, P.y); }
 function hrSpawn() {
-  const lv = Math.max(4, Math.round(P.lv * .95)), n = Math.min(6, 3 + Math.floor(P.lv / 20) + (nightK() > .5 ? 1 : 0)), a = rnd(0, 6.28), list = [], types = ['HR_Ninja', 'HR_Gray', 'HR_Cave'];
+  const lv = Math.max(4, P.lv + 2), n = Math.min(6, 3 + Math.floor(P.lv / 20) + (nightK() > .5 ? 1 : 0)), a = rnd(0, 6.28), list = [], types = ['HR_Ninja', 'HR_Gray', 'HR_Cave'];
   for (let i = 0; i < n; i++) { let x = 0, y = 0, ok = false;
     for (let k = 0; k < 16 && !ok; k++) { const aa = a + rnd(-.45, .45), r = rnd(250, 320); x = P.x + Math.cos(aa) * r; y = P.y + Math.sin(aa) * r; ok = !blocked(x, y) && !blocked(x, y - 6) && !inSafe(x, y); }
     if (!ok) continue;
@@ -3941,12 +3941,12 @@ function hrStep(m, dt) { const h = m.hr, dx = P.x - m.x, dy = P.y - m.y, d = Mat
   if (h.st === 'ring') { h.ang += h.cw * dt * .95; const R = 92 + (m.t.spear ? 30 : 0), tx = P.x + Math.cos(h.ang) * R, ty = P.y + Math.sin(h.ang) * R * .8;
     hrGo(m, tx - m.x, ty - m.y, sp0, dt);
     if (NOW > h.act && d < 200 && !P.dead) {
-      if (m.t.spear && d < 170 && Math.random() < .6) { h.act = NOW + rnd(2.2, 4); const a = Math.atan2(dy, dx), dmg = (6 + m.lv * 4.2) * .9;
+      if (m.t.spear && d < 170 && Math.random() < .6) { h.act = NOW + rnd(2.2, 4); const a = Math.atan2(dy, dx), dmg = (6 + m.lv * 4.2) * 1.25;
         projs.push({ name: 'arrow', x: m.x, y: m.y - 14, vx: Math.cos(a) * 160, vy: Math.sin(a) * 160, t: 0, life: 1.3, mult: 0, o: {}, remote: true, hit: new Set(), rot: a, enemy: true, dmg, c: { remote: true } }); sfx('launch', .25); hrSay(m, "Take this!"); }
       else { h.st = 'charge'; h.cx = dx / d; h.cy = dy / d; h.until = NOW + (d + 80) / (sp0 * 1.9); h.hit = false; hrSay(m, "Hyah!"); sfx('whoosh', .35); } }
     return; }
   if (h.st === 'charge') { hrGo(m, h.cx, h.cy, sp0 * 1.9, dt);
-    if (!h.hit && !P.dead && d < m.r + 16) { h.hit = true; const dmg = (6 + m.lv * 4.2) * 1.3 * (m.t === MT.HR_Chief ? 1.5 : 1) * (1 + .25 * nightK());
+    if (!h.hit && !P.dead && d < m.r + 16) { h.hit = true; const dmg = (6 + m.lv * 4.2) * 1.8 * (m.t === MT.HR_Chief ? 1.5 : 1) * (1 + .25 * nightK());
       const got = hurtPlayer(dmg); fx('claw', P.x, P.y - 8, { fps: 20 }); shake(2.5); sfx('impact2', .45);
       for (let k = 0; k < 4; k++) moveEnt(P, h.cx * 4, h.cy * 4); /* 말에 치여 밀려나요 */
       const nf = HRB.mobs.some(o => o.hr && o.hr.st === 'flee');
@@ -3961,7 +3961,7 @@ function hrStep(m, dt) { const h = m.hr, dx = P.x - m.x, dy = P.y - m.y, d = Mat
     if (!HRB) return;
     for (const m of HRB.mobs) if (!m.dead && !m.gone && mobs.includes(m)) hrStep(m, dt);
     if (HRB.mobs.every(m => m.dead || m.gone || !mobs.includes(m))) {
-      if (HRB.killed >= HRB.n) { const g = 80 + P.lv * 25; P.gold += g; gainExp(60 + P.lv * 12); banner("Riders Routed!", `You defeated the whole band · +${g}G`); sfx('bonus', .55); save(); }
+      if (HRB.killed >= HRB.n) { const g = 150 + P.lv * 40; P.gold += g; gainExp(60 + P.lv * 12); banner("Riders Routed!", `You defeated the whole band · +${g}G`); sfx('bonus', .55); save(); }
       HRB = null; hrNext = NOW + rnd(150, 260) * (nightK() > .5 ? .6 : 1); } }; }
 { const _k = killMob; killMob = function (m) { _k(m); if (!m.hr) return; if (HRB && HRB.mobs.includes(m)) HRB.killed++;
     if (m.hr.loot) { const g = Math.round(m.hr.loot * 1.5); P.gold += g; num(m.x, m.y - m.h - 16, `+${g}G recovered!`, '#ffcf40', true); log(`💰 You got your gold back! (+${g}G)`, 'k'); m.hr.loot = 0; }
