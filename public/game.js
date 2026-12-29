@@ -875,7 +875,7 @@ function rebuildSets0() { DS.clear(); BO.clear(); TERR.clear(); const lvc = {};
   const paint = (tb, cx, cy, r) => { for (let gy = Math.floor((cy - r) / 4); gy <= Math.floor((cy + r) / 4); gy++) for (let gx = Math.floor((cx - r) / 4); gx <= Math.floor((cx + r) / 4); gx++) if (Math.hypot(gx * 4 + 2 - cx, gy * 4 + 2 - cy) <= r) { const k = K2(gx, gy); if (!TERR.has(k)) TERR.set(k, tb); } };
   // 영토 = 부족 중심에서 원형 (반경은 경계 밖 몬스터를 밀어낸 만큼 커짐) + 건물 바로 주변
   for (const [tb, list] of all) { if (tb && list.length && !lvc[tb]) { lvc[tb] = 1; const t = TRB.get(tb); if (t) paint(terrOwner(tb), t.cx, t.cy, TER(tb)); } }
-  for (const [tb, list] of all) for (const b of list) { if (!RUIN.has(K2(b.tx, b.ty))) markBuild(b, true); if (tb) paint(terrOwner(tb), b.tx + b.w / 2, b.ty + b.h - 1, 3); } }
+  for (const [tb, list] of all) for (const b of list) { if (!RUIN.has(K2(b.tx, b.ty)) && !(b.k && rotStage(b) >= 3)) markBuild(b, true); /* 다 썩어 무너진 건 지나갈 수 있어요 */ if (tb) paint(terrOwner(tb), b.tx + b.w / 2, b.ty + b.h - 1, 3); } }
 // ───── 마을 생성기: 흙길·광장·성문 길·마당 소품·주민 ─────
 let VDchunks = new Set(), VPROPS = [], VILLS = [];
 const isWallK = k => /^(post|wall|palisade|fence|bwall|rail)/.test(k);
@@ -4039,7 +4039,7 @@ drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[
   const mount = () => sc(() => { /* 위로 갈 때 정면 그림을 잘라 쓰면 벌레처럼 보여서 옆모습으로 */
     drawAnimalAt(sp, e.x, e.y, ms ? dir : (dir === 0 ? 0 : a.side ? 2 : dir), moving, walk, hf, flash, alpha, true); });
   const rider = (y, cut) => { if (!im) return; const side = dir === 2 || dir === 3 || (dir === 1 && !ms && !!a.side), x = e.x - 8 - (side ? hf * (ms ? s * (fly ? .2 : .14) : 2) : 0); /* 옆을 볼 땐 머리 말고 등 쪽에 앉아요 */ ctx.globalAlpha = alpha; const cd = dir === 1 && !ms && a.side ? (hf < 0 ? 2 : 3) : dir; /* 위로 갈 땐 말이 옆모습이니 사람도 같은 옆을 봐요 */ ctx.drawImage(im, cd * 16, 0, 16, cut, Math.round(x - cam.x), Math.round(y - bob - cam.y), 16, cut); ctx.globalAlpha = 1; };
-  if (dir === 0) { rider(mTop + (ms ? s * (fly ? .38 : .12) : 2 * k) - 13, 13); mount(); } // 앞을 볼 때: 사람이 동물 머리 뒤에 앉아요
+  if (dir === 0) { rider(mTop + (ms ? (fly ? s * .38 : 3) : 2 * k) - 13, 13); mount(); } // 앞을 볼 때: 사람이 동물 머리 뒤에 앉아요
   else if (ms) { mount(); rider(mTop + s * (fly ? .3 : .28) - 12, fly ? 11 : 13); }
   else { const bk = { horse: 3, horseb: 3, donkey: 3, lion: 1, cow: 2, boar: 1 }[sp] ?? 2; rider(e.y - (16 - bk) * k - 11, 16); mount(); } }; /* 엉덩이가 등 높이에 오게 */ /* 사람을 먼저 다 그리고 말을 위에 → 다리는 말 몸통에 자연스럽게 가려요 (잘린 줄 없음) */
 AN.eagle.big = 1.6; AN.croc.big = 1.5;
@@ -4124,12 +4124,15 @@ for (const k of FLYK) if (MT['A_' + k]) MT['A_' + k].h = AN[k].seg ? 48 : AN[k].
 
 // 상식적으로 못 타는 것은 못 타게 (독수리) · 티라노는 탈 수 있게
 delete AN.eagle.ride;
-AN.trex = { n: '티라노', ms: 'TRex', food: ['meat', 'rawmeat'], spd: 58, hp: 4.5, tame: 6, atk: 2.4, ride: 2.3, weak: 1, big: 1.9, meat: 3 };
-AN.trexg = { n: '회색 티라노', ms: 'TRexGrey', food: ['meat', 'rawmeat'], spd: 60, hp: 5, tame: 7, atk: 2.6, ride: 2.4, weak: 1, big: 2, meat: 3 };
+AN.trex = { n: '티라노', ms: 'TRex', food: ['meat', 'rawmeat'], spd: 58, hp: 4.5, tame: 6, atk: 2.4, ride: 2.3, weak: 1, big: 1.6, meat: 3 };
+AN.trexg = { n: '회색 티라노', ms: 'TRexGrey', food: ['meat', 'rawmeat'], spd: 60, hp: 5, tame: 7, atk: 2.6, ride: 2.4, weak: 1, big: 1.7, meat: 3 };
 for (const k of ['trex', 'trexg']) { const a = AN[k]; a.im = a.ms; IMGS['m_' + a.ms] = 'm/' + a.ms; IMGS['anf_' + k] = 'm/' + a.ms + '_f';
   MT['A_' + k] = { n: '야생 ' + a.n, s: 'a', sp: k, spd: a.spd, r: 8, h: 30, hpM: a.hp, passive: false, neutral: false, fly: false, swim: false, aqua: false }; }
 EGG.trex = 20000; EGG.trexg = 35000;
 { const _as2 = animalSpawn; animalSpawn = function (tx, ty, r1, inCoreZ, dv, m, B) { const t = _as2(tx, ty, r1, inCoreZ, dv, m, B); if (inCoreZ || dv < 160) return t; const h = hash2(tx, ty, 778); return h < .025 ? 'A_trex' : h < .035 && dv > 260 ? 'A_trexg' : t; }; }
+
+// 썩어서 무너진 단계(3)로 넘어가는 순간 길막 정보도 바로 다시 계산
+{ let last = -1; setInterval(() => { if (!started) return; let n = 0; for (const b of P.builds) if (b.k && rotStage(b) >= 3) n++; for (const [, w] of WB) for (const b of w.list) if (b.k && rotStage(b) >= 3) n++; if (n !== last) { if (last >= 0) rebuildSets(); last = n; } }, 3000); }
 
 // ───── 관리자 테스트 계정: 채팅창에 「/admin 관리자키」 → 무적 · 모든 펫 · 무한 자원 · 다른 사람에게 안 보이고 주고받기·공개 기록 막힘 ─────
 // 켜고 끄는 건 서버가 Render 의 ADMIN_KEY 로 확인해요 (키는 코드에 없어요)
