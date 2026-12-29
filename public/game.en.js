@@ -4080,7 +4080,8 @@ drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[
     drawAnimalAt(sp, e.x, e.y, ms ? dir : (dir === 0 ? 0 : a.side ? 2 : dir), moving, walk, hf, flash, alpha, true); });
   const rider = (y, cut) => { if (!im) return; const side = dir === 2 || dir === 3, x = e.x - 8 - (side ? hf * (ms ? s * .2 : 2) : 0); /* 옆을 볼 땐 머리 말고 등 쪽에 앉아요 */ ctx.globalAlpha = alpha; ctx.drawImage(im, dir * 16, 0, 16, cut, Math.round(x - cam.x), Math.round(y - bob - cam.y), 16, cut); ctx.globalAlpha = 1; };
   if (dir === 0) { rider(mTop + (ms ? s * .38 : 2 * k) - 13, 13); mount(); } // 앞을 볼 때: 사람이 동물 머리 뒤에 앉아요
-  else { mount(); const seat = ms ? mTop + s * .3 : e.y - mH * .62; rider(seat - 12, ms ? 11 : 14); } }; /* 몸통까지 보이게 (다리 2줄만 등에 묻혀요) */
+  else if (ms) { mount(); rider(mTop + s * .3 - 12, 11); }
+  else { const bk = { horse: 3, horseb: 3, donkey: 3, lion: 1, cow: 2, boar: 1 }[sp] ?? 2; rider(e.y - (16 - bk) * k - 11, 16); mount(); } }; /* 엉덩이가 등 높이에 오게 */ /* 사람을 먼저 다 그리고 말을 위에 → 다리는 말 몸통에 자연스럽게 가려요 (잘린 줄 없음) */
 AN.eagle.big = 1.6; AN.croc.big = 1.5;
 // ───── 진짜 큰 용: 보스 용 그림(머리·날개·몸통 마디·꼬리)을 이어 붙여, 몸이 뱀처럼 따라오고 날개를 퍼덕여요 ─────
 const DRG = { dragon: 'Green', dragony: 'Blue' };
@@ -4149,6 +4150,14 @@ AN.eagle.fly = 0; AN.eagle.big = 1.3; MT.A_eagle.fly = false;
 function rideLift(e) { const sp = e === P ? (P.ride ? P.ride.sp : null) : e.rd, a = sp && AN[sp]; if (!a) return 0; return a.seg ? 30 : a.fly ? 22 : 9; }
 { const _fx = fx; fx = function (name, x, y, o = {}) { const tg = o.follow || (Math.abs(x - P.x) < 3 && y <= P.y + 2 && y >= P.y - 30 ? P : null); if (tg && (tg === P || tg.rd)) y -= rideLift(tg); return _fx(name, x, y, o); }; }
 AN.owl.fly = 0; MT.A_owl.fly = false; // 부엉이도 다리가 있어서 땅에서 걸어요
+
+// 물 위의 동물은 헤엄치는 모습: 몸 아래는 물에 잠기고, 위아래로 둥실, 물결 고리
+{ const _da2 = drawAnimalAt; drawAnimalAt = function (sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) { const a = AN[sp];
+    if (!a || a.fly || a.aqua || a.seg || INTR || !onWater(x, y)) return _da2(sp, x, y, dir, moving, walk, hf, flash, alpha, rider);
+    const bob = Math.round(Math.sin(NOW * 4 + x * .03)), sink = 2, wl = Math.round(y - 3 - cam.y);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, ctx.canvas.width, wl + bob); ctx.clip(); const r = _da2(sp, x, y + sink + bob, dir, moving, walk, hf, flash, alpha, rider); ctx.restore();
+    const sw = IMG.swimL || IMG.swim; if (sw) { const k = Math.max(1, ((r && r.fw) || 16) / 18), fr = Math.floor(NOW * (moving ? 7 : 3)) % 4; ctx.globalAlpha = alpha; ctx.drawImage(sw, (dir | 0) * 32, fr * 32, 32, 32, Math.round(x - 16 * k - cam.x), Math.round(wl + bob - 21 * k), 32 * k, 32 * k); ctx.globalAlpha = 1; }
+    if (moving && Math.random() < .1) burst('drop', x + rnd(-6, 6), y, 1, { up0: 10, up1: 40 }); return r; }; }
 
 // ───── 관리자 테스트 계정: 채팅창에 「/admin 관리자키」 → 무적 · 모든 펫 · 무한 자원 · 다른 사람에게 안 보이고 주고받기·공개 기록 막힘 ─────
 // 켜고 끄는 건 서버가 Render 의 ADMIN_KEY 로 확인해요 (키는 코드에 없어요)
