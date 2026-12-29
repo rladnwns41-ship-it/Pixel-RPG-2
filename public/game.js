@@ -3876,9 +3876,15 @@ function hrSpawn() {
   banner('떠돌이 기마단 출현!', '말 탄 떠돌이 부족이 금화를 노리고 달려와요'); sfx('alert', .6); shake(2);
   log('🐎 떠돌이 기마단이 나타났어요! 금화를 훔쳐 달아나는 놈은 쫓아가서 잡아요', 'k'); }
 function hrSay(m, t, c = '#ffd36b') { num(m.x, m.y - m.h - 8, t, c); }
+// 말은 풀숲·나무 사이로 달려요 (건물·성벽·물만 막혀요)
+function hrBlk(x, y) { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); return BO.has(K2(tx, ty)) || WALLS.has(K2(tx, ty)) || isWaterT(tx, ty); }
+function hrMove(m, dx, dy) { const ok = (x, y) => !hrBlk(x - 4, y) && !hrBlk(x + 4, y) && !hrBlk(x, y - 4); let mv = false; if (dx && ok(m.x + dx, m.y)) { m.x += dx; mv = true; } if (dy && ok(m.x, m.y + dy)) { m.y += dy; mv = true; } return mv; }
+function hrFace(m, vx, vy) { m.svx = (m.svx || 0) * .85 + vx * .15; m.svy = (m.svy || 0) * .85 + vy * .15; const ax = Math.abs(m.svx), ay = Math.abs(m.svy), cur = m.dir | 0;
+  const nd = cur === 2 || cur === 3 ? (ay > ax * 1.6 ? (m.svy < 0 ? 1 : 0) : (m.svx < 0 ? 2 : 3)) : (ax > ay * 1.6 ? (m.svx < 0 ? 2 : 3) : (m.svy < 0 ? 1 : 0));
+  if (nd === cur) { m.dc = null; return; } if (m.dc !== nd) { m.dc = nd; m.dct = NOW; } else if (NOW - m.dct > .22) { m.dir = nd; m.dc = null; } } /* 방향이 휙휙 안 바뀌게 */
 function hrGo(m, vx, vy, s, dt) { const h = m.hr, l = Math.hypot(vx, vy) || 1, mx = vx / l * s * dt, my = vy / l * s * dt;
-  let ok = moveEnt(m, mx, my); if (!ok) { ok = moveEnt(m, -my * h.cw, mx * h.cw); if (!ok) h.cw *= -1; } /* 막히면 옆으로 비켜 달려요 */
-  if (ok) { m.moving = true; m.walk = (m.walk || 0) + dt; m.dir = dirOf(vx, vy); if (Math.random() < dt * 5) fx('smoke', m.x - vx / l * 6, m.y, { add: false, alpha: .35, scale: .5 }); } }
+  let ok = hrMove(m, mx, my); if (!ok) { ok = hrMove(m, -my * h.cw, mx * h.cw); if (!ok) h.cw *= -1; } /* 막히면 옆으로 비켜 달려요 */
+  if (ok) { m.moving = true; m.walk = (m.walk || 0) + dt; hrFace(m, vx / l, vy / l); if (Math.random() < dt * 5) fx('smoke', m.x - vx / l * 6, m.y, { add: false, alpha: .35, scale: .5 }); } }
 function hrStep(m, dt) { const h = m.hr, dx = P.x - m.x, dy = P.y - m.y, d = Math.hypot(dx, dy) || 1, sp0 = m.t.spd * (m.slow > NOW ? .45 : 1);
   m.sp.x = m.x; m.sp.y = m.y; if (NOW < m.stun) return;
   if (NOW > (h.chk || 0)) { if (h.px != null && Math.hypot(m.x - h.px, m.y - h.py) < 8 && h.st !== 'charge') { h.wa = rnd(0, 6.28); h.wt = NOW + .9; h.cw *= -1; } h.px = m.x; h.py = m.y; h.chk = NOW + 1; } /* 나무에 막혀 멈추면 잠깐 다른 길로 */
@@ -4029,12 +4035,11 @@ drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[
   const k = ms ? 1 : (RIDE_K[sp] || 1.3), bob = moving ? Math.round(Math.abs(Math.sin(walk * Math.PI * (ms ? 7 : 10))) * 1.5) : fly ? Math.round(Math.sin(NOW * 6) + 1) * .5 | 0 : 0;
   const s = ms ? 16 * (a.big || (fly ? 1.1 : 1.3)) : 0, lift = fly ? 12 : 0, mH = ms ? s : (sp === 'lion' && dir === 0 ? 23 : 16) * k, mTop = e.y - lift - mH;
   const sc = f => { if (k === 1) return f(); const X = e.x - cam.x, Y = e.y - cam.y; ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); f(); ctx.restore(); };
-  const mount = () => sc(() => { if (!ms && dir === 1 && a.side) { const hm = IMG['an_' + a.im]; if (!hm) return; const fw = hm.width / 2, fh = hm.height, cut = Math.round(fh * .45), fr = moving ? Math.floor(walk * 10) % 2 : 0;
-      ctx.globalAlpha = alpha * .5; ctx.drawImage(IMG.shadow, Math.round(e.x - fw * .45 - cam.x), Math.round(e.y - 4 - cam.y), Math.round(fw * .9), 7); ctx.globalAlpha = alpha; ctx.drawImage(hm, fr * fw, cut, fw, fh - cut, Math.round(e.x - fw / 2 - cam.x), Math.round(e.y - fh + 1 - cam.y) + cut, fw, fh - cut); ctx.globalAlpha = 1; }
-    else drawAnimalAt(sp, e.x, e.y, ms ? dir : (dir === 0 ? 0 : a.side ? 2 : dir), moving, walk, hf, flash, alpha, true); });
+  const mount = () => sc(() => { /* 위로 갈 때 정면 그림을 잘라 쓰면 벌레처럼 보여서 옆모습으로 */
+    drawAnimalAt(sp, e.x, e.y, ms ? dir : (dir === 0 ? 0 : a.side ? 2 : dir), moving, walk, hf, flash, alpha, true); });
   const rider = (y, cut) => { if (!im) return; const side = dir === 2 || dir === 3, x = e.x - 8 - (side && !ms ? hf * 2 : 0); ctx.globalAlpha = alpha; ctx.drawImage(im, dir * 16, 0, 16, cut, Math.round(x - cam.x), Math.round(y - bob - cam.y), 16, cut); ctx.globalAlpha = 1; };
   if (dir === 0) { rider(mTop + (ms ? s * .38 : 5 * k) - 12, 12); mount(); } // 앞을 볼 때: 사람이 동물 머리 뒤에 앉아요
-  else { mount(); const seat = ms ? mTop + s * .42 : e.y - mH * (dir === 1 ? .5 : .6); rider(seat - 11, 11); } };
+  else { mount(); const seat = ms ? mTop + s * .42 : e.y - mH * .6; rider(seat - 11, 11); } };
 AN.eagle.big = 1.6; AN.croc.big = 1.5;
 // ───── 진짜 큰 용: 보스 용 그림(머리·날개·몸통 마디·꼬리)을 이어 붙여, 몸이 뱀처럼 따라오고 날개를 퍼덕여요 ─────
 const DRG = { dragon: 'Green', dragony: 'Blue' };
@@ -4058,15 +4063,18 @@ function drawDragon(sp, x, y, alpha, rider) { const a = AN[sp], c = DRG[sp], S =
     items.push([sy, () => { if (n === 'BodyEnd') { const [qx, qy] = pos[i - 1]; blit(im(n), sx, cy, Math.atan2(sy - qy, sx - qx) - Math.PI / 2); } else blit(im(n), sx, cy); }]);
     if (i === 1) { items.push([sy - .2, () => { const W = im('Wing'); if (!W) return; const f = Math.sin(NOW * 7) * .35, ww = W.width * S, wh = W.height * S;
         for (const s of [-1, 1]) { ctx.save(); ctx.translate(Math.round(sx + s * 5 * z - cam.x), Math.round(cy - 4 * z - cam.y)); ctx.scale(s, 1); ctx.rotate(-f - .15); ctx.drawImage(W, -2 * z, -wh + 6 * z, ww, wh); ctx.restore(); } }]);
-      if (rider) items.push([y - sy > 6 * z ? sy + .1 : y + .4, () => rider(sx, cy - 7 * z)]); } }
+      if (rider) { const vx = x - sx, vy = y - sy, ax = Math.abs(vx), ay = Math.abs(vy), cur = tr.rd == null ? 0 : tr.rd; /* 사람은 용이 가는 쪽을 봐요 (휙휙 안 바뀌게) */
+        const nd = ax + ay < 2 * z ? cur : cur === 2 || cur === 3 ? (ay > ax * 1.4 ? (vy < 0 ? 1 : 0) : (vx < 0 ? 2 : 3)) : (ax > ay * 1.4 ? (vx < 0 ? 2 : 3) : (vy < 0 ? 1 : 0));
+        if (nd !== cur) { if (tr.rdc !== nd) { tr.rdc = nd; tr.rdt = NOW; } else if (NOW - tr.rdt > .2) { tr.rd = nd; tr.rdc = null; } } else tr.rdc = null;
+        items.push([y - sy > 6 * z ? sy + .1 : y + .4, () => rider(sx, cy - 7 * z, tr.rd == null ? 0 : tr.rd)]); } } }
   items.push([y + .3, () => { const H = im('Head'), hx = x, hy = y - lift - bob(0) - 4 * z; if (!H) return;
     if (y - pos[1][1] < -4 * z) { const w = H.width * S, h = H.height * S, B = im('Body1'); ctx.drawImage(H, 0, 0, H.width, Math.round(H.height * .42), Math.round(hx - w / 2 - cam.x), Math.round(hy - h / 2 - cam.y), w, h * .42); /* 멀어질 땐 뒤통수: 뿔만 보이고 얼굴 대신 등 비늘 */
       if (B) { const bw = B.width * S * 1.35, bh = B.height * S * 1.35; ctx.drawImage(B, Math.round(hx - bw / 2 - cam.x), Math.round(hy - bh / 2 + 3 * z - cam.y), bw, bh); } }
-    else blit(H, hx, hy); }]);
+    else blit(H, hx, hy, clamp((x - pos[1][0]) / (12 * z), -1, 1) * .45); }]); /* 옆으로 날 땐 머리를 그쪽으로 기울여요 */
   items.sort((p, q) => p[0] - q[0]); for (const it of items) it[1](); ctx.globalAlpha = 1; }
 { const _da = drawAnimalAt; drawAnimalAt = function (sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) { const a = AN[sp]; if (a && a.seg) { drawDragon(sp, x, y, alpha, null); return { fw: 30, fh: 30, X: x - 15, Y: y - 44 }; } return _da(sp, x, y, dir, moving, walk, hf, flash, alpha, rider); }; }
 { const _dr = drawRider; drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[sp]; if (!a || !a.seg) return _dr(e, sp, ch, moving, walk, hf, flash, alpha);
-    const im = IMG['c_' + ch], dir = e.dir | 0; drawDragon(sp, e.x, e.y, alpha, (rx, ry) => { if (!im) return; ctx.globalAlpha = alpha; ctx.drawImage(im, dir * 16, 0, 16, 11, Math.round(rx - 8 - cam.x), Math.round(ry - 11 - cam.y), 16, 11); }); }; }
+    const im = IMG['c_' + ch]; drawDragon(sp, e.x, e.y, alpha, (rx, ry, dir) => { if (!im) return; ctx.globalAlpha = alpha; ctx.drawImage(im, dir * 16, 0, 16, 11, Math.round(rx - 8 - cam.x), Math.round(ry - 11 - cam.y), 16, 11); }); }; }
 
 // 하늘을 나는 건 땅 위 동물·사람보다 위에 그려요 (큰 용은 나무·지붕보다도 위)
 function flyZ(k, e) { let sp = null; if (k === 5 || k === 4) sp = e === P ? (P.ride ? P.ride.sp : null) : e.rd; else if (k === 10 || k === 11) sp = e.sp; else if (k === 3 && e.t && e.t.s === 'a') sp = e.t.sp;
@@ -4077,6 +4085,18 @@ function flyZ(k, e) { let sp = null; if (k === 5 || k === 4) sp = e === P ? (P.r
       for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (fa !== !!(AN[b.sp] || {}).fly) continue; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); const r = rr(a) + rr(b); if (d >= r) continue;
         if (d < .01) { dx = rnd(-1, 1); dy = rnd(-1, 1); d = Math.hypot(dx, dy) || 1; } const push = (r - d) * .5 * k; moveEnt(a, -dx / d * push, -dy / d * push); moveEnt(b, dx / d * push, dy / d * push); }
       if (!fa) { const dx = a.x - P.x, dy = a.y - P.y, d = Math.hypot(dx, dy); if (d < 10 && d > .01) moveEnt(a, dx / d * (10 - d) * k, dy / d * (10 - d) * k); } } }; }
+
+// 나는 펫은 땅 길을 따라오지 않고 내 뒤쪽 하늘을 부드럽게 따라와요 (용수철처럼 · 줄지어 옆으로 벌려서)
+{ const _up2 = updPets; updPets = function (dt) { const fl = P.pets.filter(p => p !== P.ride && !p.stay && AN[p.sp] && AN[p.sp].fly), keep = fl.map(p => [p.x, p.y]); _up2(dt); if (INTR && !INTR.cave) return;
+    let fi = 0; fl.forEach((p, i) => { const a = AN[p.sp];
+      if (a.atk && mobs.some(m => !m.dead && hostile(m) && Math.hypot(m.x - p.x, m.y - p.y) < 120 && Math.hypot(m.x - P.x, m.y - P.y) < 180)) return; /* 싸울 땐 원래대로 */
+      p.x = keep[i][0]; p.y = keep[i][1]; fi++;
+      const f = DV[P.dir] || [0, 1], side = (fi % 2 ? 1 : -1) * Math.ceil(fi / 2) * (a.seg ? 30 : 16) - (fi % 2 ? 0 : 0), back = a.seg ? 40 : 22, w = a.seg ? 3.2 : 4.2;
+      const tx = P.x - f[0] * back - f[1] * side, ty = P.y - f[1] * back + f[0] * side;
+      if (Math.hypot(tx - p.x, ty - p.y) > 300) { p.x = tx; p.y = ty; p.fvx = p.fvy = 0; }
+      p.fvx = (p.fvx || 0) + ((tx - p.x) * w * w - 2 * w * (p.fvx || 0)) * dt; p.fvy = (p.fvy || 0) + ((ty - p.y) * w * w - 2 * w * (p.fvy || 0)) * dt;
+      const sp = Math.hypot(p.fvx, p.fvy), mx = 260; if (sp > mx) { p.fvx *= mx / sp; p.fvy *= mx / sp; }
+      p.x += p.fvx * dt; p.y += p.fvy * dt; p.vx = p.fvx; p.vy = p.fvy; p.moving = sp > 8; if (p.moving) p.walk += dt; }); }; }
 
 // ───── 관리자 테스트 계정: 채팅창에 「/admin 관리자키」 → 무적 · 모든 펫 · 무한 자원 · 다른 사람에게 안 보이고 주고받기·공개 기록 막힘 ─────
 // 켜고 끄는 건 서버가 Render 의 ADMIN_KEY 로 확인해요 (키는 코드에 없어요)
