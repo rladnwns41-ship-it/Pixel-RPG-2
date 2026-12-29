@@ -4,9 +4,11 @@ package main
 // 네트워크/Firebase 는 다른 고루틴에서 하고 결과만 h.ev 로 넘겨요.
 
 import (
+	"crypto/subtle"
 	"encoding/json"
 	"fmt"
 	"math"
+	"os"
 	"sort"
 	"strconv"
 	"strings"
@@ -79,7 +81,9 @@ type User struct {
 	dirty     bool
 	client    *Client
 	lastFlush time.Time
-	tradeRev  int // 거래 전 전송된 저장이 거래 결과를 덮어쓰지 않게 구분
+	tradeRev  int  // 거래 전 전송된 저장이 거래 결과를 덮어쓰지 않게 구분
+	admin     bool // 관리자 테스트 계정: 자원 검사 없음 · 다른 사람에게 안 보이고 남과 주고받기 막힘
+	adminTry  int
 }
 
 type Floor struct {
@@ -293,7 +297,15 @@ func (h *Hub) attach(c *Client, u *User) {
 	c.joinAt = time.Now()
 	h.logE(c, "join", fmt.Sprintf("접속 (지금 %d명)", len(h.clients)), nil)
 	c.msg(h.lockMsg(c))
+	if u.hasSave && u.save != nil {
+		if v, _ := u.save["admin"].(bool); v {
+			u.admin = true
+		}
+	}
 	c.msg(map[string]any{"t": "hello", "pid": u.pid, "save": save, "on": len(h.clients), "trRev": u.tradeRev})
+	if u.admin {
+		c.msg(map[string]any{"t": "admin", "on": true})
+	}
 	c.msg(h.whoMsg())
 	if rz := h.razedB[u.pid]; len(rz) > 0 { // 자리를 비운 사이 전쟁으로 부서진 내 건물 → 내 화면에서도 지우기
 		l := make([][3]any, 0, len(rz))
@@ -375,6 +387,16 @@ func (h *Hub) handle(c *Client, m *In) {
 	}
 	if h.locked(c) && m.T != "ping" && m.T != "save" { // 잠겨 있으면 게임 진행 메시지는 무시 (저장만 받아요)
 		return
+	}
+	if m.T == "admin" {
+		h.onAdmin(c, m.S)
+		return
+	}
+	if c.user.admin {
+		switch m.T {
+		case "chat", "drop", "tr_req", "raze", "war", "warq", "wbhit", "xgift", "wardie", "bclaim", "ign", "douse", "pdie":
+			return // 테스트 계정은 다른 사람에게 영향을 주지 않아요
+		}
 	}
 	switch m.T {
 	case "pres":
@@ -529,7 +551,7 @@ func (h *Hub) flushPres() {
 	ents := make([]ent, 0, len(q))
 	for _, c := range q {
 		c.presDirty = false
-		if c.closed || c.pres == nil {
+		if c.closed || c.pres == nil || (c.user != nil && c.user.admin) {
 			continue
 		}
 		e := []byte(`{"peer":`)
@@ -605,7 +627,7 @@ func (h *Hub) tickVis() {
 				if o == c || o.closed {
 					continue
 				}
-				v := near(c, o)
+				v := near(c, o) && (o.user == nil || !o.user.admin) // 관리자 테스트 계정은 남에게 안 보여요
 				if v && !c.seen[o.pid] {
 					c.seen[o.pid] = true
 					add = append(add, map[string]any{"peer": o.pid, "presence": o.pres})
@@ -1586,7 +1608,11 @@ func (h *Hub) onSave(c *Client, s string, rid any, pre map[string]any) {
 		nc[k] = v
 		fix[k] = v
 	}
-	if !u.hasSave {
+	_, hadAdm := m["admin"]
+	delete(m, "admin") // 관리자 표시는 서버만 붙여요
+	if u.admin {
+		m["admin"] = true // 관리자: 자원 검사 없이 그대로 저장
+	} else if !u.hasSave {
 		// 첫 저장 (예전 로컬 기록 가져오기): 광물은 적당한 선까지만
 		for k := range rawKeys {
 			if nc[k] > 400 {
@@ -1687,8 +1713,10 @@ func (h *Hub) onSave(c *Client, s string, rid any, pre map[string]any) {
 		}
 	}
 	raw := s
-	if len(fix) > 0 || fixG {
+	if len(fix) > 0 || fixG || u.admin || hadAdm {
 		raw = string(mj(m))
+	}
+	if len(fix) > 0 || fixG {
 		out := map[string]any{"t": "fixres", "res": fix}
 		if fixG {
 			out["gold"] = nc["g"]
@@ -2227,7 +2255,7 @@ func (h *Hub) bcast(m map[string]any) {
 func (h *Hub) whoMsg() map[string]any {
 	cnt := map[string]int{}
 	for c := range h.clients {
-		if !c.authed || c.user == nil {
+		if !c.authed || c.user == nil || c.user.admin {
 			continue
 		}
 		tb := h.tribeNameOf(c.user.pb.Tb)
@@ -2333,4 +2361,24 @@ func (h *Hub) dropRazed(u *User) {
 // 부족 깃발: tb0~tb6 (부족을 세울 때 하나 꽂혀요)
 func isFlagK(k string) bool {
 	return len(k) == 3 && strings.HasPrefix(k, "tb") && k[2] >= '0' && k[2] <= '9'
+}
+
+// 관리자 테스트 계정 켜기: 채팅창에 「/admin 관리자키」 (Render 의 ADMIN_KEY 와 같아야 해요)
+func (h *Hub) onAdmin(c *Client, key string) {
+	u := c.user
+	if key == "off" {
+		u.admin = false
+		c.msg(map[string]any{"t": "admin", "on": false})
+		return
+	}
+	want := os.Getenv("ADMIN_KEY")
+	if want == "" || u.adminTry >= 5 || subtle.ConstantTimeCompare([]byte(key), []byte(want)) != 1 {
+		u.adminTry++
+		logf("관리자 키 틀림 %s (%d번째)", u.uid, u.adminTry)
+		c.msg(map[string]any{"t": "admin", "on": false, "err": "관리자 키가 맞지 않아요"})
+		return
+	}
+	u.admin = true
+	logf("관리자 테스트 계정 켜짐 %s", u.uid)
+	c.msg(map[string]any{"t": "admin", "on": true})
 }

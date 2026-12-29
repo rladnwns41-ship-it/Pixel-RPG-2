@@ -4065,6 +4065,36 @@ function drawDragon(sp, x, y, alpha, rider) { const a = AN[sp], c = DRG[sp], S =
 { const _dr = drawRider; drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[sp]; if (!a || !a.seg) return _dr(e, sp, ch, moving, walk, hf, flash, alpha);
     const im = IMG['c_' + ch], dir = e.dir | 0; drawDragon(sp, e.x, e.y, alpha, (rx, ry) => { if (!im) return; ctx.globalAlpha = alpha; ctx.drawImage(im, dir * 16, 0, 16, 11, Math.round(rx - 8 - cam.x), Math.round(ry - 11 - cam.y), 16, 11); }); }; }
 
+// ───── 관리자 테스트 계정: 채팅창에 「/admin 관리자키」 → 무적 · 모든 펫 · 무한 자원 · 다른 사람에게 안 보이고 주고받기·공개 기록 막힘 ─────
+// 켜고 끄는 건 서버가 Render 의 ADMIN_KEY 로 확인해요 (키는 코드에 없어요)
+P.admin = false;
+function adminBtn(L, t, f) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.cssText = 'flex:1 1 30%;min-width:150px'; b.textContent = t; b.addEventListener('click', () => { f(); sfx('accept', .3); }); L.appendChild(b); }
+function openAdmin() { if (!P.admin) return; const L = $('adml'); L.textContent = '';
+  adminBtn(L, '💰 금화 +100만', () => { P.gold += 1000000; save(); toast('금화 +1,000,000'); });
+  adminBtn(L, '🪨 모든 재료 999', () => { for (const k of RESK) P.res[k] = 999; save(); toast('재료 전부 999'); });
+  adminBtn(L, '⭐ 레벨 +10', () => { for (let i = 0; i < 10 && P.lv < 200; i++) gainExp(need(P.lv) * 2); save(); });
+  adminBtn(L, '🐉 모든 펫 받기', () => { const have = new Set(P.pets.map(p => p.sp)); for (const k in AN) { const a = AN[k]; if (a.notame || have.has(k)) continue;
+      P.pets.push({ u: ++uidSeq, sp: k, x: P.x + rnd(-20, 20), y: P.y + rnd(-10, 14), hun: 100, thr: 100, zero: 0, stay: 0, dir: 0, walk: 0, moving: false, hf: 1, cd: 0, atk: 0, nm: a.n }); } save(); toast(`펫 ${P.pets.length}마리`); });
+  adminBtn(L, '🧹 펫 3마리만 남기기', () => { if (P.ride && !P.pets.slice(0, 3).includes(P.ride)) P.ride = null; P.pets.length = Math.min(3, P.pets.length); save(); });
+  adminBtn(L, '⏭ 퀘스트 하나 넘기기', () => { if (P.qs === 1) P.qs = 2; else { P.qs = 1; P.qc = 0; } });
+  adminBtn(L, '🐎 기마단 부르기', () => { hrNext = 0; HRB = null; hrSpawn(); });
+  adminBtn(L, '⚔ 기지 습격 부르기', () => { raidNext = NOW; });
+  adminBtn(L, '🔴 테스트 계정 끄기', () => { window.__NET && window.__NET.raw({ t: 'admin', s: 'off' }); $('admw').classList.add('hidden'); });
+  $('admw').classList.remove('hidden'); }
+{ const w = document.createElement('div'); w.id = 'admw'; w.className = 'win pn hidden'; w.innerHTML = '<h2><img src="assets/ach/Scroll.png" alt="">관리자 테스트 도구</h2><small>무적 · 배고픔 없음 · 다른 사람에게 안 보여요 · 채팅·거래·바닥에 버리기·건물/부족 공개 기록은 막혀요</small><div id="adml" style="display:flex;flex-wrap:wrap;gap:6px;width:100%;overflow:auto"></div>'; document.body.appendChild(w); WINS.push('admw'); }
+window.__onAdmin = (on, err) => { if (err) { toast(err); sfx('cancel', .4); }
+  const was = P.admin; P.admin = on; if (on && !was) { banner('관리자 테스트 계정', '무적 · 다른 사람에게 안 보여요 · 채팅창에 /admin 으로 도구 열기'); log('🛠 관리자 테스트 계정이 켜졌어요 · 이 계정은 다른 사람과 주고받기·공개 기록이 막혀요', 'sys'); }
+  if (!on && was) { toast('관리자 테스트 계정 꺼짐'); $('admw').classList.add('hidden'); } };
+if (window.__adminPend) { window.__onAdmin(...window.__adminPend); window.__adminPend = null; }
+{ const _sc = sendChat; sendChat = function (t) { const s = (t || '').trim(); if (/^\/admin\b/i.test(s)) { const k = s.slice(6).trim(); if (!k) { if (P.admin) openAdmin(); else toast('「/admin 관리자키」로 켜요'); } else if (window.__NET) window.__NET.raw({ t: 'admin', s: k }); return; } return _sc(t); }; }
+// 무적 · 생존 수치 가득
+{ const _h0 = hurtPlayer0; hurtPlayer0 = function (d, pvp = false) { if (P.admin) return 0; return _h0(d, pvp); }; }
+setInterval(() => { if (!P.admin || !started) return; P.hp = P.mhp; P.hun = 100; P.thr = 100; P.slp = 100; if (P.tmp < 35 || P.tmp > 38.5) P.tmp = 36.5; for (const p of P.pets) { p.hun = 100; p.thr = 100; } }, 500);
+// 다른 사람에게 닿는 공개 기록 막기 (바닥에 버린 물건 · 내 건물 · 부족 문서)
+{ const _ds = dropShared; dropShared = function (k, n, t) { if (P.admin) { const [x, y] = gdSpot(); return dropLocal(k, n, x, y, t); } return _ds(k, n, t); }; }
+{ const _sp = savePB; savePB = function () { if (P.admin) return; return _sp(); }; }
+{ const _st = saveTribeDoc; saveTribeDoc = function (t) { if (P.admin) return Promise.resolve(); return _st(t); }; }
+
 
 // ───── 시작 ─────
 async function main() {

@@ -142,6 +142,7 @@ function onMsg(m) {
     case 'warst': if (window.__G && window.__G.warst) window.__G.warst(m); break;
     case 'warend': if (window.__G && window.__G.warend) window.__G.warend(m); break;
     case 'oreB': if (window.__G) window.__G.oreBroken(m.k, m.i, m.loot, m.mine); break;
+    case 'admin': { window.__ADMIN = !!m.on; if (window.__onAdmin) window.__onAdmin(!!m.on, m.err); else window.__adminPend = [!!m.on, m.err]; break; }
     case 'fixres': { const H = window.__H; if (!H) break; for (const k in m.res) H.P.res[k] = Math.floor(m.res[k]); if (typeof m.gold === 'number') H.P.gold = Math.floor(m.gold); H.toast(typeof m.gold === 'number' && !Object.keys(m.res).length ? '서버 확인: 출처를 알 수 없는 금화가 정리됐어요' : '서버 확인: 출처를 알 수 없는 광물이 정리됐어요'); H.save(); break; }
     case 'lock': window.__LOCK = { on: !!m.on, msg: m.msg || '' }; { const el = document.getElementById('lockscr'); if (el) { el.classList.toggle('hidden', !m.on); const t = String(m.msg || '').trim() || 'LOCK'; el.textContent = t; el.classList.toggle('long', t.length > 6); } } if (window.__G && window.__G.setLock) window.__G.setLock(m.on, m.msg); break;
     case 'mk_paid': pendPaid.push(m); window.__NET.flushPaid(); break;
