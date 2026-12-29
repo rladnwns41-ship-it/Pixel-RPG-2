@@ -2442,7 +2442,7 @@ function render() {
   if (!INTR || INTR.cave) for (const p of P.pets) if (p !== P.ride) L.push([p.y, 10, p]); if (!INTR) for (const e of drawFarmDemo()) L.push(e);
   if (started) L.push([P.y, 5, P]);
   { const v = (x, y) => Math.abs(x - P.x) < VWp && Math.abs(y - P.y) < VHp; for (const g of GI) if (v(g.x, g.y)) L.push([g.y - .5, 12, g]); for (const [, g] of GD) if (v(g.x, g.y) && !!INTR === g.x < (IOX + 400) * TS) L.push([g.y - .5, 13, g]); for (const c of coins) L.push([c.y - .5, 14, c]); }
-  L.sort((a, b) => a[0] - b[0]);
+  for (const r of L) r[0] += flyZ(r[1], r[2]); L.sort((a, b) => a[0] - b[0]);
   // 내 캐릭터 앞을 가리는 지붕·천막·나무는 반투명하게 (뒤에 들어가도 보이게)
   let pDrawn = false; const pr = started && !P.dead ? [P.x - 9, P.y - (P.ride ? 30 : 22), P.x + 9, P.y] : null;
   const covers = e => pr && pDrawn && e.h && !(e.k && isFlat(e.k)) && e.tx * TS < pr[2] && (e.tx + e.w) * TS > pr[0] && e.y - e.h * TS < pr[3] && e.y > pr[1];
@@ -4099,11 +4099,24 @@ function drawDragon(sp, x, y, alpha, rider) { const a = AN[sp], c = DRG[sp], S =
     if (i === 1) { items.push([sy - .2, () => { const W = im('Wing'); if (!W) return; const f = Math.sin(NOW * 7) * .35, ww = W.width * S, wh = W.height * S;
         for (const s of [-1, 1]) { ctx.save(); ctx.translate(Math.round(sx + s * 5 * z - cam.x), Math.round(cy - 4 * z - cam.y)); ctx.scale(s, 1); ctx.rotate(-f - .15); ctx.drawImage(W, -2 * z, -wh + 6 * z, ww, wh); ctx.restore(); } }]);
       if (rider) items.push([y - sy > 6 * z ? sy + .1 : y + .4, () => rider(sx, cy - 7 * z)]); } }
-  items.push([y + .3, () => blit(im('Head'), x, y - lift - bob(0) - 4 * z)]);
+  items.push([y + .3, () => { const H = im('Head'), hx = x, hy = y - lift - bob(0) - 4 * z; if (!H) return;
+    if (y - pos[1][1] < -4 * z) { const w = H.width * S, h = H.height * S, B = im('Body1'); ctx.drawImage(H, 0, 0, H.width, Math.round(H.height * .42), Math.round(hx - w / 2 - cam.x), Math.round(hy - h / 2 - cam.y), w, h * .42); /* 멀어질 땐 뒤통수: 뿔만 보이고 얼굴 대신 등 비늘 */
+      if (B) { const bw = B.width * S * 1.35, bh = B.height * S * 1.35; ctx.drawImage(B, Math.round(hx - bw / 2 - cam.x), Math.round(hy - bh / 2 + 3 * z - cam.y), bw, bh); } }
+    else blit(H, hx, hy); }]);
   items.sort((p, q) => p[0] - q[0]); for (const it of items) it[1](); ctx.globalAlpha = 1; }
 { const _da = drawAnimalAt; drawAnimalAt = function (sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) { const a = AN[sp]; if (a && a.seg) { drawDragon(sp, x, y, alpha, null); return { fw: 30, fh: 30, X: x - 15, Y: y - 44 }; } return _da(sp, x, y, dir, moving, walk, hf, flash, alpha, rider); }; }
 { const _dr = drawRider; drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[sp]; if (!a || !a.seg) return _dr(e, sp, ch, moving, walk, hf, flash, alpha);
     const im = IMG['c_' + ch], dir = e.dir | 0; drawDragon(sp, e.x, e.y, alpha, (rx, ry) => { if (!im) return; ctx.globalAlpha = alpha; ctx.drawImage(im, dir * 16, 0, 16, 11, Math.round(rx - 8 - cam.x), Math.round(ry - 11 - cam.y), 16, 11); }); }; }
+
+// 하늘을 나는 건 땅 위 동물·사람보다 위에 그려요 (큰 용은 나무·지붕보다도 위)
+function flyZ(k, e) { let sp = null; if (k === 5 || k === 4) sp = e === P ? (P.ride ? P.ride.sp : null) : e.rd; else if (k === 10 || k === 11) sp = e.sp; else if (k === 3 && e.t && e.t.s === 'a') sp = e.t.sp;
+  const a = sp && AN[sp]; return !a || !a.fly ? 0 : a.seg ? 1e5 : 24; }
+// 펫끼리 겹치지 않게 살짝 밀어내기 (나는 것끼리, 걷는 것끼리 따로 · 큰 용은 넓게)
+{ const _up = updPets; updPets = function (dt) { _up(dt); if (INTR && !INTR.cave) return; const L = P.pets.filter(p => p !== P.ride), rr = p => AN[p.sp] && AN[p.sp].seg ? 22 : 8, k = Math.min(1, dt * 8);
+    for (let i = 0; i < L.length; i++) { const a = L[i], fa = !!(AN[a.sp] || {}).fly;
+      for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (fa !== !!(AN[b.sp] || {}).fly) continue; let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); const r = rr(a) + rr(b); if (d >= r) continue;
+        if (d < .01) { dx = rnd(-1, 1); dy = rnd(-1, 1); d = Math.hypot(dx, dy) || 1; } const push = (r - d) * .5 * k; moveEnt(a, -dx / d * push, -dy / d * push); moveEnt(b, dx / d * push, dy / d * push); }
+      if (!fa) { const dx = a.x - P.x, dy = a.y - P.y, d = Math.hypot(dx, dy); if (d < 10 && d > .01) moveEnt(a, dx / d * (10 - d) * k, dy / d * (10 - d) * k); } } }; }
 
 // ───── 관리자 테스트 계정: 채팅창에 「/admin 관리자키」 → 무적 · 모든 펫 · 무한 자원 · 다른 사람에게 안 보이고 주고받기·공개 기록 막힘 ─────
 // 켜고 끄는 건 서버가 Render 의 ADMIN_KEY 로 확인해요 (키는 코드에 없어요)
