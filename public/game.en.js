@@ -3968,7 +3968,8 @@ function hrStep(m, dt) { const h = m.hr, dx = P.x - m.x, dy = P.y - m.y, d = Mat
     if (Math.random() < .3) { const w = spawnMob({ type: 'A_' + m.t.mount, x: m.x, y: m.y, lv: Math.max(1, m.lv - 2), mob: null, respawn: 9e9 }); w.name = "Riderless " + AN[m.t.mount].n; toast(`A riderless ${AN[m.t.mount].n} was left behind · Try taming it?`); } }; }
 { const _dm = drawMob; drawMob = function (m) { if (m.t.s !== 'hr') return _dm(m);
     const al = m.dead ? Math.max(0, 1 - (NOW - m.deadAt) / .6) : 1, dir = m.dir | 0;
-    drawRider({ x: m.x, y: m.y, dir }, m.t.mount, m.t.ch, m.moving, m.walk || 0, dir === 2 ? -1 : 1, m.flash > NOW, al);
+    if (dir === 2) m.lhf = -1; else if (dir === 3) m.lhf = 1; /* 위아래로 갈 땐 마지막 옆 방향 그대로 */
+    drawRider({ x: m.x, y: m.y, dir }, m.t.mount, m.t.ch, m.moving, m.walk || 0, m.lhf || 1, m.flash > NOW, al);
     if (m.hr && m.hr.loot && !m.dead && IMG.coin) { const b = Math.round(Math.sin(NOW * 6) * 2); ctx.drawImage(IMG.coin, Math.round(m.x - 7 - cam.x), Math.round(m.y - m.h - 18 + b - cam.y), 14, 14); } }; }
 window.__dbgHR = () => ({ HRB, spawn: () => { hrNext = 0; HRB = null; hrSpawn(); } });
 window.__pl = () => ({ P, QT, mobs, hostile, q: questDef(), NOW, others });
@@ -4078,8 +4079,8 @@ drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[
   const mount = () => sc(() => { /* 위로 갈 때 정면 그림을 잘라 쓰면 벌레처럼 보여서 옆모습으로 */
     drawAnimalAt(sp, e.x, e.y, ms ? dir : (dir === 0 ? 0 : a.side ? 2 : dir), moving, walk, hf, flash, alpha, true); });
   const rider = (y, cut) => { if (!im) return; const side = dir === 2 || dir === 3, x = e.x - 8 - (side ? hf * (ms ? s * .2 : 2) : 0); /* 옆을 볼 땐 머리 말고 등 쪽에 앉아요 */ ctx.globalAlpha = alpha; ctx.drawImage(im, dir * 16, 0, 16, cut, Math.round(x - cam.x), Math.round(y - bob - cam.y), 16, cut); ctx.globalAlpha = 1; };
-  if (dir === 0) { rider(mTop + (ms ? s * .38 : 5 * k) - 12, 12); mount(); } // 앞을 볼 때: 사람이 동물 머리 뒤에 앉아요
-  else { mount(); const seat = ms ? mTop + s * .3 : e.y - mH * .6; rider(seat - 11, 11); } };
+  if (dir === 0) { rider(mTop + (ms ? s * .38 : 2 * k) - 13, 13); mount(); } // 앞을 볼 때: 사람이 동물 머리 뒤에 앉아요
+  else { mount(); const seat = ms ? mTop + s * .3 : e.y - mH * .62; rider(seat - 12, ms ? 11 : 14); } }; /* 몸통까지 보이게 (다리 2줄만 등에 묻혀요) */
 AN.eagle.big = 1.6; AN.croc.big = 1.5;
 // ───── 진짜 큰 용: 보스 용 그림(머리·날개·몸통 마디·꼬리)을 이어 붙여, 몸이 뱀처럼 따라오고 날개를 퍼덕여요 ─────
 const DRG = { dragon: 'Green', dragony: 'Blue' };
