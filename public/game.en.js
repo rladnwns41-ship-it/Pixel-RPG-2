@@ -3987,6 +3987,51 @@ setInterval(() => { if (!started || P.dead || P.q >= QUESTS.length) return; cons
   else if (P.qs === 0 && P.q > 0) { qAccept(q); save(); } }, 700);
 { const _dp = dropPack; dropPack = function () { if (P.lv <= 5) { log("🛡 Beginner protection: up to Lv.5 you keep your bag items when you fall", 'sys'); return; } return _dp(); }; }
 
+// ───── 어디 갈까? (P): 내 레벨에 맞는 사냥터 · 재료 얻는 곳 · 화살표 길 안내 ─────
+var GT = null;
+const HUNTZ = [
+  { n: "Hwanjang Fields", m: "Soft slimes · Mushrooms", a: 1, b: 4, x: VX - 14, y: VY - 10 },
+  { n: "Bamboo Forest", m: "Bamboo sprites · Snakes · Raccoon thieves", a: 5, b: 9, x: ZONES.bamboo.x - 9, y: ZONES.bamboo.y },
+  { n: "Seasick Lake", m: "Lizards · Moles · Owls", a: 8, b: 11, x: ZONES.lake.x, y: ZONES.lake.y - 12 },
+  { n: "Red Flavor Bandits", m: "Bandit ninjas · Bandit clubbers", a: 10, b: 14, x: ZONES.bandit.x, y: ZONES.bandit.y + 8 },
+  { n: "Kim Bones Graveyard", m: "Skeletons · Ghosts · Eyes (Demon King Lv.30)", a: 17, b: 22, x: ZONES.grave.x + 8, y: ZONES.grave.y }];
+const REGN = { honey: 1, nut: 2, vcrystal: 3, sunst: 4, frost: 5, sherb: 6 };
+function wildPt(lv) { const D = Math.max(20, (lv - 6) * 6); for (let y = 0; y > -4000; y -= 2) { const x = Math.round(hwX(y)); if (Math.hypot(x - VX, y - VY) >= D) return [x, y]; } return [VX, VY - D]; }
+function mineLv() { return clamp(Math.round(6 + Math.hypot(PUBMINE[0] + OX - VX, PUBMINE[1] + OY - VY) / 6), 4, 199); }
+function bioPt(bi) { const tx = Math.round(P.x / TS), ty = Math.round(P.y / TS); let best = null, bd = 1e9;
+  for (let r = 6; r < 420 && !best; r += 6) for (let k = 0, n = Math.ceil(r * .9); k < n; k++) { const a = k / n * 6.283, x = Math.round(tx + Math.cos(a) * r), y = Math.round(ty + Math.sin(a) * r);
+    if (biomeAt(x, y) === bi && !solidAt(x, y)) { const d = Math.hypot(x - tx, y - ty); if (d < bd) { bd = d; best = [x, y]; } } }
+  return best; }
+function goTo(tx, ty, n, how) { GT = { x: tx * TS + 8, y: ty * TS + 8, n, how: how || '' }; qtT = 0; $('wherew').classList.add('hidden'); banner("Guide · " + n, "Follow the arrow"); sfx('accept', .4); }
+function goNPC(id, how) { const c = NPCS.find(e => e.id === id); if (c) { GT = { x: c.x, y: c.y, n: c.n, how: how || '' }; qtT = 0; $('wherew').classList.add('hidden'); banner("Guide · " + c.n, "Follow the arrow"); sfx('accept', .4); } }
+function wherePlace(k) { if (k.startsWith('o_') || k === 's' || k === 'gem') return ["Hwanjang Old Mine", () => goTo(PUBMINE[0] + OX + 1, PUBMINE[1] + OY + 3, "Hwanjang Old Mine", "Press F at the entrance")];
+  if (['cu', 'fe', 'ag', 'au', 'mi'].includes(k)) return ["Blacksmith", () => goNPC('smith', "Talk with F to smelt")];
+  if (k === 'water' || k === 'fish') return ["Seasick Lake", () => goTo(ZONES.lake.x, ZONES.lake.y - 12, "Seasick Lake", "Press F at the water")];
+  if (k === 'seed' || k === 'grain') return ["Grandma Potato", () => goNPC('farmer', "Talk with F")];
+  if (k === 'herb' || k === 'grass') return ["Hwanjang Fields", () => goTo(VX - 14, VY - 10, "Hwanjang Fields", "Press F in the bushes")];
+  if (REGN[k]) return [BN[REGN[k]], () => { const p = bioPt(REGN[k]); if (p) goTo(p[0], p[1], BN[REGN[k]], `Find ${(IT[k] || {}).n || k}`); else toast("None nearby · Try going farther"); }];
+  return null; }
+function whereRow(L, title, sub, btn, fn, star) { const d = document.createElement('div'); d.className = 'note'; d.style.cssText = 'display:flex;align-items:center;gap:8px;text-align:left' + (star ? ';background:#ffd36b55' : '');
+  const t = document.createElement('div'); t.style.flex = '1'; const b = document.createElement('b'); b.textContent = (star ? '★ ' : '') + title; t.appendChild(b); t.appendChild(document.createElement('br')); t.appendChild(document.createTextNode(sub)); d.appendChild(t);
+  if (fn) { const k = document.createElement('button'); k.className = 'btn'; k.style.cssText = 'flex:0 0 auto;padding:0 10px'; k.textContent = btn; k.addEventListener('click', fn); d.appendChild(k); } L.appendChild(d); }
+function openWhere() { const L = $('wherel'); L.textContent = ''; const lv = P.lv, h = t => { const e = document.createElement('h3'); e.textContent = t; L.appendChild(e); };
+  if (GT) whereRow(L, "Guiding to: " + GT.n, "Turn off to get the quest arrow back", "Stop guide", () => { GT = null; qtT = 0; openWhere(); });
+  h(`⚔ Hunting grounds (you: Lv.${lv})`);
+  for (const z of HUNTZ) { const ok = lv >= z.a - 1 && lv <= z.b + 3; whereRow(L, `${z.n} · Lv.${z.a}~${z.b}`, z.m + (lv < z.a - 2 ? " · Too dangerous yet" : lv > z.b + 6 ? " · Too weak (little EXP)" : ''), "Guide", () => goTo(Math.round(z.x), Math.round(z.y), z.n, z.m), ok); }
+  { const ml = mineLv(), fl = Math.max(1, Math.floor((lv - ml) / 4) + 1); whereRow(L, `Hwanjang Mine · from Lv.${ml}, +4 per floor`, `Floor B${fl} fits your level · deeper = better ore`, "Guide", () => goTo(PUBMINE[0] + OX + 1, PUBMINE[1] + OY + 3, "Hwanjang Old Mine", `About floor B${fl} fits you`), lv >= ml - 1); }
+  { const p = wildPt(Math.max(lv, 15)); whereRow(L, `Endless north · stronger the farther you go`, `Follow the road north · guides you to a Lv.${Math.max(lv, 15)} area`, "Guide", () => goTo(p[0], p[1], `Endless land Lv.${Math.max(lv, 15)}`, "Monsters here match your level"), lv >= 20); }
+  h("🪵 Where to get materials");
+  const keys = [...Object.keys(GET).filter(k => !DGWPN.includes(k)), ...Object.keys(REGN)];
+  for (const k of keys) { if (!IT[k] && k !== 'g') continue; const pl = wherePlace(k), tx = GET[k] || (REGN[k] ? `Gather in ${BN[REGN[k]]} lands · guides you to the nearest ${BN[REGN[k]]}` : '');
+    whereRow(L, (IT[k] || {}).n || "Gold", tx, pl ? '→ ' + pl[0] : '', pl && pl[1]); }
+  $('wherew').classList.remove('hidden'); }
+{ const w = document.createElement('div'); w.id = 'wherew'; w.className = 'win pn hidden'; w.innerHTML = "<h2><img src=\"assets/ach/Scroll.png\" alt=\"\">Where to go?</h2><div id=\"wherel\" style=\"overflow:auto;width:100%\"></div>"; document.body.appendChild(w);
+  WINS.push('wherew');
+  const st = document.createElement('style'); st.textContent = '#wherel h3{margin:8px 0 6px;font-size:16px;color:#7a2a10}#wherel .note{padding:6px 10px;margin:4px 0;background:#0000000d;font-size:13px;line-height:1.5;color:#3a2412}#wherel .note b{color:#9a2a10}#qwhere{display:block;margin-top:4px;font-size:12px;color:#9a2a10;text-decoration:underline;cursor:pointer}'; document.head.appendChild(st);
+  const q = $('quest'); if (q) { const a = document.createElement('button'); a.id = 'qwhere'; a.textContent = "📍 Find hunting spots & materials (P)"; a.addEventListener('click', e => { e.stopPropagation(); toggleWin('wherew', openWhere); }); q.appendChild(a); }
+  window.addEventListener('keydown', e => { if (!started || e.repeat || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; if (e.key === 'p' || e.key === 'P') toggleWin('wherew', openWhere); }); }
+{ const _g = updQuestGuide; updQuestGuide = function () { _g(); if (!GT) return; if (Math.hypot(GT.x - P.x, GT.y - P.y) < 48) { toast("Arrived! " + GT.n); GT = null; qtT = 0; return; } QT = { ...GT }; const h = $('qh'); if (h) { const t = `→ ${GT.n} ${far(GT.x, GT.y)} · ${GT.how}`; if (h.textContent !== t) h.textContent = t; } }; }
+
 
 // ───── 시작 ─────
 async function main() {

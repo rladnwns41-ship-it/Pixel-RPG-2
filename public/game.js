@@ -3947,6 +3947,51 @@ setInterval(() => { if (!started || P.dead || P.q >= QUESTS.length) return; cons
   else if (P.qs === 0 && P.q > 0) { qAccept(q); save(); } }, 700);
 { const _dp = dropPack; dropPack = function () { if (P.lv <= 5) { log('🛡 초보 보호: Lv.5까지는 쓰러져도 가방 물건을 떨어뜨리지 않아요', 'sys'); return; } return _dp(); }; }
 
+// ───── 어디 갈까? (P): 내 레벨에 맞는 사냥터 · 재료 얻는 곳 · 화살표 길 안내 ─────
+var GT = null;
+const HUNTZ = [
+  { n: '환장리 들판', m: '말랑 슬라임 · 버섯', a: 1, b: 4, x: VX - 14, y: VY - 10 },
+  { n: '대나무 숲', m: '죽순 요괴 · 뱀 · 너구리 도둑', a: 5, b: 9, x: ZONES.bamboo.x - 9, y: ZONES.bamboo.y },
+  { n: '멀미 호수', m: '도마뱀 · 두더지 · 부엉이', a: 8, b: 11, x: ZONES.lake.x, y: ZONES.lake.y - 12 },
+  { n: '빨간맛 산적단', m: '산적 닌자 · 산적 몽둥이', a: 10, b: 14, x: ZONES.bandit.x, y: ZONES.bandit.y + 8 },
+  { n: '김뼈다귀 공동묘지', m: '해골 · 유령 · 눈알 (대마왕 Lv.30)', a: 17, b: 22, x: ZONES.grave.x + 8, y: ZONES.grave.y }];
+const REGN = { honey: 1, nut: 2, vcrystal: 3, sunst: 4, frost: 5, sherb: 6 };
+function wildPt(lv) { const D = Math.max(20, (lv - 6) * 6); for (let y = 0; y > -4000; y -= 2) { const x = Math.round(hwX(y)); if (Math.hypot(x - VX, y - VY) >= D) return [x, y]; } return [VX, VY - D]; }
+function mineLv() { return clamp(Math.round(6 + Math.hypot(PUBMINE[0] + OX - VX, PUBMINE[1] + OY - VY) / 6), 4, 199); }
+function bioPt(bi) { const tx = Math.round(P.x / TS), ty = Math.round(P.y / TS); let best = null, bd = 1e9;
+  for (let r = 6; r < 420 && !best; r += 6) for (let k = 0, n = Math.ceil(r * .9); k < n; k++) { const a = k / n * 6.283, x = Math.round(tx + Math.cos(a) * r), y = Math.round(ty + Math.sin(a) * r);
+    if (biomeAt(x, y) === bi && !solidAt(x, y)) { const d = Math.hypot(x - tx, y - ty); if (d < bd) { bd = d; best = [x, y]; } } }
+  return best; }
+function goTo(tx, ty, n, how) { GT = { x: tx * TS + 8, y: ty * TS + 8, n, how: how || '' }; qtT = 0; $('wherew').classList.add('hidden'); banner('길 안내 · ' + n, '화살표를 따라가요'); sfx('accept', .4); }
+function goNPC(id, how) { const c = NPCS.find(e => e.id === id); if (c) { GT = { x: c.x, y: c.y, n: c.n, how: how || '' }; qtT = 0; $('wherew').classList.add('hidden'); banner('길 안내 · ' + c.n, '화살표를 따라가요'); sfx('accept', .4); } }
+function wherePlace(k) { if (k.startsWith('o_') || k === 's' || k === 'gem') return ['환장 폐광', () => goTo(PUBMINE[0] + OX + 1, PUBMINE[1] + OY + 3, '환장 폐광', '입구에서 F로 들어가요')];
+  if (['cu', 'fe', 'ag', 'au', 'mi'].includes(k)) return ['대장장이', () => goNPC('smith', 'F로 말 걸어 굽기')];
+  if (k === 'water' || k === 'fish') return ['멀미 호수', () => goTo(ZONES.lake.x, ZONES.lake.y - 12, '멀미 호수', '물가에서 F')];
+  if (k === 'seed' || k === 'grain') return ['감자 할매', () => goNPC('farmer', 'F로 말 걸기')];
+  if (k === 'herb' || k === 'grass') return ['환장리 들판', () => goTo(VX - 14, VY - 10, '환장리 들판', '풀숲에서 F')];
+  if (REGN[k]) return [BN[REGN[k]], () => { const p = bioPt(REGN[k]); if (p) goTo(p[0], p[1], BN[REGN[k]], `${(IT[k] || {}).n || k} 찾기`); else toast('가까운 곳에 없어요 · 더 멀리 나가 봐요'); }];
+  return null; }
+function whereRow(L, title, sub, btn, fn, star) { const d = document.createElement('div'); d.className = 'note'; d.style.cssText = 'display:flex;align-items:center;gap:8px;text-align:left' + (star ? ';background:#ffd36b55' : '');
+  const t = document.createElement('div'); t.style.flex = '1'; const b = document.createElement('b'); b.textContent = (star ? '★ ' : '') + title; t.appendChild(b); t.appendChild(document.createElement('br')); t.appendChild(document.createTextNode(sub)); d.appendChild(t);
+  if (fn) { const k = document.createElement('button'); k.className = 'btn'; k.style.cssText = 'flex:0 0 auto;padding:0 10px'; k.textContent = btn; k.addEventListener('click', fn); d.appendChild(k); } L.appendChild(d); }
+function openWhere() { const L = $('wherel'); L.textContent = ''; const lv = P.lv, h = t => { const e = document.createElement('h3'); e.textContent = t; L.appendChild(e); };
+  if (GT) whereRow(L, '지금 길 안내 중: ' + GT.n, '끄면 다시 퀘스트 화살표가 나와요', '안내 끄기', () => { GT = null; qtT = 0; openWhere(); });
+  h(`⚔ 사냥터 (지금 Lv.${lv})`);
+  for (const z of HUNTZ) { const ok = lv >= z.a - 1 && lv <= z.b + 3; whereRow(L, `${z.n} · Lv.${z.a}~${z.b}`, z.m + (lv < z.a - 2 ? ' · 아직 위험해요' : lv > z.b + 6 ? ' · 너무 약해요 (경험치 적음)' : ''), '길 안내', () => goTo(Math.round(z.x), Math.round(z.y), z.n, z.m), ok); }
+  { const ml = mineLv(), fl = Math.max(1, Math.floor((lv - ml) / 4) + 1); whereRow(L, `환장 폐광 · Lv.${ml}부터, 한 층 내려갈 때마다 +4`, `내 레벨엔 지하 ${fl}층쯤 · 깊을수록 좋은 광물`, '길 안내', () => goTo(PUBMINE[0] + OX + 1, PUBMINE[1] + OY + 3, '환장 폐광', `지하 ${fl}층쯤이 알맞아요`), lv >= ml - 1); }
+  { const p = wildPt(Math.max(lv, 15)); whereRow(L, `북쪽 끝없는 땅 · 멀리 갈수록 강해요`, `큰길을 따라 북쪽으로 · 내 레벨(Lv.${Math.max(lv, 15)})에 맞는 곳까지 안내`, '길 안내', () => goTo(p[0], p[1], `끝없는 땅 Lv.${Math.max(lv, 15)}`, '여기쯤 몬스터가 내 레벨이에요'), lv >= 20); }
+  h('🪵 재료 얻는 곳');
+  const keys = [...Object.keys(GET).filter(k => !DGWPN.includes(k)), ...Object.keys(REGN)];
+  for (const k of keys) { if (!IT[k] && k !== 'g') continue; const pl = wherePlace(k), tx = GET[k] || (REGN[k] ? `${BN[REGN[k]]} 땅에서 채집 · 가까운 ${BN[REGN[k]]}까지 안내해요` : '');
+    whereRow(L, (IT[k] || {}).n || '골드', tx, pl ? '→ ' + pl[0] : '', pl && pl[1]); }
+  $('wherew').classList.remove('hidden'); }
+{ const w = document.createElement('div'); w.id = 'wherew'; w.className = 'win pn hidden'; w.innerHTML = '<h2><img src="assets/ach/Scroll.png" alt="">어디 갈까?</h2><div id="wherel" style="overflow:auto;width:100%"></div>'; document.body.appendChild(w);
+  WINS.push('wherew');
+  const st = document.createElement('style'); st.textContent = '#wherel h3{margin:8px 0 6px;font-size:16px;color:#7a2a10}#wherel .note{padding:6px 10px;margin:4px 0;background:#0000000d;font-size:13px;line-height:1.5;color:#3a2412}#wherel .note b{color:#9a2a10}#qwhere{display:block;margin-top:4px;font-size:12px;color:#9a2a10;text-decoration:underline;cursor:pointer}'; document.head.appendChild(st);
+  const q = $('quest'); if (q) { const a = document.createElement('button'); a.id = 'qwhere'; a.textContent = '📍 사냥터·재료 찾기 (P)'; a.addEventListener('click', e => { e.stopPropagation(); toggleWin('wherew', openWhere); }); q.appendChild(a); }
+  window.addEventListener('keydown', e => { if (!started || e.repeat || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; if (e.key === 'p' || e.key === 'P') toggleWin('wherew', openWhere); }); }
+{ const _g = updQuestGuide; updQuestGuide = function () { _g(); if (!GT) return; if (Math.hypot(GT.x - P.x, GT.y - P.y) < 48) { toast('도착! ' + GT.n); GT = null; qtT = 0; return; } QT = { ...GT }; const h = $('qh'); if (h) { const t = `→ ${GT.n} ${far(GT.x, GT.y)} · ${GT.how}`; if (h.textContent !== t) h.textContent = t; } }; }
+
 
 // ───── 시작 ─────
 async function main() {
