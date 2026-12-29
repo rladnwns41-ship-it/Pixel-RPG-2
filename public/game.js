@@ -4134,6 +4134,15 @@ EGG.trex = 20000; EGG.trexg = 35000;
 // 썩어서 무너진 단계(3)로 넘어가는 순간 길막 정보도 바로 다시 계산
 { let last = -1; setInterval(() => { if (!started) return; let n = 0; for (const b of P.builds) if (b.k && rotStage(b) >= 3) n++; for (const [, w] of WB) for (const b of w.list) if (b.k && rotStage(b) >= 3) n++; if (n !== last) { if (last >= 0) rebuildSets(); last = n; } }, 3000); }
 
+// 티라노 옆모습: 원래 그림은 16칸에 주둥이·꼬리가 잘려 있어서, 양끝을 이어 붙인 넓은 그림(24칸)으로 그려요
+AN.trex.wide = 'TRex_side'; AN.trexg.wide = 'TRexGrey_side'; IMGS.m_TRex_side = 'm/TRex_side'; IMGS.m_TRexGrey_side = 'm/TRexGrey_side';
+{ const _da3 = drawAnimalAt; drawAnimalAt = function (sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) { const a = AN[sp], im = a && a.wide && IMG['m_' + a.wide];
+    if (!im || (dir !== 2 && dir !== 3)) return _da3(sp, x, y, dir, moving, walk, hf, flash, alpha, rider);
+    const sc = a.big || 1.3, w = 24 * sc, h = 16 * sc, fr = moving ? Math.floor(walk * 7) % 4 : 0, X = Math.round(x - w / 2 - cam.x), Y = Math.round(y - h + 1 - cam.y);
+    ctx.globalAlpha = alpha * .55; ctx.drawImage(IMG.shadow, Math.round(x - 8 * sc - cam.x), Math.round(y - 4 * sc - cam.y), 16 * sc, 7 * sc); ctx.globalAlpha = alpha;
+    ctx.drawImage(im, (dir === 2 ? 0 : 1) * 24, fr * 16, 24, 16, X, Y, w, h);
+    if (flash) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .7; ctx.drawImage(im, (dir === 2 ? 0 : 1) * 24, fr * 16, 24, 16, X, Y, w, h); ctx.globalCompositeOperation = 'source-over'; } ctx.globalAlpha = 1; return { fw: w, fh: h, X: x - w / 2, Y: y - h }; }; }
+
 // ───── 관리자 테스트 계정: 채팅창에 「/admin 관리자키」 → 무적 · 모든 펫 · 무한 자원 · 다른 사람에게 안 보이고 주고받기·공개 기록 막힘 ─────
 // 켜고 끄는 건 서버가 Render 의 ADMIN_KEY 로 확인해요 (키는 코드에 없어요)
 P.admin = false;
@@ -4177,7 +4186,7 @@ async function main() {
   $('nick').addEventListener('keydown', e => { if (e.key === 'Enter') tryStart(); }); $('startBtn').addEventListener('click', tryStart); renderSet($('tset'));
   window.__onOnline = (n, who) => { const c = $('tcnt'), L = $('twho'); if (!L) return; c.textContent = n > 0 ? `${n}명` : ''; L.textContent = '';
     if (!(n > 0)) { const d = document.createElement('div'); d.className = 'none'; d.textContent = window.NSRPG_ARTIFACT ? '이 버전은 혼자 하는 버전이에요' : '서버에 연결되지 않았어요'; L.appendChild(d); return; }
-    for (const [tb, k, nm] of (who || window.__WHO || [])) { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = tb === '떠돌이' ? '떠돌이 모험가' : `${String(tb).slice(0, 16)} 부족`; b.textContent = `${k}명`; d.append(a, b); L.appendChild(d); if (Array.isArray(nm) && nm.length) { const e = document.createElement('div'); e.style.cssText = 'display:block;font-size:12px;opacity:.85;padding:0 0 4px 10px;text-align:left;word-break:keep-all'; e.textContent = nm.map(s => String(s).slice(0, 16)).join(' · '); L.appendChild(e); } } }; /* 접속자 이름도 보여요 */
+    for (const [tb, k, nm] of (who || window.__WHO || [])) { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('span'); a.textContent = tb === '떠돌이' ? '떠돌이 모험가' : /부족$/.test(String(tb)) ? String(tb).slice(0, 16) : `${String(tb).slice(0, 16)} 부족`; b.textContent = `${k}명`; d.append(a, b); L.appendChild(d); for (const s of (Array.isArray(nm) ? nm : [])) { const e = document.createElement('div'); e.style.cssText = 'display:block;font-size:12px;padding:1px 0 1px 14px;text-align:left;opacity:.9;border:0'; e.textContent = '· ' + String(s).slice(0, 16); L.appendChild(e); } } }; /* 부족(팀) 밑에 들어와 있는 사람 닉네임을 한 줄씩 */
   if (typeof window.__ONLINE === 'number') window.__onOnline(window.__ONLINE); else if (window.NSRPG_ARTIFACT) window.__onOnline(0); $('ruleBtn').addEventListener('click', ruleNext); $('rulesBtn').addEventListener('click', () => showRules(null)); $('kickBtn').addEventListener('click', () => location.reload());
   requestAnimationFrame(t => { last = t; loop(t); }); initRoom(); initDB().then(initDrops); window.__ready = true; }
 let VTSEL = '';
