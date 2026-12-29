@@ -2254,19 +2254,27 @@ func (h *Hub) bcast(m map[string]any) {
 // 접속자 목록: 닉네임은 비공개라 채팅과 똑같이 「부족 이름」만 (부족 없으면 떠돌이)
 func (h *Hub) whoMsg() map[string]any {
 	cnt := map[string]int{}
+	names := map[string][]string{}
+	n := 0
 	for c := range h.clients {
 		if !c.authed || c.user == nil || c.user.admin {
 			continue
 		}
+		n++
 		tb := h.tribeNameOf(c.user.pb.Tb)
 		if tb == "" {
 			tb = "떠돌이"
 		}
 		cnt[tb]++
+		if nm := nameOf(c.user); nm != "" && len(names[tb]) < 20 {
+			names[tb] = append(names[tb], nm)
+		}
 	}
-	who := make([][2]any, 0, len(cnt))
+	who := make([][3]any, 0, len(cnt))
 	for k, v := range cnt {
-		who = append(who, [2]any{k, v})
+		l := names[k]
+		sort.Strings(l)
+		who = append(who, [3]any{k, v, l})
 	}
 	sort.Slice(who, func(i, j int) bool {
 		if who[i][1].(int) != who[j][1].(int) {
@@ -2277,7 +2285,7 @@ func (h *Hub) whoMsg() map[string]any {
 	if len(who) > 40 {
 		who = who[:40]
 	}
-	return map[string]any{"t": "cnt", "n": len(h.clients), "who": who}
+	return map[string]any{"t": "cnt", "n": n, "who": who}
 }
 
 func abs(a int) int {
