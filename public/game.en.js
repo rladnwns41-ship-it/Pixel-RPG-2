@@ -4061,9 +4061,9 @@ for (const k of FLYK) { const a = AN[k]; a.im = a.ms; IMGS['m_' + a.ms] = 'm/' +
     return h < .04 ? 'A_butterfly' : t; }; }
 // 박씨 상점: 알을 사면 바로 부화해서 따라와요
 const EGG = { dragony: 60000, dragon: 25000, spirit: 9000, owl: 3000, butterfly: 800 };
-{ const _os = openShop; openShop = function () { _os(); const box = $('shop'), fr = box.querySelector('.opts2'); const sub = document.createElement('b'); sub.className = 'sub'; sub.textContent = "Flying pet eggs (hatch right away · fly over trees and water)"; box.insertBefore(sub, fr);
+{ const _os = openShop; openShop = function () { _os(); const box = $('shop'), fr = box.querySelector('.opts2'); const sub = document.createElement('b'); sub.className = 'sub'; sub.textContent = "Pet eggs (hatch right away)"; box.insertBefore(sub, fr);
   for (const k in EGG) { const a = AN[k], cost = EGG[k], row = document.createElement('div'); row.className = 'row'; const ic = document.createElement('img'); ic.src = 'assets/' + (a.face || 'm/' + a.ms + '_f') + '.png'; ic.style.cssText = 'width:28px;height:28px;image-rendering:pixelated';
-    const t = document.createElement('div'); t.textContent = a.n + " Egg"; const sm = document.createElement('small'); sm.textContent = (a.ride ? "Rideable in the sky · " : '') + (a.atk ? "Fights with you" : "Just cute") + " · Food: " + a.food.map(f => IT[f].n).join('·'); t.appendChild(sm);
+    const t = document.createElement('div'); t.textContent = a.n + " Egg"; const sm = document.createElement('small'); sm.textContent = (a.ride ? (a.fly ? "Rideable in the sky · " : "Rideable · ") : '') + (a.fly ? '' : "Ground · ") + (a.atk ? "Fights with you" : "Just cute") + " · Food: " + a.food.map(f => IT[f].n).join('·'); t.appendChild(sm);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = cost.toLocaleString() + 'G';
     b.addEventListener('click', () => { if (P.pets.length >= MAXPET) { toast(`You can take up to ${MAXPET} animals with you (release one to make room)`); return; } if (P.gold < cost) { toast("Not enough gold. Mr. Park laughs at you."); sfx('cancel', .3); return; }
       P.gold -= cost; P.pets.push({ u: ++uidSeq, sp: k, x: P.x - 10, y: P.y + 4, hun: 100, thr: 100, zero: 0, stay: 0, dir: 0, walk: 0, moving: false, hf: 1, cd: 0, atk: 0, nm: a.n });
@@ -4078,9 +4078,9 @@ drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[
   const sc = f => { if (k === 1) return f(); const X = e.x - cam.x, Y = e.y - cam.y; ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); f(); ctx.restore(); };
   const mount = () => sc(() => { /* 위로 갈 때 정면 그림을 잘라 쓰면 벌레처럼 보여서 옆모습으로 */
     drawAnimalAt(sp, e.x, e.y, ms ? dir : (dir === 0 ? 0 : a.side ? 2 : dir), moving, walk, hf, flash, alpha, true); });
-  const rider = (y, cut) => { if (!im) return; const side = dir === 2 || dir === 3 || (dir === 1 && !ms && !!a.side), x = e.x - 8 - (side ? hf * (ms ? s * .2 : 2) : 0); /* 옆을 볼 땐 머리 말고 등 쪽에 앉아요 */ ctx.globalAlpha = alpha; const cd = dir === 1 && !ms && a.side ? (hf < 0 ? 2 : 3) : dir; /* 위로 갈 땐 말이 옆모습이니 사람도 같은 옆을 봐요 */ ctx.drawImage(im, cd * 16, 0, 16, cut, Math.round(x - cam.x), Math.round(y - bob - cam.y), 16, cut); ctx.globalAlpha = 1; };
-  if (dir === 0) { rider(mTop + (ms ? s * .38 : 2 * k) - 13, 13); mount(); } // 앞을 볼 때: 사람이 동물 머리 뒤에 앉아요
-  else if (ms) { mount(); rider(mTop + s * .3 - 12, 11); }
+  const rider = (y, cut) => { if (!im) return; const side = dir === 2 || dir === 3 || (dir === 1 && !ms && !!a.side), x = e.x - 8 - (side ? hf * (ms ? s * (fly ? .2 : .14) : 2) : 0); /* 옆을 볼 땐 머리 말고 등 쪽에 앉아요 */ ctx.globalAlpha = alpha; const cd = dir === 1 && !ms && a.side ? (hf < 0 ? 2 : 3) : dir; /* 위로 갈 땐 말이 옆모습이니 사람도 같은 옆을 봐요 */ ctx.drawImage(im, cd * 16, 0, 16, cut, Math.round(x - cam.x), Math.round(y - bob - cam.y), 16, cut); ctx.globalAlpha = 1; };
+  if (dir === 0) { rider(mTop + (ms ? s * (fly ? .38 : .12) : 2 * k) - 13, 13); mount(); } // 앞을 볼 때: 사람이 동물 머리 뒤에 앉아요
+  else if (ms) { mount(); rider(mTop + s * (fly ? .3 : .28) - 12, fly ? 11 : 13); }
   else { const bk = { horse: 3, horseb: 3, donkey: 3, lion: 1, cow: 2, boar: 1 }[sp] ?? 2; rider(e.y - (16 - bk) * k - 11, 16); mount(); } }; /* 엉덩이가 등 높이에 오게 */ /* 사람을 먼저 다 그리고 말을 위에 → 다리는 말 몸통에 자연스럽게 가려요 (잘린 줄 없음) */
 AN.eagle.big = 1.6; AN.croc.big = 1.5;
 // ───── 진짜 큰 용: 보스 용 그림(머리·날개·몸통 마디·꼬리)을 이어 붙여, 몸이 뱀처럼 따라오고 날개를 퍼덕여요 ─────
@@ -4161,6 +4161,15 @@ AN.owl.fly = 0; MT.A_owl.fly = false; // 부엉이도 다리가 있어서 땅에
 
 // 이름·체력바가 탄 사람·나는 몸에 가리지 않게 머리 위로
 for (const k of FLYK) if (MT['A_' + k]) MT['A_' + k].h = AN[k].seg ? 48 : AN[k].fly ? 28 : 14;
+
+// 상식적으로 못 타는 것은 못 타게 (독수리) · 티라노는 탈 수 있게
+delete AN.eagle.ride;
+AN.trex = { n: "T-Rex", ms: 'TRex', food: ['meat', 'rawmeat'], spd: 58, hp: 4.5, tame: 6, atk: 2.4, ride: 2.3, weak: 1, big: 1.9, meat: 3 };
+AN.trexg = { n: "Grey T-Rex", ms: 'TRexGrey', food: ['meat', 'rawmeat'], spd: 60, hp: 5, tame: 7, atk: 2.6, ride: 2.4, weak: 1, big: 2, meat: 3 };
+for (const k of ['trex', 'trexg']) { const a = AN[k]; a.im = a.ms; IMGS['m_' + a.ms] = 'm/' + a.ms; IMGS['anf_' + k] = 'm/' + a.ms + '_f';
+  MT['A_' + k] = { n: "Wild " + a.n, s: 'a', sp: k, spd: a.spd, r: 8, h: 30, hpM: a.hp, passive: false, neutral: false, fly: false, swim: false, aqua: false }; }
+EGG.trex = 20000; EGG.trexg = 35000;
+{ const _as2 = animalSpawn; animalSpawn = function (tx, ty, r1, inCoreZ, dv, m, B) { const t = _as2(tx, ty, r1, inCoreZ, dv, m, B); if (inCoreZ || dv < 160) return t; const h = hash2(tx, ty, 778); return h < .025 ? 'A_trex' : h < .035 && dv > 260 ? 'A_trexg' : t; }; }
 
 // ───── 관리자 테스트 계정: 채팅창에 「/admin 관리자키」 → 무적 · 모든 펫 · 무한 자원 · 다른 사람에게 안 보이고 주고받기·공개 기록 막힘 ─────
 // 켜고 끄는 건 서버가 Render 의 ADMIN_KEY 로 확인해요 (키는 코드에 없어요)
