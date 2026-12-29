@@ -4040,7 +4040,7 @@ drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[
     drawAnimalAt(sp, e.x, e.y, ms ? dir : (dir === 0 ? 0 : a.side ? 2 : dir), moving, walk, hf, flash, alpha, true); });
   const rider = (y, cut, ox) => { if (!im) return; const side = dir === 2 || dir === 3 || (dir === 1 && !ms && !!a.side), x = e.x - 8 + (ox != null ? ox : -(side ? hf * (ms ? s * (fly ? .2 : .14) : 2) : 0)); /* 옆을 볼 땐 머리 말고 등 쪽에 앉아요 */ ctx.globalAlpha = alpha; const cd = dir === 1 && !ms && a.side ? (hf < 0 ? 2 : 3) : dir; /* 위로 갈 땐 말이 옆모습이니 사람도 같은 옆을 봐요 */ ctx.drawImage(im, cd * 16, 0, 16, cut, Math.round(x - cam.x), Math.round(y - bob - cam.y), 16, cut); ctx.globalAlpha = 1; };
   if (dir === 0) { rider(mTop + (ms ? (fly ? s * .38 : 3) : 2 * k) - 13, 13); mount(); } // 앞을 볼 때: 사람이 동물 머리 뒤에 앉아요
-  else if (ms && !fly && a.wide && dir !== 1) { const sc = a.big || 1.3; rider(e.y - 9.5 * sc - 12, 16, -hf * 4.5 * sc); mount(); } /* 티라노 옆: 등 위 (머리 뒤)에 앉고 다리는 몸통에 가려요 */
+  else if (ms && !fly && a.wide && dir !== 1) { const sc = a.big || 1.3; mount(); rider(e.y - 9.6 * sc - 12, 13, -hf * 3.2 * sc); } /* 티라노 옆: 등 위 (머리 뒤)에 앉고 다리는 몸통에 가려요 */
   else if (ms) { mount(); rider(mTop + s * (fly ? .3 : .28) - 12, fly ? 11 : 13); }
   else { const bk = { horse: 3, horseb: 3, donkey: 3, lion: 1, cow: 2, boar: 1 }[sp] ?? 2; rider(e.y - (16 - bk) * k - 11, 16); mount(); } }; /* 엉덩이가 등 높이에 오게 */ /* 사람을 먼저 다 그리고 말을 위에 → 다리는 말 몸통에 자연스럽게 가려요 (잘린 줄 없음) */
 AN.eagle.big = 1.6; AN.croc.big = 1.5;
