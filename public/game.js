@@ -4043,7 +4043,7 @@ drawRider = function (e, sp, ch, moving, walk, hf, flash, alpha) { const a = AN[
 AN.eagle.big = 1.6; AN.croc.big = 1.5;
 // ───── 진짜 큰 용: 보스 용 그림(머리·날개·몸통 마디·꼬리)을 이어 붙여, 몸이 뱀처럼 따라오고 날개를 퍼덕여요 ─────
 const DRG = { dragon: 'Green', dragony: 'Blue' };
-for (const k in DRG) { for (const f of ['Head', 'Wing', 'Body1', 'Body2', 'BodyEnd']) IMGS['dr' + DRG[k] + f] = 'dr/' + DRG[k] + f; IMGS['anf_' + k] = 'dr/' + DRG[k] + '_f'; AN[k].seg = 1; AN[k].face = 'dr/' + DRG[k] + '_f'; }
+for (const k in DRG) { for (const f of ['Head', 'Side', 'Wing', 'Body1', 'Body2', 'BodyEnd']) IMGS['dr' + DRG[k] + f] = 'dr/' + DRG[k] + f; IMGS['anf_' + k] = 'dr/' + DRG[k] + '_f'; AN[k].seg = 1; AN[k].face = 'dr/' + DRG[k] + '_f'; }
 AN.dragon.n = '초록 용'; AN.dragon.dsc = .5; AN.dragony.n = '푸른 용'; AN.dragony.dsc = .58; MT.A_dragon.n = '야생 초록 용'; MT.A_dragony.n = '야생 푸른 용';
 const DTR = [];
 function dTrail(x, y) { let best = null, bd = 40; for (const t of DTR) { if (t.f === NOW) continue; const d = Math.hypot(t.x - x, t.y - y); if (d < bd) { bd = d; best = t; } }
@@ -4071,6 +4071,9 @@ function drawDragon(sp, x, y, alpha, rider) { const a = AN[sp], c = DRG[sp], S =
     if (y - pos[1][1] < -4 * z) { const w = H.width * S, h = H.height * S, B = im('Body1'); ctx.drawImage(H, 0, 0, H.width, Math.round(H.height * .42), Math.round(hx - w / 2 - cam.x), Math.round(hy - h / 2 - cam.y), w, h * .42); /* 멀어질 땐 뒤통수: 뿔만 보이고 얼굴 대신 등 비늘 */
       if (B) { const bw = B.width * S * 1.35, bh = B.height * S * 1.35; ctx.drawImage(B, Math.round(hx - bw / 2 - cam.x), Math.round(hy - bh / 2 + 3 * z - cam.y), bw, bh); } }
     else { const vx = x - pos[1][0], vy = y - pos[1][1]; let want = Math.hypot(vx, vy) > 2 * z ? Math.atan2(vy, vx) - Math.PI / 2 : (tr.hr || 0); /* 머리가 날아가는 쪽을 봐요 (얼굴이 아래쪽인 그림을 돌려서) */
+      const SD = im('Side'), side = Math.abs(vx) > Math.abs(vy) * .7 && Math.hypot(vx, vy) > 2 * z;
+      if (side && SD) { tr.hs = vx < 0 ? -1 : 1; } else if (Math.hypot(vx, vy) > 2 * z) tr.hs = 0;
+      if (tr.hs && SD) { const t = clamp(vy / (Math.abs(vx) + .01), -1, 1) * .25; blit(SD, hx + tr.hs * 6 * z, hy + 2 * z, tr.hs > 0 ? t : -t, tr.hs < 0); return; } /* 옆으로 날 땐 옆모습 머리 */
       while (want > Math.PI) want -= 6.283; while (want < -Math.PI) want += 6.283; want = clamp(want, -1.75, 1.75); tr.hr = (tr.hr || 0) + (want - (tr.hr || 0)) * .15; blit(H, hx, hy, tr.hr); } }]); /* 옆으로 날 땐 머리를 그쪽으로 기울여요 */
   items.sort((p, q) => p[0] - q[0]); for (const it of items) it[1](); ctx.globalAlpha = 1; }
 { const _da = drawAnimalAt; drawAnimalAt = function (sp, x, y, dir, moving, walk, hf, flash, alpha = 1, rider) { const a = AN[sp]; if (a && a.seg) { drawDragon(sp, x, y, alpha, null); return { fw: 30, fh: 30, X: x - 15, Y: y - 44 }; } return _da(sp, x, y, dir, moving, walk, hf, flash, alpha, rider); }; }
