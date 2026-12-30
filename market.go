@@ -31,12 +31,14 @@ var tradeBase = map[string]float64{
 	"cu": 22, "fe": 32, "ag": 80, "au": 160, "mi": 420, "gem": 120,
 	"grain": 5, "herb": 6, "water": 4, "meal": 14, "meat": 16, "cfish": 15, "ration": 45,
 	"btea": 24, "htea": 36, "sikhye": 28,
+	"coal": 6, "steel": 90, "gear": 24, "pipe": 18, "part": 110, "engine": 520,
+	"ess": 14, "p_skin": 150, "p_giant": 75, "p_invis": 200, "p_heal2": 45,
 }
 
 // 마을 종류별 특산 (무역소에 팔면 +20%)
 var tradeSpec = map[string][]string{
 	"mine": {"s", "o_cu", "o_fe", "o_ag", "o_au", "o_mi", "gem"}, "wood": {"w"},
-	"smith": {"cu", "fe", "ag", "au", "mi"}, "brew": {"btea", "htea", "sikhye"},
+	"smith": {"cu", "fe", "ag", "au", "mi", "steel"}, "brew": {"btea", "htea", "sikhye", "p_skin", "p_giant", "p_invis", "p_heal2"},
 	"cook": {"meal", "meat", "cfish", "ration"}, "farm": {"grain", "herb"},
 }
 

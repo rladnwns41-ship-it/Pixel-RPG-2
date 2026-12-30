@@ -818,7 +818,7 @@ const SPEC2VT = { smith: 'smith', wood: 'wood', cook: 'cook', jewel: 'mine' };
 let vtFix = 0;
 function myVT() { const t = myT(); if (t) { if (VT[t.vt]) return t.vt; if (t.leader === MYID && VT[P.vt]) { if (!vtFix) { vtFix = 1; t.vt = P.vt; t.spec = VT[P.vt].sp; saveTribeDoc(t); } return P.vt; } if (SPEC2VT[t.spec]) return SPEC2VT[t.spec]; } return VT[P.vt] ? P.vt : ''; }
 const vtLock = b => !!(b && b.vt && b.vt !== myVT());
-const isPaint = k => isWallB(k) || k === 'road' || k === 'plot', isFlat = k => k === 'road' || k === 'plot';
+const isPaint = k => isWallB(k) || k === 'road' || k === 'plot' || !!(window.__PAINTK && window.__PAINTK.has(k)), isFlat = k => k === 'road' || k === 'plot' || !!(window.__FLATK && window.__FLATK.has(k));
 let placing = null; const mouse = { x: 0, y: 0, t: -99 };
 const bkey = b => b.k === 'TB' ? 'tb' + (myT() ? myT().col : P.col) : b.k === 'AF' ? 'fl' + (myT() ? myT().col : P.col) : b.k;
 const bdef = k => BUILD.find(b => b.k === k || (b.k === 'TB' && /^tb\d$/.test(k)) || (b.k === 'AF' && /^fl\d$/.test(k)));
@@ -2216,7 +2216,7 @@ function nearestInteract() { let best = null, bd = 22; const tr = (d, o) => { if
   if (!INTR) nearChunks(1, c => { for (const ch of c.chests) if (ch.open <= NOW) tr(Math.hypot(ch.x - P.x, ch.y - P.y), { chest: ch }); });
   if (INTR && INTR.cave) for (const ch of INTR.chests) if (ch.open <= NOW) tr(Math.hypot(ch.x - P.x, ch.y - P.y), { chest: ch });
   for (const m of mobs) if (m.chief && !m.dead && m.tribe.st !== 'war') tr(Math.hypot(m.x - P.x, m.y - P.y) - 4, { chief: m });
-  for (const b of P.builds) { const f = (bdef(b.k) || {}).f; if (f === 'mine') continue; if (f === 'bed' || f === 'meat' || f === 'rack' || f === 'farm' || f === 'board' || f === 'bake' || f === 'stall' || f === 'plot' || f === 'well' || f === 'smelt' || f === 'mini' || f === 'fire' || f === 'stable' || PRODF[f]) tr(Math.hypot((b.tx + b.w / 2) * TS - P.x, (b.ty + b.h) * TS + 4 - P.y), { build: b, f }); }
+  for (const b of P.builds) { const f = (bdef(b.k) || {}).f; if (f === 'mine') continue; if (f === 'bed' || f === 'meat' || f === 'rack' || f === 'farm' || f === 'board' || f === 'bake' || f === 'stall' || f === 'plot' || f === 'well' || f === 'smelt' || f === 'mini' || f === 'fire' || f === 'stable' || PRODF[f] || INDF[f]) tr(Math.hypot((b.tx + b.w / 2) * TS - P.x, (b.ty + b.h) * TS + 4 - P.y), { build: b, f }); }
   for (const [, o] of others) tr(Math.hypot(o.x - P.x, o.y - P.y) + 2, { player: o });
   for (const v of VILLS) tr(Math.hypot(v.x - P.x, v.y - P.y) + 3, { vill: v });
   for (const [, g] of GD) if (!!INTR === g.x < (IOX + 400) * TS) tr(Math.hypot(g.x - P.x, g.y - P.y) - 4, { gd: g });
@@ -2380,12 +2380,12 @@ function pushPresence(moving) { if (!room || NOW - lastPres < (moving || P.movin
   if (P.rq && NOW > P.rq.exp) { if (P.rq.k !== 'break') toast('신청이 만료되었습니다'); P.rq = null; } if (P.ak && NOW > P.ak.exp) P.ak = null; if (P.lost && NOW - P.lostT > 10) P.lost = null;
   room.presence({ tm: Math.round(performance.now()), v: 4, pl: INTR ? (INTR.cave ? 'c:' + INTR.skey : 'b:' + INTR.b.tx + ',' + INTR.b.ty) : '', wn: eqSprite() || wpnOf(P.job, P.wt[P.job] || 0), rd: P.ride ? P.ride.sp : null, rt: P.ride ? [tuneOf(P.ride).t, tuneOf(P.ride).dt, P.drift ? 1 : 0] : null, bt: P.sail && P.boat ? +(P.boat.hp / boatMax()).toFixed(2) || .01 : 0, sw: P.swim ? 1 : 0, en: P.enh, sl: P.sleep ? [P.sleep.k, Math.round(P.sleep.x), Math.round(P.sleep.y)] : null, pt: INTR ? null : P.pets.filter(p => p !== P.ride).slice(0, 3).map(p => [p.sp, Math.round(p.x), Math.round(p.y), p.dir, p.moving ? 1 : 0]), id: MYID, n: '', tb: tribeName(), j: P.job, x: Math.round(P.x), y: Math.round(P.y), d: P.dir, m: moving ? 1 : 0, l: P.lv, h: +(P.hp / P.mhp).toFixed(2), dd: P.dead ? 1 : 0, c: window.__NET && window.__NET.chat ? null : chatMsg || null, ct: chatAt || null, fx: lastFx,
     em: P.emo ? [P.emo.s, P.emo.i] : null, b: DB ? null : P.builds.map(b => [b.k, b.tx, b.ty]), tbid: P.tribe || '', tr: !DB && myT() ? { n: myT().name, c: myT().col, l: '', x: myT().cx, y: myT().cy } : null, rq: P.rq ? { to: P.rq.to, k: P.rq.k, s: P.rq.s } : null, ak: P.ak ? { to: P.ak.to, k: P.ak.k, s: P.ak.s } : null,
-    hs: P.hs.length ? P.hs : null, ht: P.duel ? P.duel.id : null, ha: P.ha.length ? P.ha : null, ls: P.lost }).catch(() => {}); }
+    hs: P.hs.length ? P.hs : null, ht: P.duel ? P.duel.id : null, ha: P.ha.length ? P.ha : null, ls: P.lost, x2: window.__TMX ? window.__TMX() : null }).catch(() => {}); }
 
 // ───── 저장 ─────
 const SAVE = 'hwanjang2d_v2';
 function save() { try { localStorage.setItem(SAVE, JSON.stringify({ sat: Date.now(), name: P.name, job: P.job, lv: P.lv, exp: P.exp, gold: P.gold, enh: P.enh, pots: P.pots, q: P.q, qid: questDef().id || '', qs: P.qs, qc: P.qc, qb: P.qb, qdone: P.qdone.slice(0, 80), qv: 2, kills: P.kills,
-  cut: [...CUT].slice(-6000).map(([k, t]) => [k, Math.floor(t / 60000)]), res: P.res, kit: P.kit, clr: P.clr, prod: P.prod, crop: P.crop, hun: P.hun, thr: P.thr, vt: P.vt, pack: P.pack, flagCarry: P.flagCarry ? 1 : 0, flagDone: P.flagDone ? 1 : 0, daily: P.daily, streak: P.streak, dex: P.dex, dexM: P.dexM, tmp: Math.round(P.tmp), slp: Math.round(P.slp), sick: Math.round(P.sick), bleed: Math.round(P.bleed), hints: P.hints, stash: P.stash, inv: P.inv.slice(0, MAXSLOT).map(e => [e.k, e.n, e.t, e.u || 0]), eq: P.eq, pets: P.pets.map(p => [p.sp, Math.round(p.hun), Math.round(p.thr), p.stay ? 1 : 0, p.tune || 0]), boat: P.boat, stn: P.stn, farmGift: P.farmGift || 0, builds: P.builds.map(b => [b.k, b.tx, b.ty, b.dec || 0, bornMin(b)]), col: P.col, conq: P.conq, wins: P.wins, tribes: SAVED_T, pal: [...PAL].slice(0, 50), tribe: P.tribe, tribeInfo: P.tribeInfo || (myT() && myT().leader === MYID ? myT() : null), ach: P.ach, st: P.st, wt: P.wt, lstore: P.lstore || null, seenRaid: P.seenRaid || 0 })); } catch (e) {} }
+  cut: [...CUT].slice(-6000).map(([k, t]) => [k, Math.floor(t / 60000)]), res: P.res, kit: P.kit, clr: P.clr, prod: P.prod, crop: P.crop, hun: P.hun, thr: P.thr, vt: P.vt, pack: P.pack, flagCarry: P.flagCarry ? 1 : 0, flagDone: P.flagDone ? 1 : 0, daily: P.daily, streak: P.streak, dex: P.dex, dexM: P.dexM, tmp: Math.round(P.tmp), slp: Math.round(P.slp), sick: Math.round(P.sick), bleed: Math.round(P.bleed), hints: P.hints, stash: P.stash, inv: P.inv.slice(0, MAXSLOT).map(e => [e.k, e.n, e.t, e.u || 0]), eq: P.eq, pets: P.pets.map(p => [p.sp, Math.round(p.hun), Math.round(p.thr), p.stay ? 1 : 0, p.tune || 0]), boat: P.boat, stn: P.stn, farmGift: P.farmGift || 0, builds: P.builds.map(b => [b.k, b.tx, b.ty, b.dec || 0, bornMin(b)]), col: P.col, conq: P.conq, wins: P.wins, tribes: SAVED_T, pal: [...PAL].slice(0, 50), tribe: P.tribe, tribeInfo: P.tribeInfo || (myT() && myT().leader === MYID ? myT() : null), ach: P.ach, st: P.st, wt: P.wt, lstore: P.lstore || null, ext: window.__EXTS ? window.__EXTS() : null, seenRaid: P.seenRaid || 0 })); } catch (e) {} }
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(SAVE) || 'null'); if (s && typeof s.lv === 'number') { if (s.clog) window.__CLOG = 1; return s; }
   const o = JSON.parse(localStorage.getItem('hwanjang2d_v1') || 'null'); if (o && typeof o.lv === 'number') { o.q = (o.q || 0) >= 2 ? o.q + 1 : o.q || 0; return o; } } catch (e) {} return null; }
 
@@ -2459,7 +2459,7 @@ function render() {
   // 화면 좌표 텍스트
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.font = FONT(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
   const SC = (x, y) => [Math.round((x - cam.x) * Z + sx * Z), Math.round((y - cam.y) * Z + sy * Z)];
-  const text = (t, x, y, col, lw = 3) => { ctx.lineWidth = lw * DPR; ctx.strokeStyle = '#000'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
+  const text = (t, x, y, col, lw = 3) => { ctx.lineWidth = lw * DPR; ctx.strokeStyle = '#000'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); }; window.__SC = SC; window.__TXT = text;
   if (started) {
     for (const n of NPCS) { if (Math.abs(n.x - P.x) > VWp || Math.abs(n.y - P.y) > VHp) continue; const [x, y] = SC(n.x, n.y - 18); const qn = QT && QT.n && Math.hypot(n.x - QT.x, n.y - QT.y) < 3; text(qn ? '❗ ' + n.n : n.n, x, y, qn ? '#7dff6a' : '#ffd66b');
       if (n.act === 'quest' && P.qs !== 1) { ctx.drawImage(P.qs === 2 ? IMG.emo2 : IMG.emo, x - 7 * Z / 2, y - 24 * DPR - 13 * Z / 2 * 1.2, 14 * Z / 2 * 1.2, 13 * Z / 2 * 1.2); } }
@@ -2467,13 +2467,13 @@ function render() {
     else if (!INTR) nearChunks(1, c => { for (const ch of c.chests) { if (ch.open > NOW || ch.tier < 1 || Math.abs(ch.x - P.x) > 110 || Math.abs(ch.y - P.y) > 90) continue; const [x, y] = SC(ch.x, ch.y - 18); text(CT[ch.tier].n, x, y, CT[ch.tier].col); } });
     for (const T of nearbyTribes(1)) { if (Math.abs(T.x - P.x) > VWp || Math.abs(T.y - P.y) > VHp + 100) continue; const [x, y] = SC(T.x, (T.cy - 11) * TS - 4); text(`${T.name} · Lv.${T.lv} · ${STN[T.st]}`, x, y, STC[T.st], 4); }
     if (P.home && Math.abs(P.home.x - P.x) < VWp && Math.abs(P.home.y - P.y) < VHp) { const b = P.home.b; const [x, y] = SC(P.home.x, b.ty * TS - 4); text(`내 집 · ${rotTxt(b)} 남음`, x, y, rotStage(b) >= 2 ? '#ffb27a' : '#9ff'); }
-    if (!INTR) { const f0 = ctx.font; ctx.font = `${10 * Math.max(1, Math.round(DPR))}px Galmuri11`; const lb = b => { const cx = (b.tx + b.w / 2) * TS, by = (b.ty + b.h) * TS; if (Math.abs(cx - P.x) > VWp * .6 || Math.abs(by - P.y) > VHp * .65 || isFlagB(b.k) || (P.home && P.home.b === b) || RUIN.has(K2(b.tx, b.ty)) || (TRAPK && TRAPK[b.k] && !b.mine)) return; if ((isWallB(b.k) || isFlat(b.k) || (TRAPK && TRAPK[b.k])) && Math.hypot(cx - P.x, by - 8 - P.y) > 26) return; const top = OBX[b.k] ? by - OBX[b.k].height : b.ty * TS - (isWallB(b.k) ? TS : 0), [x, y] = SC(cx, top - 2), r = rotStage(b); text(`${rotTxt(b)} 남음`, x, y, r >= 3 ? '#ff7a6a' : r === 2 ? '#ffb27a' : r === 1 ? '#ffe9a0' : '#d8ffd0'); }; for (const b of P.builds) lb(b); for (const [, w] of WB) for (const b of w.list) lb(b); ctx.font = f0; }
+    if (!INTR) { const f0 = ctx.font; ctx.font = `${10 * Math.max(1, Math.round(DPR))}px Galmuri11`; const lb = b => { const cx = (b.tx + b.w / 2) * TS, by = (b.ty + b.h) * TS; if (Math.abs(cx - P.x) > VWp * .6 || Math.abs(by - P.y) > VHp * .65 || isFlagB(b.k) || (P.home && P.home.b === b) || RUIN.has(K2(b.tx, b.ty)) || (TRAPK && TRAPK[b.k] && !b.mine)) return; if (window.__FLATK && window.__FLATK.has(b.k)) return; if ((isWallB(b.k) || isFlat(b.k) || (TRAPK && TRAPK[b.k])) && Math.hypot(cx - P.x, by - 8 - P.y) > 26) return; const top = OBX[b.k] ? by - OBX[b.k].height : b.ty * TS - (isWallB(b.k) ? TS : 0), [x, y] = SC(cx, top - 2), r = rotStage(b); text(`${rotTxt(b)} 남음`, x, y, r >= 3 ? '#ff7a6a' : r === 2 ? '#ffb27a' : r === 1 ? '#ffe9a0' : '#d8ffd0'); }; for (const b of P.builds) lb(b); for (const [, w] of WB) for (const b of w.list) lb(b); ctx.font = f0; }
     for (const [, t] of TRB) { if (Math.abs(t.cx * TS - P.x) > VWp || Math.abs(t.cy * TS - P.y) > VHp || !tribeBuilds(t.id)) continue; const [x, y] = SC(t.cx * TS + 8, t.cy * TS - 40);
       text(`${t.name} · ${TLV[tribeLv(t.id)][1]}`, x, y, t.id === P.tribe ? '#9ff' : '#f0e6a0', 4); }
-    for (const m of mobs) { if (m.dead || Math.hypot(m.x - P.x, m.y - P.y) > 160) continue; const [x, y] = SC(m.x, m.y - m.h - 4); if (m.aggro || m.hp < m.mhp || m.boss) { const bw = (m.wb ? 0 : m.boss ? 60 : m.chief ? 34 : 22) * Z / 2, bh = 3 * Z / 2; ctx.fillStyle = '#000'; ctx.fillRect(x - bw / 2 - 1, y, bw + 2, bh + 2); ctx.fillStyle = m.boss ? '#ff3a2a' : '#e8484f'; ctx.fillRect(x - bw / 2, y + 1, bw * m.hp / m.mhp, bh); }
+    if (window.__OHS) window.__OHS(); for (const m of mobs) { if (m.dead || Math.hypot(m.x - P.x, m.y - P.y) > 160) continue; const [x, y] = SC(m.x, m.y - m.h - 4); if (window.__BTY) window.__BTY(m, x, m.wb ? SC(m.x, m.y - m.d.fh * m.d.sc * .72)[1] : y - 4 * DPR); if (m.aggro || m.hp < m.mhp || m.boss) { const bw = (m.wb ? 0 : m.boss ? 60 : m.chief ? 34 : 22) * Z / 2, bh = 3 * Z / 2; ctx.fillStyle = '#000'; ctx.fillRect(x - bw / 2 - 1, y, bw + 2, bh + 2); ctx.fillStyle = m.boss ? '#ff3a2a' : '#e8484f'; ctx.fillRect(x - bw / 2, y + 1, bw * m.hp / m.mhp, bh); }
       text(m.wb ? m.name : `Lv.${m.lv} ${m.name}`, x, m.wb ? SC(m.x, m.y - m.d.fh * m.d.sc * .72)[1] : y - 4 * DPR, m.tribe ? STC[m.tribe.st] : m.boss ? '#ff7a5a' : m.elite ? '#ffb64a' : '#fff'); }
     for (const a of allies) { const [x, y] = SC(a.x, a.y - 18); text(a.name, x, y, '#7dff8a'); }
-    for (const [, o] of others) { const [x, y] = SC(o.x, o.y - (o.rd ? 26 : 18)); const duel = P.duel && P.duel.id === o.id; if (duel || PAL.has(o.id)) text(duel ? '[맞짱]' : '[동맹]', x, y, duel ? '#ff7a5a' : '#7dff8a'); if (isBty(o.id)) text('☠ 현상범', x, y - 12 * DPR, '#ff5a4a', 4); if (o.bt) { const w = 36 * Z / 2; ctx.fillStyle = '#000'; ctx.fillRect(x - w / 2 - 1, y - 40 * Z / 2, w + 2, 6); ctx.fillStyle = '#e8a23a'; ctx.fillRect(x - w / 2, y - 40 * Z / 2 + 1, w * o.bt, 4); } if (o.chat) bubble(o.chat, x, y - 6 * DPR); }
+    for (const [, o] of others) { const [x, y] = SC(o.x, o.y - (o.rd ? 26 : 18)); const duel = P.duel && P.duel.id === o.id; if (window.__OHD) window.__OHD(o, x, y); if (window.__TML && window.__TML(o, x, y)) {} else if (duel || PAL.has(o.id)) text(duel ? '[맞짱]' : '[동맹]', x, y, duel ? '#ff7a5a' : '#7dff8a'); if (isBty(o.id)) text('☠ 현상범', x, y - 12 * DPR, '#ff5a4a', 4); if (o.bt) { const w = 36 * Z / 2; ctx.fillStyle = '#000'; ctx.fillRect(x - w / 2 - 1, y - 40 * Z / 2, w + 2, 6); ctx.fillStyle = '#e8a23a'; ctx.fillRect(x - w / 2, y - 40 * Z / 2 + 1, w * o.bt, 4); } if (o.chat) bubble(o.chat, x, y - 6 * DPR); }
     const [px, py] = SC(P.x, P.y - 18); if (chatMsg && Date.now() - chatAt < 7000) bubble(chatMsg, px, py - 6 * DPR);
     const pr = $('prompt');
     if (placing) { const [tx, ty] = ghostPos(), why = canPlace(placing.k, tx, ty); pr.classList.remove('hidden'); st('prompt', `${placing.b.n}: ${why || 'F·클릭 = 설치'} · Esc 취소 · 나무 ${P.res.w} 돌 ${P.res.s}`); }
@@ -2789,8 +2789,8 @@ setInterval(() => { if (!started || !stnO) return; if ($('stnw').classList.conta
 function useItem3(k) { if (!bag(k)) return; if (k === 'xgift') { bagTake(k, 1); const r = Math.random(); if (r < .35) { const g = 60 + Math.floor(Math.random() * 120); P.gold += g; toast(`선물 상자에서 ${g}G!`); } else { const [i, n] = pick([['pl', 8], ['honey', 2], ['nut', 2], ['frost', 3], ['gem', 1], ['ration', 2], ['p_swift', 1], ['p_rage', 1], ['sikhye', 2]]); bagAdd(i, n); toast(`선물 상자에서 ${IT[i].n} ${n}개!`); } fx('mspark', P.x, P.y - 12, { scale: 1.3 }); sfx('bonus', .5); save(); return; }
   const D = { p_rage: 180, p_swift: 180, p_fish: 300, p_warm: 180 }[k]; if (!D) return; bagTake(k, 1); P.buff[k] = NOW + D; fx('aura', P.x, P.y - 8, { follow: P, loop: 1 }); fx('boost', P.x, P.y - 8, { scale: 1.2 }); sfx('heal', .5, 1.2); toast(`${IT[k].n}! ${IT[k].d}`); save(); }
 const bf3 = k => (P.buff[k] || 0) > NOW, resist = () => bf3('p_warm') ? .5 : 1;
-const dmg3 = () => (bf3('p_rage') ? 1.3 : 1) * (stormOut() ? 1 - .3 * resist() : 1), spd3 = () => (bf3('p_swift') ? 1.25 : 1) * (P.trSlow > NOW ? P.trSlowK || .5 : 1) * (hasEv('fast') ? 1.3 : 1) * (P.ride && hasEv('rudolph') ? 1.6 : 1) * (stormOut() && disOn() !== 'meteor' ? 1 - .42 * resist() : 1) * (P.swim ? (bf3('p_fish') ? .85 : .55) : 1) * (P.sail ? 2 : 1);
-const expM = () => RU('exp', 1) * (hasEv('exp2') ? 2 : 1) * (hasEv('whitex') ? 1.3 : 1) * (hasEv('hunt') ? 1.3 : 1) * (stormOut() ? 1.5 : 1), goldM = () => RU('gold', 1) * (hasEv('gold2') ? 2 : 1) * (hasEv('hunt') ? 1.3 : 1) * (stormOut() ? 1.5 : 1);
+const dmg3 = () => (bf3('p_rage') ? 1.3 : 1) * (stormOut() ? 1 - .3 * resist() : 1), spd3 = () => (window.__HSP || 1) * (bf3('p_swift') ? 1.25 : 1) * (P.trSlow > NOW ? P.trSlowK || .5 : 1) * (hasEv('fast') ? 1.3 : 1) * (P.ride && hasEv('rudolph') ? 1.6 : 1) * (stormOut() && disOn() !== 'meteor' ? 1 - .42 * resist() : 1) * (P.swim ? (bf3('p_fish') ? .85 : .55) : 1) * (P.sail ? 2 : 1);
+const expM = () => (window.__HEX || 1) * RU('exp', 1) * (hasEv('exp2') ? 2 : 1) * (hasEv('whitex') ? 1.3 : 1) * (hasEv('hunt') ? 1.3 : 1) * (stormOut() ? 1.5 : 1), goldM = () => (window.__HGD || 1) * RU('gold', 1) * (hasEv('gold2') ? 2 : 1) * (hasEv('hunt') ? 1.3 : 1) * (stormOut() ? 1.5 : 1);
 const wk3 = () => (stormOut() ? 2.5 : 1) * (P.swim ? 1.6 : 1), thr3 = () => !INTR && P.bio === 4 ? 1.8 : 1;
 const temp3 = () => INTR ? 0 : (P.bio === 5 ? -34 : P.bio === 4 ? (nightK() > .5 ? -10 : 14) : 0) + (disOn() === 'snow' ? -55 * resist() : disOn() === 'lava' ? 25 : 0) + (P.swim ? -18 : 0);
 function onKill3(m) { onKillEv3(m); kAgg3[m.name || m.type] = (kAgg3[m.name || m.type] || 0) + 1; if (m.type === 'Pirate') { for (let i = 0; i < 5; i++) dropLocal('pl', 2, m.x, m.y); if (Math.random() < .35) dropLocal('gem', 1, m.x, m.y); if (Math.random() < .3) dropLocal('sherb', 1, m.x, m.y); fx('explosion', m.x, m.y - 8, { scale: 2 }); sfx('boom2', .5); P.st.pirate = (P.st.pirate || 0) + 1; }
@@ -3024,7 +3024,7 @@ function cards3() { const a = [], L = u => u > NOW ? Math.ceil(u - NOW) : 0, add
   const S = $('sts'), key = a.map(x => x[0] + x[1] + x[2]).join('|'); if (S.dataset.k !== key) { S.dataset.k = key; S.textContent = ''; for (const [ic, n, d, , c] of a) { const e = document.createElement('div'); e.className = 'card ' + c; const t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), m = document.createElement('i'); b.textContent = n; s.textContent = d; t.append(b, s); e.append(icoImg(`assets/${ic}.png`, ''), t, m); S.appendChild(e); } } a.forEach((x, i) => { const m = S.children[i] && S.children[i].lastChild; if (m && m.textContent !== x[3]) m.textContent = x[3]; }); }
 
 // ───── 업데이트 노트 (U) ─────
-const UPV = '2026-12-29b'; const UPN = [['2026-12-29 · 하늘 펫 · 어디 갈까?', [['하늘을 나는 펫', '초록 용·푸른 용·숲의 정령·박쥐·부엉이·나비가 생겼어요. 나무와 물 위로 날아서 따라오고, 용은 타고 하늘을 날 수 있어요. 먼 들판에서 찾아 길들여야 해요.'], ['어디 갈까? (P)', '내 레벨에 맞는 사냥터와 재료 얻는 곳을 보여 주고, 「길 안내」를 누르면 화살표로 데려다줘요. 퀘스트 창의 「📍 사냥터·재료 찾기」를 눌러도 돼요.']]], ['2026-12-29 · 더 편하게', [['퀘스트 바로 보상', '퀘스트를 다 하면 촌장에게 돌아가지 않아도 바로 보상을 받고 다음 퀘스트가 시작돼요.'], ['초보 보호', 'Lv.5까지는 몬스터가 덜 아프고, 쓰러져도 가방 물건을 떨어뜨리지 않아요.'], ['몬스터 버벅임 고침', '벽이나 기지에 막힌 몬스터가 덜덜 떨지 않고 그 자리에 서서 기다려요.'], ['기마단·습격 더 자주', '떠돌이 기마단과 기지 습격이 더 자주 와요.']]], ['2026-12-28 · 떠돌이 기마단', [['말 탄 떠돌이 부족', '말과 당나귀를 탄 떠돌이 기마단이 가끔 들판에 몰려와요. 주위를 빙빙 돌다가 들이받고, 창을 던지고, 금화를 훔쳐 달아나요.'], ['훔쳐 간 금화 되찾기', '금화 자루를 든 기마병을 쫓아가 잡으면 훔쳐 간 금화를 1.5배로 돌려받아요. 마을(안전 지대)로 들어가면 물러가요.'], ['기마단 격파 보상', '한 무리를 모두 쓰러뜨리면 금화와 경험치를 더 받고, 가끔 주인 잃은 말이 남아 길들일 수 있어요.']]], ['2026-12-28 · 함정 새 그림', [['함정 다시 그림', '함정을 모두 땅에서 솟아오르는 진짜 함정 그림으로 바꿨어요. 가시·얼음 가시·화염 함정·곰덫·무너지는 바닥·솟는 톱날·솟는 창·덩굴 손·저주받은 책·흙 더미 지뢰가 밟으면 애니메이션으로 터져요. 대부분 2×2칸이에요.'], ['곰덫 추가', '밟으면 철컥! 2초 동안 꼼짝 못 해요. 수리검 발사대와 간헐천은 상점에서 뺐어요.']]], ['2026-12-28 · 함정 9종 추가', [['함정은 상점에서', '함정은 이제 재료로 만들 수 없고 바가지 상점(박씨)에서 금화로만 살 수 있어요. 산 함정은 B 건설에서 「배치」로 깔아요 (부족이 있어야 해요).'], ['새 함정', '압력 발판·구덩이·컨베이어 벨트·연막 함정·덩굴 가시·간헐천·수리검 발사대·회전 칼날·굴러오는 바위가 생겼어요. 함정은 이제 한 사람 24개까지 깔 수 있어요.'], ['연쇄 함정', '압력 발판을 밟으면 근처 5칸의 함정이 한꺼번에 터져요. 컨베이어 벨트로 적을 다른 함정 위로 보내거나, 간헐천으로 구덩이에 날려 보내 보세요.'], ['자연 함정도 다양하게', '숲엔 덩굴 가시와 간헐천, 늪엔 연막, 사막엔 굴러오는 바위와 구덩이, 눈 땅엔 수리검 발사대가 숨어 있어요.']]], ['2026-12-27 · 함정·멀티', [['함정 7종', 'B 건설에 「함정」이 생겼어요. 가시 함정·지뢰·화살 발사대·화염 분사구·얼음 가시·유사(모래 늪)·번개 기둥을 깔 수 있어요. 내 함정은 몬스터와 우리 땅에 쳐들어온 사람을 공격해요 (한 사람 24개까지).'], ['숨은 자연 함정', '마을에서 멀리 갈수록, 유적·협곡·망루 주변에 함정이 숨어 있어요. 남이 깐 함정과 자연 함정은 잘 안 보이니 발밑을 조심하세요. 몬스터를 함정으로 꾀어 잡을 수도 있어요.'], ['멀티 부드럽게', '다른 사람이 순간이동하듯 끊기던 문제를 고쳤어요. 서버가 위치를 묶어서 보내고, 인터넷 상태에 맞춰 움직임을 자동으로 부드럽게 맞춰요.'], ['펫 발 닿게', '개·원숭이·개구리 등 몇몇 동물이 공중에 떠 보이던 걸 고쳤어요.']]], ['2026-12-27 · 무기 내구도', [['쓰면 닳아요', '칼·총·활은 시간이 지나면 녹스는 것에 더해, 적을 때릴 때마다 조금씩 닳아요. 많이 싸울수록 빨리 약해지고 결국 부서져요. 남은 상태는 가방에서 볼 수 있어요.'], ['접속 안 할 땐 멈춰요', '게임을 끄고 있는 동안에는 가방과 집 저장고 물건의 시간이 흐르지 않아요. 나갔다 들어와도 무기와 음식이 그대로예요.']]], ['2026-12-27 · 지형', [['새 장소 7종', '맵 곳곳에 바위 협곡, 돌기둥 고원, 고대 돌 제단, 버려진 마을 터, 거목 쉼터, 버려진 망루, 들꽃 언덕이 생겼어요. 기후마다 나오는 장소가 달라요.'], ['장소 발견', '처음 찾아가면 「새 장소 발견!」과 함께 경험치를 받아요. 협곡·마을 터·망루에는 보물 상자도 있어요.'], ['굽이 오솔길', '들판을 가로지르는 구불구불한 흙길이 생겼어요. 길 따라가다 보면 새 장소를 만날 수도 있어요.'], ['들꽃 언덕', '약초 꽃이 잔뜩 피어 있어요. 약초가 필요하면 들러 보세요.'], ['암상인 새 물건', '암상인에게서만 살 수 있는 무기 6종(독·흡혈·번개가 튀는 무기 등)과 물약 6종(강철·흡혈·매의 눈·지혜·재생·거인)이 생겼어요. 금화와 귀한 재료로 사요. 올 때마다 파는 물건이 바뀌어요.']]], ['2026-12-25 · 모바일', [['폰으로도 플레이', '이제 휴대폰·태블릿에서도 그대로 접속해서 같은 계정으로 이어서 할 수 있어요.'], ['터치 조작', '왼쪽 화면 아무 데나 누르고 끌면 이동, 오른쪽 버튼으로 공격·스킬·구르기·줍기·탈것·먹기·마시기. 공격 버튼은 누르고 있으면 계속 때려요.'], ['메뉴', '위쪽에 가방·지도·건설·채팅, ☰ 메뉴에 부족·시장·도전 과제·설정·이모트가 있어요. 창은 오른쪽 위 ✕로 닫아요.'], ['건설·유적', '건물을 놓을 땐 설치/취소 버튼이 뜨고, 유적 안에서는 힌트 버튼이 생겨요. 지도는 두 손가락으로 확대돼요.']]], ['2026-12-24 · 작은 수정', [['가방이 꽉 찼을 때', '가방에 못 넣는 물건이 계속 따라오던 문제를 고쳤어요. 이제 바닥에 그대로 있고, 칸을 비우면 주울 수 있어요.'], ['바닥 물건 정리', '떨어진 물건끼리 겹치지 않게 살짝 벌어져요.'], ['크리스마스 트리', '마을뿐 아니라 대륙 곳곳의 빈 풀밭에 트리가 서요. 지도(M)에 트리 위치와 가장 가까운 트리까지 거리가 나오고, 어느 트리에 걸어도 같은 선물 목표가 함께 채워져요.']]], ['2026-12-23 · 저장 방식 개편', [['서버에만 저장', '게임 기록을 더 이상 브라우저(쿠키·로컬 저장소)에 두지 않고, 로그인한 계정의 서버(Firebase)에만 저장해요. 어느 컴퓨터에서 로그인해도 같은 기록이에요.'], ['저장 확인', '서버가 「저장됨」이라고 답할 때까지 다시 보내요. 인터넷이 잠깐 끊겨도 다시 연결되면 마저 저장하고, 저장 중에 창을 닫으려 하면 알려 줘요.'], ['예전 기록 옮기기', '예전에 이 브라우저에만 있던 기록은 처음 로그인할 때 한 번 서버로 옮기고 브라우저에서 지워요.']]], ['2026-12-22 · 계정 보호', [['기록이 초기화되던 문제 수정', '닉네임 칸이 비어 있거나 다른 이름을 적으면 새 캐릭터로 시작해서 원래 기록을 덮어쓰던 문제를 고쳤어요. 이제 기록이 있으면 무조건 그 기록으로 이어하고, 서버도 레벨이 낮아진 기록으로 덮어쓰는 저장은 막아요.'], ['선물 우편함', '운영자 선물·보상은 서버 우편함에 보관되다가, 게임이 받았다고 확인해야 지워져요. 접속이 끊기거나 가방이 꽉 차도 사라지지 않고, 자리가 생기면 자동으로 받아요.']]], ['2026-12-22 · 상점 무기', [['박씨 상점 무기 추가', '환장리 상점에서 대장간·고대 무기 몇 가지를 아주 비싼 값(3만 8천~60만 G)에 살 수 있어요. 비취 고대검·모래왕의 사이도 있어요.']]], ['2026-12-22 · 유적 개편 · 새 무기', [['새 퍼즐 5종', 'O/X 석판 · 셈 제단 · 상자 밀기 · 토벌 방 · 짝 맞추기가 추가돼 모두 9종이에요. 방과 장치가 가운데로 깔끔하게 정렬되고, 봉인문은 빛나는 수정으로 바뀌었어요.'], ['힌트 (C)', '퍼즐 방 안에서 C를 누르면 힌트를 볼 수 있어요. 층마다 3번 무료, 그 뒤로는 유적 조각 1개예요. 전체 난이도도 조금 낮췄어요.'], ['펫 동행', '펫이 동굴과 유적 안까지 따라와서 같이 싸워요.'], ['새 무기 13종', '대장간 무기 4종(은빛 레이피어·기사단 창·가시 철퇴·용광 도끼)과 유적에서만 얻는 고대 무기 9종이 생겼어요. 유적 조각 교환, 5층마다 수호자 첫 처치, 유적 황금 상자에서 얻어요. 「고대 왕의 검」은 지하 30층을 처음 돌파해야만 얻어요.']]], ['2026-12-22 · 고대 유적', [['고대 유적 열림', '환장리 서쪽 공동묘지 한가운데에 지하 유적 입구가 생겼어요 (지도 M에 표시). 층마다 방이 이어지고, 수호 석상의 퀴즈·기억의 오브·불 켜기·발판·색 암호 퍼즐을 풀어야 봉인문이 열려요.'], ['끝없는 지하', '깊이 내려갈수록 퍼즐이 어려워지고 10층마다 유적 모습이 바뀌어요. 5층마다 수호자가 지키고, 돌파하면 그 층에 야영지가 생겨 다음엔 거기서 시작해요.'], ['유적 조각', '퍼즐을 풀거나 새 층을 처음 돌파하면 유적 조각이 나와요. 유적 입구에서 보석·미스릴·재해의 핵·무기 강화·보스의 비늘로 바꿀 수 있어요.']]], ['2026-12-22 · 작은 업데이트', [['지도에 암상인', '암상인이 나와 있으면 지도(M)에 위치와 남은 시간이 떠요.'], ['운영자 규칙', '운영자가 죽을 때 가방이 떨어지는지, 치료비, 경험치·골드 배율, 밤·배고픔 등을 바꿀 수 있게 됐어요.']]], ['2026-12-21 · 작은 업데이트', [['새 이벤트', '🎅 산타 도둑단 · 🎁 선물 비 · ❄ 화이트 크리스마스 · 🦌 루돌프 썰매 · 🗿 거인의 날 · 🐜 꼬마의 날 · 🍀 행운의 시간 · 🎣 낚시 대회 · 🐔 닭 대소동이 가끔 열려요.'], ['새 검 8종', '대장간(화로·모루)에서 닌자도 · 쌍갈래 사이 · 기사의 장검 · 화염검 · 서리검 · 번개 카타나 · 그림자 닌자도 · 미스릴 대검을 만들 수 있어요.'], ['보스 보상', '월드 보스 전리품은 바닥에 떨어지지 않고 기여도에 따라 가방으로 바로 들어가요.'], ['물약', '이제 섬 약초 없이 약초·물·지역 재료만으로 양조 솥에서 물약을 만들 수 있어요.'], ['외딴섬', '바다 건너 외딴섬에는 부족 영토와 상관없이 건물을 지을 수 있어요. 다른 부족 땅만 아니면 돼요.'], ['지도', '지도(M)는 땅 모양과 내 위치만 보여요.'], ['물', '바다·호수에서 F로 뜬 물을 끓이지 않고 바로 마실 수 있어요.'], ['보스', '월드 보스 체력이 5만으로 줄고 훨씬 쉬워졌어요. 혼자 와도 박자 맞추기와 기둥이 가능해요.'], ['새 직업', '변신의 신전에서 물닌자(느려지게 하는 물 기술) · 불닌자(불꽃 연타) · 주술사(정령탄과 치유) · 황금기사(무적 방패와 황금 심판)로 변신할 수 있어요.'], ['알림 창', '보스·이벤트 알림은 다른 창이 닫힌 뒤에 하나씩 차례로 떠요.'], ['안전 지대', '환장리 안전 지대(광장·마을 건물 안)에 5분 넘게 있으면 경고 뒤 밖으로 옮겨져요. 나가 있으면 시간이 다시 줄어요.'], ['도망 금지', '싸우는 중(맞거나 플레이어를 때린 지 10초 안)에 F5나 창 닫기로 나가면 치료비 10%를 내고 부활 지점에서 다시 시작해요. 아이템은 잃지 않아요.']]], ['2026-12-20 · 바다와 재해 대형 업데이트', [['새 세상', '땅마다 기후가 달라요: 짙은 숲(꿀) · 벚꽃 땅(열매) · 독 늪(독 결정) · 사막(태양석) · 눈 땅(서리 결정). 그 땅에서만 나는 재료가 있어요.'], ['바다', '헤엄치기, 돛단배(벌목장에서 제작, 속도 2배), 대포전, 해적선, 외딴섬(부족 건물을 지을 수 있어요).'], ['자연재해', '30분마다 20% 확률로 눈보라·태풍·용암·유성우가 5분 동안. 식량을 모아 두고 집이나 바다로 피하세요. 밖에서 싸우면 보상 1.5배.'], ['월드 보스', '매일 밤(게임 시간) 정해진 자리에 나타나요. 박자 맞추기와 기둥 지키기를 함께 하면 쉬워요. 전리품은 기여도에 따라 가방으로 바로 들어가요.'], ['현상범', '저녁 7시 이후 하루 한 번 룰렛으로 뽑아요. 잡으면 암흑 무기, 살아남으면 본인이 보상.'], ['암상인', '10분마다 어딘가에 나타나요. 경비를 쓰러뜨리고 재료로 무기를 바꿔요.'], ['마구간', '탈것의 속도·드리프트·자취를 개조해요. 달리면서 Shift로 드리프트!'], ['작업대', '요리·양조·벌목장이 재료를 칸에 올려 만드는 방식으로 바뀌었어요.'], ['건설', '큰 건물은 벌목장에서 켠 판자가 필요해요. 모든 설치물 위에 남은 수명이 보여요. 나무 난간·울타리·참호는 없앴어요.'], ['강화와 아우라', '성공 확률과 공격력이 그대로 보이고, 단계마다 무기 효과가 달라져요. 레벨 10부터 걸을 때 아우라가 나와요.'], ['그 밖에', '세계 지도(M, 시장은 K로 이동) · 라이터(L) · 창고에 아이템 보관 · 침대에 실제로 눕기 · 더 어두운 밤 · 짤린 그림 수리 · 전쟁에서 진 뒤 새 부족을 세우면 예전 땅 표시가 사라져요.']]]];
+const UPV = '2026-12-30a'; const UPN = [['2026-12-30 · 🤖 로봇 · 공장 · 팀 대결', [['🤖 로봇 조립', '조립대(부족 성읍 단계)에서 부품을 만들어 나만의 로봇을 조립해요. 두뇌(전투·수집) + 팔(드릴·톱날·대포·집게) + 증기 코어. 이름도 붙이고 3대까지 데리고 다녀요 · 다른 사람 눈에도 보여요'], ['⚔ 나만의 무기', '조립대에서 몸체(검·도끼·망치·창·증기총) + 손잡이 + 핵(불꽃·얼음·번개·증기 엔진)을 골라 세상에 하나뿐인 무기를 만들어요'], ['🏭 공장 자동화', '컨베이어 벨트(끌어서 깔기) · 분배기 · 분류기 · 수집 상자 · 출하 상자. 용광로·공작대 옆에 바깥쪽 벨트를 깔면 완성품이 혼자 실려 나가요'], ['♨ 증기 동력', '물가에 증기 보일러를 짓고 석탄을 때면 증기관으로 이어진 기계 4대가 돌아가요. 자동 드릴(돌·원석) · 자동 벌목기(통나무)'], ['🧪 물약 공장', '증류기(약초 3 + 물 1 → 정수) → 병입기: 강철 피부 · 거인 · 투명 · 대회복 물약. 무역소에 비싸게 팔려요'], ['🎩 꾸미기 상점', 'P 꾸미기: 모자(광부 헬멧·왕관…) + 장신구(거북 등껍질·원숭이 꼬리·흡혈 송곳니…)를 사서 써요. 능력도 바뀌고 머리 위에 보여요'], ['🌬 풍차 · 💰 현상금', '풍차는 접속해 있는 동안 골드와 경험치를 벌어요. 보스·정예 머리 위에 잡으면 얼마인지 보여요'], ['⚔ 팀 대결', '팀전 버튼: 근처 모험가를 A팀·B팀으로 나눠 초대 → 모두 수락하면 시작. 체력이 바닥나면 탈락, 상대 팀을 다 탈락시키면 승리!']]], ['2026-12-29 · ⚙ 산업 시대', [['산업 시대 열림', '부족이 「마을」 단계가 되면 기계를 지을 수 있어요. 숯가마 → 용광로 → 기계 공작대 → 증기 기관 순서로 이어져요. 기계는 재료를 올려 두면 자리를 비워도 혼자 일해요.'], ['숯가마 · 용광로', '숯가마는 통나무 3개로 석탄 2개를 구워요. 용광로는 석탄을 때서 원석을 주괴로 자동으로 녹이고, 철 주괴 2 + 석탄 1로 강철을 만들어요.'], ['기계 공작대 · 증기 기관', '톱니바퀴 · 구리 관 · 기계 부품 · 증기 기관을 만들어요. 증기 기관을 채석장·광산·벌목장·약초밭에 달면 2배로 빨리, 2배 많이 쌓여요.'], ['증기 제재소', '「성읍」 단계부터. 석탄으로 돌아가는 큰 톱이 통나무 2개를 판자 2개로 순식간에 켜요.'], ['공장 꾸미기', '컨베이어 벨트 · 구리 배관 · 제어반 · 금속 작업대 · 석탄 더미 · 화물 상자로 공장을 꾸며 보세요. 새 재료는 무역소에서도 팔 수 있어요.'], ['산업 퀘스트', '원래 퀘스트를 다 끝내면 산업 시대 퀘스트 8개가 이어져요.']]], ['2026-12-29 · 하늘 펫 · 어디 갈까?', [['하늘을 나는 펫', '초록 용·푸른 용·숲의 정령·박쥐·부엉이·나비가 생겼어요. 나무와 물 위로 날아서 따라오고, 용은 타고 하늘을 날 수 있어요. 먼 들판에서 찾아 길들여야 해요.'], ['어디 갈까? (P)', '내 레벨에 맞는 사냥터와 재료 얻는 곳을 보여 주고, 「길 안내」를 누르면 화살표로 데려다줘요. 퀘스트 창의 「📍 사냥터·재료 찾기」를 눌러도 돼요.']]], ['2026-12-29 · 더 편하게', [['퀘스트 바로 보상', '퀘스트를 다 하면 촌장에게 돌아가지 않아도 바로 보상을 받고 다음 퀘스트가 시작돼요.'], ['초보 보호', 'Lv.5까지는 몬스터가 덜 아프고, 쓰러져도 가방 물건을 떨어뜨리지 않아요.'], ['몬스터 버벅임 고침', '벽이나 기지에 막힌 몬스터가 덜덜 떨지 않고 그 자리에 서서 기다려요.'], ['기마단·습격 더 자주', '떠돌이 기마단과 기지 습격이 더 자주 와요.']]], ['2026-12-28 · 떠돌이 기마단', [['말 탄 떠돌이 부족', '말과 당나귀를 탄 떠돌이 기마단이 가끔 들판에 몰려와요. 주위를 빙빙 돌다가 들이받고, 창을 던지고, 금화를 훔쳐 달아나요.'], ['훔쳐 간 금화 되찾기', '금화 자루를 든 기마병을 쫓아가 잡으면 훔쳐 간 금화를 1.5배로 돌려받아요. 마을(안전 지대)로 들어가면 물러가요.'], ['기마단 격파 보상', '한 무리를 모두 쓰러뜨리면 금화와 경험치를 더 받고, 가끔 주인 잃은 말이 남아 길들일 수 있어요.']]], ['2026-12-28 · 함정 새 그림', [['함정 다시 그림', '함정을 모두 땅에서 솟아오르는 진짜 함정 그림으로 바꿨어요. 가시·얼음 가시·화염 함정·곰덫·무너지는 바닥·솟는 톱날·솟는 창·덩굴 손·저주받은 책·흙 더미 지뢰가 밟으면 애니메이션으로 터져요. 대부분 2×2칸이에요.'], ['곰덫 추가', '밟으면 철컥! 2초 동안 꼼짝 못 해요. 수리검 발사대와 간헐천은 상점에서 뺐어요.']]], ['2026-12-28 · 함정 9종 추가', [['함정은 상점에서', '함정은 이제 재료로 만들 수 없고 바가지 상점(박씨)에서 금화로만 살 수 있어요. 산 함정은 B 건설에서 「배치」로 깔아요 (부족이 있어야 해요).'], ['새 함정', '압력 발판·구덩이·컨베이어 벨트·연막 함정·덩굴 가시·간헐천·수리검 발사대·회전 칼날·굴러오는 바위가 생겼어요. 함정은 이제 한 사람 24개까지 깔 수 있어요.'], ['연쇄 함정', '압력 발판을 밟으면 근처 5칸의 함정이 한꺼번에 터져요. 컨베이어 벨트로 적을 다른 함정 위로 보내거나, 간헐천으로 구덩이에 날려 보내 보세요.'], ['자연 함정도 다양하게', '숲엔 덩굴 가시와 간헐천, 늪엔 연막, 사막엔 굴러오는 바위와 구덩이, 눈 땅엔 수리검 발사대가 숨어 있어요.']]], ['2026-12-27 · 함정·멀티', [['함정 7종', 'B 건설에 「함정」이 생겼어요. 가시 함정·지뢰·화살 발사대·화염 분사구·얼음 가시·유사(모래 늪)·번개 기둥을 깔 수 있어요. 내 함정은 몬스터와 우리 땅에 쳐들어온 사람을 공격해요 (한 사람 24개까지).'], ['숨은 자연 함정', '마을에서 멀리 갈수록, 유적·협곡·망루 주변에 함정이 숨어 있어요. 남이 깐 함정과 자연 함정은 잘 안 보이니 발밑을 조심하세요. 몬스터를 함정으로 꾀어 잡을 수도 있어요.'], ['멀티 부드럽게', '다른 사람이 순간이동하듯 끊기던 문제를 고쳤어요. 서버가 위치를 묶어서 보내고, 인터넷 상태에 맞춰 움직임을 자동으로 부드럽게 맞춰요.'], ['펫 발 닿게', '개·원숭이·개구리 등 몇몇 동물이 공중에 떠 보이던 걸 고쳤어요.']]], ['2026-12-27 · 무기 내구도', [['쓰면 닳아요', '칼·총·활은 시간이 지나면 녹스는 것에 더해, 적을 때릴 때마다 조금씩 닳아요. 많이 싸울수록 빨리 약해지고 결국 부서져요. 남은 상태는 가방에서 볼 수 있어요.'], ['접속 안 할 땐 멈춰요', '게임을 끄고 있는 동안에는 가방과 집 저장고 물건의 시간이 흐르지 않아요. 나갔다 들어와도 무기와 음식이 그대로예요.']]], ['2026-12-27 · 지형', [['새 장소 7종', '맵 곳곳에 바위 협곡, 돌기둥 고원, 고대 돌 제단, 버려진 마을 터, 거목 쉼터, 버려진 망루, 들꽃 언덕이 생겼어요. 기후마다 나오는 장소가 달라요.'], ['장소 발견', '처음 찾아가면 「새 장소 발견!」과 함께 경험치를 받아요. 협곡·마을 터·망루에는 보물 상자도 있어요.'], ['굽이 오솔길', '들판을 가로지르는 구불구불한 흙길이 생겼어요. 길 따라가다 보면 새 장소를 만날 수도 있어요.'], ['들꽃 언덕', '약초 꽃이 잔뜩 피어 있어요. 약초가 필요하면 들러 보세요.'], ['암상인 새 물건', '암상인에게서만 살 수 있는 무기 6종(독·흡혈·번개가 튀는 무기 등)과 물약 6종(강철·흡혈·매의 눈·지혜·재생·거인)이 생겼어요. 금화와 귀한 재료로 사요. 올 때마다 파는 물건이 바뀌어요.']]], ['2026-12-25 · 모바일', [['폰으로도 플레이', '이제 휴대폰·태블릿에서도 그대로 접속해서 같은 계정으로 이어서 할 수 있어요.'], ['터치 조작', '왼쪽 화면 아무 데나 누르고 끌면 이동, 오른쪽 버튼으로 공격·스킬·구르기·줍기·탈것·먹기·마시기. 공격 버튼은 누르고 있으면 계속 때려요.'], ['메뉴', '위쪽에 가방·지도·건설·채팅, ☰ 메뉴에 부족·시장·도전 과제·설정·이모트가 있어요. 창은 오른쪽 위 ✕로 닫아요.'], ['건설·유적', '건물을 놓을 땐 설치/취소 버튼이 뜨고, 유적 안에서는 힌트 버튼이 생겨요. 지도는 두 손가락으로 확대돼요.']]], ['2026-12-24 · 작은 수정', [['가방이 꽉 찼을 때', '가방에 못 넣는 물건이 계속 따라오던 문제를 고쳤어요. 이제 바닥에 그대로 있고, 칸을 비우면 주울 수 있어요.'], ['바닥 물건 정리', '떨어진 물건끼리 겹치지 않게 살짝 벌어져요.'], ['크리스마스 트리', '마을뿐 아니라 대륙 곳곳의 빈 풀밭에 트리가 서요. 지도(M)에 트리 위치와 가장 가까운 트리까지 거리가 나오고, 어느 트리에 걸어도 같은 선물 목표가 함께 채워져요.']]], ['2026-12-23 · 저장 방식 개편', [['서버에만 저장', '게임 기록을 더 이상 브라우저(쿠키·로컬 저장소)에 두지 않고, 로그인한 계정의 서버(Firebase)에만 저장해요. 어느 컴퓨터에서 로그인해도 같은 기록이에요.'], ['저장 확인', '서버가 「저장됨」이라고 답할 때까지 다시 보내요. 인터넷이 잠깐 끊겨도 다시 연결되면 마저 저장하고, 저장 중에 창을 닫으려 하면 알려 줘요.'], ['예전 기록 옮기기', '예전에 이 브라우저에만 있던 기록은 처음 로그인할 때 한 번 서버로 옮기고 브라우저에서 지워요.']]], ['2026-12-22 · 계정 보호', [['기록이 초기화되던 문제 수정', '닉네임 칸이 비어 있거나 다른 이름을 적으면 새 캐릭터로 시작해서 원래 기록을 덮어쓰던 문제를 고쳤어요. 이제 기록이 있으면 무조건 그 기록으로 이어하고, 서버도 레벨이 낮아진 기록으로 덮어쓰는 저장은 막아요.'], ['선물 우편함', '운영자 선물·보상은 서버 우편함에 보관되다가, 게임이 받았다고 확인해야 지워져요. 접속이 끊기거나 가방이 꽉 차도 사라지지 않고, 자리가 생기면 자동으로 받아요.']]], ['2026-12-22 · 상점 무기', [['박씨 상점 무기 추가', '환장리 상점에서 대장간·고대 무기 몇 가지를 아주 비싼 값(3만 8천~60만 G)에 살 수 있어요. 비취 고대검·모래왕의 사이도 있어요.']]], ['2026-12-22 · 유적 개편 · 새 무기', [['새 퍼즐 5종', 'O/X 석판 · 셈 제단 · 상자 밀기 · 토벌 방 · 짝 맞추기가 추가돼 모두 9종이에요. 방과 장치가 가운데로 깔끔하게 정렬되고, 봉인문은 빛나는 수정으로 바뀌었어요.'], ['힌트 (C)', '퍼즐 방 안에서 C를 누르면 힌트를 볼 수 있어요. 층마다 3번 무료, 그 뒤로는 유적 조각 1개예요. 전체 난이도도 조금 낮췄어요.'], ['펫 동행', '펫이 동굴과 유적 안까지 따라와서 같이 싸워요.'], ['새 무기 13종', '대장간 무기 4종(은빛 레이피어·기사단 창·가시 철퇴·용광 도끼)과 유적에서만 얻는 고대 무기 9종이 생겼어요. 유적 조각 교환, 5층마다 수호자 첫 처치, 유적 황금 상자에서 얻어요. 「고대 왕의 검」은 지하 30층을 처음 돌파해야만 얻어요.']]], ['2026-12-22 · 고대 유적', [['고대 유적 열림', '환장리 서쪽 공동묘지 한가운데에 지하 유적 입구가 생겼어요 (지도 M에 표시). 층마다 방이 이어지고, 수호 석상의 퀴즈·기억의 오브·불 켜기·발판·색 암호 퍼즐을 풀어야 봉인문이 열려요.'], ['끝없는 지하', '깊이 내려갈수록 퍼즐이 어려워지고 10층마다 유적 모습이 바뀌어요. 5층마다 수호자가 지키고, 돌파하면 그 층에 야영지가 생겨 다음엔 거기서 시작해요.'], ['유적 조각', '퍼즐을 풀거나 새 층을 처음 돌파하면 유적 조각이 나와요. 유적 입구에서 보석·미스릴·재해의 핵·무기 강화·보스의 비늘로 바꿀 수 있어요.']]], ['2026-12-22 · 작은 업데이트', [['지도에 암상인', '암상인이 나와 있으면 지도(M)에 위치와 남은 시간이 떠요.'], ['운영자 규칙', '운영자가 죽을 때 가방이 떨어지는지, 치료비, 경험치·골드 배율, 밤·배고픔 등을 바꿀 수 있게 됐어요.']]], ['2026-12-21 · 작은 업데이트', [['새 이벤트', '🎅 산타 도둑단 · 🎁 선물 비 · ❄ 화이트 크리스마스 · 🦌 루돌프 썰매 · 🗿 거인의 날 · 🐜 꼬마의 날 · 🍀 행운의 시간 · 🎣 낚시 대회 · 🐔 닭 대소동이 가끔 열려요.'], ['새 검 8종', '대장간(화로·모루)에서 닌자도 · 쌍갈래 사이 · 기사의 장검 · 화염검 · 서리검 · 번개 카타나 · 그림자 닌자도 · 미스릴 대검을 만들 수 있어요.'], ['보스 보상', '월드 보스 전리품은 바닥에 떨어지지 않고 기여도에 따라 가방으로 바로 들어가요.'], ['물약', '이제 섬 약초 없이 약초·물·지역 재료만으로 양조 솥에서 물약을 만들 수 있어요.'], ['외딴섬', '바다 건너 외딴섬에는 부족 영토와 상관없이 건물을 지을 수 있어요. 다른 부족 땅만 아니면 돼요.'], ['지도', '지도(M)는 땅 모양과 내 위치만 보여요.'], ['물', '바다·호수에서 F로 뜬 물을 끓이지 않고 바로 마실 수 있어요.'], ['보스', '월드 보스 체력이 5만으로 줄고 훨씬 쉬워졌어요. 혼자 와도 박자 맞추기와 기둥이 가능해요.'], ['새 직업', '변신의 신전에서 물닌자(느려지게 하는 물 기술) · 불닌자(불꽃 연타) · 주술사(정령탄과 치유) · 황금기사(무적 방패와 황금 심판)로 변신할 수 있어요.'], ['알림 창', '보스·이벤트 알림은 다른 창이 닫힌 뒤에 하나씩 차례로 떠요.'], ['안전 지대', '환장리 안전 지대(광장·마을 건물 안)에 5분 넘게 있으면 경고 뒤 밖으로 옮겨져요. 나가 있으면 시간이 다시 줄어요.'], ['도망 금지', '싸우는 중(맞거나 플레이어를 때린 지 10초 안)에 F5나 창 닫기로 나가면 치료비 10%를 내고 부활 지점에서 다시 시작해요. 아이템은 잃지 않아요.']]], ['2026-12-20 · 바다와 재해 대형 업데이트', [['새 세상', '땅마다 기후가 달라요: 짙은 숲(꿀) · 벚꽃 땅(열매) · 독 늪(독 결정) · 사막(태양석) · 눈 땅(서리 결정). 그 땅에서만 나는 재료가 있어요.'], ['바다', '헤엄치기, 돛단배(벌목장에서 제작, 속도 2배), 대포전, 해적선, 외딴섬(부족 건물을 지을 수 있어요).'], ['자연재해', '30분마다 20% 확률로 눈보라·태풍·용암·유성우가 5분 동안. 식량을 모아 두고 집이나 바다로 피하세요. 밖에서 싸우면 보상 1.5배.'], ['월드 보스', '매일 밤(게임 시간) 정해진 자리에 나타나요. 박자 맞추기와 기둥 지키기를 함께 하면 쉬워요. 전리품은 기여도에 따라 가방으로 바로 들어가요.'], ['현상범', '저녁 7시 이후 하루 한 번 룰렛으로 뽑아요. 잡으면 암흑 무기, 살아남으면 본인이 보상.'], ['암상인', '10분마다 어딘가에 나타나요. 경비를 쓰러뜨리고 재료로 무기를 바꿔요.'], ['마구간', '탈것의 속도·드리프트·자취를 개조해요. 달리면서 Shift로 드리프트!'], ['작업대', '요리·양조·벌목장이 재료를 칸에 올려 만드는 방식으로 바뀌었어요.'], ['건설', '큰 건물은 벌목장에서 켠 판자가 필요해요. 모든 설치물 위에 남은 수명이 보여요. 나무 난간·울타리·참호는 없앴어요.'], ['강화와 아우라', '성공 확률과 공격력이 그대로 보이고, 단계마다 무기 효과가 달라져요. 레벨 10부터 걸을 때 아우라가 나와요.'], ['그 밖에', '세계 지도(M, 시장은 K로 이동) · 라이터(L) · 창고에 아이템 보관 · 침대에 실제로 눕기 · 더 어두운 밤 · 짤린 그림 수리 · 전쟁에서 진 뒤 새 부족을 세우면 예전 땅 표시가 사라져요.']]]];
 function openUpd() { const L = $('updl'); L.textContent = ''; for (const [h, l] of UPN) { const a = document.createElement('h3'); a.textContent = h; L.appendChild(a); for (const [t, d] of l) { const n = document.createElement('div'); n.className = 'note'; const b = document.createElement('b'); b.textContent = t; n.append(b, document.createElement('br'), document.createTextNode(d)); L.appendChild(n); } } $('updw').classList.remove('hidden'); try { localStorage.setItem('nsrpg_upd', UPV); } catch (e) {} }
 
 // ───── 서버 메시지 · 매 프레임 ─────
@@ -4178,6 +4178,573 @@ setInterval(() => { if (!P.admin || !started) return; P.hp = P.mhp; P.hun = 100;
 { const _sp = savePB; savePB = function () { if (P.admin) return; return _sp(); }; }
 { const _st = saveTribeDoc; saveTribeDoc = function (t) { if (P.admin) return Promise.resolve(); return _st(t); }; }
 
+// ───── 산업 시대: 숯가마 → 용광로 → 기계 공작대 → 증기 기관 · 증기 제재소 ─────
+/* 그림: Pixel Crawler Free Pack (Anokolisa) · Tiny Factory (Kenney, CC0) */
+// 새 재료 (자원 칸에 들어가요)
+Object.assign(IT, {
+  coal: { n: '석탄', ic: 'ind/i_coal', res: 1, d: '숯가마에서 통나무를 구워 만들어요 · 용광로·증기 제재소를 돌리는 연료' },
+  steel: { n: '강철 주괴', ic: 'ind/i_steel', res: 1, d: '용광로에서 철 주괴 2 + 석탄 1로 만들어요 · 아주 단단한 금속' },
+  gear: { n: '톱니바퀴', ic: 'ind/i_gear', res: 1, d: '기계 공작대에서 철 주괴 1 → 톱니바퀴 2' },
+  pipe: { n: '구리 관', ic: 'ind/i_pipe', res: 1, d: '기계 공작대에서 구리 주괴 1 → 구리 관 2' },
+  part: { n: '기계 부품', ic: 'ind/i_part', res: 1, d: '기계 공작대에서 톱니바퀴 2 + 구리 관 1 + 판자 1' },
+  engine: { n: '증기 기관', ic: 'ind/i_engine', res: 1, d: '기계 공작대에서 강철 2 + 기계 부품 2 + 구리 관 2 · 채석장·광산·벌목장·약초밭에 달면 2배로 일해요' },
+});
+const INDI = ['coal', 'steel', 'gear', 'pipe', 'part', 'engine'];
+for (const k of INDI) { IMGS['ic_' + k] = IT[k].ic; RESK.push(k); P.res[k] = P.res[k] || 0; RESL.push([k, IT[k].n, null]); ORN[k] = IT[k].n; }
+Object.assign(GET, { coal: '숯가마(B 건설)에 통나무 3개를 올리면 석탄 2개', steel: '용광로에 철 주괴 2 + 석탄 1', gear: '기계 공작대에 철 주괴 1', pipe: '기계 공작대에 구리 주괴 1', part: '기계 공작대에 톱니바퀴 2 + 구리 관 1 + 판자 1', engine: '기계 공작대에 강철 2 + 기계 부품 2 + 구리 관 2' });
+Object.assign(USE, { coal: '용광로·증기 제재소 연료 · 강철', steel: '증기 기관 · 증기 제재소 · 금속 작업대', gear: '기계 부품 · 컨베이어 벨트 · 증기 제재소', pipe: '기계 부품 · 증기 기관 · 배관', part: '증기 기관', engine: '채석장·광산·벌목장·약초밭 2배 · 무역소에 비싸게' });
+setTimeout(() => { for (const k of INDI) if (!TRK.includes(k)) TRK.push(k); if (!TSPEC.smith.includes('steel')) TSPEC.smith.push('steel'); }, 0); // TRK는 이 파일 뒤에서 만들어져요
+// 그림: [이름, 칸 폭, 칸 높이, 충돌 행, 충돌 시작 열, 충돌 끝 열, 프레임 수, fps]
+const INDG = { char: [3, 4, 2, 0, 2, 4, 6], blast: [3, 4, 2, 0, 2, 4, 6], smill: [7, 5, 2, 1, 5, 30, 12], mach: [6, 6, 3, 0, 5, 35, 10],
+  belt: [3, 1, 0, 0, 0], beltv: [1, 3, 0, 0, 0], pipe: [4, 1, 1, 0, 3], crates: [1, 2, 1, 0, 0], hazard: [3, 1, 1, 0, 2], panel: [3, 1, 1, 0, 2], coalpile: [3, 2, 1, 0, 2], coalcart: [1, 2, 1, 0, 0], mbench: [5, 4, 2, 0, 4] };
+const IANIM = {};
+for (const n in INDG) { const [w, h, fr, c0, c1, nf, fps] = INDG[n], k = 'ind_' + n; IMGS['IC_' + n] = 'ind/' + n; OB[k] = ['IC_' + n, 0, 0, w, h, fr, c0, c1]; if (nf) { ANIM[k] = [w * TS, h * TS, nf, fps]; IANIM[k] = { run: ANIM[k], idle: [w * TS, h * TS, 1, 0] }; } }
+IMGS.IC_engx = 'ind/engx';
+// 기계마다 어떤 작업대를 여는지
+const INDF = { ichar: 'char', iblast: 'blast', ismill: 'smill', imach: 'mach' };
+Object.assign(STNK, {
+  char: { n: '숯가마', t: 6, fuel: 0, ic: 'ind/i_coal', r: [[{ w: 3 }, 'coal', 2]] },
+  blast: { n: '용광로', t: 3, fuel: 1, coal: 1, ic: 'ind/i_steel', r: [[{ o_cu: 2 }, 'cu', 1], [{ o_fe: 2 }, 'fe', 1], [{ o_ag: 2 }, 'ag', 1], [{ o_au: 2 }, 'au', 1], [{ o_mi: 2 }, 'mi', 1], [{ fe: 2, coal: 1 }, 'steel', 1]] },
+  smill: { n: '증기 제재소', t: .8, fuel: 1, coal: 1, ic: 'icon/ToolAxe', r: [[{ w: 2 }, 'pl', 2]] },
+  mach: { n: '기계 공작대', t: 4, fuel: 0, ic: 'ind/i_gear', r: [[{ fe: 1 }, 'gear', 2], [{ cu: 1 }, 'pipe', 2], [{ gear: 2, pipe: 1, pl: 1 }, 'part', 1], [{ steel: 2, part: 2, pipe: 2 }, 'engine', 1]] },
+});
+const IND_T0 = { blast: STNK.blast.t, smill: STNK.smill.t };
+const INDB = [
+  { k: 'ind_char', n: '숯가마', w: 20, s: 30, f: 'ichar', lv: 2, d: '산업 · F: 통나무 3 → 석탄 2. 올려 두면 자리를 비워도 혼자 구워요' },
+  { k: 'ind_blast', o: { fe: 4, coal: 10 }, n: '용광로', w: 10, s: 60, g: 200, f: 'iblast', lv: 3, d: '산업 · F: 석탄을 때서 원석 2 → 주괴 1을 자동으로 · 철 주괴 2 + 석탄 1 → 강철 (대장간 마을은 2배 빨라요)' },
+  { k: 'ind_mach', o: { fe: 6, cu: 4 }, n: '기계 공작대', w: 30, s: 20, g: 200, f: 'imach', lv: 3, d: '산업 · F: 톱니바퀴 · 구리 관 · 기계 부품 · 증기 기관 만들기, 가까운 채석장·광산·벌목장에 증기 기관 달기' },
+  { k: 'ind_smill', o: { steel: 3, gear: 6, pipe: 4, pl: 20 }, n: '증기 제재소', w: 40, s: 20, g: 500, f: 'ismill', lv: 4, d: '산업 · F: 석탄으로 돌아가는 큰 톱 — 통나무 2 → 판자 2 (손 톱질의 2배, 아주 빨라요 · 벌목 마을은 4배)' },
+  { k: 'ind_belt', o: { fe: 1, gear: 1 }, n: '컨베이어 벨트', w: 0, s: 0, lv: 3, d: '산업 장식 · 공장 바닥에 까는 가로 벨트 (밟고 지나갈 수 있어요)' },
+  { k: 'ind_beltv', o: { fe: 1, gear: 1 }, n: '컨베이어 벨트 (세로)', w: 0, s: 0, lv: 3, d: '산업 장식 · 세로 벨트' },
+  { k: 'ind_pipe', o: { pipe: 3 }, n: '구리 배관', w: 0, s: 2, lv: 3, d: '산업 장식 · 밸브 달린 배관' },
+  { k: 'ind_panel', o: { fe: 2, gear: 2, pipe: 1 }, n: '제어반', w: 0, s: 4, lv: 3, d: '산업 장식 · 버튼이 반짝이는 기계 세 대' },
+  { k: 'ind_mbench', o: { fe: 3, steel: 1 }, n: '금속 작업대', w: 6, s: 0, lv: 3, d: '산업 장식 · 공구가 잔뜩 걸린 쇠 작업대' },
+  { k: 'ind_hazard', o: { fe: 1 }, n: '공장 경계 표지', w: 2, s: 0, lv: 2, d: '산업 장식 · 노랑·검정 줄무늬 경계' },
+  { k: 'ind_crates', n: '화물 상자', w: 6, s: 0, lv: 2, d: '산업 장식 · 차곡차곡 쌓은 상자' },
+  { k: 'ind_coalpile', o: { coal: 6 }, n: '석탄 더미', w: 0, s: 0, lv: 2, d: '산업 장식 · 새까만 석탄 더미' },
+  { k: 'ind_coalcart', o: { coal: 3 }, n: '석탄 수레', w: 6, s: 0, lv: 2, d: '산업 장식 · 석탄을 가득 실은 수레' }];
+// 기계 넷은 대장간·야외 화로 바로 뒤에, 장식은 맨 끝에
+{ const i = BUILD.findIndex(b => b.k === 'smelter'); BUILD.splice(i < 0 ? BUILD.length : i + 1, 0, ...INDB.slice(0, 4)); BUILD.push(...INDB.slice(4)); }
+Object.assign(USEN, { ichar: '숯가마 (통나무 → 석탄)', iblast: '용광로 (원석 → 주괴 · 강철)', ismill: '증기 제재소 (통나무 → 판자)', imach: '기계 공작대 (부품 · 증기 기관)' });
+P.st.coal = P.st.steel = P.st.gear = P.st.part = P.st.engine = P.st.engup = P.st.indEra = 0;
+for (const k of ['ind_char', 'ind_blast', 'ind_mach', 'ind_smill']) P.st['b_' + k] = 0;
+const indKey = b => 'i' + pkey(b), engKey = b => 'e' + pkey(b), engOn = b => !!(b && b.mine && P.prod[engKey(b)]);
+const ENGF = { quarry: 1, mine: 1, lumber: 1, herb: 1 };
+// 기계 열기
+{ const _ub = useBuild; useBuild = function (b) { const f = (bdef(b.k) || {}).f; if (INDF[f]) { openStn(INDF[f], indKey(b), { b, n: bName(b) }); return; } return _ub(b); }; }
+// 대장간 마을은 용광로가, 벌목 마을은 증기 제재소가 더 빨라요
+{ const _tk = stnTick; stnTick = function (kind, s, free) { const v = myVT(); STNK.blast.t = IND_T0.blast / (v === 'smith' ? 2 : 1); STNK.smill.t = IND_T0.smill; return _tk(kind, s, free); }; }
+{ const _mu = stnMul; stnMul = function (kind, k) { if (kind === 'smill') return myVT() === 'wood' ? 2 : 1; if (kind === 'blast' || kind === 'char' || kind === 'mach') return 1; return _mu(kind, k); }; }
+// 완성품을 가져가면 퀘스트 숫자가 올라가요
+{ const _ta = stnTake; stnTake = function () { const s = stnO && P.stn[stnO.key], o = s && s.o; _ta(); if (o && P.st[o[0]] != null && INDI.includes(o[0])) { P.st[o[0]] += o[1]; questTick(); } }; }
+// 연료가 석탄인 기계: 땔감 칸을 석탄 칸으로
+{ const _ds = drawStn; drawStn = function (force) { _ds(force); if (!stnO) return; const S = STNK[stnO.kind]; const F = $('stnfs');
+  if (S && S.coal && !stnO.free && F && !(F.firstChild && F.firstChild.dataset.coal)) { const s = stnGet(stnO.key); F.textContent = ''; const b = slotEl('assets/ind/i_coal.png', s.fw || '', '연료(석탄) · 눌러서 5개 넣기 · 석탄 1개로 5번 돌아가요', () => { const n = Math.min(5, P.res.coal || 0); if (!n) { toast('석탄이 없어요 · 숯가마에서 통나무를 구워요'); sfx('cancel', .3); return; } P.res.coal -= n; s.fw += n; sfx('fire', .4); drawStn(true); save(); }); b.dataset.coal = 1; F.appendChild(b);
+    const g = $('stng'); if (g) g.textContent = g.textContent.replace('땔감이 없어요!', '석탄이 없어요! 아래 칸에 석탄을 넣어요'); }
+  if (stnO.kind === 'mach') { const X = $('stnx'); if (X && !X.firstChild) indEngBtns(X); } }; }
+function indNearB(fs, r) { return P.builds.filter(b => fs[(bdef(b.k) || {}).f] && Math.hypot((b.tx + b.w / 2) * TS - P.x, (b.ty + b.h) * TS - P.y) < r * TS); }
+function indEngBtns(X) { const L = indNearB(ENGF, 14); const btn = (t, fn, off) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = t; if (off) b.style.opacity = .6; b.addEventListener('click', fn); X.appendChild(b); };
+  if (!L.length) { const d = document.createElement('div'); d.className = 'stnh2'; d.textContent = '근처(14칸)에 채석장·광산·벌목장·약초밭이 있으면 여기서 증기 기관을 달 수 있어요 · 달면 2배로 빨리, 2배 많이 쌓여요'; X.appendChild(d); return; }
+  for (const b of L.slice(0, 6)) { if (engOn(b)) { btn(`✓ ${bName(b)} · 증기 기관 돌아가는 중 (2배)`, () => toast('이미 증기 기관이 달려 있어요'), 1); continue; }
+    btn(`${bName(b)}에 증기 기관 달기 (증기 기관 1)`, () => { if (!bag('engine')) { toast('증기 기관이 없어요 · 강철 2 + 기계 부품 2 + 구리 관 2'); sfx('cancel', .3); return; } bagTake('engine', 1); P.prod[engKey(b)] = 1; P.st.engup++; questTick(); sfx('levelup', .45); banner3('증기 기관 설치!', `${bName(b)}이(가) 이제 2배로 일해요`); fx('smoke', (b.tx + b.w - .5) * TS, (b.ty + b.h - 1) * TS, { scale: 1.2, alpha: .6 }); save(); X.textContent = ''; indEngBtns(X); }, !bag('engine')); } }
+// 증기 기관 달린 건물: 2배 빨리, 2배 많이
+{ const _pr = prodReady; prodReady = function (b) { if (!engOn(b)) return _pr(b); const d = PRODF[(bdef(b.k) || {}).f]; if (!d) return 0; const k = pkey(b); if (!P.prod[k]) P.prod[k] = Date.now(); return Math.min(d[1] * 2, Math.floor((Date.now() - P.prod[k]) / 1000 / (d[0] / 2))); }; }
+// 기계가 일할 때만 움직여요 (멈추면 첫 장면) · 연기·불꽃
+const indRunC = new Map();
+function indRun(o) { if (!o.mine) return true; const c = indRunC.get(o); if (c && NOW - c.t < .5) return c.v; const f = (bdef(o.k) || {}).f, kind = INDF[f], s = kind && P.stn[indKey(o)]; let v = false;
+  if (s) { const r = stnMatch(kind, s), S = STNK[kind]; v = !!(r && (!s.o || s.o[0] === r[1]) && (!S.fuel || s.f > 0 || s.fw > 0)); } indRunC.set(o, { t: NOW, v }); return v; }
+{ const _do = drawObj; drawObj = function (o, alpha = 1) { const A = IANIM[o.key]; if (A && !indRun(o)) { ANIM[o.key] = A.idle; try { _do(o, alpha); } finally { ANIM[o.key] = A.run; } } else _do(o, alpha);
+  if (o.k && alpha === 1 && ENGF[(bdef(o.k) || {}).f] && engOn(o) && IMG.IC_engx) ctx.drawImage(IMG.IC_engx, Math.round((o.tx + o.w) * TS - 13 - cam.x), Math.round((o.ty + o.h) * TS - 15 - cam.y)); }; }
+const INDFX = { ind_char: [[1.5, 1.2]], ind_blast: [[.5, .3], [1.5, .1], [2.5, .3]] };
+setInterval(() => { if (!started || INTR || document.hidden) return; for (const b of P.builds) { const vis = Math.abs((b.tx + b.w / 2) * TS - P.x) < 420 && Math.abs((b.ty + b.h / 2) * TS - P.y) < 300; if (!vis) continue;
+    if (IANIM[b.k] && indRun(b)) { if (INDFX[b.k]) for (const [x, y] of INDFX[b.k]) { if (Math.random() < .35) fx('smoke', (b.tx + x) * TS + rnd(-2, 2), (b.ty + y) * TS, { add: false, alpha: .6, scale: .75 }); }
+      else if (b.k === 'ind_smill' && Math.random() < .5) burst('wood', (b.tx + 4.6) * TS, (b.ty + 3.2) * TS, 1); else if (b.k === 'ind_mach' && Math.random() < .5) burst('spark', (b.tx + 3.2) * TS, (b.ty + 2.6) * TS, 2, { up0: 8, up1: 24, z0: 0 }); }
+    else if (engOn(b) && Math.random() < .3) fx('smoke', (b.tx + b.w) * TS - 7, (b.ty + b.h) * TS - 18, { add: false, alpha: .4, scale: .45 }); } }, 280);
+// 자리를 비워도 기계는 계속 돌아가요 (가방엔 「가져가기」를 눌러야 들어와요)
+setInterval(() => { if (!started) return; let n = 0; for (const b of P.builds) { const kind = INDF[(bdef(b.k) || {}).f]; if (!kind) continue; const key = indKey(b), s = P.stn[key]; if (!s || (stnO && stnO.key === key)) continue; n += stnTick(kind, s, false); } if (n) save(); }, 4000);
+// 프롬프트에 완성품 개수
+{ let lastNI = null; const _ni = nearestInteract; nearestInteract = function () { const r = _ni(); lastNI = r; return r; };
+  for (const f in INDF) Object.defineProperty(USEN, f, { configurable: true, get() { const b = lastNI && lastNI.build, s = b && P.stn[indKey(b)], base = { ichar: '숯가마 (통나무 → 석탄)', iblast: '용광로 (원석 → 주괴 · 강철)', ismill: '증기 제재소 (통나무 → 판자)', imach: '기계 공작대 (부품 · 증기 기관)' }[f];
+    return s && s.o ? `${base} · ${outN(s.o[0])} ${s.o[1]}개 다 됐어요!` : s && s.s.some(e => e) ? `${base} · 돌아가는 중…` : base; } }); }
+// 산업 시대 개막 알림
+setInterval(() => { if (!started || P.st.indEra) return; if (P.st.b_ind_char || P.builds.some(b => /^ind_(char|blast|mach|smill)$/.test(b.k))) { P.st.indEra = 1; sfx('levelup', .55); banner3('⚙ 산업 시대 개막!', '석탄 → 용광로 → 기계 공작대 → 증기 기관. 기계가 대신 일하는 마을을 만들어 봐요'); save(); } }, 2000);
+// 산업 시대 퀘스트 (원래 퀘스트를 다 끝낸 뒤 이어져요)
+const IQ = [
+  { id: 'i_char', t: '산업 시대의 불씨', goal: { k: 'st', s: 'b_ind_char', n: 1, abs: 1, t: '숯가마 짓기 (B 건설)' }, rew: { exp: 900, gold: 300 }, a: '마을이 제법 커졌구먼! 이제 손으로 하던 일을 기계가 대신하는 「산업 시대」를 열 때라네.\n먼저 B 건설에서 「숯가마」를 짓게. 부족이 「마을」 단계(건물 12채)가 되면 지을 수 있다네.', p: 'B 건설 → 숯가마! 부족이 「마을」 단계면 돼.', d: '오오, 굴뚝이 그럴싸하구먼. 이게 다 시작이라네.' },
+  { id: 'i_coal', t: '새까만 석탄', goal: { k: 'st', s: 'coal', n: 10, t: '숯가마에서 석탄 가져가기' }, rew: { exp: 1000, gold: 350 }, a: '숯가마에서 F를 눌러 통나무를 올려 두게. 통나무 3개가 석탄 2개로 구워진다네.\n자리를 비워도 혼자 계속 굽는다네. 다 되면 오른쪽 칸을 눌러 가져가게. 석탄 10개!', p: '숯가마(F)에 통나무를 올리고, 다 구워지면 가져가게. 석탄 10개!', d: '손이 시커멓구먼! 그 석탄이 용광로를 돌릴 거라네.' },
+  { id: 'i_blast', t: '용광로 불 지피기', goal: { k: 'st', s: 'b_ind_blast', n: 1, abs: 1, t: '용광로 짓기 (B 건설)' }, rew: { exp: 1300, gold: 450 }, a: '이제 「용광로」를 지을 차례라네. 철 주괴 4개와 석탄 10개가 필요하지. 부족이 「큰 마을」(건물 25채)이 되어야 하고.\n용광로는 석탄만 넣어 주면 원석을 혼자서 주괴로 녹인다네.', p: 'B 건설 → 용광로! 철 주괴 4 + 석탄 10.', d: '이야, 불길 좀 보게! 대장장이 영감이 울겠구먼.' },
+  { id: 'i_steel', t: '강철의 시대', goal: { k: 'st', s: 'steel', n: 3, t: '용광로에서 강철 가져가기' }, rew: { exp: 1600, gold: 550 }, a: '용광로에 철 주괴 2개와 석탄 1개를 함께 올리면 「강철 주괴」가 된다네.\n아래 연료 칸에도 석탄을 넣어 줘야 불이 안 꺼지지. 강철 3개!', p: '용광로: 철 주괴 2 + 석탄 1 → 강철. 연료 칸에도 석탄! 강철 3개.', d: '반짝반짝 푸른빛이 도는구먼. 이게 진짜 강철이지.' },
+  { id: 'i_mach', t: '기계 공작대', goal: { k: 'st', s: 'b_ind_mach', n: 1, abs: 1, t: '기계 공작대 짓기 (B 건설)' }, rew: { exp: 1600, gold: 550 }, a: '이제 기계를 만들 「기계 공작대」를 짓게. 철 주괴 6 + 구리 주괴 4가 든다네.\n공작대에서 톱니바퀴·구리 관·기계 부품을 만들 수 있지.', p: 'B 건설 → 기계 공작대! 철 6 + 구리 4.', d: '딸깍딸깍, 불꽃이 튀는구먼! 이제 뭐든 만들 수 있겠어.' },
+  { id: 'i_engine', t: '칙칙폭폭 증기 기관', goal: { k: 'st', s: 'engine', n: 1, t: '기계 공작대에서 증기 기관 가져가기' }, rew: { exp: 2400, gold: 800, hp: 3 }, a: '공작대에서 철 주괴 → 톱니바퀴, 구리 주괴 → 구리 관을 만들고,\n톱니바퀴 2 + 구리 관 1 + 판자 1 → 기계 부품, 그리고 강철 2 + 기계 부품 2 + 구리 관 2 → 「증기 기관」!', p: '톱니바퀴 → 기계 부품 → 증기 기관 순서로! 「만드는 법」을 누르면 재료가 저절로 올라가요.', d: '드디어 증기 기관이로구먼! 이걸 달면 일꾼 열 명 몫을 한다네.' },
+  { id: 'i_engup', t: '기계가 일하는 마을', goal: { k: 'st', s: 'engup', n: 1, t: '채석장·광산·벌목장·약초밭에 증기 기관 달기' }, rew: { exp: 2400, gold: 800 }, a: '기계 공작대 근처(14칸)에 채석장·광산·벌목장·약초밭이 있으면, 공작대 창에서 「증기 기관 달기」를 누를 수 있다네.\n달면 2배로 빨리, 2배 많이 쌓인다네!', p: '기계 공작대 창 → 「증기 기관 달기」! 근처에 채석장·광산·벌목장·약초밭이 있어야 해.', d: '굴뚝에서 연기가 퐁퐁! 이제 자네 마을은 산업 마을일세.' },
+  { id: 'i_smill', t: '증기 제재소', goal: { k: 'st', s: 'b_ind_smill', n: 1, abs: 1, t: '증기 제재소 짓기 (B 건설)' }, rew: { exp: 3000, gold: 1200, mp: 3 }, a: '마지막으로 「증기 제재소」를 지어 보게. 부족이 「성읍」(건물 45채)이 되어야 하지.\n강철 3 · 톱니바퀴 6 · 구리 관 4 · 판자 20이 들지만, 통나무 2개로 판자 2개를 순식간에 켜 준다네.', p: 'B 건설 → 증기 제재소! 강철 3 · 톱니 6 · 구리 관 4 · 판자 20.', d: '쿵쾅쿵쾅! 이제 판자 걱정은 끝이로구먼. 자네가 이 대륙 최고의 공장장일세!' }];
+QUESTS.push(...IQ);
+// 퀘스트 화살표: 내 기계로
+{ const IQF = { coal: 'ichar', steel: 'iblast', engine: 'imach', engup: 'imach' }; const _qt = questTarget; questTarget = function () { const q = questDef(), g = q.goal; if (g.k === 'st' && IQF[g.s] && !INTR) { const L = P.builds.filter(b => (bdef(b.k) || {}).f === IQF[g.s]); if (L.length) { L.sort((a, b) => Math.hypot(a.tx * TS - P.x, a.ty * TS - P.y) - Math.hypot(b.tx * TS - P.x, b.ty * TS - P.y)); const b = L[0]; return { x: (b.tx + b.w / 2) * TS, y: (b.ty + b.h) * TS, n: bName(b), how: q.p }; } return { x: 0, y: 0, n: null, how: q.p }; }
+  if (g.k === 'st' && /^b_ind_/.test(g.s)) return { x: 0, y: 0, n: null, how: q.p }; return _qt(); }; }
+
+// ───── 확장 저장(P.ext) · 현상금 표시 · 꾸미기 상점(모자·장신구) · 풍차 ─────
+/* 그림: Ninja Adventure (CC0) · Kenney Tiny Factory (CC0) · Pixel Crawler Free Pack (Anokolisa) */
+if (!P.ext || typeof P.ext !== 'object') P.ext = {};
+const xSC = (x, y) => window.__SC(x, y), xT = (...a) => window.__TXT(...a);
+const EXT = () => (P.ext && typeof P.ext === 'object') ? P.ext : (P.ext = {});
+const EXTSH = [], EXTLH = [];
+window.__EXTS = () => { const e = EXT(); for (const f of EXTSH) try { f(e); } catch (x) { console.error(x); } return e; };
+window.__EXTL = () => { EXT(); for (const f of EXTLH) try { f(P.ext); } catch (x) { console.error(x); } };
+// 내 머리 위 추가 정보(모자·팀) — 다른 사람에게 보내요
+const X2 = {}; window.__TMX = () => { const o = {}; let any = 0; for (const k in X2) { const v = X2[k](); if (v != null) { o[k] = v; any = 1; } } return any ? o : null; };
+{ const _hr = handleReq; handleReq = function (o, s) { o.x2 = s && s.x2 && typeof s.x2 === 'object' ? s.x2 : null; return _hr(o, s); }; }
+// 작은 창 만들기 (기존 창과 같은 모양)
+function xWin(id, title, ic) { let w = $(id); if (w) return w; w = document.createElement('div'); w.id = id; w.className = 'win pn hidden xwin';
+  const h = document.createElement('h2'); const im = document.createElement('img'); im.src = 'assets/' + ic + '.png'; im.alt = ''; const sp = document.createElement('span'); sp.textContent = title; h.append(im, sp);
+  const x = document.createElement('button'); x.type = 'button'; x.className = 'xclose'; x.textContent = '✕'; x.addEventListener('click', () => w.classList.add('hidden')); h.appendChild(x);
+  const b = document.createElement('div'); b.className = 'xbody'; w.append(h, b); document.body.appendChild(w); WINS.push(id); return w; }
+const xBody = id => $(id).querySelector('.xbody');
+function xBtn(p, t, fn, cls) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = t; b.addEventListener('click', fn); p.appendChild(b); return b; }
+function xEl(p, tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; p.appendChild(e); return e; }
+{ const st = document.createElement('style'); st.textContent = `body #rcol #hbtn{grid-template-columns:repeat(5,1fr)!important}body #rcol #hbtn .btn{padding:0 1px!important;letter-spacing:-.3px}html[lang=en] body #rcol #hbtn .btn{font-size:9px!important}.xwin h2{display:flex;align-items:center;gap:6px}.xwin h2 img{width:20px;height:20px;image-rendering:pixelated}.xwin h2 span{flex:1}.xclose{background:none;border:0;font:inherit;font-size:18px;color:#5a3418;cursor:pointer;padding:0 4px}
+.xbody{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px}.xrow{display:flex;align-items:center;gap:8px;background:#0000000f;border-radius:6px;padding:5px 7px}.xrow img{width:28px;height:28px;image-rendering:pixelated;flex:0 0 28px}.xrow .xt{flex:1;min-width:0;text-align:left;font-size:12px;line-height:1.35}.xrow .xt b{font-size:13px}.xrow .btn{flex:0 0 auto;min-width:74px}
+.xrow.on{background:#ffd66b55;box-shadow:inset 0 0 0 2px #e8a23a}.xtabs{display:flex;gap:6px}.xtabs .btn.sel{filter:brightness(1.25) saturate(1.3)}.xsub{font-size:12px;opacity:.85;text-align:left}.xgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+#tmhud{position:fixed;top:54px;left:50%;transform:translateX(-50%);z-index:20;background:#1d1208dd;color:#fff;border:2px solid #e8a23a;border-radius:8px;padding:4px 12px;font-size:14px;font-weight:bold;pointer-events:none;text-shadow:1px 1px 0 #000;white-space:nowrap}
+#tmhud .a{color:#7ec8ff}#tmhud .b{color:#ff8a7a}#tmhud.hidden{display:none}`; document.head.appendChild(st); }
+// HUD 버튼(PC) · 메뉴 버튼(모바일)
+function xHud(key, label, fn) { const hb = $('hbtn'); if (hb) { const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.dataset.xo = key; if (key) { const bb = document.createElement('b'); bb.textContent = key.toUpperCase(); b.append(bb); } b.append(label); b.addEventListener('click', () => { if (started) fn(); }); hb.appendChild(b); }
+  const mm = document.querySelector('#mmenu .mmg'); if (mm) { const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.textContent = label; b.addEventListener('click', e => { e.preventDefault(); $('mmenu').classList.add('hidden'); if (started) fn(); }); mm.insertBefore(b, mm.firstChild); } }
+const XKEYS = {}; addEventListener('keydown', e => { if (!started || chatting || (e.target && e.target.tagName === 'INPUT')) return; const k = keyOf(e); if (XKEYS[k] && !dlgOpen) { XKEYS[k](); e.preventDefault(); } });
+
+// ── 현상금: 잡으면 얼마인지 머리 위에 ──
+const btyG = m => Math.round((2.5 + m.lv * 1.9) * (m.elite ? 3 : 1) * (m.boss ? 30 : 1) * (m.chief ? 5 : 1) * goldM());
+window.__BTY = (m, x, y) => { if (m.t && m.t.s === 'a') return; if (!(m.boss || m.chief || m.elite || m.wb)) return; const t = m.wb ? '현상금 · 월드 보스 큰 보상' : `현상금 ${btyG(m).toLocaleString()}G`; const p = (NOW * 2) % 2 < 1 ? '#ffe066' : '#ffc23a'; xT(t, x, y - 16 * DPR, p, 4); };
+{ const _km = killMob; killMob = function (m) { const g0 = P.gold; _km(m); const d = P.gold - g0; if (d <= 0) return;
+  if (m.boss || m.chief || m.elite) { num(m.x, m.y - m.h - 22, `+${d.toLocaleString()}G`, '#ffd66b', true); for (let i = 0; i < (m.boss ? 18 : 8); i++) coins.push({ x: m.x, y: m.y - 4, vx: rnd(-90, 90), vy: rnd(-160, -60), z: 0, t: 0 }); later(.15, () => sfx('coin', .55, 1.2)); if (m.boss) { banner0('💰 현상금 획득!', `${m.name} · +${d.toLocaleString()}G`); shake(5); later(.3, () => sfx('bonus', .6)); } }
+  if (X_ACC() === 'vamp' && !P.dead) { const h = Math.round(P.mhp * .1); P.hp = Math.min(P.mhp, P.hp + h); num(P.x, P.y - 26, '+' + h, '#7dff8a'); } }; }
+
+// ── 꾸미기 상점: 모자 하나 + 장신구 하나 ──
+const HATS = {
+  miner: { n: '광부 헬멧', ic: 'ach/Mine', g: 1500, d: '돌·광석을 캘 때 2배 빨리 부서져요' },
+  lumber: { n: '나무꾼 모자', ic: 'ach/Harvest', g: 1500, d: '나무를 벨 때 2배 빨리 넘어가요' },
+  thief: { n: '도적 두건', ic: 'ach/Mist', g: 3000, d: '이동 속도 +12%' },
+  samurai: { n: '사무라이 투구', ic: 'ach/Cut', g: 4500, d: '공격력 +18%' },
+  tank: { n: '탱크 투구', ic: 'ach/Helmet', g: 4500, d: '받는 피해 -22% · 이동 -6%' },
+  crown: { n: '황금 왕관', ic: 'ach/Upgrade', g: 14000, d: '경험치 +30% · 머리 위에서 번쩍' },
+};
+const ACCS = {
+  turtle: { n: '거북 등껍질', ic: 'ach/Guard', g: 5000, d: '받는 피해 -38% · 이동 -20% (느리지만 단단)' },
+  monkey: { n: '원숭이 꼬리', ic: 'ach/Sing', g: 5000, d: '이동 +25% · 공격력 -15% (빠르지만 약함)' },
+  vamp: { n: '흡혈 송곳니', ic: 'ach/Necromancy', g: 8000, d: '적을 쓰러뜨릴 때마다 체력 10% 회복' },
+  luck: { n: '행운 부적', ic: 'ach/LuckUpgrade', g: 6000, d: '몬스터가 주는 골드 +25%' },
+  thorn: { n: '가시 팔찌', ic: 'ach/Counter', g: 7000, d: '몬스터에게 맞으면 받은 피해의 60%를 되돌려줘요' },
+  berserk: { n: '광전사 목걸이', ic: 'ach/AttackUpgrade', g: 9000, d: '공격력 +32% · 받는 피해 +20%' },
+};
+for (const k in HATS) IMGS['xh_' + k] = HATS[k].ic; for (const k in ACCS) IMGS['xa_' + k] = ACCS[k].ic;
+const X_HAT = () => { const h = EXT().hat; return HATS[h] ? h : null; }, X_ACC = () => { const a = EXT().acc; return ACCS[a] ? a : null; };
+const xOwn = k => (EXT().own || []).includes(k);
+function xRecalc() { const h = X_HAT(), a = X_ACC(); let sp = 1, dm = 1, df = 1, ex = 1, gd = 1;
+  if (h === 'thief') sp *= 1.12; if (h === 'samurai') dm *= 1.18; if (h === 'tank') { df *= .78; sp *= .94; } if (h === 'crown') ex *= 1.3;
+  if (a === 'turtle') { df *= .62; sp *= .8; } if (a === 'monkey') { sp *= 1.25; dm *= .85; } if (a === 'luck') gd *= 1.25; if (a === 'berserk') { dm *= 1.32; df *= 1.2; }
+  window.__HSP = sp; window.__HDM = dm; window.__HDF = df; window.__HEX = ex; window.__HGD = gd; }
+EXTLH.push(xRecalc); xRecalc();
+{ const _pd = playerDmg; playerDmg = function (mult) { const r = _pd(mult); if (Array.isArray(r)) r[0] *= (window.__HDM || 1) * (window.__RDM || 1); return r; }; }
+{ const _hp = hurtPlayer0; hurtPlayer0 = function (d, pvp = false) { d *= window.__HDF || 1; const h0 = P.hp; const r = _hp(d, pvp);
+  if (!pvp && X_ACC() === 'thorn' && P.hp < h0) { const got = h0 - P.hp; let best = null, bd = 60; for (const m of mobs) { if (m.dead || m.wb) continue; const dd = Math.hypot(m.x - P.x, m.y - P.y); if (dd < bd) { bd = dd; best = m; } } if (best) { damageMob(best, Math.max(1, got * .6), false, P.x, P.y, 0); burst('spark', best.x, best.y - 8, 4); } } return r; }; }
+{ const _ho = hitObj; hitObj = function (c, o, ox, oy) { const h = X_HAT(); if (h && NOW >= (o.hcd || 0) && CHOP[o.key]) { const [res, hp] = CHOP[o.key]; if ((h === 'miner' && res !== 'w') || (h === 'lumber' && res === 'w')) o.hp = (o.hp ?? hp) - 1; } return _ho(c, o, ox, oy); }; }
+X2.h = () => { const h = X_HAT(), a = X_ACC(); return h || a ? [h || 0, a || 0] : null; };
+function xDrawHat(h, a, x, y) { const s = Math.max(1, Math.round(Z / 2)) * 10; let i = 0; const n = (h ? 1 : 0) + (a ? 1 : 0); for (const [im, crown] of [[h && IMG['xh_' + h], h === 'crown'], [a && IMG['xa_' + a], 0]]) { if (!im) continue; const xx = Math.round(x - n * s / 2 - (n - 1) * 1 + i * (s + 2)), yy = Math.round(y - s); ctx.globalAlpha = .5; ctx.fillStyle = '#000'; ctx.fillRect(xx - 2, yy - 2, s + 4, s + 4); ctx.globalAlpha = 1; ctx.drawImage(im, xx, yy, s, s); if (crown && (NOW * 3) % 3 < .35) { ctx.globalAlpha = .6; ctx.fillStyle = '#fff6b0'; ctx.fillRect(xx + s * .2, yy - 2, s * .6, 2); } ctx.globalAlpha = 1; i++; } }
+window.__OHS = () => { const h = X_HAT(), a = X_ACC(); if ((h || a) && !P.dead && !INTR) { const [x, y] = xSC(P.x, P.y - (P.ride ? 30 : 22)); xDrawHat(h, a, x, y - 14 * DPR); } };
+window.__OHD = (o, x, y) => { const v = o.x2 && Array.isArray(o.x2.h) ? o.x2.h : null; if (!v) return; const h = HATS[v[0]] ? v[0] : null, a = ACCS[v[1]] ? v[1] : null; if (h || a) xDrawHat(h, a, x, y - 14 * DPR); };
+let xShopTab = 'hat';
+function openHats() { const w = xWin('hatw', '꾸미기 상점 · 모자와 장신구', 'ach/Helmet'); WINS.forEach(id => id !== 'hatw' && $(id).classList.add('hidden')); w.classList.remove('hidden'); drawHats(); }
+function drawHats() { const B = xBody('hatw'); B.textContent = ''; const E = EXT(); E.own = E.own || [];
+  xEl(B, 'div', 'xsub', '모자 하나 + 장신구 하나를 같이 쓸 수 있어요. 한 번 사면 영원히 내 것 · 다른 사람 눈에도 머리 위에 보여요');
+  const tb = xEl(B, 'div', 'xtabs'); xBtn(tb, '🎩 모자', () => { xShopTab = 'hat'; drawHats(); }, xShopTab === 'hat' ? 'sel' : ''); xBtn(tb, '💍 장신구', () => { xShopTab = 'acc'; drawHats(); }, xShopTab === 'acc' ? 'sel' : '');
+  xEl(B, 'div', 'xsub', `가진 골드 ${P.gold.toLocaleString()}G`);
+  const L = xShopTab === 'hat' ? HATS : ACCS, slot = xShopTab === 'hat' ? 'hat' : 'acc';
+  for (const k in L) { const d = L[k], on = E[slot] === k, own = xOwn(k); const r = xEl(B, 'div', 'xrow' + (on ? ' on' : '')); const im = document.createElement('img'); im.src = 'assets/' + d.ic + '.png'; r.appendChild(im);
+    const t = xEl(r, 'div', 'xt'); xEl(t, 'b', '', d.n); xEl(t, 'div', '', d.d);
+    if (on) xBtn(r, '벗기', () => { E[slot] = null; xRecalc(); save(); drawHats(); sfx('move', .3); });
+    else if (own) xBtn(r, '쓰기', () => { E[slot] = k; xRecalc(); save(); drawHats(); sfx('accept', .4); fx('boost', P.x, P.y - 10); });
+    else xBtn(r, d.g.toLocaleString() + 'G', () => { if (P.gold < d.g) { toast('골드가 모자라요'); sfx('cancel', .3); return; } P.gold -= d.g; E.own.push(k); E[slot] = k; xRecalc(); save(); window.__logA && window.__logA('merchant', `꾸미기 ${d.n} ← ${d.g}G`);
+      sfx('bonus', .6); later(.1, () => sfx('coin', .5)); fx('pillar', P.x, P.y - 16, { add: false }); burst('spark', P.x, P.y - 14, 22, { up0: 60, up1: 160 }); banner0(`✨ ${d.n} 획득!`, d.d); shake(2); drawHats(); }); } }
+xHud('p', '꾸미기', () => { if ($('hatw') && !$('hatw').classList.contains('hidden')) $('hatw').classList.add('hidden'); else openHats(); }); XKEYS.p = () => { if ($('hatw') && !$('hatw').classList.contains('hidden')) $('hatw').classList.add('hidden'); else if (!anyWin()) openHats(); };
+
+// ── 공장 건물 공용 ──
+const FACI = 'fac/';
+function facOB(k, img, w, h, colR, c0, c1, frames, fps, fw, fh) { IMGS['FAC_' + img] = FACI + img; OB[k] = ['FAC_' + img, 0, 0, w, h, colR, c0, c1]; if (frames) ANIM[k] = [fw || w * TS, fh || h * TS, frames, fps]; }
+// ── 풍차: 접속해 있는 동안 바람으로 골드와 경험치 ──
+facOB('fmill', 'mill', 4, 5, 1, 1, 2, 4, 6, 64, 80);
+BUILD.push({ k: 'fmill', o: { pl: 30, s: 20, fe: 4 }, n: '풍차', w: 10, s: 0, g: 600, f: 'fmill', lv: 2, d: '자동 · 접속해 있는 동안 10초마다 3G + 경험치를 벌어요 (최대 3채까지 돌아가요) · F: 지금까지 번 것 보기' });
+USEN.fmill = '풍차 (바람으로 골드)';
+P.st.mill = 0;
+{ const _ub = useBuild; useBuild = function (b) { if ((bdef(b.k) || {}).f === 'fmill') { const n = Math.min(3, P.builds.filter(x => x.k === 'fmill').length); toast(`풍차 ${n}채가 돌아가는 중 · 10초마다 ${n * 3}G · 지금까지 ${(EXT().millG || 0).toLocaleString()}G 벌었어요`); fx('smoke', (b.tx + 2) * TS, (b.ty + 1) * TS, { add: false, alpha: .4 }); return; } return _ub(b); }; }
+setInterval(() => { if (!started || P.dead || document.hidden) return; const L = P.builds.filter(b => b.k === 'fmill').slice(0, 3); if (!L.length) return; const g = L.length * 3; P.gold += g; gainExp(Math.max(1, Math.round(need(P.lv) * .0015)) * L.length); const E = EXT(); E.millG = (E.millG || 0) + g; P.st.mill += g;
+  for (const b of L) { const cx = (b.tx + 2) * TS, cy = b.ty * TS + 18; if (Math.abs(cx - P.x) < 260 && Math.abs(cy - P.y) < 200 && !INTR) num(cx, cy, '+3G', '#ffd66b'); } }, 10000);
+
+// ───── 공장 자동화: 컨베이어 벨트 · 분배기 · 분류기 · 수집 상자 · 출하 상자 · 증기 보일러 · 증기관 · 자동 드릴 · 자동 벌목기 · 증류기 · 병입기 ─────
+const FDX = [0, 1, 0, -1], FDY = [-1, 0, 1, 0], FDN = ['u', 'r', 'd', 'l'], FDA = ['↑', '→', '↓', '←'];
+for (let i = 0; i < 4; i++) facOB('fb_' + FDN[i], 'belt_' + FDN[i], 1, 1, 0, 0, 0, 2, 6, 16, 16);
+facOB('fsplit', 'split', 1, 1, 0, 0, 0); facOB('fsort', 'sorter', 1, 1, 0, 0, 0); facOB('fchest', 'chest', 1, 1, 1, 0, 0); facOB('fsell', 'sellbox', 1, 1, 1, 0, 0);
+facOB('fpipe', 'pipes', 1, 1, 0, 0, 0); facOB('fboiler', 'boiler', 3, 4, 2, 0, 2, 4, 6, 48, 64);
+facOB('fdrill', 'drill', 2, 2, 1, 0, 1, 4, 8, 32, 32); facOB('flogger', 'logger', 2, 2, 1, 0, 1, 4, 8, 32, 32);
+facOB('fstill', 'still', 5, 5, 2, 0, 4, 5, 8, 80, 80); facOB('fbottle', 'bottler', 3, 3, 1, 0, 2, 8, 10, 48, 48);
+const FBELT = new Set(['fb_u', 'fb_r', 'fb_d', 'fb_l']), FFLAT = new Set([...FBELT, 'fsplit', 'fsort', 'fpipe']);
+window.__PAINTK = new Set([...FBELT, 'fpipe']); window.__FLATK = FFLAT; for (const k of FFLAT) GROUNDK.add(k);
+const FSTEAM = { fdrill: 1, flogger: 1, fstill: 1, fbottle: 1 }, FMACH = { fstill: 'still', fbottle: 'bottle' };
+// 새 물건: 정수 · 물약 넷
+Object.assign(IT, {
+  ess: { n: '약초 정수', ic: 'fac/i_ess', d: '증류기에서 약초 3 + 물 1 → 정수 2 · 병입기에서 물약으로' },
+  p_skin: { n: '강철 피부 물약', ic: 'fac/i_pskin', use: '마시기', d: '3분 동안 받는 피해 -40%' },
+  p_giant: { n: '거인 물약', ic: 'fac/i_pgiant', use: '마시기', d: '3분 동안 공격력 +40% · 몸이 커져요' },
+  p_invis: { n: '투명 물약', ic: 'fac/i_pinvis', use: '마시기', d: '8초 동안 무적 · 쫓아오던 몬스터가 나를 놓쳐요' },
+  p_heal2: { n: '대회복 물약', ic: 'fac/i_pheal', use: '마시기', d: '체력을 가득 채우고 30초 동안 계속 회복' } });
+const FPOT = ['ess', 'p_skin', 'p_giant', 'p_invis', 'p_heal2'];
+for (const k of FPOT) IMGS['ic_' + k] = IT[k].ic;
+Object.assign(GET, { ess: '증류기에 약초 3 + 물 1', p_skin: '병입기: 정수 1 + 강철 주괴 1', p_giant: '병입기: 정수 1 + 고기 2', p_invis: '병입기: 정수 2 + 공허 수정 1', p_heal2: '병입기: 정수 1 + 꿀 1 → 2병' });
+Object.assign(USE, { ess: '병입기 재료', p_skin: '마시기 · 무역소에 팔기', p_giant: '마시기 · 무역소에 팔기', p_invis: '마시기 · 무역소에 팔기', p_heal2: '마시기 · 무역소에 팔기' });
+setTimeout(() => { for (const k of FPOT) if (!TRK.includes(k)) TRK.push(k); for (const k of FPOT.slice(1)) if (!TSPEC.brew.includes(k)) TSPEC.brew.push(k); }, 0);
+Object.assign(STNK, {
+  still: { n: '증류기', t: 10, fuel: 0, ic: 'fac/i_ess', r: [[{ herb: 3, water: 1 }, 'ess', 2]] },
+  bottle: { n: '병입기', t: 6, fuel: 0, ic: 'fac/i_pheal', r: [[{ ess: 1, steel: 1 }, 'p_skin', 1], [{ ess: 1, meat: 2 }, 'p_giant', 1], [{ ess: 2, vcrystal: 1 }, 'p_invis', 1], [{ ess: 1, honey: 1 }, 'p_heal2', 2]] } });
+{ const _ui = useItem3; useItem3 = function (k) { if (!FPOT.includes(k) || k === 'ess' || !bag(k)) return _ui(k); bagTake(k, 1);
+  if (k === 'p_skin' || k === 'p_giant') { P.buff[k] = NOW + 180; fx('aura', P.x, P.y - 8, { follow: P, loop: 1 }); }
+  if (k === 'p_invis') { P.ifr = NOW + 8; P.buff.p_invis = NOW + 8; for (const m of mobs) if (m.aggro) { m.aggro = false; m.tgt = null; } }
+  if (k === 'p_heal2') { P.hp = P.mhp; P.buff.p_heal2 = NOW + 30; num(P.x, P.y - 26, 'MAX', '#7dff8a', true); }
+  fx('boost', P.x, P.y - 8, { scale: 1.4 }); burst('spark', P.x, P.y - 12, 16, { up0: 40, up1: 120 }); sfx('heal', .55, 1.1); banner0(`🧪 ${IT[k].n}!`, IT[k].d); save(); }; }
+{ const _pd = playerDmg; playerDmg = function (mult) { const r = _pd(mult); if (Array.isArray(r) && P.buff.p_giant > NOW) r[0] *= 1.4; return r; }; }
+{ const _hp = hurtPlayer0; hurtPlayer0 = function (d, pvp = false) { if (P.buff.p_skin > NOW) d *= .6; return _hp(d, pvp); }; }
+setInterval(() => { if (started && !P.dead && P.buff.p_heal2 > NOW && P.hp < P.mhp) P.hp = Math.min(P.mhp, P.hp + P.mhp * .02); if (started && P.buff.p_invis > NOW) for (const m of mobs) if (m.aggro) m.aggro = false; }, 500);
+// 건설 목록
+const FACB = [
+  { k: 'fb_r', o: { fe: 1 }, n: '컨베이어 벨트 →', w: 0, s: 0, lv: 3, d: '공장 · 꾹 눌러 끌면 쭉 깔려요. 물건을 화살표 쪽으로 실어 날라요 (기계 → 벨트 → 기계·상자)' },
+  { k: 'fb_l', o: { fe: 1 }, n: '컨베이어 벨트 ←', w: 0, s: 0, lv: 3, d: '공장 · 왼쪽으로 나르는 벨트' },
+  { k: 'fb_u', o: { fe: 1 }, n: '컨베이어 벨트 ↑', w: 0, s: 0, lv: 3, d: '공장 · 위로 나르는 벨트' },
+  { k: 'fb_d', o: { fe: 1 }, n: '컨베이어 벨트 ↓', w: 0, s: 0, lv: 3, d: '공장 · 아래로 나르는 벨트' },
+  { k: 'fsplit', o: { fe: 2, gear: 2 }, n: '분배기', w: 0, s: 0, lv: 3, d: '공장 · 들어온 물건을 앞·왼쪽·오른쪽 벨트에 번갈아 나눠요' },
+  { k: 'fsort', o: { fe: 2, gear: 2, part: 1 }, n: '분류기', w: 0, s: 0, lv: 3, d: '공장 · F로 고른 물건만 앞으로, 나머지는 옆으로 보내요' },
+  { k: 'fchest', o: { pl: 6, fe: 2 }, n: '수집 상자', w: 0, s: 0, lv: 3, d: '공장 · 벨트로 들어온 물건을 모아 둬요 (최대 500개) · F: 가방에 담기' },
+  { k: 'fsell', o: { pl: 10, steel: 2 }, n: '출하 상자', w: 0, s: 0, lv: 3, d: '공장 · 벨트로 들어온 물건을 F 한 번에 무역소로 팔아요 (시장까지 안 가도 돼요)' },
+  { k: 'fpipe', o: { pipe: 1 }, n: '증기관', w: 0, s: 0, lv: 3, d: '공장 · 꾹 눌러 끌어 깔면 자동으로 이어져요. 보일러의 증기를 기계까지 보내요' },
+  { k: 'fboiler', o: { steel: 4, pipe: 4, s: 30 }, n: '증기 보일러', w: 10, s: 20, g: 400, f: 'fboiler', lv: 3, d: '공장 · 물가(5칸 안)에 지어요. 석탄을 때면 증기관으로 이어진 기계 4대를 돌려요' },
+  { k: 'fdrill', o: { steel: 3, gear: 4, part: 2 }, n: '자동 드릴', w: 0, s: 0, g: 500, f: 'fdrill', lv: 3, d: '공장 · 증기 필요 · 12초마다 돌·원석을 캐서 옆 벨트로 내보내요 (최대 4대)' },
+  { k: 'flogger', o: { steel: 2, gear: 4, part: 1, pl: 10 }, n: '자동 벌목기', w: 0, s: 0, g: 400, f: 'flogger', lv: 3, d: '공장 · 증기 필요 · 12초마다 통나무를 만들어 옆 벨트로 (최대 4대)' },
+  { k: 'fstill', o: { steel: 3, pipe: 6, cu: 6 }, n: '증류기', w: 10, s: 0, g: 600, f: 'fstill', lv: 4, d: '물약 공장 · 증기 필요 · 약초 3 + 물 1 → 약초 정수 2' },
+  { k: 'fbottle', o: { steel: 4, pipe: 4, part: 2, pl: 10 }, n: '병입기', w: 10, s: 0, g: 800, f: 'fbottle', lv: 4, d: '물약 공장 · 증기 필요 · 정수로 강철 피부·거인·투명·대회복 물약을 만들어요' }];
+BUILD.push(...FACB);
+Object.assign(USEN, { fboiler: '증기 보일러', fdrill: '자동 드릴', flogger: '자동 벌목기', fstill: '증류기 (정수)', fbottle: '병입기 (물약)', fchest: '수집 상자', fsell: '출하 상자', fsort: '분류기 (F: 고르기)' });
+for (const b of FACB) { if (!b.f) b.f = b.k === 'fchest' ? 'fchest' : b.k === 'fsell' ? 'fsell' : b.k === 'fsort' ? 'fsort' : undefined; P.st['b_' + b.k] = 0; if (!b.f) delete b.f; }
+P.st.fsold = P.st.fitems = P.st.potion = 0;
+// 내 건물 칸 지도
+const FT = new Map(); let FMACHS = [];
+const fkey = b => b.k + '@' + pkey(b);
+function facMap() { FT.clear(); FMACHS = []; for (const b of P.builds) { const d = OB[b.k]; if (!d) continue; for (let x = 0; x < b.w; x++) for (let y = 0; y < b.h; y++) FT.set(K2(b.tx + x, b.ty + y), b); if (!FFLAT.has(b.k) && (FSTEAM[b.k] || INDF[(bdef(b.k) || {}).f] || b.k === 'fboiler')) FMACHS.push(b); } }
+{ const _rs = rebuildSets; rebuildSets = function () { const r = _rs.apply(this, arguments); try { facMap(); facClean(); } catch (e) { console.error(e); } return r; }; }
+const FX = () => { const E = EXT(); E.ch = E.ch || {}; E.sb = E.sb || {}; E.mb = E.mb || {}; E.bo = E.bo || {}; E.srt = E.srt || {}; E.fi = E.fi || []; return E; };
+const bagOf = (o, k, n) => { o[k] = (o[k] || 0) + n; };
+const sumOf = o => Object.values(o || {}).reduce((a, b) => a + b, 0);
+// 벨트 위 물건
+let FI = []; const OCC = new Map();
+EXTLH.push(E => { FI = []; OCC.clear(); for (const a of (E.fi || [])) if (Array.isArray(a) && IT[a[0]]) { const it = { k: a[0], tx: a[1] | 0, ty: a[2] | 0, d: a[3] & 3, p: .5 }; FI.push(it); OCC.set(K2(it.tx, it.ty), it); } });
+EXTSH.push(E => { FX(); E.fi = FI.slice(0, 400).map(i => [i.k, i.tx, i.ty, i.d]); const all = {}; for (const i of FI) bagOf(all, i.k, 1); for (const g of ['ch', 'sb', 'mb']) for (const key in E[g]) for (const k in E[g][key]) bagOf(all, k, E[g][key][k] | 0); for (const key in E.bo) bagOf(all, 'coal', E.bo[key].c | 0); E.it = Object.entries(all).filter(e => e[1] > 0).map(e => [e[0], e[1]]); });
+// 철거·썩음으로 사라진 건물의 물건은 바닥에 떨어뜨려요
+function facClean() { const E = FX(), live = new Set(P.builds.map(fkey)); let ch = 0;
+  for (const g of ['ch', 'sb', 'mb']) for (const key in E[g]) if (!live.has(key)) { const [, xy] = key.split('@'), [x, y] = xy.split(',').map(Number); for (const k in E[g][key]) if (E[g][key][k] > 0) dropLocal(k, E[g][key][k], (x + .5) * TS, (y + .5) * TS); delete E[g][key]; ch = 1; }
+  for (const key in E.bo) if (!live.has(key)) { const [, xy] = key.split('@'), [x, y] = xy.split(',').map(Number); if (E.bo[key].c > 0) dropLocal('coal', E.bo[key].c, (x + 1) * TS, (y + 3) * TS); delete E.bo[key]; ch = 1; }
+  for (let i = FI.length - 1; i >= 0; i--) { const it = FI[i], b = FT.get(K2(it.tx, it.ty)); if (!b || !(FBELT.has(b.k) || b.k === 'fsplit' || b.k === 'fsort')) { dropLocal(it.k, 1, (it.tx + .5) * TS, (it.ty + .5) * TS); OCC.delete(K2(it.tx, it.ty)); FI.splice(i, 1); ch = 1; } }
+  if (ch) save(); }
+// 증기: 보일러 → 증기관 → 기계
+let POW = new Set(), BOIL = new Map(); // fkey → {lit, water, use}
+const facNearWater = b => { for (let x = b.tx - 5; x < b.tx + b.w + 5; x++) for (let y = b.ty - 5; y < b.ty + b.h + 5; y++) if (isWaterT(x, y)) return true; return false; };
+function perim(b) { const o = []; for (let x = b.tx; x < b.tx + b.w; x++) { o.push([x, b.ty - 1, 0]); o.push([x, b.ty + b.h, 2]); } for (let y = b.ty; y < b.ty + b.h; y++) { o.push([b.tx - 1, y, 3]); o.push([b.tx + b.w, y, 1]); } return o; }
+function facPower() { const E = FX(); POW = new Set(); const seen = new Set(); const boils = P.builds.filter(b => b.k === 'fboiler'); BOIL = new Map();
+  for (const b of boils) { const key = fkey(b), st = E.bo[key] || (E.bo[key] = { c: 0, t: 0 }); if (b._w == null || NOW > (b._wt || 0)) { b._w = facNearWater(b); b._wt = NOW + 10; } BOIL.set(key, { lit: b._w && st.c > 0, water: b._w, use: 0, b }); }
+  for (const b of boils) { const bi = BOIL.get(fkey(b)); if (seen.has(fkey(b))) continue; // 이어진 보일러들 + 관을 한 덩어리로
+    const net = new Set(), q = [], group = [b]; seen.add(fkey(b)); const push = (x, y) => { const k = K2(x, y); if (net.has(k)) return; const t = FT.get(k); if (!t) return; if (t.k === 'fpipe') { net.add(k); q.push([x, y]); } else if (t.k === 'fboiler' && !seen.has(fkey(t))) { seen.add(fkey(t)); group.push(t); for (const [px, py] of perim(t)) push(px, py); } };
+    for (const [x, y] of perim(b)) push(x, y); while (q.length) { const [x, y] = q.pop(); for (let d = 0; d < 4; d++) push(x + FDX[d], y + FDY[d]); }
+    let cap = 0; for (const g of group) if (BOIL.get(fkey(g)).lit) cap += 4; const gs = new Set(group.map(fkey));
+    const cons = P.builds.filter(m => FSTEAM[m.k] && perim(m).some(([x, y]) => { const k = K2(x, y), t = FT.get(k); return net.has(k) || (t && gs.has(fkey(t))); }));
+    cons.sort((a, c) => Math.hypot(a.tx - b.tx, a.ty - b.ty) - Math.hypot(c.tx - b.tx, c.ty - b.ty));
+    let i = 0; for (const m of cons) { if (i >= cap) { m._nocap = 1; continue; } m._nocap = 0; POW.add(fkey(m)); i++; }
+    const lit = group.filter(g => BOIL.get(fkey(g)).lit); for (let j = 0; j < i; j++) { const g = lit[Math.floor(j / 4)]; if (g) BOIL.get(fkey(g)).use++; } b._net = net; } }
+const powered = b => POW.has(fkey(b));
+// 증기 없으면 증류기·병입기 멈춤
+{ const _tk = stnTick; stnTick = function (kind, s, free) { if (kind === 'still' || kind === 'bottle') { const key = s.__bk; if (key && !POW.has(key)) { s.p = 0; return 0; } } return _tk(kind, s, free); }; }
+// 기계 열기
+{ const _ub = useBuild; useBuild = function (b) { const f = (bdef(b.k) || {}).f;
+  if (FMACH[b.k]) { const s = stnGet('x' + pkey(b)); Object.defineProperty(s, '__bk', { value: fkey(b), enumerable: false, configurable: true, writable: true }); openStn(FMACH[b.k], 'x' + pkey(b), { b }); if (!powered(b)) later(.05, () => toast('증기가 없어요! 석탄을 땐 보일러와 증기관으로 이어 주세요')); return; }
+  if (b.k === 'fboiler') { openBoiler(b); return; } if (b.k === 'fchest' || b.k === 'fsell') { openBox(b); return; } if (b.k === 'fdrill' || b.k === 'flogger') { openDrill(b); return; } if (b.k === 'fsort') { openSorter(b); return; }
+  return _ub(b); }; }
+// 기계 → 벨트 넣고 빼기
+function machStn(b) { const f = (bdef(b.k) || {}).f; if (INDF[f]) return [INDF[f], 'i' + pkey(b)]; if (FMACH[b.k]) return [FMACH[b.k], 'x' + pkey(b)]; return null; }
+function machIn(b, k) { const E = FX();
+  if (b.k === 'fboiler') { if (k !== 'coal') return false; const st = E.bo[fkey(b)] || (E.bo[fkey(b)] = { c: 0, t: 0 }); if (st.c >= 99) return false; st.c++; return true; }
+  if (b.k === 'fchest' || b.k === 'fsell') { const g = b.k === 'fchest' ? 'ch' : 'sb', o = E[g][fkey(b)] || (E[g][fkey(b)] = {}); if (sumOf(o) >= 500) return false; bagOf(o, k, 1); return true; }
+  const ms = machStn(b); if (!ms) return false; const [kind, key] = ms, S = STNK[kind], s = stnGet(key);
+  if (S.coal && k === 'coal' && (s.fw || 0) < 20) { s.fw = (s.fw || 0) + 1; return true; }
+  if (!S.r.some(([c]) => c[k])) return false; const e = s.s.find(e => e && e[0] === k); if (e) { if (e[1] >= 60) return false; e[1]++; return true; } const i = s.s.findIndex(e => !e); if (i < 0) return false; s.s[i] = [k, 1]; return true; }
+function machOutK(b) { const E = FX(); if (b.k === 'fdrill' || b.k === 'flogger') { const o = E.mb[fkey(b)]; if (!o) return null; for (const k in o) if (o[k] > 0) return k; return null; } const ms = machStn(b); if (!ms) return null; const s = P.stn[ms[1]]; return s && s.o && s.o[1] > 0 && s.o[0][0] !== '@' && IT[s.o[0]] ? s.o[0] : null; }
+function machOutTake(b, k) { const E = FX(); if (b.k === 'fdrill' || b.k === 'flogger') { const o = E.mb[fkey(b)]; o[k]--; if (o[k] <= 0) delete o[k]; return; } const s = P.stn[machStn(b)[1]]; s.o[1]--; if (s.o[1] <= 0) s.o = null; P.st.fitems++; }
+const beltDir = b => FBELT.has(b.k) ? FDN.indexOf(b.k.slice(3)) : -1;
+function spawnOut(b) { const k = machOutK(b); if (!k) return false; for (const [x, y] of perim(b)) { const t = FT.get(K2(x, y)); if (!t || !FBELT.has(t.k)) continue; const d = beltDir(t); const nx = x + FDX[d], ny = y + FDY[d]; if (nx >= b.tx && nx < b.tx + b.w && ny >= b.ty && ny < b.ty + b.h) continue; if (OCC.has(K2(x, y))) continue; const it = { k, tx: x, ty: y, d, p: 0 }; FI.push(it); OCC.set(K2(x, y), it); machOutTake(b, k); return true; } return false; }
+// 분배기·분류기: 나갈 방향 고르기
+function routeDir(t, it, din) { const opts = [din, (din + 3) % 4, (din + 1) % 4].filter(d => { const n = FT.get(K2(t.tx + FDX[d], t.ty + FDY[d])); if (!n) return false; if (FBELT.has(n.k)) return beltDir(n) !== (d + 2) % 4; return n.k === 'fchest' || n.k === 'fsell' || n.k === 'fsplit' || n.k === 'fsort' || !!machStn(n) || n.k === 'fboiler'; });
+  if (!opts.length) return din; if (t.k === 'fsort') { const f = FX().srt[fkey(t)]; if (f) { if (it.k === f) return opts.includes(din) ? din : opts[0]; const side = opts.filter(d => d !== din); return side.length ? side[(t._rr = ((t._rr || 0) + 1)) % side.length] : opts[0]; } }
+  return opts[(t._rr = ((t._rr || 0) + 1)) % opts.length]; }
+const FSPD = 2.2; let facDirty = 0, lastF = performance.now();
+function facStep() { const now = performance.now(), dt = Math.min(.25, (now - lastF) / 1000); lastF = now; if (!started) return;
+  for (let i = FI.length - 1; i >= 0; i--) { const it = FI[i]; if (it.p < 1) { it.p = Math.min(1, it.p + dt * FSPD); continue; }
+    const nx = it.tx + FDX[it.d], ny = it.ty + FDY[it.d], nk = K2(nx, ny), n = FT.get(nk); if (!n) continue;
+    if (FBELT.has(n.k) || n.k === 'fsplit' || n.k === 'fsort') { if (OCC.has(nk)) continue; let nd = FBELT.has(n.k) ? beltDir(n) : routeDir(n, it, it.d); if (FBELT.has(n.k) && nd === (it.d + 2) % 4) continue; OCC.delete(K2(it.tx, it.ty)); it.tx = nx; it.ty = ny; it.d = nd; it.p = 0; OCC.set(nk, it); continue; }
+    if (machIn(n, it.k)) { OCC.delete(K2(it.tx, it.ty)); FI.splice(i, 1); facDirty = 1; if (Math.abs((nx + .5) * TS - P.x) < 300 && Math.abs((ny + .5) * TS - P.y) < 220 && Math.random() < .3) burst('spark', (nx + .5) * TS, (ny + .5) * TS, 2, { up0: 6, up1: 20, z0: 0 }); } } }
+setInterval(facStep, 40);
+// 기계 일하기: 0.5초마다 꺼내기 · 4초마다 증기 기계 돌리기
+let facT = 0;
+setInterval(() => { if (!started) return; facT++; try { for (const b of FMACHS) if (machOutK(b)) spawnOut(b); } catch (e) { console.error(e); } if (facT % 2) return; try { facPower(); } catch (e) { console.error(e); } }, 500);
+const DRILLT = 12, FMAXD = 4;
+setInterval(() => { if (!started) return; const E = FX(); let ch = 0, nd = 0, nl = 0;
+  for (const b of P.builds) { if (b.k !== 'fdrill' && b.k !== 'flogger') continue; if (b.k === 'fdrill' ? ++nd > FMAXD : ++nl > FMAXD) { b._over = 1; continue; } b._over = 0; if (!powered(b)) continue; b._t = (b._t || 0) + 1; if (b._t < DRILLT / 2) continue; b._t = 0;
+    const o = E.mb[fkey(b)] || (E.mb[fkey(b)] = {}); if (sumOf(o) >= 30) continue; let k = 'w'; if (b.k === 'fdrill') { const r = Math.random(); k = r < .55 ? 's' : r < .73 ? 'o_cu' : r < .91 ? 'o_fe' : r < .97 ? 'o_ag' : 'o_au'; } bagOf(o, k, 1); ch = 1;
+    const cx = (b.tx + 1) * TS, cy = (b.ty + 1) * TS; if (Math.abs(cx - P.x) < 300 && Math.abs(cy - P.y) < 220 && !INTR) { burst(b.k === 'fdrill' ? 'rock' : 'wood', cx, cy + 6, 3); num(cx, cy - 10, `+1 ${IT[k].n}`, '#d8f0ff'); } }
+  // 보일러 석탄
+  for (const [key, bi] of BOIL) { if (!bi.lit || !bi.use) continue; const st = E.bo[key]; st.t = (st.t || 0) + 6; if (st.t >= 40) { st.t = 0; st.c = Math.max(0, st.c - 1); ch = 1; } }
+  // 증류기·병입기
+  for (const b of P.builds) { if (!FMACH[b.k]) continue; const key = 'x' + pkey(b), s = P.stn[key]; if (!s || (stnO && stnO.key === key)) continue; Object.defineProperty(s, '__bk', { value: fkey(b), enumerable: false, configurable: true, writable: true }); const n = stnTick(FMACH[b.k], s, false); if (n) { ch = 1; if (FMACH[b.k] === 'bottle') P.st.potion += n; } }
+  if (ch || facDirty) { facDirty = 0; save(); } }, 6000);
+// 그림: 증기관은 이웃에 맞춰 이어지게 · 기계는 증기 있을 때만 움직이게 · 벨트 위 물건
+const pipeMask = b => { let m = 0; for (let d = 0; d < 4; d++) { const t = FT.get(K2(b.tx + FDX[d], b.ty + FDY[d])); if (t && t !== b && (t.k === 'fpipe' || t.k === 'fboiler' || FSTEAM[t.k])) m |= 1 << d; } return m; };
+const facIdle = o => { if (!o.mine) return false; if (FSTEAM[o.key]) return !powered(o); if (o.key === 'fboiler') { const bi = BOIL.get(fkey(o)); return !(bi && bi.lit); } return false; };
+{ const _do = drawObj; drawObj = function (o, alpha = 1) {
+  if (o.key === 'fpipe') { const im = IMG.FAC_pipes; if (!im) return; const m = o.mine ? pipeMask(o) : 2; if (alpha !== 1) ctx.globalAlpha = alpha; ctx.drawImage(im, m * 16, 0, 16, 16, Math.round(o.tx * TS - cam.x), Math.round(o.ty * TS - cam.y), 16, 16); ctx.globalAlpha = 1; return; }
+  const an = ANIM[o.key]; if (an && OB[o.key] && OB[o.key][0].startsWith('FAC_') && facIdle(o)) { const keep = an[3]; an[3] = 0; try { _do(o, alpha); } finally { an[3] = keep; } } else _do(o, alpha);
+  if (alpha === 1 && o.mine && o.key === 'fsort') { const f = FX().srt[fkey(o)]; if (f && IMG['ic_' + f]) ctx.drawImage(IMG['ic_' + f], Math.round(o.tx * TS + 3 - cam.x), Math.round(o.ty * TS + 3 - cam.y), 10, 10); }
+  if (alpha === 1 && o.mine && (FSTEAM[o.key] || o.key === 'fboiler') && (o._over || o._nocap || (FSTEAM[o.key] && !powered(o))) && Math.floor(NOW * 2) % 2) { ctx.globalAlpha = .9; ctx.fillStyle = '#ff5a3a'; ctx.fillRect(Math.round((o.tx + o.w / 2) * TS - 3 - cam.x), Math.round(o.ty * TS - 8 - cam.y), 6, 6); ctx.globalAlpha = 1; } }; }
+{ const _fd = drawFarmDemo; drawFarmDemo = function () { const r = _fd(); const out = Array.isArray(r) ? r : []; const vx0 = cam.x - 20, vx1 = cam.x + VWp + 20, vy0 = cam.y - 20, vy1 = cam.y + VHp + 20;
+  for (const it of FI) { const x = (it.tx + .5 + FDX[it.d] * (it.p - .5)) * TS, y = (it.ty + .5 + FDY[it.d] * (it.p - .5)) * TS; if (x < vx0 || x > vx1 || y < vy0 || y > vy1) continue; out.push([-1e9 + y + 1e6, 12, { k: it.k, x, y: y + 4, z: -4 }]); } return out; }; }
+// 증기 효과
+setInterval(() => { if (!started || INTR || document.hidden) return; for (const [, bi] of BOIL) { const b = bi.b; if (!bi.lit || Math.abs((b.tx + 1.5) * TS - P.x) > 400 || Math.abs((b.ty + 2) * TS - P.y) > 300) continue; if (Math.random() < .6) fx('smoke', (b.tx + 1.5) * TS + rnd(-3, 3), b.ty * TS + 6, { add: false, alpha: .55, scale: .8 });
+    if (b._net && b._net.size && Math.random() < .5) { const a = [...b._net]; const k = a[Math.floor(Math.random() * a.length)], x = Math.floor(k / 65536) - 32768, y = k % 65536 - 32768; if (!isNaN(x)) fx('smoke', (x + .5) * TS, (y + .3) * TS, { add: false, alpha: .3, scale: .35 }); } }
+  for (const b of P.builds) if ((b.k === 'fdrill' || b.k === 'flogger') && powered(b) && Math.random() < .25 && Math.abs(b.tx * TS - P.x) < 360 && Math.abs(b.ty * TS - P.y) < 260) burst(b.k === 'fdrill' ? 'rockg' : 'wood', (b.tx + 1) * TS, (b.ty + 2) * TS - 2, 1); }, 300);
+// ── 창: 보일러 ──
+function facWin(title, ic) { const w = xWin('facw', title, ic); WINS.forEach(id => id !== 'facw' && $(id).classList.add('hidden')); w.classList.remove('hidden'); w.querySelector('h2 span').textContent = title; w.querySelector('h2 img').src = 'assets/' + ic + '.png'; return xBody('facw'); }
+let facOpen = null; setInterval(() => { if (facOpen && $('facw') && !$('facw').classList.contains('hidden')) facOpen(); else facOpen = null; }, 1000);
+function openBoiler(b) { const draw = () => { const B = facWin('증기 보일러', 'fac/i_p_tank'); B.textContent = ''; const E = FX(), st = E.bo[fkey(b)] || (E.bo[fkey(b)] = { c: 0, t: 0 }), bi = BOIL.get(fkey(b)) || {}, water = b._w ?? facNearWater(b);
+    xEl(B, 'div', 'xsub', water ? (st.c > 0 ? `🔥 불타는 중 · 증기를 보내고 있어요 (돌리는 기계 ${bi.use || 0}/4대)` : '석탄이 없어 꺼졌어요') : '💧 물가(5칸 안)가 아니라서 증기를 못 만들어요! 강·호수 옆에 지어 주세요');
+    const r = xEl(B, 'div', 'xrow'); const im = document.createElement('img'); im.src = 'assets/ind/i_coal.png'; r.appendChild(im); const t = xEl(r, 'div', 'xt'); xEl(t, 'b', '', `석탄 ${st.c} / 99`); xEl(t, 'div', '', '기계가 돌 때 40초에 1개씩 타요 · 벨트로 석탄을 실어 와도 들어가요');
+    const add = n => { n = Math.min(n, P.res.coal || 0, 99 - st.c); if (n <= 0) { toast(P.res.coal ? '보일러가 가득 찼어요' : '석탄이 없어요 · 숯가마에서 구워요'); return; } P.res.coal -= n; st.c += n; sfx('fire', .4); fx('smoke', (b.tx + 1.5) * TS, b.ty * TS + 6, { add: false }); save(); draw(); };
+    const o = xEl(B, 'div', 'opts2'); xBtn(o, '석탄 10개 넣기', () => add(10)); xBtn(o, '석탄 전부 넣기', () => add(99));
+    xEl(B, 'div', 'xsub', '증기관을 보일러에 붙여서 자동 드릴·자동 벌목기·증류기·병입기까지 이어 주세요. 기계가 보일러에 바로 붙어 있어도 돼요. 보일러 하나 = 기계 4대.'); };
+  facOpen = draw; draw(); }
+// ── 창: 수집 상자 · 출하 상자 ──
+function openBox(b) { const sell = b.k === 'fsell'; const draw = () => { const B = facWin(sell ? '출하 상자' : '수집 상자', sell ? 'ach/Money' : 'it/chest'); B.textContent = ''; const E = FX(), g = sell ? 'sb' : 'ch', o = E[g][fkey(b)] || (E[g][fkey(b)] = {});
+    const ks = Object.keys(o).filter(k => o[k] > 0); xEl(B, 'div', 'xsub', ks.length ? `들어 있는 물건 ${sumOf(o)} / 500` : '비어 있어요 · 벨트 끝에 붙이면 물건이 쌓여요');
+    const gr = xEl(B, 'div', 'xgrid'); for (const k of ks) { const r = xEl(gr, 'div', 'xrow'); const im = document.createElement('img'); im.src = 'assets/' + IT[k].ic + '.png'; r.appendChild(im); const t = xEl(r, 'div', 'xt'); xEl(t, 'b', '', IT[k].n); xEl(t, 'div', '', `× ${o[k]}${sell && TRK.includes(k) ? ` · 약 ${Math.round((tpOf(k)[0] || 0) * o[k]).toLocaleString()}G` : sell ? ' · 무역소에서 안 사요' : ''}`); }
+    const op = xEl(B, 'div', 'opts2');
+    xBtn(op, '가방에 모두 담기', () => { let n = 0; for (const k of ks) { if (bagAdd(k, o[k])) { n += o[k]; delete o[k]; } } if (n) { num(P.x, P.y - 26, `+${n}개`, '#ffe08a', true); sfx('coin', .4, 1.2); } save(); draw(); });
+    if (sell) xBtn(op, '💰 무역소로 모두 팔기', async () => { const L = ks.filter(k => TRK.includes(k)); if (!L.length) { toast('무역소가 사는 물건이 없어요'); return; } let tot = 0;
+      for (const k of L) { const n = o[k]; delete o[k]; bagAdd(k, n); const got = bagTake(k, n); save(); const r = await mkReq({ t: 'mk_tsell', k, n: got.n, s: myVT() }); if (!r || !r.ok) { bagAdd(k, got.n, got.t); toast((r && r.m) || '팔지 못했어요'); continue; } P.gold += r.g; tot += r.g; P.st.sold = (P.st.sold || 0) + r.g; P.st.fsold += r.g; MK.tp = r.tp || MK.tp; }
+      if (tot) { num(P.x, P.y - 28, `+${tot.toLocaleString()}G`, '#ffd66b', true); for (let i = 0; i < 10; i++) coins.push({ x: (b.tx + .5) * TS, y: (b.ty + .5) * TS, vx: rnd(-60, 60), vy: rnd(-120, -50), z: 0, t: 0 }); sfx('coin', .6); later(.2, () => sfx('bonus', .5)); banner0('💰 출하 완료!', `공장 물건을 ${tot.toLocaleString()}G에 팔았어요`); questTick(); }
+      save(); draw(); }); };
+  if (sell && !(MK.tp && Object.keys(MK.tp).length)) mkReq({ t: 'mk_open' }).then(r => { if (r && r.tp) MK.tp = r.tp; if (facOpen === draw) draw(); }).catch(() => {});
+  facOpen = draw; draw(); }
+// ── 창: 드릴·벌목기 ──
+function openDrill(b) { const draw = () => { const dr = b.k === 'fdrill'; const B = facWin(dr ? '자동 드릴' : '자동 벌목기', dr ? 'icon/Rock' : 'icon/ToolAxe'); B.textContent = ''; const E = FX(), o = E.mb[fkey(b)] || (E.mb[fkey(b)] = {});
+    xEl(B, 'div', 'xsub', b._over ? (dr ? '⚠ 자동 드릴은 4대까지만 돌아가요' : '⚠ 자동 벌목기는 4대까지만 돌아가요') : powered(b) ? `⚙ 증기로 돌아가는 중 · ${DRILLT}초마다 하나씩 · 옆에 바깥쪽으로 나가는 벨트를 붙이면 자동으로 실어 보내요` : '⚠ 증기가 없어요 · 석탄을 땐 보일러와 증기관으로 이어 주세요');
+    const ks = Object.keys(o).filter(k => o[k] > 0); const gr = xEl(B, 'div', 'xgrid'); for (const k of ks) { const r = xEl(gr, 'div', 'xrow'); const im = document.createElement('img'); im.src = 'assets/' + IT[k].ic + '.png'; r.appendChild(im); const t = xEl(r, 'div', 'xt'); xEl(t, 'b', '', IT[k].n); xEl(t, 'div', '', `× ${o[k]}`); }
+    if (!ks.length) xEl(B, 'div', 'xsub', '쌓인 게 없어요 (최대 30개까지 쌓여요)');
+    const op = xEl(B, 'div', 'opts2'); xBtn(op, '가방에 담기', () => { let n = 0; for (const k of ks) if (bagAdd(k, o[k])) { n += o[k]; delete o[k]; } if (n) { num(P.x, P.y - 26, `+${n}개`, '#ffe08a', true); sfx('coin', .4, 1.2); } save(); draw(); }); };
+  facOpen = draw; draw(); }
+// ── 창: 분류기 ──
+function openSorter(b) { const B = facWin('분류기 · 앞으로 보낼 물건 고르기', 'ach/Permutation'); B.textContent = ''; const E = FX(), cur = E.srt[fkey(b)];
+  xEl(B, 'div', 'xsub', `지금: ${cur ? IT[cur].n + '만 앞으로, 나머지는 옆으로' : '안 골랐어요 (분배기처럼 번갈아 나눠요)'}`); const gr = xEl(B, 'div', 'xgrid');
+  const L = [...new Set(['s', 'w', 'o_cu', 'o_fe', 'o_ag', 'o_au', 'cu', 'fe', 'ag', 'au', 'coal', 'steel', 'gear', 'pipe', 'part', 'pl', 'ess', 'p_skin', 'p_giant', 'p_invis', 'p_heal2'])].filter(k => IT[k]);
+  for (const k of [null, ...L]) { const r = xEl(gr, 'div', 'xrow' + (cur === k ? ' on' : '')); if (k) { const im = document.createElement('img'); im.src = 'assets/' + IT[k].ic + '.png'; r.appendChild(im); } const t = xEl(r, 'div', 'xt'); xEl(t, 'b', '', k ? IT[k].n : '고르지 않기'); r.style.cursor = 'pointer'; r.addEventListener('click', () => { if (k) E.srt[fkey(b)] = k; else delete E.srt[fkey(b)]; sfx('accept', .3); save(); openSorter(b); }); } }
+// 공장 퀘스트 (산업 시대 다음)
+QUESTS.push(
+  { id: 'f_boiler', t: '증기의 힘', goal: { k: 'st', s: 'b_fboiler', n: 1, abs: 1, t: '증기 보일러 짓기 (물가에)' }, rew: { exp: 3200, gold: 900 }, a: '이제 진짜 공장을 세울 때라네! 「증기 보일러」를 강이나 호수 옆에 짓게.\n석탄을 때면 증기가 나와서 증기관으로 이어진 기계 4대를 돌린다네.', p: 'B 건설 → 증기 보일러 (물가 5칸 안). 강철 4 · 구리 관 4 · 돌 30' },
+  { id: 'f_drill', t: '혼자 캐는 드릴', goal: { k: 'st', s: 'b_fdrill', n: 1, abs: 1, t: '자동 드릴 짓고 증기관으로 잇기' }, rew: { exp: 3500, gold: 1000 }, a: '「자동 드릴」을 짓고 보일러와 증기관으로 이어 보게. 12초마다 돌과 원석을 혼자 캔다네.\n옆에 바깥으로 나가는 컨베이어 벨트를 깔면 알아서 실어 보내지.', p: 'B 건설 → 자동 드릴 · 증기관(끌어서 깔기)으로 보일러와 이어요' },
+  { id: 'f_items', t: '돌아가는 컨베이어', goal: { k: 'st', s: 'fitems', n: 20, t: '기계가 벨트로 내보낸 물건 20개' }, rew: { exp: 4000, gold: 1200 }, a: '이제 기계끼리 벨트로 이어 보게. 용광로나 공작대 옆에 바깥쪽 벨트를 깔면 완성품이 혼자 실려 나간다네.\n벨트 끝에 「수집 상자」를 두면 차곡차곡 쌓이지. 20개!', p: '작업대(용광로·공작대 등) 옆에 바깥으로 향하는 벨트 → 수집 상자' },
+  { id: 'f_potion', t: '물약 공장', goal: { k: 'st', s: 'potion', n: 5, t: '병입기로 물약 5병 만들기' }, rew: { exp: 5000, gold: 1600 }, a: '증류기에서 약초 3 + 물 1로 정수를 뽑고, 병입기에서 강철 피부·거인·투명·대회복 물약을 만들게.\n물약은 무역소에 비싸게 팔린다네. 5병!', p: '증류기(약초 3 + 물 1) → 병입기(정수 + 재료) · 둘 다 증기 필요' },
+  { id: 'f_sell', t: '공장 사장님', goal: { k: 'st', s: 'fsold', n: 3000, t: '출하 상자로 3,000G 벌기' }, rew: { exp: 6000, gold: 2000, hp: 3 }, a: '벨트 끝에 「출하 상자」를 두면 F 한 번에 무역소로 판다네. 시장까지 안 가도 되지!\n공장으로 3,000G를 벌어 보게.', p: '출하 상자에 물건을 모아 F → 무역소로 모두 팔기' });
+
+// ───── 조립대: 부품 만들기 · 로봇 조립 · 나만의 무기 조립 ─────
+facOB('fasm', 'asm', 5, 5, 2, 0, 4, 12, 10, 80, 80);
+BUILD.push({ k: 'fasm', o: { steel: 6, part: 4, gear: 6 }, n: '조립대', w: 20, s: 0, g: 1500, f: 'fasm', lv: 4, d: '공장 · F: 로봇 부품·무기 부품을 만들고, 내 로봇과 나만의 무기를 조립해요' });
+USEN.fasm = '조립대 (로봇 · 무기)'; P.st.b_fasm = 0; P.st.robot = 0; P.st.cweap = 0;
+// 로봇 부품 (재료 칸)
+const RP = {
+  rp_frame: { n: '로봇 몸통', ic: 'fac/i_p_frame', c: { steel: 3, part: 1 }, d: '모든 로봇에 1개' },
+  rp_leg: { n: '로봇 다리', ic: 'fac/i_p_leg', c: { gear: 4, steel: 1 }, d: '모든 로봇에 1개' },
+  rp_head: { n: '전투 두뇌', ic: 'fac/i_p_head', c: { part: 2, gem: 1 }, d: '머리: 내 주변 몬스터를 찾아 싸워요' },
+  rp_head2: { n: '수집 두뇌', ic: 'fac/i_p_head2', c: { part: 2, au: 1 }, d: '머리: 바닥에 떨어진 물건을 주워 나에게 가져와요' },
+  rp_drill: { n: '드릴 팔', ic: 'fac/i_p_drill', c: { steel: 2, gear: 3 }, d: '팔: 빠르게 연속으로 찔러요' },
+  rp_saw: { n: '회전 톱날 팔', ic: 'fac/i_p_saw', c: { steel: 2, gear: 2, fe: 2 }, d: '팔: 주변 적 모두를 한꺼번에 베어요' },
+  rp_cannon: { n: '증기 대포 팔', ic: 'fac/i_p_cannon', c: { steel: 3, pipe: 3, coal: 4 }, d: '팔: 멀리서 포탄을 쏴서 펑! 주변까지 피해' },
+  rp_claw: { n: '자석 집게 팔', ic: 'fac/i_p_arm', c: { fe: 4, cu: 3, gear: 1 }, d: '팔: 집게로 꽉! 주변 물건을 끌어당겨요' },
+  rp_core: { n: '증기 코어', ic: 'fac/i_p_core', c: { engine: 1, pipe: 2 }, d: '선택: 하나당 로봇 힘 +40% (최대 3개)' } };
+for (const k in RP) { IT[k] = { n: RP[k].n, ic: RP[k].ic, res: 1, d: RP[k].d + ' · 조립대에서 만들어요' }; IMGS['ic_' + k] = RP[k].ic; RESK.push(k); RESL.push([k, RP[k].n, null]); ORN[k] = RP[k].n; P.res[k] = P.res[k] || 0; GET[k] = '조립대 → 부품 만들기: ' + Object.entries(RP[k].c).map(([a, b]) => `${(IT[a] || {}).n || a} ${b}`).join(' + '); USE[k] = '조립대에서 로봇 조립'; }
+const RARM = { rp_drill: { n: '드릴', cd: .55, m: 1.25, r: 16 }, rp_saw: { n: '톱날', cd: 1.0, m: 1.1, r: 30, aoe: 1 }, rp_cannon: { n: '대포', cd: 1.7, m: 2.4, r: 150, gun: 1 }, rp_claw: { n: '집게', cd: .9, m: 1.0, r: 18, mag: 1 } };
+const RHEAD = { rp_head: { n: '전투', ch: 'RobotGreen' }, rp_head2: { n: '수집', ch: 'RobotGrey' } };
+for (const c of ['RobotGreen', 'RobotGrey', 'RobotCamouflage']) { IMGS['c_' + c] = 'c/' + c; IMGS['f_' + c] = 'c/' + c + '_f'; }
+IMGS.ic__rball = 'it/CanonBall';
+// 나만의 무기
+const CWB = { blade: { n: '검', c: { steel: 3 }, pow: 1.6 }, axe: { n: '도끼', c: { steel: 2, pl: 4 }, pow: 1.7, chop: 2 }, hammer: { n: '망치', c: { steel: 4 }, pow: 2.05 }, lance: { n: '창', c: { steel: 2, w: 4 }, pow: 1.5, crit: .12 }, gun: { n: '증기총', c: { steel: 3, pipe: 3, part: 1 }, pow: 3.0, gun: 1 } };
+const CWG = { wood: { n: '나무 손잡이', c: { pl: 2 } }, steel: { n: '강철 손잡이', c: { steel: 1 }, pow: .2 }, gold: { n: '황금 손잡이', c: { au: 2 }, pow: .1, crit: .06 }, mith: { n: '미스릴 손잡이', c: { mi: 2 }, pow: .35 } };
+const CWC = { none: { n: '맨 쇠', c: {} }, fire: { n: '불꽃 핵', c: { sunst: 1 }, pow: .3 }, ice: { n: '얼음 핵', c: { frost: 3 }, pow: .25 }, bolt: { n: '번개 핵', c: { vcrystal: 1 }, pow: .2, crit: .1 }, eng: { n: '증기 엔진', c: { engine: 1 }, pow: .6 } };
+const CWS = { blade: { none: 'Sword', fire: 'SwordFire', ice: 'SwordIce', bolt: 'KatanaThunder', eng: 'BigSwordMithril' }, axe: { none: 'Axe', fire: 'AxeSun', ice: 'Axe', bolt: 'Axe', eng: 'AxeTool' }, hammer: { none: 'Hammer', fire: 'HammerGold', ice: 'Hammer', bolt: 'Hammer', eng: 'HammerTitan' }, lance: { none: 'Lance', fire: 'LanceBronze', ice: 'LanceKnight', bolt: 'LanceStorm', eng: 'Lance2' },
+  gun: { none: 'Rifle', fire: 'Shotgun', ice: 'Sniper', bolt: 'Smg', eng: 'Auto' } };
+for (const b in CWS) for (const c in CWS[b]) { const w = CWS[b][c]; if (!GUNS.has(w)) { IMGS['w_' + w] = 'i/w_' + w; WNAMES.add(w); } }
+function cwDef(sp) { const B = CWB[sp.b], G = CWG[sp.g], C = CWC[sp.c]; if (!B || !G || !C) return null; const w = CWS[sp.b][sp.c]; const pow = +(B.pow + (G.pow || 0) + (C.pow || 0)).toFixed(2), crit = (B.crit || 0) + (G.crit || 0) + (C.crit || 0);
+  const d = { n: String(sp.n || `${C.n === '맨 쇠' ? '' : C.n.replace(' 핵', '').replace('증기 엔진', '증기') + ' '}${B.n}`).slice(0, 14), wp: w, pow, cw: 1, life: 30 * 1440 * MIN, rot: 7 * 1440 * MIN, deg: 1 };
+  if (crit) d.crit = +crit.toFixed(2); if (B.chop) d.chop = B.chop;
+  if (B.gun) { Object.assign(d, { gun: 'bullet', proj: 'bullet', bang: 1, spd: 360, cd: .75, ic: 'it/Rifle' }); if (sp.c === 'fire') Object.assign(d, { pow: +(pow * .45).toFixed(2), pellets: 5, spread: .13, cost: 2, range: .3, cd: 1.2 }); if (sp.c === 'bolt') Object.assign(d, { pow: +(pow * .5).toFixed(2), cd: .17, ic: 'it/Smg' }); if (sp.c === 'ice') Object.assign(d, { pow: +(pow * 1.5).toFixed(2), cd: 1.5, spd: 500, pierce: 1 }); if (sp.c === 'eng') Object.assign(d, { pow: +(pow * 1.2).toFixed(2), cd: 1.0, pierce: 1 }); }
+  else d.ic = 'w/' + w;
+  d.d = `직접 조립한 무기 · ${B.n} + ${G.n} + ${C.n} · 힘 ${d.pow}${d.crit ? ` · 치명 +${Math.round(d.crit * 100)}%` : ''}${d.chop ? ' · 나무 2배' : ''}${d.pellets ? ' · 산탄' : ''}${d.pierce ? ' · 관통' : ''}`; return d; }
+function cwReg(sp) { const d = cwDef(sp); if (!d) return null; const k = 'cw_' + sp.id; IT[k] = d; if (!IMG['ic_' + k]) { const im = new Image(); im.src = 'assets/' + d.ic + '.png'; IMG['ic_' + k] = im; } IMGS['ic_' + k] = d.ic; USE[k] = '무기 (장착)'; GET[k] = '조립대에서 직접 만든 무기'; return k; }
+EXTLH.push(E => { for (const sp of (E.cw || [])) cwReg(sp); });
+// 로봇들
+const RB = []; let rbSeq = 0;
+function rbSync() { const E = EXT(); const on = (E.rb || []).filter(r => r.on).slice(0, 3); for (let i = RB.length - 1; i >= 0; i--) if (!on.includes(RB[i].rec)) RB.splice(i, 1);
+  for (const r of on) if (!RB.some(x => x.rec === r)) { const h = RHEAD[r.h] || RHEAD.rp_head; RB.push({ rec: r, ch: r.ch || h.ch, name: r.n, x: P.x + rnd(-10, 10), y: P.y + rnd(4, 10), dir: 0, walk: 0, moving: false, atk: 0, atkLen: .3, until: 1e12, cd: 0, slot: 0, tg: null }); RB.forEach((a, i) => a.slot = i); } }
+EXTLH.push(() => setTimeout(rbSync, 0));
+const RBALL = [];
+function rbPow(r) { return (1 + (r.core || 0) * .4) * (6 + P.lv * 3.6); }
+function rbUpd(dt) { if (!started) return; for (const a of RB) { const r = a.rec, arm = RARM[r.a] || RARM.rp_drill, head = r.h; a.moving = false;
+    if (P.dead || INTR) { a.x = P.x; a.y = P.y + 6; continue; }
+    let tg = null, bd = head === 'rp_head' ? 150 : 60; for (const m of mobs) { if (!hostile(m) || m.wb) continue; const d = Math.hypot(m.x - a.x, m.y - a.y); if (d < bd && Math.hypot(m.x - P.x, m.y - P.y) < 220) { bd = d; tg = m; } }
+    let goal = null; if (head === 'rp_head2' || arm.mag) { let gb = head === 'rp_head2' ? 170 : 90, gi = null; for (const g of GI) { if (g.z < -2 || NOW - (g.born || 0) < .3) continue; const d = Math.hypot(g.x - a.x, g.y - a.y); if (d < gb && Math.hypot(g.x - P.x, g.y - P.y) > 14) { gb = d; gi = g; } } if (gi && (!tg || head === 'rp_head2')) { goal = gi; tg = head === 'rp_head2' ? null : tg; } }
+    if (NOW < a.atk) continue;
+    if (tg && !(head === 'rp_head2' && goal)) { a.dir = dirOf(tg.x - a.x, tg.y - a.y); const reach = arm.r + (tg.r || 6);
+      if (bd > reach) { a.moving = moveEnt(a, (tg.x - a.x) / bd * 74 * dt, (tg.y - a.y) / bd * 74 * dt); }
+      else if (NOW > a.cd) { a.cd = NOW + arm.cd; a.atk = NOW + .3; const dmg = rbPow(r) * arm.m * rnd(.9, 1.1), m0 = tg;
+        if (arm.gun) { RBALL.push({ x: a.x, y: a.y - 10, tx: m0.x, ty: m0.y - 6, t: 0, d: Math.hypot(m0.x - a.x, m0.y - a.y), dmg, m: m0 }); sfx('boom2', .25, 1.4); fx('smoke', a.x, a.y - 10, { add: false, alpha: .5, scale: .5 }); }
+        else later(.12, () => { if (arm.aoe) { fx('bigspin', a.x, a.y - 8, { fps: 20, scale: .8 }); for (const m of mobs) if (hostile(m) && !m.wb && Math.hypot(m.x - a.x, m.y - a.y) < arm.r + 8) damageMob(m, Math.round(dmg), false, a.x, a.y, 1); sfx('slash2', .3, 1.3); }
+          else if (!m0.dead) { fx(arm.mag ? 'claw' : 'cut', m0.x, m0.y - 8, { fps: 24 }); damageMob(m0, Math.round(dmg), Math.random() < .12, a.x, a.y, 1); burst('spark', m0.x, m0.y - 8, 4); sfx('hit', .25, 1.5); } }); } }
+    else if (goal) { const d = Math.hypot(goal.x - a.x, goal.y - a.y); a.dir = dirOf(goal.x - a.x, goal.y - a.y); if (d > 8) a.moving = moveEnt(a, (goal.x - a.x) / d * 90 * dt, (goal.y - a.y) / d * 90 * dt); else { goal.x = P.x; goal.y = P.y; goal.vx = goal.vy = 0; burst('spark', a.x, a.y - 8, 3); a.atk = NOW + .25; if (arm.mag) fx('claw', a.x, a.y - 6); } }
+    else { const ang = [2.6, .55, 1.57][a.slot % 3], tx = P.x + Math.cos(ang) * 34, ty = P.y + 6 + Math.sin(ang) * 16, d = Math.hypot(tx - a.x, ty - a.y);
+      if (d > 240) { a.x = P.x; a.y = P.y; } else if (d > 10) { a.dir = dirOf(tx - a.x, ty - a.y); a.moving = moveEnt(a, (tx - a.x) / d * (d > 60 ? 110 : 75) * dt, (ty - a.y) / d * (d > 60 ? 110 : 75) * dt); } }
+    if (arm.mag) for (const g of GI) { const d = Math.hypot(g.x - a.x, g.y - a.y); if (d < 70 && d > 4 && g.z >= -2) { g.x += (P.x - g.x) * Math.min(1, dt * 2); g.y += (P.y - g.y) * Math.min(1, dt * 2); } }
+    if (a.moving) a.walk += dt; }
+  for (let i = RBALL.length - 1; i >= 0; i--) { const b = RBALL[i]; b.t += dt * 260 / Math.max(20, b.d); if (b.t >= 1) { RBALL.splice(i, 1); fx('explosion', b.tx, b.ty, { scale: .8 }); sfx('boom', .25, 1.3); shake(1); for (const m of mobs) if (hostile(m) && !m.wb && Math.hypot(m.x - b.tx, m.y - b.ty) < 26) damageMob(m, Math.round(m === b.m ? b.dmg : b.dmg * .5), false, b.x, b.y, 1); } } }
+let rbLast = performance.now();
+{ const _fd = drawFarmDemo; drawFarmDemo = function () { const now = performance.now(), dt = Math.min(.1, (now - rbLast) / 1000); rbLast = now; try { rbUpd(dt); } catch (e) { console.error(e); } const r = _fd(); const out = Array.isArray(r) ? r : [];
+  for (const a of RB) out.push([a.y, 6, a]); for (const b of RBALL) { const x = b.x + (b.tx - b.x) * b.t, y = b.y + (b.ty - b.y) * b.t - Math.sin(b.t * Math.PI) * Math.min(40, b.d * .3); out.push([y + 20, 12, { k: '_rball', x, y, z: 0 }]); } return out; }; }
+{ const _oh = window.__OHS; window.__OHS = () => { if (_oh) _oh(); if (INTR) return; for (const a of RB) { const [x, y] = xSC(a.x, a.y - 20); xT(`🤖 ${a.name}`, x, y, '#8ff0ff'); } }; }
+// 로봇은 다른 사람 화면에도 보여요 (이름·모양·위치만)
+X2.rb = () => RB.length && !INTR ? RB.map(a => [a.ch, Math.round(a.x), Math.round(a.y), a.dir, a.moving ? 1 : 0, String(a.name).slice(0, 12)]) : null;
+const ORB = new Map();
+{ const _fd = drawFarmDemo; drawFarmDemo = function () { const r = _fd(); const out = Array.isArray(r) ? r : []; for (const [, o] of others) { const L = o.x2 && Array.isArray(o.x2.rb) ? o.x2.rb.slice(0, 3) : null; if (!L) continue; o.rbe = o.rbe || []; o.rbe.length = L.length;
+    L.forEach((v, i) => { if (!Array.isArray(v) || !/^Robot(Green|Grey|Camouflage)$/.test(v[0])) return; const e = o.rbe[i] || (o.rbe[i] = { x: v[1], y: v[2], walk: 0, until: 1e12, atk: 0 }); e.ch = v[0]; e.x += (v[1] - e.x) * .25; e.y += (v[2] - e.y) * .25; e.dir = v[3] | 0; e.moving = !!v[4]; if (e.moving) e.walk += .016; e.name = censor(String(v[5] || '')); out.push([e.y, 6, e]); }); } return out; }; }
+{ const _od = window.__OHD; window.__OHD = (o, x, y) => { if (_od) _od(o, x, y); for (const e of (o.rbe || [])) if (e && e.ch) { const [ex, ey] = xSC(e.x, e.y - 20); xT(`🤖 ${e.name}`, ex, ey, '#8ff0ff'); } }; }
+// ── 조립대 창 ──
+let asmTab = 'robot', asmSel = { a: 'rp_drill', h: 'rp_head', core: 0, ch: 'RobotGreen', n: '' }, cwSel = { b: 'blade', g: 'steel', c: 'none', n: '' };
+const asmCost = c => Object.entries(c).map(([k, n]) => `${(IT[k] || {}).n || k} ${n}`).join(' + ') || '공짜';
+const asmCanPay = c => Object.entries(c).every(([k, n]) => bag(k) >= n), pay = c => { for (const [k, n] of Object.entries(c)) bagTake(k, n); };
+const lackTxt = c => Object.entries(c).filter(([k, n]) => bag(k) < n).map(([k, n]) => `${(IT[k] || {}).n || k} ${n - bag(k)}개`).join(', ');
+function celebrate(title, sub) { sfx('levelup', .6); later(.15, () => sfx('boom', .45)); later(.35, () => sfx('bonus', .6)); fx('pillar', P.x, P.y - 18, { add: false, scale: 1.4 }); later(.1, () => fx('explosion', P.x, P.y - 10, { scale: 1.3 })); burst('spark', P.x, P.y - 14, 40, { up0: 90, up1: 240 }); shake(6); P.cheer = NOW + 1.6; banner0(title, sub); log(`★ ${title} — ${sub}`, 'sys'); }
+function openAsm() { const w = xWin('asmw', '조립대', 'ach/Repair'); WINS.forEach(id => id !== 'asmw' && $(id).classList.add('hidden')); w.classList.remove('hidden'); drawAsm(); }
+function itemRow(p, k, sub, btn, fn, on) { const r = xEl(p, 'div', 'xrow' + (on ? ' on' : '')); const im = document.createElement('img'); im.src = 'assets/' + (IT[k] ? IT[k].ic : k) + '.png'; r.appendChild(im); const t = xEl(r, 'div', 'xt'); xEl(t, 'b', '', IT[k] ? IT[k].n : ''); if (sub) xEl(t, 'div', '', sub); if (btn) xBtn(r, btn, fn); return r; }
+function pickRow(p, label, opts, cur, set) { const r = xEl(p, 'div', 'xtabs'); r.style.flexWrap = 'wrap'; xEl(r, 'b', '', label).style.cssText = 'font-size:12px;align-self:center;min-width:52px'; for (const [k, t] of opts) xBtn(r, t, () => { set(k); drawAsm(); }, cur === k ? 'sel' : ''); }
+function drawAsm() { const B = xBody('asmw'); B.textContent = ''; const E = EXT(); E.rb = E.rb || []; E.cw = E.cw || [];
+  const tb = xEl(B, 'div', 'xtabs'); for (const [k, t] of [['robot', '🤖 로봇 조립'], ['weap', '⚔ 무기 조립'], ['part', '🔩 부품 만들기'], ['mine', `📋 내 로봇 ${E.rb.length}`]]) xBtn(tb, t, () => { asmTab = k; drawAsm(); }, asmTab === k ? 'sel' : '');
+  if (asmTab === 'part') { xEl(B, 'div', 'xsub', '부품은 재료 칸에 들어가요. 로봇 하나 = 몸통 + 다리 + 두뇌(머리) + 팔 (+ 증기 코어 0~3개)');
+    for (const k in RP) itemRow(B, k, `${RP[k].d} · ${asmCost(RP[k].c)} · 가진 것 ${bag(k)}`, '만들기', () => { if (!asmCanPay(RP[k].c)) { toast('모자라요: ' + lackTxt(RP[k].c)); sfx('cancel', .3); return; } pay(RP[k].c); bagAdd(k, 1); sfx('impact', .4, 1.4); burst('spark', P.x, P.y - 12, 8); num(P.x, P.y - 26, `${RP[k].n} +1`, '#ffe08a', true); save(); drawAsm(); }); return; }
+  if (asmTab === 'robot') { const s = asmSel; xEl(B, 'div', 'xsub', '부품을 골라 나만의 로봇을 조립해요. 최대 3대가 같이 다녀요 (보관은 6대까지)');
+    pickRow(B, '두뇌', Object.entries(RHEAD).map(([k, v]) => [k, `${v.n} (${bag(k)})`]), s.h, v => s.h = v);
+    pickRow(B, '팔', Object.entries(RARM).map(([k, v]) => [k, `${v.n} (${bag(k)})`]), s.a, v => s.a = v);
+    pickRow(B, '코어', [0, 1, 2, 3].map(n => [n, n ? `×${n}` : '없음']), s.core, v => s.core = v);
+    pickRow(B, '색', [['RobotGreen', '초록'], ['RobotGrey', '회색'], ['RobotCamouflage', '위장']], s.ch, v => s.ch = v);
+    const need = { rp_frame: 1, rp_leg: 1, [s.h]: 1, [s.a]: 1 }; if (s.core) need.rp_core = s.core;
+    const pv = xEl(B, 'div', 'xrow'); const fc = document.createElement('img'); fc.src = `assets/c/${s.ch}_f.png`; fc.style.cssText = 'width:48px;height:48px;flex:0 0 48px'; pv.appendChild(fc); const t = xEl(pv, 'div', 'xt'); xEl(t, 'b', '', `${RHEAD[s.h].n} 로봇 · ${RARM[s.a].n} 팔`); xEl(t, 'div', '', `${RP[s.h].d.replace('머리: ', '')} · ${RP[s.a].d.replace('팔: ', '')} · 힘 ${Math.round(rbPow({ core: s.core }) * RARM[s.a].m)}`); xEl(t, 'div', '', `필요: ${asmCost(need)}`);
+    const nm = document.createElement('input'); nm.maxLength = 10; nm.placeholder = '로봇 이름 (예: 깡통이)'; nm.value = s.n; nm.style.cssText = 'width:100%;font:inherit;padding:4px 6px'; nm.addEventListener('keydown', e => e.stopPropagation()); nm.addEventListener('input', () => s.n = nm.value); B.appendChild(nm);
+    const op = xEl(B, 'div', 'opts2'); xBtn(op, '🤖 조립!', () => { if (E.rb.length >= 6) { toast('로봇은 6대까지 보관할 수 있어요 · 내 로봇에서 분해해요'); return; } if (!asmCanPay(need)) { toast('부품이 모자라요: ' + lackTxt(need) + ' · 부품 만들기 탭에서'); sfx('cancel', .3); return; }
+      pay(need); const n = censor((s.n || '').trim().slice(0, 10)) || pick(['깡통이', '볼트', '너트', '칙칙이', '쇳덩이', '덜컹이', '삐빅이']); const r = { id: Date.now().toString(36) + (rbSeq++), n, h: s.h, a: s.a, core: s.core, ch: s.ch, on: E.rb.filter(x => x.on).length < 3 ? 1 : 0 }; E.rb.push(r); P.st.robot++; s.n = ''; rbSync(); save(); questTick();
+      $('asmw').classList.add('hidden'); celebrate(`🤖 ${n} 탄생!`, `${RHEAD[s.h].n} 두뇌 · ${RARM[s.a].n} 팔${s.core ? ` · 코어 ×${s.core}` : ''} — ${r.on ? '지금부터 같이 다녀요' : '내 로봇 탭에서 출동시켜요'}`); }); return; }
+  if (asmTab === 'mine') { if (!E.rb.length) xEl(B, 'div', 'xsub', '아직 로봇이 없어요. 로봇 조립 탭에서 만들어요');
+    for (const r of E.rb) { const row = xEl(B, 'div', 'xrow' + (r.on ? ' on' : '')); const im = document.createElement('img'); im.src = `assets/c/${r.ch}_f.png`; row.appendChild(im); const t = xEl(row, 'div', 'xt'); xEl(t, 'b', '', `🤖 ${r.n}`); xEl(t, 'div', '', `${(RHEAD[r.h] || {}).n || ''} · ${(RARM[r.a] || {}).n || ''}${r.core ? ` · 코어 ×${r.core}` : ''} · 힘 ${Math.round(rbPow(r) * (RARM[r.a] || RARM.rp_drill).m)}`);
+      xBtn(row, r.on ? '쉬게 하기' : '출동!', () => { if (!r.on && E.rb.filter(x => x.on).length >= 3) { toast('같이 다니는 로봇은 3대까지예요'); return; } r.on = r.on ? 0 : 1; rbSync(); save(); drawAsm(); sfx(r.on ? 'accept' : 'move', .4); if (r.on) fx('smoke', P.x, P.y - 6, { add: false }); });
+      xBtn(row, '분해', () => { if (!confirm(`${r.n}을(를) 분해할까요? 몸통·다리·두뇌·팔이 돌아와요 (코어는 없어져요)`)) return; E.rb.splice(E.rb.indexOf(r), 1); for (const k of ['rp_frame', 'rp_leg', r.h, r.a]) if (IT[k]) bagAdd(k, 1); rbSync(); save(); drawAsm(); fx('explosion', P.x, P.y - 10, { scale: .7 }); sfx('boom2', .4); }); } return; }
+  // 무기 조립
+  const s = cwSel; xEl(B, 'div', 'xsub', '몸체 + 손잡이 + 핵을 골라 세상에 하나뿐인 무기를 만들어요. 이름도 붙일 수 있어요');
+  pickRow(B, '몸체', Object.entries(CWB).map(([k, v]) => [k, v.n]), s.b, v => s.b = v); pickRow(B, '손잡이', Object.entries(CWG).map(([k, v]) => [k, v.n]), s.g, v => s.g = v); pickRow(B, '핵', Object.entries(CWC).map(([k, v]) => [k, v.n]), s.c, v => s.c = v);
+  const d = cwDef({ ...s, n: s.n || null }), need = {}; for (const c of [CWB[s.b].c, CWG[s.g].c, CWC[s.c].c]) for (const k in c) need[k] = (need[k] || 0) + c[k];
+  const pv = xEl(B, 'div', 'xrow'); const im = document.createElement('img'); im.src = 'assets/' + d.ic + '.png'; im.style.cssText = 'width:40px;height:40px;flex:0 0 40px'; pv.appendChild(im); const t = xEl(pv, 'div', 'xt'); xEl(t, 'b', '', d.n); xEl(t, 'div', '', d.d); xEl(t, 'div', '', `필요: ${asmCost(need)}`);
+  const nm = document.createElement('input'); nm.maxLength = 12; nm.placeholder = '무기 이름 (비우면 자동)'; nm.value = s.n; nm.style.cssText = 'width:100%;font:inherit;padding:4px 6px'; nm.addEventListener('keydown', e => e.stopPropagation()); nm.addEventListener('input', () => s.n = nm.value); B.appendChild(nm);
+  const op = xEl(B, 'div', 'opts2'); xBtn(op, '⚔ 조립!', () => { if (E.cw.length >= 30) E.cw.shift(); if (!asmCanPay(need)) { toast('모자라요: ' + lackTxt(need)); sfx('cancel', .3); return; } if (P.inv.length >= MAXSLOT) { toast('가방이 꽉 찼어요'); return; }
+    pay(need); const sp = { id: Date.now().toString(36) + (rbSeq++), b: s.b, g: s.g, c: s.c, n: censor((s.n || '').trim().slice(0, 12)) || null }; E.cw.push(sp); const k = cwReg(sp); bagAdd(k, 1); P.st.cweap++; s.n = ''; save(); questTick();
+    $('asmw').classList.add('hidden'); celebrate(`⚔ ${IT[k].n} 완성!`, IT[k].d + ' — 가방(I)에서 장착해요'); }); }
+{ const _ub = useBuild; useBuild = function (b) { if (b.k === 'fasm') { openAsm(); return; } return _ub(b); }; }
+QUESTS.push(
+  { id: 'f_asm', t: '조립대', goal: { k: 'st', s: 'b_fasm', n: 1, abs: 1, t: '조립대 짓기 (B 건설)' }, rew: { exp: 5000, gold: 1500 }, a: '이제 기계로 「로봇」과 「나만의 무기」를 만들 수 있다네!\n조립대를 지으면 부품을 만들고 조립할 수 있지. 강철 6 · 기계 부품 4 · 톱니바퀴 6.', p: 'B 건설 → 조립대 (부족이 성읍 단계)' },
+  { id: 'f_robot', t: '나의 첫 로봇', goal: { k: 'st', s: 'robot', n: 1, t: '조립대에서 로봇 조립하기' }, rew: { exp: 7000, gold: 2500, hp: 3 }, a: '조립대의 「부품 만들기」에서 몸통·다리·두뇌·팔을 만들고, 「로봇 조립」에서 합치게.\n전투 두뇌는 싸우고, 수집 두뇌는 떨어진 물건을 주워 온다네. 이름도 붙여 주게!', p: '조립대 → 부품 만들기 → 로봇 조립' },
+  { id: 'f_cweap', t: '세상에 하나뿐인 무기', goal: { k: 'st', s: 'cweap', n: 1, t: '조립대에서 무기 조립하기' }, rew: { exp: 7000, gold: 2500, mp: 3 }, a: '몸체·손잡이·핵을 골라 나만의 무기를 만들어 보게. 증기 엔진 핵을 넣으면 엄청 세다네!', p: '조립대 → 무기 조립' });
+
+// ───── 팀 대결: 근처 모험가들을 A팀·B팀으로 나눠 초대 → 모두 수락하면 팀장이 시작 ─────
+let TM = null, TJ = null, TMOUT = null, tmSeq = 0; const TMDONE = new Set(), TMASK = new Set();
+const TMLEN = 180000;
+// 내가 낀 대결(내가 팀장이면 내 것, 아니면 팀장의 것)
+function tmCur() { if (TM) return { ...TM, lead: MYID }; if (!TJ || !TJ.ok) return null; const o = otherById(TJ.lead); const t = o && o.x2 && o.x2.tm; if (!t || t.id !== TJ.id) return null; return { ...t, lead: TJ.lead }; }
+const tmSide = (t, id) => (t.A || []).includes(id) ? 'A' : (t.B || []).includes(id) ? 'B' : null;
+function tmJoined(t, id) { if (id === t.lead) return true; if (id === MYID) return !!(TJ && TJ.ok && TJ.id === t.id); const o = otherById(id); return !!(o && o.x2 && o.x2.tj && o.x2.tj.id === t.id && o.x2.tj.ok); }
+function tmOut(t, id) { if (id === MYID) return TMOUT === t.id; const o = otherById(id); if (!o) return true; return !!(o.x2 && o.x2.to === t.id) || o.dead; }
+function tmAlive(t, side) { return (t[side] || []).filter(id => tmJoined(t, id) && !tmOut(t, id)).length; }
+X2.tm = () => TM ? { id: TM.id, A: TM.A, B: TM.B, st: TM.st, until: TM.until, win: TM.win || null, sa: TM.sa, sb: TM.sb } : null;
+X2.tj = () => TJ ? { id: TJ.id, ok: TJ.ok ? 1 : 0 } : null;
+X2.to = () => TMOUT;
+// 대결 중 공격 규칙
+{ const _pw = pvpWhy; pvpWhy = function (o) { const t = tmCur(); if (t && t.st === 'live' && o && !o.dead) { const me = tmSide(t, MYID), it = tmSide(t, o.id); if (me && it && tmJoined(t, o.id)) { if (tmOut(t, MYID)) return '탈락해서 구경만 할 수 있어요'; if (tmOut(t, o.id)) return '이미 탈락한 사람이에요'; return me === it ? '같은 팀이에요' : ''; } } return _pw(o); }; }
+// 대결 중 체력이 바닥나면 죽지 않고 「탈락」
+{ const _hp = hurtPlayer0; hurtPlayer0 = function (d, pvp = false) { const t = tmCur(); if (!(t && t.st === 'live' && tmSide(t, MYID) && !tmOut(t, MYID))) return _hp(d, pvp);
+  const sv = P.duel, svl = P.lost, svt = P.lostT; P.duel = { id: '__tm', key: '__tm', until: 1e12 }; const _bn = banner, _lg = log, Q = []; banner = (...a) => Q.push([_bn, a]); log = (...a) => Q.push([_lg, a]); try { _hp(d, pvp); } finally { banner = _bn; log = _lg; if (P.lost !== '__tm') for (const [f, a] of Q) f(...a); const died = P.lost === '__tm'; if (P.duel && P.duel.id === '__tm') P.duel = sv; else if (died) P.duel = sv; if (died) { P.lost = svl; P.lostT = svt; TMOUT = t.id; P.hp = Math.round(P.mhp * .5); P.ifr = NOW + 3; banner0('💀 탈락!', '팀원들을 응원해요! (대결이 끝날 때까지 공격할 수 없어요)'); sfx('cancel', .5); log('팀 대결에서 탈락했습니다', 'k'); fx('smoke', P.x, P.y - 8, { add: false, scale: 1.4 }); } } }; }
+// 초대 받기 · 결과 받기
+{ const _hr = handleReq; handleReq = function (o, s) { const r = _hr(o, s); const t = o.x2 && o.x2.tm; if (t && typeof t.id === 'string') {
+    if ((t.A || []).concat(t.B || []).includes(MYID) && t.st === 'wait' && !TMASK.has(t.id) && !TM && !(TJ && TJ.ok) && !dlgOpen) { TMASK.add(t.id); const side = tmSide(t, MYID); sfx('alert', .5);
+      showDlg({ x: P.x, y: P.y, free: true }, `${o.tb} 모험가`, IMG['f_' + (JOBS[o.job] || JOBS.none).ch], `팀 대결 초대가 왔어요! 나는 ${side === 'A' ? '🔵 A팀' : '🔴 B팀'} · A팀 ${t.A.length}명 vs B팀 ${t.B.length}명\n체력이 바닥나면 죽지 않고 탈락해요. 상대 팀을 모두 탈락시키면 승리! (3분)`, [
+        ['수락', () => { TJ = { id: t.id, lead: o.id, ok: 1 }; TMOUT = null; closeDlg(); toast('수락했어요! 팀장이 시작하면 바로 대결이에요'); sfx('accept', .4); }], ['거절', () => { TJ = { id: t.id, lead: o.id, ok: 0, exp: NOW + 20 }; closeDlg(); }]]); }
+    if (TJ && TJ.ok && TJ.id === t.id && TJ.lead === o.id) { if (t.st === 'live' && TJ.st !== 'live') { TJ.st = 'live'; tmStartFx(t); } if (t.st === 'end' && !TMDONE.has(t.id)) { TMDONE.add(t.id); tmEndFx(t); } if (t.st === 'cancel' && !TMDONE.has(t.id)) { TMDONE.add(t.id); toast('팀장이 대결을 취소했어요'); TJ = null; TMOUT = null; } } }
+  if (TJ && TJ.ok && TJ.lead === o.id && !t && TJ.st === 'live') { if (!TMDONE.has(TJ.id)) toast('팀장이 대결을 끝냈어요'); TJ = null; TMOUT = null; }
+  return r; }; }
+{ const _dr = dropOther; dropOther = function (id) { const o = others.get(id); const r = _dr(id); if (o && TJ && TJ.lead === o.id) { if (TJ.ok) toast('팀장이 떠나서 팀 대결이 끝났어요'); TJ = null; TMOUT = null; } return r; }; }
+function tmStartFx(t) { const me = tmSide(t, MYID); P.hp = P.mhp; P.ifr = NOW + 2; TMOUT = null; sfx('alert', .6); later(.2, () => sfx('boom', .4)); shake(4); fx('pillar', P.x, P.y - 18, { add: false }); banner0('⚔ 팀 대결 시작!', `나는 ${me === 'A' ? '🔵 A팀' : '🔴 B팀'} · 상대 팀을 모두 탈락시키면 승리!`); log('팀 대결 시작 (3분)', 'k'); }
+function tmEndFx(t) { const me = tmSide(t, MYID); TMOUT = null; if (!me) return; if (t.win === 'D') { banner0('🤝 무승부!', '둘 다 대단했어요 · +100G'); P.gold += 100; sfx('bonus', .4); }
+  else if (t.win === me) { const g = 300 + P.lv * 6; P.gold += g; gainExp(Math.round(need(P.lv) * .06)); P.st.tmwin = (P.st.tmwin || 0) + 1; banner0('🏆 팀 승리!!', `${me === 'A' ? '🔵 A팀' : '🔴 B팀'} 승리 · +${g}G`); sfx('bonus', .6); later(.25, () => sfx('levelup', .5)); P.cheer = NOW + 2; fx('pillar', P.x, P.y - 18, { add: false, scale: 1.3 }); burst('spark', P.x, P.y - 14, 36, { up0: 80, up1: 220 }); shake(4); for (let i = 0; i < 14; i++) coins.push({ x: P.x, y: P.y - 4, vx: rnd(-80, 80), vy: rnd(-150, -60), z: 0, t: 0 }); }
+  else { P.gold += 50; banner0('팀 패배…', '다음엔 이긴다! · 참가비 +50G'); sfx('cancel', .5); } P.hp = P.mhp; save(); }
+P.st.tmwin = 0;
+// 팀장: 진행 관리
+setInterval(() => { if (!started) return; if (TJ && !TJ.ok && TJ.exp && NOW > TJ.exp) TJ = null; if (!TM) return; const t = { ...TM, lead: MYID };
+  if (TM.st === 'live') { const a = tmAlive(t, 'A'), b = tmAlive(t, 'B'); if (!a || !b || Date.now() > TM.until) { TM.st = 'end'; TM.win = a === b ? 'D' : a > b ? 'A' : 'B'; TM.sa = a; TM.sb = b; TM.endT = NOW; if (!TMDONE.has(TM.id)) { TMDONE.add(TM.id); tmEndFx({ ...TM }); } } }
+  else if (TM.st === 'end' || TM.st === 'cancel') { if (NOW - (TM.endT || NOW) > 15) TM = null; }
+  if (TM && TM.st === 'wait') { for (const s of ['A', 'B']) TM[s] = TM[s].filter(id => id === MYID || (otherById(id) && !(otherById(id).x2 && otherById(id).x2.tj && otherById(id).x2.tj.id === TM.id && !otherById(id).x2.tj.ok))); if ($('teamw') && !$('teamw').classList.contains('hidden')) drawTeam(); } }, 500);
+// 점수판
+{ const h = document.createElement('div'); h.id = 'tmhud'; h.className = 'hidden'; document.body.appendChild(h); }
+setInterval(() => { const el = $('tmhud'); if (!el) return; const t = started && tmCur(); if (!t || !(t.st === 'live' || t.st === 'end')) { el.classList.add('hidden'); return; } el.classList.remove('hidden'); el.textContent = '';
+  const a = t.st === 'end' && t.sa != null ? t.sa : tmAlive(t, 'A'), b = t.st === 'end' && t.sb != null ? t.sb : tmAlive(t, 'B'), L = Math.max(0, Math.ceil((t.until - Date.now()) / 1000)); const me = tmSide(t, MYID);
+  const sa = document.createElement('span'); sa.className = 'a'; sa.textContent = `🔵 A팀 ${a}`; const sb = document.createElement('span'); sb.className = 'b'; sb.textContent = `${b} B팀 🔴`;
+  el.append(sa, ` : `, sb, t.st === 'end' ? ` · ${t.win === 'D' ? '무승부' : (t.win === 'A' ? 'A팀' : 'B팀') + ' 승리!'}` : ` · ${Math.floor(L / 60)}:${String(L % 60).padStart(2, '0')}${me && tmOut(t, MYID) ? ' · 탈락' : ''}`); }, 250);
+// 머리 위 [우리 팀]·[상대 팀]
+window.__TML = (o, x, y) => { const t = tmCur(); if (!t || t.st === 'cancel') return false; const me = tmSide(t, MYID), it = tmSide(t, o.id); if (!me || !it || !tmJoined(t, o.id)) return false; const out = tmOut(t, o.id); xT(out ? '[탈락]' : me === it ? '[우리 팀]' : '[상대 팀]', x, y, out ? '#aaa' : me === it ? '#7ec8ff' : '#ff6a5a'); return true; };
+// ── 팀 짜기 창 ──
+function openTeam() { const w = xWin('teamw', '팀 대결', 'ach/Punch'); WINS.forEach(id => id !== 'teamw' && $(id).classList.add('hidden')); w.classList.remove('hidden'); drawTeam(); }
+let tmDraft = null;
+function drawTeam() { const B = xBody('teamw'); B.textContent = ''; if (!room) { xEl(B, 'div', 'xsub', '실시간 연결이 없어요'); return; }
+  const cur = tmCur();
+  if (cur && !TM) { xEl(B, 'div', 'xsub', `참가 중인 팀 대결이 있어요 (${cur.st === 'wait' ? '팀장이 시작하길 기다리는 중' : cur.st === 'live' ? '진행 중!' : '끝남'})`); const op = xEl(B, 'div', 'opts2'); xBtn(op, '대결에서 나가기', () => { TJ = null; TMOUT = null; drawTeam(); }); return; }
+  if (TM && TM.st !== 'wait') { xEl(B, 'div', 'xsub', TM.st === 'live' ? '⚔ 대결 진행 중! 화면 위 점수판을 봐요' : '대결이 끝났어요'); const op = xEl(B, 'div', 'opts2'); if (TM.st === 'live') xBtn(op, '대결 취소', () => { TM.st = 'cancel'; TM.endT = NOW; TMOUT = null; drawTeam(); }); return; }
+  const D = TM || tmDraft || (tmDraft = { A: [MYID], B: [] });
+  xEl(B, 'div', 'xsub', '근처 모험가를 A팀·B팀에 넣고 「초대 보내기」를 눌러요. 모두 수락하면 「대결 시작!」 · 체력이 바닥나면 죽지 않고 탈락, 상대 팀을 다 탈락시키면 승리 (3분) · 이긴 팀 모두 골드·경험치');
+  const L = [...others.values()].filter(o => !o.dead).sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 20);
+  const st = id => { if (id === MYID) return '팀장(나)'; if (!TM) return ''; const o = otherById(id), j = o && o.x2 && o.x2.tj; return j && j.id === TM.id ? (j.ok ? '✓ 수락' : '✗ 거절') : '… 대답 기다리는 중'; };
+  const me = xEl(B, 'div', 'xrow on'); const t0 = xEl(me, 'div', 'xt'); xEl(t0, 'b', '', `나 (${tribeName()}) · Lv.${P.lv}`); xEl(t0, 'div', '', `${D.A.includes(MYID) ? '🔵 A팀' : '🔴 B팀'} · 팀장`); xBtn(me, '팀 바꾸기', () => { const s = D.A.includes(MYID) ? 'A' : 'B', o2 = s === 'A' ? 'B' : 'A'; D[s] = D[s].filter(x => x !== MYID); D[o2].push(MYID); drawTeam(); });
+  if (!L.length) xEl(B, 'div', 'xsub', '근처에 다른 모험가가 없어요. 같이 하고 싶은 사람과 가까이 모여요');
+  for (const o of L) { const r = xEl(B, 'div', 'xrow' + (D.A.includes(o.id) || D.B.includes(o.id) ? ' on' : '')); const t = xEl(r, 'div', 'xt'); xEl(t, 'b', '', `${o.tb} 모험가 · Lv.${o.lv}`); const sd = D.A.includes(o.id) ? '🔵 A팀' : D.B.includes(o.id) ? '🔴 B팀' : '안 넣음'; xEl(t, 'div', '', `${sd} ${st(o.id)} · ${far(o.x, o.y)}`);
+    const set = s => { D.A = D.A.filter(x => x !== o.id); D.B = D.B.filter(x => x !== o.id); if (s) D[s].push(o.id); if (TM) TMASKR(o.id); drawTeam(); };
+    xBtn(r, 'A팀', () => set('A'), D.A.includes(o.id) ? 'sel' : ''); xBtn(r, 'B팀', () => set('B'), D.B.includes(o.id) ? 'sel' : ''); xBtn(r, '빼기', () => set(null)); }
+  const op = xEl(B, 'div', 'opts2');
+  if (!TM) xBtn(op, '📨 초대 보내기', () => { if (D.A.length + D.B.length < 2 || !D.A.length || !D.B.length) { toast('A팀·B팀에 한 명 이상씩 넣어요'); return; } if (P.duel) { toast('맞짱 중에는 못 해요'); return; } TM = { id: MYID.slice(0, 6) + (Date.now() % 1e7).toString(36) + (tmSeq++), A: [...D.A], B: [...D.B], st: 'wait', until: 0 }; TMOUT = null; tmDraft = null; sfx('accept', .4); toast('초대를 보냈어요! 수락하면 ✓로 바뀌어요'); drawTeam(); });
+  else { const ok = [...TM.A, ...TM.B].filter(id => id !== MYID && tmJoined({ ...TM, lead: MYID }, id)).length, all = TM.A.length + TM.B.length - 1;
+    xBtn(op, `⚔ 대결 시작! (${ok}/${all} 수락)`, () => { const t = { ...TM, lead: MYID }; for (const s of ['A', 'B']) TM[s] = TM[s].filter(id => id === MYID || tmJoined(t, id)); if (!TM.A.length || !TM.B.length) { toast('양쪽 팀에 수락한 사람이 있어야 해요'); return; } TM.st = 'live'; TM.until = Date.now() + TMLEN; $('teamw').classList.add('hidden'); tmStartFx(TM); });
+    xBtn(op, '취소', () => { TM.st = 'cancel'; TM.endT = NOW; drawTeam(); }); } }
+function TMASKR() { /* 팀을 바꾸면 그 사람에게 다시 묻지 않아요 (이미 받은 초대 그대로) */ }
+xHud('', '팀전', () => { if ($('teamw') && !$('teamw').classList.contains('hidden')) $('teamw').classList.add('hidden'); else openTeam(); });
+window.__x = () => ({ mobs, hp0: (d, p) => hurtPlayer0(d, p), others, pvpWhy, otherById, isWaterT, FT, FI, OCC, POW, BOIL, facPower, facMap, RB, rbSync, openAsm, openHats, openTeam, openBoiler, openBox, TM: () => TM, TJ: () => TJ, tmCur, EXT, powered, fkey });
+
 
 // ───── 시작 ─────
 async function main() {
@@ -4222,7 +4789,7 @@ function start() { if (started || kicked) return; const sv = loadSave(); const n
     if (sv.res) for (const k in P.res) P.res[k] = sv.res[k] | 0; if (sv.wt) for (const k in P.wt) P.wt[k] = clamp(sv.wt[k] | 0, k === 'none' ? 0 : 1, 4); if (Array.isArray(sv.pal)) sv.pal.forEach(id => PAL.add(String(id)));
     if (sv.qv === 2) { P.qb = +sv.qb || 0; if (Array.isArray(sv.qdone)) P.qdone = sv.qdone.filter(x => typeof x === 'string').slice(0, 80); if (typeof sv.qid === 'string' && sv.qid && (QUESTS[P.q] || {}).id !== sv.qid) { const i = QUESTS.findIndex(q => q.id === sv.qid); if (i >= 0) P.q = i; } }
     else { const oi = clamp(sv.q | 0, 0, OLDQ.length); P.qdone = OLDQ.slice(0, oi).map(q => q.id); P.q = 0; questSkip(); if (!(oi < OLDQ.length && QUESTS[P.q] === OLDQ[oi])) { P.qs = 0; P.qc = 0; } }
-    if (sv.ach && typeof sv.ach === 'object') P.ach = { ...sv.ach }; if (sv.lstore && typeof sv.lstore === 'object') P.lstore = sv.lstore; P.seenRaid = +sv.seenRaid || 0; if (sv.st && typeof sv.st === 'object') for (const k in P.st) P.st[k] = +sv.st[k] || 0;
+    if (sv.ach && typeof sv.ach === 'object') P.ach = { ...sv.ach }; if (sv.lstore && typeof sv.lstore === 'object') P.lstore = sv.lstore; P.ext = sv.ext && typeof sv.ext === 'object' ? sv.ext : {}; if (window.__EXTL) window.__EXTL(); P.seenRaid = +sv.seenRaid || 0; if (sv.st && typeof sv.st === 'object') for (const k in P.st) P.st[k] = +sv.st[k] || 0;
     if (typeof sv.tribe === 'string') P.tribe = sv.tribe; if (sv.tribeInfo && sv.tribeInfo.id) { P.tribeInfo = parseTribe(String(sv.tribeInfo.id), sv.tribeInfo); if (!TRB.has(P.tribeInfo.id)) TRB.set(P.tribeInfo.id, P.tribeInfo); }
     if (sv.kit && typeof sv.kit === 'object') for (const k in sv.kit) if (bdef(k)) P.kit[k] = Math.max(0, sv.kit[k] | 0); P.clr = Math.max(0, sv.clr | 0); if (Array.isArray(sv.cut)) for (const e of sv.cut) { const [k, t] = Array.isArray(e) ? [e[0], e[1] * 60000] : [e, Date.now()]; if (typeof k === 'string' && Date.now() - t < REGROW_MS) CUT.set(k, t); } if (typeof sv.hun === 'number') P.hun = clamp(sv.hun, 0, 100); if (typeof sv.thr === 'number') P.thr = clamp(sv.thr, 0, 100); loadSurv(sv); if (sv.bag && typeof sv.bag === 'object' && !sv.inv) for (const k of ['grain', 'meal', 'water', 'herb']) bagAdd(k, Math.max(0, sv.bag[k] | 0), Date.now(), true);
     window.__OFF = sv.sat > 0 ? clamp(Date.now() - sv.sat, 0, 3e10) : 0;

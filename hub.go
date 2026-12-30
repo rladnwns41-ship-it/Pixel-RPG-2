@@ -1549,6 +1549,41 @@ func countsOf(m map[string]any) map[string]float64 {
 			}
 		}
 	}
+	// 작업대(숯가마·용광로·요리 솥 등) 칸에 올려 둔 재료와 완성품도 「가진 것」으로 셈 → 올려 두었다가 나중에 받아도 깎이지 않게
+	if stn, ok := m["stn"].(map[string]any); ok {
+		add := func(e any) {
+			if a, ok := e.([]any); ok && len(a) >= 2 {
+				if k, ok := a[0].(string); ok {
+					out[k] += num(a[1])
+				}
+			}
+		}
+		for _, sv := range stn {
+			if s, ok := sv.(map[string]any); ok {
+				if sl, ok := s["s"].([]any); ok {
+					for _, e := range sl {
+						add(e)
+					}
+				}
+				add(s["o"])
+			}
+		}
+	}
+	// 공장(벨트 위·수집 상자·출하 상자·드릴·보일러)에 있는 물건도 「가진 것」으로 셈
+	if ex, ok := m["ext"].(map[string]any); ok {
+		if it, ok := ex["it"].([]any); ok {
+			for i, e := range it {
+				if i >= 200 {
+					break
+				}
+				if a, ok := e.([]any); ok && len(a) >= 2 {
+					if k, ok := a[0].(string); ok {
+						out[k] += math.Min(math.Max(num(a[1]), 0), 100000)
+					}
+				}
+			}
+		}
+	}
 	// 집 저장고 속 물건도 「가진 것」으로 셈 → 가방↔저장고 옮기기로 버리기 허용량이 생기지 않게
 	if stash, ok := m["stash"].(map[string]any); ok {
 		for _, sv := range stash {
@@ -1607,6 +1642,14 @@ func (h *Hub) onSave(c *Client, s string, rid any, pre map[string]any) {
 		res[k] = v
 		nc[k] = v
 		fix[k] = v
+	}
+	// 넘친 만큼 가방(res)에서만 깎아요 — 작업대·저장고·공장에 든 몫까지 res로 옮겨 적으면 복사가 돼요
+	clampDown := func(k string, inc float64) {
+		r := num(res[k])
+		nr := math.Max(0, r-inc)
+		res[k] = nr
+		nc[k] -= r - nr
+		fix[k] = nr
 	}
 	_, hadAdm := m["admin"]
 	delete(m, "admin") // 관리자 표시는 서버만 붙여요
@@ -1689,7 +1732,7 @@ func (h *Hub) onSave(c *Client, s string, rid any, pre map[string]any) {
 			*bud -= t
 			inc -= t
 			if inc > 0 {
-				clampTo(k, nc[k]-inc)
+				clampDown(k, inc)
 			}
 		}
 		// 금화: 서버가 아는 수입(시장 판매·창고에서 꺼냄) + 사냥·퀘스트·도전 과제용 허용량까지만

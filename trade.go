@@ -60,6 +60,7 @@ var tradeResources = map[string]bool{
 	"w": true, "s": true, "o_cu": true, "o_fe": true, "o_ag": true,
 	"o_au": true, "o_mi": true, "cu": true, "fe": true, "ag": true,
 	"au": true, "mi": true, "gem": true,
+	"coal": true, "steel": true, "gear": true, "pipe": true, "part": true, "engine": true,
 }
 
 // Total lifetime (fresh + rotting), in minutes; zero means nonperishable.
