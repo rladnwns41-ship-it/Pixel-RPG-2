@@ -18,7 +18,7 @@ const (
 	tradeSessionTTL  = 5 * time.Minute
 	tradeDistance    = 160.0
 	tradeMaxOffers   = 20
-	tradeMaxSlots    = 40
+	tradeMaxSlots    = 60
 	tradeMaxGold     = 1000000000
 	tradeMaxQuantity = 99999
 	// The client reloads ordinary inventory stacks with a 9999-item cap and

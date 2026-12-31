@@ -129,7 +129,8 @@ func oreLoot(o OreKind, dp int) [][2]any {
 }
 
 // 광물 장부: 서버가 「어디서 왔는지」 아는 것만 늘어날 수 있어요
-var rawKeys = map[string]bool{"o_cu": true, "o_fe": true, "o_ag": true, "o_au": true, "o_mi": true}
+var rawKeys = map[string]bool{"o_cu": true, "o_fe": true, "o_ag": true, "o_au": true, "o_mi": true,
+	"d_cu": true, "d_fe": true, "d_ag": true, "d_au": true, "d_mi": true} // 가루도 2개 → 주괴 1개
 var barKeys = map[string]bool{"cu": true, "fe": true, "ag": true, "au": true, "mi": true}
 
 const (

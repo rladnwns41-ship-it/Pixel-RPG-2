@@ -33,6 +33,7 @@ var tradeBase = map[string]float64{
 	"btea": 24, "htea": 36, "sikhye": 28,
 	"coal": 6, "steel": 90, "gear": 24, "pipe": 18, "part": 110, "engine": 520,
 	"ess": 14, "p_skin": 150, "p_giant": 75, "p_invis": 200, "p_heal2": 45,
+	"bread": 12, "smeat": 26, "can": 30, "leather": 30, "sheet": 14, "antisep": 25,
 }
 
 // 마을 종류별 특산 (무역소에 팔면 +20%)
