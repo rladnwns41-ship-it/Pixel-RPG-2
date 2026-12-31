@@ -1,1 +1,2 @@
 Ninja Adventure Asset Pack by Pixel-boy & AAA (CC0), recoloured/composited. Gears and stacks from LowPoly Steampunk Turrets by Quaternius (CC0).
+Airship (ship.png, airshadow.png): rendered to pixel art from 'Zeppelin' by Sketlux (CC0), https://opengameart.org/content/zeppelin-0
