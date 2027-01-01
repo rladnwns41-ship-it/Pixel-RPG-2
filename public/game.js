@@ -5576,6 +5576,8 @@ html.mob.ph:not(.pt).adon #title .tgrid{grid-template-columns:1.1fr .95fr 1fr!im
   { const s = document.createElement('style'); s.textContent = `.zhide{opacity:0!important;pointer-events:none!important;transition:none!important}.zhide *{pointer-events:none!important}
 html.mob #mmenu:not(.hidden),html.mob #chat.big{box-shadow:0 0 0 200vmax #000;background-color:#000}html.mob #btyw{background:#000}
 html.wchat:not(.mob) .win:not(.hidden),html.wchat:not(.mob) #dlg:not(.hidden){left:calc(var(--cr) + (100vw - var(--cr))/2)!important;max-width:calc(100vw - var(--cr) - 16px)!important}`; document.head.appendChild(s); }
+  // 폰: 닫기 단추가 빠진 창에 달아요 (관리자 도구 · 어디 갈까?)
+  if (MOBL) for (const w of document.querySelectorAll('.win')) { const h = w.querySelector('h2'); if (!h || w.querySelector('.wx')) continue; const x = document.createElement('button'); x.type = 'button'; x.className = 'wx'; x.textContent = '✕'; x.setAttribute('aria-label', '닫기'); x.addEventListener('click', () => w.classList.add('hidden')); h.appendChild(x); }
   // 1등 창: 대화 · 가방/상점/설정 같은 창 · 메뉴 · 큰 채팅. 새로 연 창이 이겨요
   const mains = () => { const L = WINS.filter(sh).map($); for (const k of ['dlg', 'mmenu']) if (sh(k)) L.push($(k)); if (MOBL && $('chat').classList.contains('big')) L.push($('chat')); return L; };
   const shut = e => { if (e.id === 'dlg') closeDlg(); else if (e.id === 'chat') { e.classList.remove('big'); if (chatting) $('cin').blur(); } else e.classList.add('hidden'); };
