@@ -25,7 +25,7 @@ const (
 	bucketCap  = 120.0 // 한 번에 몰아서 보낼 수 있는 양
 )
 
-// true = 처리, false = 버림. 10초 동안 200개 넘게 버려지면 kick=true
+// true = 처리, false = 버림. 10초 동안 1500개 넘게 버려지면 kick=true
 func (b *bucket) take(now time.Time) (ok, kick bool) {
 	if b.last.IsZero() {
 		b.tok, b.last = bucketCap, now
@@ -43,7 +43,7 @@ func (b *bucket) take(now time.Time) (ok, kick bool) {
 		b.drops, b.dropT = 0, now
 	}
 	b.drops++
-	return false, b.drops > 200
+	return false, b.drops > 1500
 }
 
 // ───── IP당 동시 접속 ─────
@@ -54,7 +54,7 @@ type ipLimiter struct {
 
 var ipLim = &ipLimiter{n: map[string]int{}}
 
-const maxConnPerIP = 8 // 학교·PC방처럼 한 IP에 여럿이 있을 수 있어 넉넉하게
+const maxConnPerIP = 32 // 학교·PC방·휴대폰 데이터는 한 IP를 여럿이 같이 써요
 
 func clientIP(r *http.Request) string {
 	if f := r.Header.Get("X-Forwarded-For"); f != "" { // Render 프록시가 붙여줘요

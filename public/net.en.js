@@ -30,6 +30,7 @@ const SAVE = 'hwanjang2d_v2', OWNER = 'nsrpg_owner';
 
 const $ = id => document.getElementById(id);
 const rawSet = Storage.prototype.setItem;
+let conT = null, conning = false, lastRx = 0, hbAt = 0, downAt = 0, hideAt = 0, hidHb = 0, tickAt = 0, netT = null, hello = false;
 let auth = null, fbAuth = null, ws = null, pid = '', uid = '', gameLoaded = false, kicked = false, retry = 0, everHello = false;
 let tradeRevision = 0;
 let rid = 0; const waits = new Map(), pendPaid = [];
@@ -119,18 +120,32 @@ function send(o) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(o)); 
 function req(o) { if (o.t === 'tr_req' || o.t === 'tr_ans' || o.t === 'tr_offer' || o.t === 'tr_ok') saveNow();
   return new Promise(res => { const r = ++rid; o.rid = r; waits.set(r, res); if (!send(o)) { waits.delete(r); res({ ok: false, m: "Disconnected from the server" }); return; } setTimeout(() => { if (waits.has(r)) { waits.delete(r); res({ ok: false, m: "The server is slow to respond" }); } }, 8000); }); }
 
-async function connect() { if (kicked) return; let tok; try { tok = DEVID ? 'dev:' + DEVID : await auth.currentUser.getIdToken(); } catch (e) { setSt("Login check failed · retrying"); setTimeout(connect, 3000); return; }
-  const w = new WebSocket(SERVER); ws = w;
-  w.onopen = () => { retry = 0; w.send(JSON.stringify({ t: 'auth', tok })); };
-  w.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } onMsg(m); };
-  w.onclose = () => { if (ws !== w) return; ws = null; for (const [r, f] of waits) f({ ok: false, m: "Disconnected from the server" }); waits.clear(); ROOM.dropAll(); DBS.resetDocs(); okCave = null; if (window.__G && window.__G.tradeEnd) window.__G.tradeEnd({ m: "Disconnected from the server, so the trade was canceled" });
-    if (kicked) return; if (!gameLoaded) { say("Couldn't connect to the server. Retrying… (the free server takes about 30s to wake up)"); }
-    setSt("Reconnecting to server…"); setTimeout(connect, Math.min(8000, 500 * 2 ** retry++)); }; }
+// 끊김에 강한 연결: 5초마다 살아 있는지 확인하고, 끊긴 걸 알면 바로 다시 붙어요 (화면을 켜거나 인터넷이 바뀐 순간에도)
+const again = ms => { clearTimeout(conT); conT = setTimeout(connect, ms); };
+function lost(w) { if (ws !== w) return; ws = null; hello = false; hbAt = 0; w.onopen = w.onmessage = w.onclose = w.onerror = null; try { w.close(); } catch (e) {} if (!downAt) downAt = Date.now();
+  for (const [, f] of waits) f({ ok: false, m: "Disconnected from the server" }); waits.clear(); okCave = null; if (window.__G && window.__G.tradeEnd) window.__G.tradeEnd({ m: "Disconnected from the server, so the trade was canceled" });
+  if (kicked) return; if (!gameLoaded) say("Could not reach the server. Trying again… (the free server takes about a minute to wake up)");
+  clearTimeout(netT); netT = setTimeout(() => { if (!hello && !kicked) setSt("Reconnecting to server…"); }, 1500); /* 금방 다시 붙으면 안 보여줘요 */
+  again(retry ? Math.min(4000, 500 * 2 ** retry) + Math.random() * 400 : 100); retry++; }
+async function connect() { clearTimeout(conT); if (kicked || ws || conning) return; conning = true; let tok; try { tok = DEVID ? 'dev:' + DEVID : await auth.currentUser.getIdToken(); } catch (e) { conning = false; setSt("Login check failed · retrying"); again(2000); return; } conning = false; if (kicked || ws) return;
+  let w; try { w = new WebSocket(SERVER); } catch (e) { again(2000); return; } ws = w; lastRx = Date.now();
+  const t0 = setTimeout(() => { if (ws === w && !hello) lost(w); }, retry > 1 ? 70000 : 15000); /* 잠든 서버는 깨어나는 데 오래 걸려요 */
+  w.onopen = () => { lastRx = Date.now(); w.send(JSON.stringify({ t: 'auth', tok })); };
+  w.onmessage = e => { if (ws !== w) return; lastRx = Date.now(); hbAt = 0; let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m.t === 'hb') return; if (m.t === 'hello') { clearTimeout(t0); hello = true; retry = 0; } onMsg(m); };
+  w.onclose = () => { clearTimeout(t0); lost(w); }; }
+// 살아 있는지 물어보기: ms 안에 아무 답이 없으면 끊긴 걸로 보고 새로 붙어요
+function probe(ms) { const w = ws; if (kicked || !uid) return; if (!w) { if (!conning) { retry = 0; again(0); } return; } if (!hello || w.readyState !== 1) return; const t = Date.now(); send({ t: 'hb' }); setTimeout(() => { if (ws === w && lastRx < t && document.visibilityState === 'visible') lost(w); }, ms); }
+setInterval(() => { const now = Date.now(), gap = now - tickAt; tickAt = now; if (!ws || !hello) return; if (gap > 3000 && document.visibilityState === 'visible') { hbAt = 0; return; } /* 게임이 잠깐 멈췄던 거면 다시 재요 */ if (document.visibilityState === 'hidden') { if (now - hideAt < 20 * 60000 && now - hidHb > 30000) { hidHb = now; send({ t: 'hb' }); } return; } /* 창을 내려 둬도 20분은 연결을 지켜요 */
+  if (hbAt && now - hbAt > 9000) { lost(ws); return; } if (!hbAt && now - lastRx > 4000) { hbAt = now; send({ t: 'hb' }); } }, 1000);
+setInterval(() => { if (ws && hello && document.visibilityState === 'visible') send({ t: 'hb' }); }, 25000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { hideAt = Date.now(); hbAt = 0; } else { hbAt = 0; probe(3000); } });
+addEventListener('pageshow', e => { if (e.persisted) probe(3000); }); addEventListener('online', () => { if (ws && !hello) lost(ws); retry = 0; probe(3000); });
+if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => probe(4000)); /* 와이파이 ↔ 데이터 */
 
 function onMsg(m) {
   switch (m.t) {
     case 'hello': if (everHello && tradeRevision !== (m.trRev || 0)) { kicked = true; pendSave = null; clearTimeout(saveT); ws.close(); location.reload(); return; }
-      pid = m.pid; tradeRevision = m.trRev || 0; setSt(''); window.__ONLINE = m.on || 1; if (window.__onOnline) window.__onOnline(window.__ONLINE); if (!everHello) { everHello = true; boot(m.save || ''); } else resub(); break;
+      pid = m.pid; tradeRevision = m.trRev || 0; clearTimeout(netT); downAt = 0; setSt(''); window.__ONLINE = m.on || 1; if (window.__onOnline) window.__onOnline(window.__ONLINE); if (!everHello) { everHello = true; boot(m.save || ''); } else resub(); break;
     case 'err': say(m.m); setSt(m.m); break;
     case 'saved': onSaved(m); break;
     case 'savefail': if (m.rid === sentQ) lastSent = null; setSt('⚠ ' + m.m); try { window.__H.banner("Save failed", m.m); } catch (e) {} break;
@@ -193,23 +208,24 @@ function boot(save) {
     b.addEventListener('click', async () => { flushSave(); try { await fbAuth.signOut(auth); } catch (e) {} kicked = true; if (ws) ws.close(); location.reload(); });
     $('rulesBtn').after(b); }, 200); }
 
-function resub() { ROOM.resub(); DBS.resub(); if (curCave) send({ t: 'cave', k: curCave, pub: curPub }); if (!pendSave && lastSent) pendSave = lastSent; if (pendSave) flushSave(); }
+function resub() { ROOM.stale(); DBS.stale_(); ROOM.resub(); DBS.resub(); if (curCave) send({ t: 'cave', k: curCave, pub: curPub }); if (!pendSave && lastSent) pendSave = lastSent; if (pendSave) flushSave(); }
 
 // ───── 실시간 방 (game.js 의 room) ─────
 const ROOM = { cb: null, known: new Set(),
   onPeers(cb, err) { this.cb = cb; send({ t: 'sub', c: 'room' }); return () => { this.cb = null; }; },
-  presence(p) { send({ t: 'pres', p }); return Promise.resolve(); },
-  recv(m) { if (!this.cb) return; const peers = (m.add || []).filter(a => a && a.presence).map(a => { this.known.add(a.peer); return { peer: a.peer, presence: a.presence, sameTab: false }; });
+  presence(p) { if (!ws || ws.bufferedAmount < 24000) send({ t: 'pres', p }); /* 전파가 막히면 위치를 쌓아 두지 않아요 */ return Promise.resolve(); },
+  recv(m) { if (!this.cb) return; const peers = (m.add || []).filter(a => a && a.presence).map(a => { this.known.add(a.peer); if (this.old) this.old.delete(a.peer); return { peer: a.peer, presence: a.presence, sameTab: false }; });
     const left = (m.left || []).map(p => { this.known.delete(p); return { peer: p }; }); this.cb({ peers, left }); },
-  dropAll() { if (this.cb && this.known.size) this.cb({ peers: [], left: [...this.known].map(p => ({ peer: p })) }); this.known.clear(); },
+  /* 다시 붙으면: 그사이 나간 사람만 지워요 (모두 사라졌다 나타나지 않게) */
+  stale() { this.old = new Set(this.known); setTimeout(() => { const L = [...(this.old || [])]; this.old = null; for (const p of L) this.known.delete(p); if (this.cb && L.length) this.cb({ peers: [], left: L.map(p => ({ peer: p })) }); }, 2500); },
   resub() { if (this.cb) send({ t: 'sub', c: 'room' }); } };
 
 // ───── DB (game.js 의 DB.collection / DB.doc) ─────
 const snap = (ch) => ({ metadata: { fromCache: false }, docChanges: () => ch.map(c => ({ type: c.type, doc: { id: c.id, exists: c.type !== 'removed', data: () => c.d || {} } })) });
 const DBS = { cols: {}, ids: {}, stores: {},
-  recv(c, ch) { const ids = this.ids[c] || (this.ids[c] = new Set()); for (const x of ch) { if (x.type === 'removed') ids.delete(x.id); else ids.add(x.id); } const L = this.cols[c]; if (L) L(snap(ch)); },
+  recv(c, ch) { const ids = this.ids[c] || (this.ids[c] = new Set()); for (const x of ch) { if (this.old && this.old[c]) this.old[c].delete(x.id); if (x.type === 'removed') ids.delete(x.id); else ids.add(x.id); } const L = this.cols[c]; if (L) L(snap(ch)); },
   store(id, d) { const L = this.stores[id]; if (L) L({ exists: true, data: () => d || {} }); },
-  resetDocs() { for (const c in this.ids) { const ids = [...this.ids[c]]; this.ids[c].clear(); if (ids.length && this.cols[c]) this.cols[c](snap(ids.map(id => ({ id, type: 'removed' })))); } },
+  stale_() { const O = this.old = {}; for (const c in this.ids) O[c] = new Set(this.ids[c]); setTimeout(() => { if (this.old !== O) return; this.old = null; for (const c in O) { const L = [...O[c]]; for (const id of L) this.ids[c].delete(id); if (L.length && this.cols[c]) this.cols[c](snap(L.map(id => ({ id, type: 'removed' })))); } }, 4000); },
   resub() { for (const c in this.cols) send({ t: 'sub', c }); for (const id in this.stores) send({ t: 'st_sub', id }); } };
 const DB = {
   collection(c) { return { onSnapshot(cb) { DBS.cols[c] = cb; send({ t: 'sub', c }); return () => { delete DBS.cols[c]; }; } }; },

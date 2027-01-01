@@ -385,6 +385,10 @@ func (h *Hub) handle(c *Client, m *In) {
 	if !c.authed {
 		return
 	}
+	if m.T == "hb" { // 연결 확인
+		c.msg(map[string]any{"t": "hb"})
+		return
+	}
 	if h.locked(c) && m.T != "ping" && m.T != "save" { // 잠겨 있으면 게임 진행 메시지는 무시 (저장만 받아요)
 		return
 	}
@@ -565,7 +569,7 @@ func (h *Hub) flushPres() {
 		return
 	}
 	for o := range h.clients {
-		if o.closed {
+		if o.closed || len(o.send) > 60 { // 전파가 막힌 폰: 위치는 건너뛰어요 (다음 위치가 또 와요)
 			continue
 		}
 		var buf []byte

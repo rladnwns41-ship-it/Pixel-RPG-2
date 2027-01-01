@@ -101,7 +101,11 @@ func serveWS(h *Hub, w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "too many connections", http.StatusTooManyRequests)
 		return
 	}
-	conn, err := upgrader.Upgrade(w, r, nil)
+	up := upgrader
+	if ua := r.UserAgent(); strings.Contains(ua, "iPhone") || strings.Contains(ua, "iPad") || (strings.Contains(ua, "Macintosh") && strings.Contains(ua, "Version/")) {
+		up.EnableCompression = false // 사파리는 압축된 긴 메시지가 나뉘어 오면 끊기는 버전이 있어요
+	}
+	conn, err := up.Upgrade(w, r, nil)
 	if err != nil {
 		ipLim.release(ip)
 		return
@@ -124,15 +128,15 @@ func serveWS(h *Hub, w http.ResponseWriter, r *http.Request) {
 			})
 		})
 		var bk bucket
-		conn.SetReadDeadline(time.Now().Add(60 * time.Second))
-		conn.SetPongHandler(func(string) error { conn.SetReadDeadline(time.Now().Add(60 * time.Second)); return nil })
+		conn.SetReadDeadline(time.Now().Add(75 * time.Second))
+		conn.SetPongHandler(func(string) error { conn.SetReadDeadline(time.Now().Add(75 * time.Second)); return nil })
 		for {
 			_, data, err := conn.ReadMessage()
 			if err != nil {
 				return
 			}
 			now := time.Now()
-			conn.SetReadDeadline(now.Add(60 * time.Second))
+			conn.SetReadDeadline(now.Add(75 * time.Second))
 			if ok, kick := bk.take(now); !ok {
 				if kick {
 					return
@@ -159,12 +163,12 @@ func writer(c *Client) {
 				c.conn.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(1000, ""), time.Now().Add(time.Second))
 				return
 			}
-			c.conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
+			c.conn.SetWriteDeadline(time.Now().Add(20 * time.Second))
 			if err := c.conn.WriteMessage(websocket.TextMessage, b); err != nil {
 				return
 			}
 		case <-ping.C:
-			c.conn.SetWriteDeadline(time.Now().Add(10 * time.Second))
+			c.conn.SetWriteDeadline(time.Now().Add(20 * time.Second))
 			if err := c.conn.WriteMessage(websocket.PingMessage, nil); err != nil {
 				return
 			}
