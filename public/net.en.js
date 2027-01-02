@@ -65,7 +65,7 @@ box.innerHTML = `<div class="box pn"><h1>Nameless<br>Survival RPG</h1>
 document.body.appendChild(box);
 const st = document.createElement('div'); st.id = 'netst'; st.className = 'hidden'; document.body.appendChild(st);
 const setSt = t => { st.textContent = t; st.classList.toggle('hidden', !t); };
-let mode = 'in';
+let mode = 'in', errT = 0;
 const setMode = m => { mode = m; $('tabIn').classList.toggle('on', m === 'in'); $('tabUp').classList.toggle('on', m === 'up'); $('pw2w').classList.toggle('hidden', m === 'in'); $('agrw').classList.toggle('hidden', m === 'in'); $('lgo').textContent = m === 'in' ? "Log in" : "Sign up and start"; $('lpw').autocomplete = m === 'in' ? 'current-password' : 'new-password'; $('lmsg').textContent = ''; };
 $('tabIn').addEventListener('click', () => setMode('in')); $('tabUp').addEventListener('click', () => setMode('up'));
 const agAge = () => { const r = document.querySelector('input[name=agAge]:checked'); return r ? r.value : ''; };
@@ -76,7 +76,7 @@ const say = t => { $('lmsg').textContent = t; };
 const busy = b => { $('lgo').disabled = b; $('lgo').classList.toggle('off', b); };
 
 const ERR = { 'auth/invalid-credential': "Wrong ID or password", 'auth/wrong-password': "Wrong ID or password", 'auth/user-not-found': "This ID doesn't exist. Please sign up", 'auth/invalid-login-credentials': "Wrong ID or password",
-  'auth/email-already-in-use': "This ID already exists", 'auth/weak-password': "Password is too easy (6+ characters)", 'auth/too-many-requests': "Too many attempts. Please try again later", 'auth/network-request-failed': "Please check your internet connection",
+  'auth/email-already-in-use': "This ID already exists", 'auth/weak-password': "Password is too easy (6+ characters)", 'auth/too-many-requests': "Too many attempts. Please try again later", 'auth/network-request-failed': "Please check your internet connection", 'slow': "Logging in is taking too long. Please refresh and try again",
   'auth/operation-not-allowed': "Server not set up yet (Firebase email login must be enabled)", 'auth/configuration-not-found': "Server not set up yet (Firebase Authentication must be started)",
   'cap/required': "Please enter the 4 digits in the picture", 'cap/wrong': "Wrong digits. Please try again with a new picture", 'cap/expired': "Time ran out. Please try again with a new picture", 'cap/fail': "The verification server has a problem. Please try again later", 'cap/bad': "Please check the ID or password format" };
 let cap = { token: '', off: false, loading: false }, capT = 0;
@@ -97,7 +97,7 @@ async function signUp(id, pw) { if (cap.off) return fbAuth.createUserWithEmailAn
   let r, j = {}; try { r = await fetch('/api/signup', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, pw, token: cap.token, captcha: ans, confirm: $('capConfirm').value }) }); j = await r.json().catch(() => ({})); } catch (e) { throw { code: 'auth/network-request-failed' }; }
   if (j.off) { cap.off = true; $('capw').classList.add('hidden'); return fbAuth.createUserWithEmailAndPassword(auth, id + ID_DOMAIN, pw); }
   if (!r.ok || !j.ok) { const code = j.captcha ? 'cap/' + j.captcha : j.err === 'exists' ? 'auth/email-already-in-use' : j.err === 'limited' ? 'auth/too-many-requests' : j.err === 'bad' ? 'cap/bad' : 'cap/fail'; if (code !== 'cap/required') loadCap(); throw { code }; }
-  cap.token = ''; clearTimeout(capT); return fbAuth.signInWithEmailAndPassword(auth, id + ID_DOMAIN, pw); }
+  cap.token = ''; clearTimeout(capT); return signIn(id, pw); }
 
 $('lform').addEventListener('submit', async e => { e.preventDefault(); const id = $('lid').value.trim().toLowerCase(), pw = $('lpw').value;
   if (!/^[a-z0-9_]{4,16}$/.test(id)) { say("IDs must be 4–16 lowercase letters, numbers or _"); return; }
@@ -105,12 +105,24 @@ $('lform').addEventListener('submit', async e => { e.preventDefault(); const id 
   if (mode === 'up' && pw !== $('lpw2').value) { say("The two passwords don't match"); return; }
   if (mode === 'up') { const miss = agreeMiss(); if (miss) { say(miss); return; } }
   busy(true); say(mode === 'in' ? "Logging in…" : "Signing up…");
-  try { await initFB(); if (mode === 'in') await fbAuth.signInWithEmailAndPassword(auth, id + ID_DOMAIN, pw); else await signUp(id, pw); }
+  try { await initFB(); if (mode === 'in') await signIn(id, pw); else await signUp(id, pw); }
   catch (err) { say(ERR[err && err.code] || ("Couldn't log in (" + ((err && err.code) || err) + ')')); busy(false); } });
 
-async function initFB() { if (auth) return; const app = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`); fbAuth = await import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth.js`);
-  auth = fbAuth.getAuth(app.initializeApp(FIREBASE));
-  fbAuth.onAuthStateChanged(auth, u => { if (u && !uid) { uid = u.uid; say("Connecting to server…"); connect(); } }); }
+// 로그인 저장소(indexedDB)가 대답하는지 먼저 봐요: 아이폰 사파리는 가끔 영영 대답을 안 해서 「로그인 중…」에서 멈췄어요
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no({ code: 'slow' }), ms))]);
+const idbOk = () => new Promise(ok => { const t = setTimeout(() => ok(false), 2500), end = v => { clearTimeout(t); ok(v); };
+  try { const q = indexedDB.open('firebaseLocalStorageDb', 1); q.onupgradeneeded = () => { try { q.result.createObjectStore('firebaseLocalStorage', { keyPath: 'fbase_key' }); } catch (e) {} }; q.onsuccess = () => { q.result.close(); end(true); }; q.onerror = () => end(false); } catch (e) { end(false); } });
+let fbApp = null, fbP = null;
+function useAuth(a) { auth = a; fbAuth.onAuthStateChanged(a, u => { if (auth !== a || !u || gameLoaded || uid === u.uid) return; uid = u.uid; say("Connecting to server…"); if (ws) lost(ws); else connect(); }); }
+// 저장소가 멈췄으면 없는 것처럼 꺼요 → Firebase 가 기다리지 않고 localStorage 를 써요
+const noIdb = () => { try { IDBFactory.prototype.open = () => { throw new DOMException('idb', 'UnknownError'); }; } catch (e) {} };
+function initFB() { return fbP || (fbP = (async () => { const ok = idbOk(); fbApp = await within(import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-app.js`), 20000); fbAuth = await within(import(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-auth.js`), 20000);
+  if (!await ok) noIdb(); useAuth(fbAuth.getAuth(fbApp.initializeApp(FIREBASE))); })().catch(e => { fbP = null; throw e; })); }
+// 로그인: 오래 걸리면 다른 저장소로 한 번 더 해 봐요
+let fbAlt = null;
+async function signIn(id, pw) { const go = () => fbAuth.signInWithEmailAndPassword(auth, id + ID_DOMAIN, pw);
+  try { await within(go(), 10000); } catch (e) { if (!e || e.code !== 'slow' || fbAlt) throw e; noIdb(); useAuth(fbAlt = fbAuth.getAuth(fbApp.initializeApp(FIREBASE, 'alt'))); await within(go(), 15000); }
+  if (uid && !hello) { say("Connecting to server…"); if (!ws) connect(); } }
 // 개발용: 서버를 DEV=1 로 켰을 때만 ?dev=이름 으로 Firebase 없이 접속 (실서버는 이 토큰을 거부해요)
 const DEVID = new URLSearchParams(location.search).get('dev');
 if (DEVID) { uid = 'dev:' + DEVID; say("Connecting to server… (dev mode)"); connect(); } else initFB().catch(() => say("Couldn't load the login module. Please refresh"));
@@ -124,10 +136,10 @@ function req(o) { if (o.t === 'tr_req' || o.t === 'tr_ans' || o.t === 'tr_offer'
 const again = ms => { clearTimeout(conT); conT = setTimeout(connect, ms); };
 function lost(w) { if (ws !== w) return; ws = null; hello = false; hbAt = 0; w.onopen = w.onmessage = w.onclose = w.onerror = null; try { w.close(); } catch (e) {} if (!downAt) downAt = Date.now();
   for (const [, f] of waits) f({ ok: false, m: "Disconnected from the server" }); waits.clear(); okCave = null; if (window.__G && window.__G.tradeEnd) window.__G.tradeEnd({ m: "Disconnected from the server, so the trade was canceled" });
-  if (kicked) return; if (!gameLoaded) say("Could not reach the server. Trying again… (the free server takes about a minute to wake up)");
+  if (kicked) return; if (!gameLoaded && Date.now() - errT > 6000) say("Could not reach the server. Trying again… (the free server takes about a minute to wake up)");
   clearTimeout(netT); netT = setTimeout(() => { if (!hello && !kicked) setSt("Reconnecting to server…"); }, 1500); /* 금방 다시 붙으면 안 보여줘요 */
   again(retry ? Math.min(4000, 500 * 2 ** retry) + Math.random() * 400 : 100); retry++; }
-async function connect() { clearTimeout(conT); if (kicked || ws || conning) return; conning = true; let tok; try { tok = DEVID ? 'dev:' + DEVID : await auth.currentUser.getIdToken(); } catch (e) { conning = false; setSt("Login check failed · retrying"); again(2000); return; } conning = false; if (kicked || ws) return;
+async function connect() { clearTimeout(conT); if (kicked || ws || conning) return; conning = true; let tok; try { tok = DEVID ? 'dev:' + DEVID : await within(auth.currentUser.getIdToken(), 12000); } catch (e) { conning = false; setSt("Login check failed · retrying"); again(2000); return; } conning = false; if (kicked || ws) return;
   let w; try { w = new WebSocket(SERVER); } catch (e) { again(2000); return; } ws = w; lastRx = Date.now();
   const t0 = setTimeout(() => { if (ws === w && !hello) lost(w); }, retry > 1 ? 70000 : 15000); /* 잠든 서버는 깨어나는 데 오래 걸려요 */
   w.onopen = () => { lastRx = Date.now(); w.send(JSON.stringify({ t: 'auth', tok })); };
@@ -146,7 +158,7 @@ function onMsg(m) {
   switch (m.t) {
     case 'hello': if (everHello && tradeRevision !== (m.trRev || 0)) { kicked = true; pendSave = null; clearTimeout(saveT); ws.close(); location.reload(); return; }
       pid = m.pid; tradeRevision = m.trRev || 0; clearTimeout(netT); downAt = 0; setSt(''); window.__ONLINE = m.on || 1; if (window.__onOnline) window.__onOnline(window.__ONLINE); if (!everHello) { everHello = true; boot(m.save || ''); } else resub(); break;
-    case 'err': say(m.m); setSt(m.m); break;
+    case 'err': errT = Date.now(); busy(false); say(m.m); setSt(m.m); break; /* 까닭을 읽을 수 있게 잠깐 그대로 둬요 */
     case 'saved': onSaved(m); break;
     case 'savefail': if (m.rid === sentQ) lastSent = null; setSt('⚠ ' + m.m); try { window.__H.banner("Save failed", m.m); } catch (e) {} break;
     case 'kick': kicked = true; setSt(''); try { const H = window.__H; if (H) H.banner("Disconnected", m.m); } catch (e) {} alert(m.m); break;
