@@ -1705,7 +1705,7 @@ function openInv(keep) { const box = $('invl'), det = $('invd'); box.textContent
   $('invw').classList.remove('hidden'); }
 function consume(k) { const d = IT[k]; if (!bag(k)) return; if (window.__logA) window.__logA('eat', d.n); if (d.use) { useItem3(k); return; } if (d.food) { const [h, t] = d.food; if (h && !t && P.hun >= 98 && !(k === 'herb' && P.sick > 0)) { toast('배불러요'); return; } if (t && !h && P.thr >= 98) { toast('목마르지 않아요'); return; } }
   const r = bagTake(k, 1), q = r.q; if (d.food) { P.hun = Math.min(100, P.hun + d.food[0] * q); P.thr = Math.min(100, P.thr + d.food[1] * q); }
-  if (d.heal) heal(d.heal * q); let msg = `${d.n} ${d.food && d.food[1] && !d.food[0] ? '꿀꺽' : '냠냠'}${q < 1 ? ` (상해서 효과 ${Math.round(q * 100)}%)` : ''}`;
+  if (d.heal) heal(d.heal * q); let msg = `${k === 'water' && P.job === 'fninja' ? '기름' : d.n} ${d.food && d.food[1] && !d.food[0] ? '꿀꺽' : '냠냠'}${q < 1 ? ` (상해서 효과 ${Math.round(q * 100)}%)` : ''}`;
   { const ch = d.raw ? .4 : d.dirty ? .3 : q < .5 ? .5 : q < .85 && d.food ? .15 : 0; if (Math.random() < ch) { getSick(d.raw ? 50 : d.dirty ? 40 : 60); msg += ' · 배탈 났어요! (약초를 먹으면 나아요)'; } }
   if ((k === 'herb' || IT[k].cure) && P.sick > 0) { P.sick = 0; msg += ' · 배탈이 나았어요'; } if (d.band) { const b = P.bleed > 0; P.bleed = 0; msg = b ? '붕대를 감았어요 · 피가 멎었어요' : '붕대를 감았어요'; } if (k === 'meal' || k === 'meat' || IT[k].warm) { P.warmT = NOW + 150; P.tmp = Math.min(100, (P.tmp || 0) + 12); msg += ' · 몸이 따뜻해져요'; }
   toast(msg); sfx('heal', .35, d.food && d.food[1] ? 1.5 : 1.2); num(P.x, P.y - 24, d.food && d.food[1] && !d.food[0] ? '수분 ↑' : '배부름 ↑', d.food && d.food[1] && !d.food[0] ? '#7ac8ff' : '#ffb766'); save(); }
